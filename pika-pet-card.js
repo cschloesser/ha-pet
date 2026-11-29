@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.49.0";
+  var VERSION = "0.49.1";
 
   // src/logik/hilfen.js
   var Cancel = class extends Error {
@@ -5561,6 +5561,10 @@
   .gpar .gp-lid.off { animation: glidoff .7s ease-out forwards; }
   @keyframes gbowoff { to { transform: translate(-30%, -260%) rotate(-40deg); opacity: 0; } }
   @keyframes glidoff { 30% { transform: translate(10%, -120%) rotate(18deg); opacity: 1; } to { transform: translate(60%, -260%) rotate(50deg); opacity: 0; } }
+  /* Überstand (wie randStil in grafik/areale.js): Schleife und Deckel fliegen bis gut 13 Einheiten über, 9 rechts
+     neben und knapp 2 links neben die viewBox (24 breit). Unter dem Lichtfilter (.shade .gifts > *) schneidet Safari
+     sie sonst an der Box des <svg> ab. Die Box wächst um so viel und wird mit negativem margin zurückgezogen. */
+  .gpar svg { box-sizing: content-box; padding: 60% 40% 0 8%; margin: -60% -40% 0 -8%; }
   .gpar.fade { transition: opacity .8s, filter 2.5s; opacity: 0; }
   .gitem { position: absolute; width: calc(var(--H) * .11); margin-left: calc(var(--H) * -.055); }
   .gitem svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -26283,16 +26287,31 @@
   var FEEDER_BZ = () => buehneZ(-LANE_DY, "vogel");
   var Album2Feeder = class {
     // ---------- Platz und Szene ----------
-    // Wo es steht (px der Szene): Mitte x, Breite w, Höhe h, linke und obere Kante, Fuß des Pfahls
+    // Wo es steht (px der Szene): Mitte x, Breite w, Höhe h, linke und obere Kante, Fuß des Pfahls, side: von wo er
+    // zuschaut (_a2FeederSide). Schaut er von rechts zu (schmale Karte), rückt es so weit zum Vorrat hin, dass er es
+    // dort nicht verdeckt.
     _a2FeederPos() {
-      const { rock, gy, hayR } = this._g;
+      const { rock, gy, hayR, pW } = this._g;
       const H = this._H;
       const w = H * FEEDER_W;
       const h = w * 2;
       const foot = gy - H * LANE_DY;
       const D = this._a2FeederDrift();
-      const x = typeof D === "number" ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
-      return { x, w, h, left: x - w / 2, top: foot - h, foot };
+      let x = typeof D === "number" ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
+      const side = this._a2FeederSide(x, w);
+      if (side > 0 && typeof D !== "number") x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H * 0.01));
+      return { x, w, h, left: x - w / 2, top: foot - h, foot, side };
+    }
+    // Von wo er zuschaut, wenn es mit der Mitte x steht (Breite w): -1 links mit Abstand (so sieht man es); reicht dafür
+    // die Wiese vor dem Vorrat nicht (schmale Karte, er stünde davor), 1: rechts, vor dem Stein
+    _a2FeederSide(x, w) {
+      const { pW, hayR } = this._g;
+      return Math.max(hayR + pW * 0.3, x - pW * 1.15) + pW * 0.4 <= x - w / 2 ? -1 : 1;
+    }
+    // Wie weit rechts er stehen darf (ganz im Bild)
+    _a2FeederXR() {
+      const { pW, xR } = this._g;
+      return xR ?? this._W - pW * 0.45;
     }
     // Schneewehe des Schlittens (seit 0.48.1): Am Fuß des Steins läge das Häuschen in der Wehe, der Schlitten führe darüber.
     // Liegt Schnee (und der Schlitten ist da) oder liegt die Wehe gerade, steht es links von ihrem Fuß, wenn dort Platz
@@ -26305,11 +26324,13 @@
       if (x >= this._g.hayR + w) return x;
       return drift ? "hide" : null;
     }
-    // Ist dort ein ruhiger Platz? Genug Wiese zwischen Vorrat und Stein (auf schmalen Karten nicht) und keine Festdeko
+    // Ist dort ein ruhiger Platz? Es passt zwischen Vorrat und Stein, er kann zuschauen, ohne es zu verdecken (bis 0.49.0
+    // nur mit 1,5 Pika-Breiten Wiese, also nicht auf schmalen Karten), und keine Festdeko steht dort
     _a2FeederRoom() {
       const { rock, hayR, pW } = this._g;
-      if (rock.l - hayR < pW * 1.5) return false;
       const F = this._a2FeederPos();
+      if (rock.l - hayR < F.w) return false;
+      if (F.side > 0 && this._a2FeederXR() - pW * 0.4 < F.left + F.w) return false;
       return !Object.values(this._festPos || {}).some((q) => q && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
     }
     // Szene (Hook): da, solange der Schatz da ist und Platz hat, oder für seinen Moment (_a2FeederTemp)
@@ -26337,10 +26358,12 @@
       }
       return true;
     }
-    // Der Freund verdeckt das Häuschen nicht, solange die Vögel kommen (_a2FrAside)
+    // Der Freund verdeckt das Häuschen nicht, solange die Vögel kommen (_a2FrAside); schaut der Pika von rechts zu, gibt
+    // er auch dessen Platz frei
     async _a2FeederAside() {
       const F = this._a2FeederPos();
-      await this._a2FrAside(F.left - F.w * 0.3, F.left + F.w * 1.3);
+      const r = F.side > 0 ? Math.min(this._a2FeederXR(), F.x + this._g.pW * 1.15) + this._g.pW * 0.5 : F.left + F.w * 1.3;
+      await this._a2FrAside(F.left - F.w * 0.3, r);
     }
     // Moment vorbei: Vögel fliegen weg, ein nur hervorgeholtes Häuschen verschwindet wieder
     _a2FeederEnd() {
@@ -26365,11 +26388,13 @@
       const mo = this._a2Mon();
       return mo >= 10 || mo <= 1 || !!this._wx?.snowcover;
     }
-    // Wo er zuschaut: links vom Häuschen mit Abstand (so sieht man es), auf schmalen Karten so weit es geht
+    // Wo er zuschaut: links vom Häuschen mit Abstand (so sieht man es); reicht dafür die Wiese vor dem Vorrat nicht
+    // (schmale Karte), rechts davon vor dem Stein (F.side)
     async _a2FeederGo(near = false) {
       const F = this._a2FeederPos();
       const { pW, hayR } = this._g;
-      const x = Math.max(hayR + pW * 0.3, F.x - pW * (near ? 0.62 : 1.15));
+      const d = pW * (near ? 0.62 : 1.15);
+      const x = F.side > 0 ? Math.min(this._a2FeederXR(), F.x + d) : Math.max(hayR + pW * 0.3, F.x - d);
       await this._walkTo(x, 0.9);
       this._face(F.x >= this._x ? 1 : -1);
     }

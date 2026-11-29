@@ -1,8 +1,9 @@
 // Album 2: das Vogelhäuschen (key 'feeder', t2 = 0), Vorbild für die übrigen Schätze aus Album 2 (Schnittstelle im
 // Kopf von src/karte/album2.js). Es steht dauerhaft klein am Rand der Wiese, auf der hinteren Reihe am linken Fuß des
-// Aussichtssteins, wenn dort ein ruhiger Platz ist (genug Wiese, keine Festdeko); sonst holt er es nur für seinen
-// Moment heraus. Stufe 1: Vögel kommen und picken, er schaut zu. Stufe 2 (Trick): Er füllt Körner nach, dann kommen
-// sie. Stufe 3 (Gold): Ab und zu kommt ein Gimpel und setzt sich aufs Dach. Im Winter (und bei Schnee) öfter.
+// Aussichtssteins, wenn dort ein ruhiger Platz ist (es passt hin, keine Festdeko; auf schmalen Karten schaut er seit
+// 0.49.1 von rechts zu); sonst holt er es nur für seinen Moment heraus. Stufe 1: Vögel kommen und picken, er schaut
+// zu. Stufe 2 (Trick): Er füllt Körner nach, dann kommen sie. Stufe 3 (Gold): Ab und zu kommt ein Gimpel und setzt
+// sich aufs Dach. Im Winter (und bei Schnee) öfter.
 // Die Vögel am Häuschen sind eigene Bilder (BIRD_SVG wie beim Besuch), nicht this._bird: Den Besuch nach der Uhr,
 // _watchBird und die Antwort des goldenen Glöckchens lässt das unberührt, und alles bleibt auf diesem Gerät.
 
@@ -22,16 +23,33 @@ const FEEDER_BZ = () => buehneZ(-LANE_DY, 'vogel');
 export class Album2Feeder {
   // ---------- Platz und Szene ----------
 
-  // Wo es steht (px der Szene): Mitte x, Breite w, Höhe h, linke und obere Kante, Fuß des Pfahls
+  // Wo es steht (px der Szene): Mitte x, Breite w, Höhe h, linke und obere Kante, Fuß des Pfahls, side: von wo er
+  // zuschaut (_a2FeederSide). Schaut er von rechts zu (schmale Karte), rückt es so weit zum Vorrat hin, dass er es
+  // dort nicht verdeckt.
   _a2FeederPos() {
-    const { rock, gy, hayR } = this._g;
+    const { rock, gy, hayR, pW } = this._g;
     const H = this._H;
     const w = H * FEEDER_W;
     const h = w * 2;
     const foot = gy - H * LANE_DY;
     const D = this._a2FeederDrift();
-    const x = typeof D === 'number' ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
-    return { x, w, h, left: x - w / 2, top: foot - h, foot };
+    let x = typeof D === 'number' ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
+    const side = this._a2FeederSide(x, w);
+    if (side > 0 && typeof D !== 'number') x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H * 0.01));
+    return { x, w, h, left: x - w / 2, top: foot - h, foot, side };
+  }
+
+  // Von wo er zuschaut, wenn es mit der Mitte x steht (Breite w): -1 links mit Abstand (so sieht man es); reicht dafür
+  // die Wiese vor dem Vorrat nicht (schmale Karte, er stünde davor), 1: rechts, vor dem Stein
+  _a2FeederSide(x, w) {
+    const { pW, hayR } = this._g;
+    return Math.max(hayR + pW * 0.3, x - pW * 1.15) + pW * 0.4 <= x - w / 2 ? -1 : 1;
+  }
+
+  // Wie weit rechts er stehen darf (ganz im Bild)
+  _a2FeederXR() {
+    const { pW, xR } = this._g;
+    return xR ?? this._W - pW * 0.45;
   }
 
   // Schneewehe des Schlittens (seit 0.48.1): Am Fuß des Steins läge das Häuschen in der Wehe, der Schlitten führe darüber.
@@ -46,11 +64,13 @@ export class Album2Feeder {
     return drift ? 'hide' : null;
   }
 
-  // Ist dort ein ruhiger Platz? Genug Wiese zwischen Vorrat und Stein (auf schmalen Karten nicht) und keine Festdeko
+  // Ist dort ein ruhiger Platz? Es passt zwischen Vorrat und Stein, er kann zuschauen, ohne es zu verdecken (bis 0.49.0
+  // nur mit 1,5 Pika-Breiten Wiese, also nicht auf schmalen Karten), und keine Festdeko steht dort
   _a2FeederRoom() {
     const { rock, hayR, pW } = this._g;
-    if (rock.l - hayR < pW * 1.5) return false;
     const F = this._a2FeederPos();
+    if (rock.l - hayR < F.w) return false;
+    if (F.side > 0 && this._a2FeederXR() - pW * 0.4 < F.left + F.w) return false;
     return !Object.values(this._festPos || {}).some((q) => q && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
   }
 
@@ -82,10 +102,12 @@ export class Album2Feeder {
     return true;
   }
 
-  // Der Freund verdeckt das Häuschen nicht, solange die Vögel kommen (_a2FrAside)
+  // Der Freund verdeckt das Häuschen nicht, solange die Vögel kommen (_a2FrAside); schaut der Pika von rechts zu, gibt
+  // er auch dessen Platz frei
   async _a2FeederAside() {
     const F = this._a2FeederPos();
-    await this._a2FrAside(F.left - F.w * 0.3, F.left + F.w * 1.3);
+    const r = F.side > 0 ? Math.min(this._a2FeederXR(), F.x + this._g.pW * 1.15) + this._g.pW * 0.5 : F.left + F.w * 1.3;
+    await this._a2FrAside(F.left - F.w * 0.3, r);
   }
 
   // Moment vorbei: Vögel fliegen weg, ein nur hervorgeholtes Häuschen verschwindet wieder
@@ -115,11 +137,13 @@ export class Album2Feeder {
     return mo >= 10 || mo <= 1 || !!this._wx?.snowcover;
   }
 
-  // Wo er zuschaut: links vom Häuschen mit Abstand (so sieht man es), auf schmalen Karten so weit es geht
+  // Wo er zuschaut: links vom Häuschen mit Abstand (so sieht man es); reicht dafür die Wiese vor dem Vorrat nicht
+  // (schmale Karte), rechts davon vor dem Stein (F.side)
   async _a2FeederGo(near = false) {
     const F = this._a2FeederPos();
     const { pW, hayR } = this._g;
-    const x = Math.max(hayR + pW * 0.3, F.x - pW * (near ? 0.62 : 1.15));
+    const d = pW * (near ? 0.62 : 1.15);
+    const x = F.side > 0 ? Math.min(this._a2FeederXR(), F.x + d) : Math.max(hayR + pW * 0.3, F.x - d);
     await this._walkTo(x, 0.9);
     this._face(F.x >= this._x ? 1 : -1);
   }

@@ -172,8 +172,23 @@ test('Vogelhäuschen: steht am linken Fuß des Steins auf der hinteren Reihe, we
   c._plan.gift.w = 0x10101;
   c._a2Scene();
   assert.ok(el.cls.has('gilt'));
-  // schmale Wiese: weg; für sein Spiel holt er es hervor, danach ist es wieder weg
+  // breite Wiese: er schaut von links zu
+  assert.equal(c._a2FeederPos().side, -1);
+  // schmale Wiese (seit 0.49.1): bleibt stehen, er schaut von rechts zu, vor dem Stein, ohne es zu verdecken
   c._g.rock.l = 300;
+  c._a2Scene();
+  assert.equal(c._a2Els.get('feeder'), el);
+  const S = c._a2FeederPos();
+  assert.equal(S.side, 1);
+  assert.ok(S.left > c._g.hayR && S.x < 300 + 1.5 * 6 + 0.01);
+  // auf ganz schmaler Karte rückt es zum Vorrat, damit er rechts davon Platz hat
+  c._W = 420;
+  const S2 = c._a2FeederPos();
+  assert.ok(S2.x < S.x && S2.left > c._g.hayR, `rückt (${S2.x})`);
+  assert.ok(S2.left + S2.w <= c._a2FeederXR() - c._g.pW * 0.4 + 1e-6);
+  c._W = 600;
+  // kein Platz zwischen Vorrat und Stein: weg; für sein Spiel holt er es hervor, danach ist es wieder weg
+  c._g.rock.l = 240;
   c._a2Scene();
   assert.equal(c._a2Els.has('feeder'), false);
   assert.equal(el.weg, true);
@@ -220,6 +235,30 @@ test('Vogelhäuschen, Stufe 1: Er geht hin, Vögel kommen ans Brett, er schaut z
   assert.equal(b2.gone, true);
   c2._a2Detach();
   assert.equal(c2._a2FeederBirds.size, 0);
+});
+
+test('Vogelhäuschen auf schmaler Karte (seit 0.49.1): steht, er schaut von rechts zu und verdeckt es nicht, auch beim Nachfüllen', async () => {
+  // Geometrie wie _layout bei 390 × 248 (Handy) und 460 × 248 (Flur-Tablet)
+  for (const [W, rock, hayR, xR] of [[390, { l: 264, w: 126, ku: 1.26, cx: 327 }, 217, 336], [460, { l: 301, w: 149, ku: 1.49, cx: 376 }, 223, 406]]) {
+    for (const lv of [1, 2]) {
+      const { c, ruf } = karte(lv, { _W: W });
+      Object.assign(c._g, { rock, hayR, xR });
+      c._walkTo = async (x) => { ruf.push(['geht', Math.round(x)]); c._x = x; };
+      c._a2Scene();
+      assert.ok(c._a2Els.get('feeder'), `steht (${W})`);
+      const F = c._a2FeederPos();
+      assert.equal(F.side, 1);
+      assert.ok(F.left > hayR && F.left + F.w < rock.l + rock.w * 0.2, `zwischen Vorrat und Stein (${W})`);
+      await (lv === 2 ? c._a2FeederFill() : c._a2FeederPlay({ n: 2 }));
+      const wege = ruf.filter((r) => r[0] === 'geht').map((r) => r[1]);
+      assert.ok(wege.length >= 1);
+      // er steht rechts davon; wo er zuschaut, mit Abstand (die Zeichnung reicht 0,4 pW zur Seite)
+      assert.ok(wege.every((x) => x > F.x && x <= xR), `${W}: ${wege}`);
+      assert.ok(wege.at(-1) - c._g.pW * 0.4 >= F.left + F.w, `${W}: verdeckt nicht (${wege.at(-1)})`);
+      assert.equal(c._dir, -1, 'schaut nach links, zum Häuschen');
+      assert.ok(c._a2Els.get('feeder') && !c._a2Els.get('feeder').cls.has('a2out'), 'bleibt danach stehen');
+    }
+  }
 });
 
 test('Vogelhäuschen, Stufe 2 und 3: Er füllt Körner nach; golden kommt (mit Abstand und Würfel) ein Gimpel aufs Dach', async () => {

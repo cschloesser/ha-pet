@@ -2,6 +2,17 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.49.1 (2026-11-29)
+
+**Geändert**
+
+- **Vogelhäuschen auf schmalen Karten:** Es steht jetzt auch dort dauerhaft am linken Fuß des Steins (bis 0.49.0 nur mit 1,5 Pika-Breiten Wiese zwischen Vorrat und Stein, bei 248 px Höhe also erst ab etwa 560 px Breite; schmaler holte er es nur für seinen Moment heraus). Reicht die Wiese nicht, damit er links davon mit Abstand zuschaut, schaut er von rechts zu, vor dem Stein, und füllt von dort auch nach; das Häuschen rückt dafür, wenn nötig, ein Stück zum Vorrat hin. Bis 0.49.0 stellte er sich auf schmalen Karten genau davor, während die Vögel kamen. Festdeko vor dem Stein (Kürbis, Nikolausstiefel, Weihnachtsbaum) hat weiter Vorrang, ebenso die Schneewehe des Schlittens.
+
+**Behoben**
+
+- **Auspacken in Safari:** In Dämmerung und Nacht schnitt Safari auf iPhone und iPad Schleife und Deckel ab, sobald sie beim Auspacken wegflogen (bis 10 px über die Box des Päckchens, bei jedem Päckchen, schon lange). Das `<svg>` des Päckchens bekommt einen Rand wie Erdhügel und Drachen (`.gpar svg` in `src/stil/paeckchen.js`); das Päckchen bleibt, wo es war.
+- **Geprüft:** Alle 34 Album-2-Knöpfe in der Dämmerung durchgemessen (`buehneUeberstand`, beide Kartengrößen): Keine Album-2-Grafik ragt über ihre Box. Das Wegfliegen in 25-ms-Schritten angehalten: mit Rand 0 px, ohne Rand bis 10 px oben und 8 px rechts.
+
 ## 0.49.0 (2026-11-23)
 
 Aufräumen in Album 2: Was die acht Schätze bisher je für sich gleich machten, steht jetzt einmal in `src/karte/album2.js`. Das Verhalten bleibt, bis auf einen behobenen Fehler bei der Laterne. Am Format von Tagesplan und Zustand ändert sich nichts.

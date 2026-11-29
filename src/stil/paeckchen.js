@@ -42,6 +42,10 @@ const STYLE_GIFT = `
   .gpar .gp-lid.off { animation: glidoff .7s ease-out forwards; }
   @keyframes gbowoff { to { transform: translate(-30%, -260%) rotate(-40deg); opacity: 0; } }
   @keyframes glidoff { 30% { transform: translate(10%, -120%) rotate(18deg); opacity: 1; } to { transform: translate(60%, -260%) rotate(50deg); opacity: 0; } }
+  /* Überstand (wie randStil in grafik/areale.js): Schleife und Deckel fliegen bis gut 13 Einheiten über, 9 rechts
+     neben und knapp 2 links neben die viewBox (24 breit). Unter dem Lichtfilter (.shade .gifts > *) schneidet Safari
+     sie sonst an der Box des <svg> ab. Die Box wächst um so viel und wird mit negativem margin zurückgezogen. */
+  .gpar svg { box-sizing: content-box; padding: 60% 40% 0 8%; margin: -60% -40% 0 -8%; }
   .gpar.fade { transition: opacity .8s, filter 2.5s; opacity: 0; }
   .gitem { position: absolute; width: calc(var(--H) * .11); margin-left: calc(var(--H) * -.055); }
   .gitem svg { display: block; width: 100%; height: auto; overflow: visible; }
