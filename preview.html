@@ -981,7 +981,8 @@
             c._dbgSleep = sleep;
           }
           if (k === 'geburtstag') {
-            c.setConfig({ name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan', appliances: c._cfg?.appliances, coffee: c._cfg?.coffee, birthdays: [{ name: 'Mia', date: `${pad(today.getMonth() + 1)}-${pad(today.getDate())}` }] });
+            // (alles andere bleibt, wie es eingestellt ist: Bis 0.50.0 setzte der Knopf Areal, Tiefe, Signale und Chronik zurück)
+            c.setConfig({ ...c._cfg, birthdays: [{ name: 'Mia', date: `${pad(today.getMonth() + 1)}-${pad(today.getDate())}` }] });
           }
           if (k === 'mitternacht') c._festMidY = null; // Finale und Aufwachen bei jedem Klick
           if (k === 'kerze') c._festLit = null; // bei jedem Klick ist die neue Kerze wieder aus

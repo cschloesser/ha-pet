@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node dev/build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "rauch": "node dev/rauchtest.mjs"
   },
   "devDependencies": {
     "acorn": "8.19.0",

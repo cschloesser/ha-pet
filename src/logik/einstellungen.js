@@ -62,6 +62,80 @@ const DEFAULTS = {
   signals: null,
 };
 
+// ---------- Konfiguration prüfen ----------
+// Mindesthöhe: was der Editor zulässt. Eine negative oder unlesbare Angabe ergab bis 0.50.0 eine leere Karte.
+const HEIGHT = { min: 120, max: 800 };
+const cfgHeight = (v) => {
+  const h = Number(v);
+  return h > 0 ? Math.min(HEIGHT.max, Math.max(HEIGHT.min, h)) : DEFAULTS.height;
+};
+
+// Leer heißt überall „aus“: fehlt, null (leere Zeile im YAML), '' (im Editor geleert), false, eine leere Liste, ein
+// leeres Objekt (auch vom „falschen“ Typ: Der Editor liefert für ein geleertes YAML-Feld {})
+const cfgObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const cfgLeer = (v) => v == null || v === '' || v === false || (Array.isArray(v) ? v.length === 0 : cfgObj(v) && Object.keys(v).length === 0);
+const cfgZeig = (v) => {
+  let s;
+  try {
+    s = JSON.stringify(v);
+  } catch (e) { /* nicht darstellbar (im Kreis verwiesen) */ }
+  s ??= String(v);
+  return s.length > 60 ? `${s.slice(0, 57)}…` : s;
+};
+// Ein Fensterkontakt, wie winIds (logik/fenster.js) ihn liest: eine Entität oder { entity, name }
+const cfgKontakt = (x) => (typeof x === 'string' ? x.trim() !== '' : cfgObj(x) && typeof x.entity === 'string' && x.entity.trim() !== '');
+// Die Optionen mit Liste oder Objekt (appliances, coffee, birthdays, signals): Stimmt die Form nicht, tat die Karte bis
+// 0.50.0 so, als stünde nichts da, ohne ein Wort (ein Objekt statt einer Liste ist im YAML schnell getippt). → der
+// Fehlertext für die Fehlerkarte, oder null. Ein Fehler ist nur, was bisher ganz wirkungslos war: Wo ein Teil stimmt
+// (ein Gerät von zweien, ein Kontakt in der Liste), läuft die Karte damit weiter wie bisher. Ein Gerät ohne state, ein
+// unbekannter Gerätetyp oder ein unlesbares Datum melden die Teile selbst in der Konsole.
+const cfgFehler = (cfg) => {
+  const a = cfg?.appliances;
+  if (!cfgLeer(a)) {
+    if (!Array.isArray(a)) return `appliances muss eine Liste sein, je Gerät „- type: washer“ und „state: sensor.…“ (ist ${cfgZeig(a)})`;
+    const i = a.findIndex((x) => !cfgLeer(x) && !cfgObj(x));
+    if (i >= 0 && !a.some(cfgObj)) return `appliances: Gerät ${i + 1} braucht type und state (ist ${cfgZeig(a[i])})`;
+  }
+  const c = cfg?.coffee;
+  if (!cfgLeer(c)) {
+    if (!cfgObj(c)) return `coffee muss ein Objekt sein: „active: select.…“, dazu counter und selected (ist ${cfgZeig(c)})`;
+    if (!cfgLeer(c.active) && typeof c.active !== 'string') return `coffee.active muss eine Entität sein (ist ${cfgZeig(c.active)})`;
+    if (cfgLeer(c.active) && Object.values(c).some((v) => !cfgLeer(v))) return 'coffee braucht active (das laufende Programm des Kaffeevollautomaten, select.…)';
+  }
+  const b = cfg?.birthdays;
+  if (!cfgLeer(b) && !Array.isArray(b)) return `birthdays muss eine Liste sein, je Geburtstag „- name: Mia“ und „date: "03-14"“ (ist ${cfgZeig(b)})`;
+  const s = cfg?.signals;
+  if (!cfgLeer(s)) {
+    if (!cfgObj(s)) return `signals muss ein Objekt sein: waste, wardrobe, vacuum, door, window (ist ${cfgZeig(s)})`;
+    for (const k of ['waste', 'vacuum', 'door']) {
+      if (!cfgLeer(s[k]) && typeof s[k] !== 'string') return `signals.${k} muss eine Entität sein (ist ${cfgZeig(s[k])})`;
+    }
+    const w = s.window;
+    if (!cfgLeer(w) && !(Array.isArray(w) ? w : [w]).some(cfgKontakt)) return `signals.window muss ein Kontakt oder eine Liste von Kontakten sein (ist ${cfgZeig(w)})`;
+  }
+  return null;
+};
+
+// Die Entitäten, die in der Konfiguration eingetragen sind und in HA fehlen dürfen, ohne dass ein Teil der Karte es
+// meldet: [Option, Entität]. Die Vorgaben (sun.sun, weather.forecast_home, der Flightradar-Sensor) zählen nicht: Wer
+// sie nicht hat und nichts eingetragen hat, will keine Meldung. Die Helfer und die Geräte des Haus-Boten melden sich
+// selbst.
+const cfgEnts = (cfg) => {
+  const out = [];
+  // (so, wie es dasteht: Ein Leerzeichen am Rand findet die Karte in HA auch nicht)
+  const add = (k, v) => typeof v === 'string' && v.trim() && out.push([k, v]);
+  for (const k of ['weather_entity', 'sun_entity', 'precip_entity', 'screen_entity', 'flight_entity']) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
+  const c = cfgObj(cfg?.coffee) ? cfg.coffee : {};
+  for (const k of ['active', 'counter', 'selected']) add(`coffee.${k}`, c[k]);
+  const s = cfgObj(cfg?.signals) ? cfg.signals : {};
+  for (const k of ['waste', 'vacuum', 'door']) add(`signals.${k}`, s[k]);
+  for (const x of Array.isArray(s.window) ? s.window : [s.window]) add('signals.window', cfgObj(x) ? x.entity : x);
+  return out;
+};
+// So lange nach dem ersten verbundenen Stand wird gewartet, bevor eine fehlende Entität gemeldet wird: Lädt die Seite,
+// während HA startet, fehlen Entitäten kurz
+const CFG_WAIT = 60000;
+
 // Karten-Editor (getConfigForm): Beschriftungen und Hilfetexte der Felder
 const EDITOR_LABEL = {
   name: 'Name', areal: 'Bau', entity: 'Zustand (Text-Helfer, max. 100)', plan_entity: 'Tagesplan (Text-Helfer, max. 255)',
@@ -100,4 +174,4 @@ const EDITOR_HELP = {
   coffee: 'active: select.…_aktives_programm\ncounter: sensor.…_tassen\nselected: select.…_ausgewahltes_programm',
 };
 
-export { screenElsewhere, WAKE_EVENTS, LANE_DY, LANE_S, DEFAULTS, EDITOR_LABEL, EDITOR_HELP };
+export { screenElsewhere, WAKE_EVENTS, LANE_DY, LANE_S, DEFAULTS, EDITOR_LABEL, EDITOR_HELP, HEIGHT, cfgHeight, cfgFehler, cfgEnts, CFG_WAIT };

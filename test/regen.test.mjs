@@ -905,11 +905,6 @@ test('Regen: auf schmalen Karten bleibt alles im Bild – das Blatt liegt in der
             assert.equal(xs.length, 2, `${wo}: ${xs}`);
             assert.ok((xs[1] - xs[0]) * wd >= pW * 0.3 - 0.1 && (xs[1] - xs[0]) * wd <= pW * 0.7 + 0.1, `${wo}: Hüpfer ${xs}`);
             assert.ok(Math.abs(weit - Math.abs(xs[1] - xs[0])) < 0.1, `${wo}: Blatt ${weit} px, Hüpfer ${xs}`);
-          } else {
-            // kein Platz: Das Blatt steigt gerade hoch, er springt ihm auf der Stelle nach
-            assert.equal(weit, 0, wo);
-            assert.equal(xs.length, 1, wo);
-            assert.ok(c.log.includes('Sprung hop1'), wo);
           }
           assert.match(text, /„(hab dich!|gefangen!|hiergeblieben!)“/);
         }
@@ -918,26 +913,35 @@ test('Regen: auf schmalen Karten bleibt alles im Bild – das Blatt liegt in der
     }
   }
   // Platz für den Hüpfer (mindestens 0,3 Pika-Breiten) ist auf allen sechs Größen: Er tritt vorher so weit zurück wie nötig
+  // (ohne Platz spränge er auf der Stelle: siehe unten)
   for (const [W, Hs] of GROESSEN) assert.deepEqual([...huepft[`${W}×${Hs}`]], ['hüpft'], `${W} × ${Hs}`);
   // das Blatt: bei 600 × 248, 380 × 184 und 1000 × 200 frei zwischen Vorrat und Stein, auf den schmaleren ragt es vor den Stein
   assert.deepEqual(Object.fromEntries(Object.entries(liegt).map(([k, v]) => [k, [...v].join()])),
     { '600×248': 'frei', '380×184': 'frei', '250×184': 'vor dem Stein', '320×400': 'vor dem Stein', '340×248': 'vor dem Stein', '1000×200': 'frei' });
-  // Bleibt gar kein Weg (hier: die Wiese künstlich auf eine halbe Pika-Breite gekürzt), steigt das Blatt gerade hoch,
-  // und er springt ihm auf der Stelle nach: gleich lang, dieselben Rufe
-  for (const wd of [-1, 1]) {
-    const c = buehne(250, 184, { _wind: 45, _windDir: wd });
-    c._g.xR = c._g.pW * 0.6;
-    const S = fenster('twirl', suche((r) => r(6) < 0.25));
-    const t0 = jetzt;
-    await lauf(c, S);
-    const text = c.log.join(' ');
-    assert.ok(text.includes('+tw-off') && text.includes('+tw-back') && text.includes('Sprung hop1'), text);
-    assert.equal(c.hopser, 0);
-    assert.equal(c._el.pika.style['--twx'], '0.0px');
-    assert.match(text, /„(hab dich!|gefangen!|hiergeblieben!)“/);
-    assert.ok(Math.abs(jetzt - t0 - (S.end - S.start) - 1300) < 0.01);
-    for (const x of c.log.filter((e) => e[0] === 'x').map((e) => Number(e.slice(1)))) assert.ok(x >= c._g.pW * 0.45 - 0.1 && x <= c._g.xR + 0.1, `Pika bei ${x}`);
-    klingeln();
+  // Bleibt gar kein Weg, steigt das Blatt gerade hoch, und er springt ihm auf der Stelle nach: gleich lang, dieselben
+  // Rufe. Dazu kommt es erst, wenn die Karte schmaler ist als 1,2 Pika-Breiten (unter 70 px): einmal mit so einer Karte
+  // (60 × 184), einmal mit der Wiese künstlich auf eine halbe Pika-Breite gekürzt
+  for (const [W, kurz] of [[60, false], [250, true]]) {
+    for (const wd of [-1, 1]) {
+      const c = buehne(W, 184, { _wind: 45, _windDir: wd });
+      if (kurz) c._g.xR = c._g.pW * 0.6;
+      const wo = `${W} × 184${kurz ? ', Wiese gekürzt' : ''}, Wind ${wd}`;
+      assert.ok(c._g.xR - c._g.pW * 0.45 < c._g.pW * 0.3, `${wo}: kein Platz für den Hüpfer`);
+      const S = fenster('twirl', suche((r) => r(6) < 0.25));
+      const t0 = jetzt;
+      await lauf(c, S);
+      const text = c.log.join(' ');
+      assert.ok(text.includes('+tw-off') && text.includes('+tw-back') && text.includes('Sprung hop1'), `${wo}: ${text}`);
+      assert.equal(c.hopser, 0, wo);
+      assert.equal(c._el.pika.style['--twx'], '0.0px', wo);
+      assert.match(text, /„(hab dich!|gefangen!|hiergeblieben!)“/);
+      assert.ok(Math.abs(jetzt - t0 - (S.end - S.start) - 1300) < 0.01, wo);
+      // er bleibt, wo er steht, und in der Karte
+      const xs = [...new Set(c.log.filter((e) => e[0] === 'x').map((e) => Number(e.slice(1))))];
+      assert.equal(xs.length, 1, `${wo}: ${xs}`);
+      for (const x of xs) assert.ok(x >= c._g.pW * 0.45 - 0.1 && x <= c._g.xR + 0.1, `${wo}: Pika bei ${x}`);
+      klingeln();
+    }
   }
 });
 

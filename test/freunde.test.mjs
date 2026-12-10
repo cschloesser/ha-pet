@@ -568,10 +568,41 @@ test('Katzumi jagt das Wollknäuel, wenn es auf der Wiese liegt: Es rollt wie in
     sauber(c, fr, 'Wollknäuel');
   }
   zufall.wert = 0.5;
-  // Liegt es dort, wo sie nicht hin darf (vor dem Bau), oder ist kein Platz zum Rollen: die Feder
+  // Ist kein Platz zum Rollen (mindestens eine knappe halbe Pika-Breite), taugt es nicht: Auf 380 × 184 rollt es von
+  // den Rändern der Wiese noch zur Mitte, aus der Mitte nirgendwohin; auf 250 × 184 ist die Wiese überall zu kurz
+  {
+    const M = auf(FAELLE[2], 380, 184);
+    const plan = (K, u) => {
+      K.c._yarnXf = K.c._g.fMin + u * (K.c._g.fMax - K.c._g.fMin);
+      return K.c._frYarnPlan(K.fr);
+    };
+    assert.equal(plan(M, 0)?.dir, 1, 'vom linken Rand nach rechts');
+    assert.equal(plan(M, 1)?.dir, -1, 'vom rechten Rand nach links');
+    assert.equal(plan(M, 0.5), null, 'aus der Mitte kein Platz zum Rollen');
+    const S = auf(FAELLE[2], 250, 184);
+    for (const u of [0, 0.5, 1]) assert.equal(plan(S, u), null, `250 × 184, Knäuel bei ${u}`);
+    // dann gibt es die Feder, und das Knäuel bleibt liegen
+    const x0 = S.c._giftX(0);
+    const R = await spiel(S.c, 'pounceFriend');
+    assert.equal(R.fertig, true);
+    assert.ok(S.c.log.join(' ').includes('„eine Feder!“'), S.c.log.join(' '));
+    assert.equal(S.c._el.pika.classList.je.has('carry'), true, 'die Angel im Maul');
+    assert.equal(S.fr.el.classList.je.has('nuzzle'), false, 'sie schlägt nichts zurück');
+    assert.equal(S.c._giftX(0), x0, 'das Knäuel bleibt, wo es liegt');
+    drin(S.c, 'Feder statt Wollknäuel');
+    sauber(S.c, S.fr, 'Feder statt Wollknäuel');
+  }
+  // Vor dem Bau, wo sie nicht hin darf, kann es nicht liegen: Es bleibt auf der Wiese der Schätze (_giftX: ab fMin),
+  // und die beginnt auf jeder Karte rechts von der Stelle, ab der _frYarnPlan es gelten lässt (0,2 Pika-Breiten vor
+  // ihrem Bereich, _frRange)
+  for (const [W, Hs] of GROESSEN) {
+    const K = auf(FAELLE[2], W, Hs);
+    K.c._yarnXf = 0;
+    assert.ok(Math.abs(K.c._giftX(0) - K.c._g.fMin * W) < 0.01, `${W} × ${Hs}: Knäuel bei ${K.c._giftX(0)}`);
+    assert.ok(K.c._g.fMin * W >= K.c._frRange()[0] - K.c._g.pW * 0.2, `${W} × ${Hs}: Knäuel vor dem Bau`);
+  }
+  // Ist es nicht mehr da: die Feder
   const { c, fr, g } = auf(FAELLE[2], 600, 248);
-  c._yarnXf = c._g.fMin;
-  if (c._g.fMin * 600 < c._frRange()[0] - c._g.pW * 0.2) assert.equal(c._frYarnPlan(fr), null, 'Knäuel vor dem Bau');
   g.remove();
   assert.equal(c._frYarnPlan(fr), null, 'Knäuel nicht mehr da');
   c._gtEls = null;

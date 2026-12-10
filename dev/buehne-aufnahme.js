@@ -226,10 +226,18 @@
       if (!boxen.length) continue;
       const B = boxen.reduce((a, q) => ({ l: Math.min(a.l, q.left), r: Math.max(a.r, q.right), t: Math.min(a.t, q.top), b: Math.max(a.b, q.bottom) }),
         { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity });
-      // Gemalter Inhalt: Formen in sichtbaren SVGs (Rand der Linie mitgezählt)
+      // Gemalter Inhalt: Formen in sichtbaren SVGs (Rand der Linie mitgezählt). Was nichts malt, zählt nicht: ohne
+      // Füllung und Linie, oder ganz durchsichtig (die Form selbst oder eine Gruppe darüber, etwa ein ausgeblendetes
+      // Requisit). Bis 0.50.0 zählte beides mit, und die Liste nannte Überstände, die niemand sehen kann.
+      const malt = (f) => {
+        const s = getComputedStyle(f);
+        if (f.tagName !== 'use' && (s.fill === 'none' || Number(s.fillOpacity) === 0) && (s.stroke === 'none' || Number(s.strokeOpacity) === 0 || !(parseFloat(s.strokeWidth) > 0))) return false;
+        for (let e = f; e && e !== el; e = e.parentElement) if (Number(getComputedStyle(e).opacity) === 0) return false;
+        return true;
+      };
       const C = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
       for (const f of el.querySelectorAll('path, circle, ellipse, rect, polygon, polyline, line, text, use')) {
-        if (!f.getClientRects().length || getComputedStyle(f).visibility === 'hidden' || f.closest('defs, clipPath, mask')) continue;
+        if (!f.getClientRects().length || getComputedStyle(f).visibility === 'hidden' || f.closest('defs, clipPath, mask') || !malt(f)) continue;
         const bb = f.getBBox();
         if (!bb.width && !bb.height) continue;
         const m = f.getScreenCTM();

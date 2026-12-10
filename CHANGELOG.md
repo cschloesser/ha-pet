@@ -2,6 +2,37 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.50.1 (2026-12-10)
+
+Rest des Audits vom 2. Dezember (P21 bis P24): Die Karte prüft ihre Konfiguration, rechnet im Leerlauf weniger, und es gibt einen Rauchtest im echten Browser. Am Format von Tagesplan und Zustand ändert sich nichts.
+
+**Konfiguration**
+
+- **Falsche Form gibt eine Fehlerkarte:** Stand bei `appliances`, `coffee`, `birthdays` oder `signals` etwas in der falschen Form, tat die Karte bisher so, als stünde nichts da, ohne ein Wort. Jetzt zeigt Home Assistant an ihrer Stelle eine Fehlerkarte mit dem Grund, wie schon bei einem falschen Helfer. Das gilt für: `appliances` als Text, als Objekt statt Liste oder als Liste nur aus Entitäten; `coffee` als Text, als Liste oder ohne `active`; `birthdays` als Text oder Objekt; `signals` als Text oder Liste, `waste`, `vacuum` oder `door` mit etwas anderem als einer Entität, `window` ohne einen einzigen brauchbaren Kontakt. Leer (fehlt, leere Zeile im YAML, im Editor geleert, `false`, leere Liste, leeres Objekt) heißt weiter „aus“. Wo ein Teil stimmt (ein Gerät von zweien, ein Kontakt in der Liste), läuft die Karte damit weiter wie bisher. Ein Gerät ohne `state`, ein unbekannter Gerätetyp und ein unlesbares Datum stehen wie bisher nur in der Konsole. Zu erwarten, in Home Assistant nicht ausprobiert: Wer im Editor im YAML-Feld tippt, sieht in der Vorschau kurz die Fehlerkarte, bis die Angabe vollständig ist.
+- **Entität gibt es nicht:** Ein Tippfehler bei Wetter, Sonne, Niederschlag, Bildschirm-Schalter, Flügen, Kaffee oder den Haus-Signalen blieb still; mit einem falschen `screen_entity` ruhte die Karte auf dem Tablet dann nie. Jetzt steht es einmal in der Konsole des Browsers („… gibt es in Home Assistant nicht“), eine Minute nach dem Laden (beim Start von Home Assistant fehlen Entitäten kurz). Die Vorgaben (`sun.sun`, `weather.forecast_home`, der Flightradar-Sensor) zählen nicht.
+- **Höhe:** Eine negative oder unlesbare `height` ergab eine leere Karte. Jetzt gilt dann die Vorgabe (180); Werte unter 120 oder über 800 werden wie im Editor auf diese Grenzen gesetzt.
+
+**Weniger Rechenarbeit**
+
+- **Sonne und Mond gleiten ohne Neuberechnung der Szene:** Springt die Sonne um mehr als 1 % des Bilds (im Juni bei 31 ihrer Meldungen am Tag, dazu nach jeder Lücke in der Verbindung), gleitet sie 90 Sekunden an den neuen Platz. Bisher legte der Browser die Szene dabei in jedem Bild neu aus und malte sie neu. Jetzt verschiebt er nur das fertige Bild der Sonne. Gemessen im Chrome ohne Fenster bei stehendem Pika: 11 bis 24 statt 345 ms Rechenzeit je Sekunde (Ruhe: 10). Weg und Tempo sind gleich (nachgemessen: nach 9 Sekunden ein Zehntel des Wegs, am Ende am Ziel). Ein kleiner Schritt mitten im Gleiten kommt zur selben Zeit an und verlängert es nicht. Ist die Karte nicht zu sehen, springt sie.
+- **Saugroboter:** Er fährt jetzt ebenfalls als verschobenes Bild: 10 bis 12 statt 139 ms je Sekunde, solange er läuft.
+- **Kleinigkeiten ruhen:** Die Zeitgeber für Blinzeln, Ohrenzucken, Schnuppern und Blitze (auch die des Freunds) liefen weiter, wenn niemand hinsah, und taten dann nichts: 56 je Minute. Jetzt ruhen sie und laufen beim Wiedersehen weiter.
+
+**Behoben**
+
+- **Saugroboter erscheint:** Begann der Sauger zu putzen, stand der kleine Roboter sofort am Ende seiner ersten Fahrt und blieb dort, bis sie rechnerisch vorbei war. Jetzt fährt er von links herein, wie gedacht. Gefunden beim Nachmessen.
+
+**Für Entwickler**
+
+- **Rauchtest im Browser:** `node dev/rauchtest.mjs` (oder `npm run rauch`) lässt die gebaute Karte in einem Chrome ohne Fenster laufen, ohne zusätzliche Pakete (DevTools-Protokoll, Node ab 22): Vorschau laden, alle 354 Knöpfe drücken, die Karten aus- und einhängen, neu laden und die Uhr des Browsers 30 Minuten vorspulen (`--zeit`). Gemeldet werden Ausnahmen, Fehler in der Konsole und alles, was die Karte geschluckt hat (`_errs`); dazu, wie viele Methoden gelaufen sind (rund 700 von 1104; `--liste <Datei>` schreibt die übrigen auf). Er dauert eine Dreiviertelminute, braucht Chrome oder Edge (`PIKA_CHROME=<Pfad>`) und gehört darum nicht zu `node --test`. Eigener Server auf freiem Port und eigenes Browser-Profil: Die Vorschau auf Port 8765 bleibt unberührt. `--karte <Datei>` prüft ein anderes Bündel. Gegenprobe: Ein eingebauter Fehler im Blinzeln und einer im Haus-Boten werden beide gemeldet.
+- `src/logik/einstellungen.js`: `cfgFehler`, `cfgEnts`, `cfgHeight`, `HEIGHT`, `CFG_WAIT`. `src/karte.js`: `_cfgEntsCheck`. `src/karte/himmel.js`: `_place` gleitet über `translate` (`SKY_GLIDE`, `el._glide`). `src/karte/lebensschleife.js`: `_loopsWake`.
+- **Tests:** `test/einstellungen.test.mjs` (8; gegen 0.50.0 sind 6 rot), `test/leistung.test.mjs` (6; alle rot) und `test/album2-geruest.test.mjs` (20): Das gemeinsame Gerüst der Schätze aus Album 2 hatte keinen eigenen Test; von 64 gezielten Rückbauten an seinen Helfern werden jetzt 61 gefangen, 3 sind gleichwertig (vorher blieb unter anderem unbemerkt, wenn die goldene Zugabe ohne Abstand und Würfel käme). In `test/regen.test.mjs` und `test/freunde.test.mjs` liefen zwei Zweige mit Zusicherungen nie: Der eine ist jetzt ein eigener Fall (kein Platz zum Hüpfen auf einer 60 px breiten Karte, kein Platz zum Rollen für das Wollknäuel), der andere eine Zusicherung über alle Größen. 675 Tests.
+- **Vorschau:** Der Knopf „Geburtstag“ setzte Areal, Tiefe, Signale und Chronik zurück; er ändert jetzt nur die Geburtstage. „Überstand prüfen“ (`buehneUeberstand`) zählt Formen nicht mehr mit, die nichts malen (ohne Füllung und Linie, oder ganz durchsichtig).
+- **Geprüft:** die drei Dashboards gegen die neue Prüfung (keine Fehlerkarte, keine fehlende Entität), der Rauchtest, in der Vorschau das Gleiten der Sonne und ein Tipp auf den fahrenden Sauger (er piept), die Messungen oben im Chrome ohne Fenster, ein unabhängiges Review des Diffs (eingearbeitet: leere Behälter und teilweise richtige Listen geben keine Fehlerkarte, das Gleiten endet nach 90 Sekunden auch beim Mond, der Rauchtest räumt hinter sich auf und hängt nicht, wenn der Browser abstürzt). Auf den Tablets und in Safari nicht gemessen.
+- **Offen aus dem Review:** Fehlt eine Entität nach einem Neustart von Home Assistant länger als eine Minute (langsame Integration), steht die Meldung einmal zu Unrecht in der Konsole.
+- **Ältere Browser:** Das Gleiten braucht die Eigenschaft `translate` (Chromium ab 104, Safari ab 14.1). Darunter springen Sonne und Mond an ihren Platz, sonst ändert sich nichts.
+- **Nicht angefasst aus dem Audit:** Text statt Wahrheitswert (`show_stats: "false"` gilt als wahr) und unbekannte Schlüssel (Tippfehler wie `plan_entitiy`) bleiben still; `getCardSize` meldet immer 4.
+
 ## 0.50.0 (2026-12-10)
 
 Abgleich des Zustands zwischen Geräten (Audit vom 2. Dezember, P16 bis P20). Am Format von Tagesplan und Zustand ändert sich nichts. **Nach dem Update alle Geräte neu laden:** Solange eines noch 0.49.3 oder älter fährt, zählt es gemeinsam so falsch wie bisher.

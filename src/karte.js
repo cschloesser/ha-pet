@@ -1,7 +1,7 @@
 // Die Karte: constructor, setConfig, set hass, Größe, Ein- und Aushängen, Fehlernetz
 
 import { clamp } from './logik/hilfen.js';
-import { WAKE_EVENTS, DEFAULTS } from './logik/einstellungen.js';
+import { WAKE_EVENTS, DEFAULTS, cfgHeight, cfgFehler, cfgEnts, CFG_WAIT } from './logik/einstellungen.js';
 import { freshStats, parseStats, serialize, statsNeuer } from './logik/zustand.js';
 import { AREALE } from './grafik/areale.js';
 import { Editor } from './karte/editor.js';
@@ -47,6 +47,9 @@ import { Album2Pool } from './karte/album2-pool.js';
 
 // So viele ms liegen mindestens zwischen zwei Auslegungen der Szene, die der ResizeObserver auslöst (siehe _resized)
 const LAYOUT_GAP = 100;
+
+// Schon gemeldete fehlende Entitäten (einmal je Seite, auch bei mehreren Karten), siehe _cfgEntsCheck
+const CFG_WARNED = new Set();
 
 class PikaPetCard extends HTMLElement {
   constructor() {
@@ -95,6 +98,9 @@ class PikaPetCard extends HTMLElement {
     }
     if (cfg.entity && cfg.entity === cfg.plan_entity) throw new Error('pika-pet-card: entity und plan_entity brauchen zwei verschiedene Helfer');
     if (cfg.chronicle_entity && !/^todo\.\w+$/.test(cfg.chronicle_entity)) throw new Error(`pika-pet-card: chronicle_entity muss eine To-do-Liste sein (ist "${cfg.chronicle_entity}")`);
+    // … ebenso eine falsche Form bei den Listen und Objekten (bis 0.50.0 still überlesen: Die Geräte fehlten einfach)
+    const fehler = cfgFehler(cfg);
+    if (fehler) throw new Error(`pika-pet-card: ${fehler}`);
     if (cfg.areal && !AREALE[cfg.areal]) console.warn(`pika-pet-card: areal "${cfg.areal}" gibt es nicht (${Object.keys(AREALE).join(', ')}), nehme huegel`);
     // Was bis 0.43.0 unter dem rohen Namen im Browser lag („…:null“, „…: Momo “), zieht unter den bereinigten mit (für
     // immer, nicht als Kopie auf Zeit), sonst finge ein Pika ohne Helfer nach dem Update von vorn an
@@ -107,7 +113,7 @@ class PikaPetCard extends HTMLElement {
     this._el.stats.hidden = !this._cfg.show_stats;
     this._diarySync();
     if (this._W) this._btnFit();
-    this._el.scene.style.minHeight = `${Number(this._cfg.height) || DEFAULTS.height}px`;
+    this._el.scene.style.minHeight = `${cfgHeight(this._cfg.height)}px`;
     // Tiefe an/aus (seit 0.44 Standard): ausgeschaltet zurück auf die vordere Spur, Kulisse in die Mitte
     this._el.scene.classList.toggle('tiefe', !!this._cfg.depth);
     if (!this._cfg.depth) {
@@ -163,6 +169,7 @@ class PikaPetCard extends HTMLElement {
     this._hass = hass;
     const c = this._cfg;
     this._guard('Uhr', () => this._clockHass(hass));
+    this._guard('Einstellungen', () => this._cfgEntsCheck(hass));
     if (fresh && hass.connected !== false) this._hassN = (this._hassN || 0) + 1;
     if (c.entity) {
       const st = hass.states[c.entity]?.state;
@@ -321,6 +328,31 @@ class PikaPetCard extends HTMLElement {
     // hass-Objekt allein kann nur "verbunden: ja/nein" sein, mit noch altem Stand)
     if (fresh && this._planStale && hass.connected !== false && hass.states !== this._staleStates) this._planFresh();
     this._guard('Tagesplan', () => this._planHass(hass, fresh));
+  }
+
+  // Eingetragene Entitäten, die es in HA nicht gibt (Tippfehler): einmal je Seite in der Konsole melden. Bis 0.50.0
+  // blieb das still; mit einem Tippfehler in screen_entity ruhte die Karte auf dem Tablet dann nie. Geprüft wird einmal
+  // je Konfiguration, CFG_WAIT nach dem ersten verbundenen Stand (beim Start von HA fehlen Entitäten kurz, und nach
+  // einer Trennung sind die Zustände erst alt): mit dem ersten hass danach, ohne eigenen Zeitgeber.
+  _cfgEntsCheck(hass) {
+    const cfg = this._cfg;
+    if (!cfg || this._entsDone === cfg) return;
+    const now = Date.now();
+    if (hass.connected === false || this._entsFor !== cfg) {
+      this._entsFor = cfg;
+      this._entsAt = hass.connected === false ? null : now;
+      return;
+    }
+    this._entsAt ??= now;
+    if (now - this._entsAt < CFG_WAIT) return;
+    this._entsDone = cfg;
+    for (const [k, id] of cfgEnts(cfg)) {
+      if (id in hass.states) continue;
+      const m = `pika-pet-card: ${k} "${id}" gibt es in Home Assistant nicht (Tippfehler?)`;
+      if (CFG_WARNED.has(m)) continue;
+      CFG_WARNED.add(m);
+      console.warn(m);
+    }
   }
 
   getCardSize() {

@@ -46,10 +46,10 @@ const STYLE = `
   .overcast .sky-grey { opacity: .9; }
   .sky-storm { background: linear-gradient(rgba(30, 38, 50, .7), rgba(62, 72, 86, .5)); }
 
-  /* Sonne und Mond: left/top setzt das Skript nach dem echten Stand, Wechsel gleiten langsam */
+  /* Sonne und Mond: left/top setzt das Skript nach dem echten Stand; Sprünge gleiten über translate (_place) */
   .sun, .moon {
     position: absolute; left: 80%; top: 20%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
-    opacity: 0; transition: opacity 2.5s, left 90s linear, top 90s linear, background 2.5s;
+    opacity: 0; transition: opacity 2.5s, background 2.5s;
   }
   .sun {
     width: calc(var(--H) * .15);

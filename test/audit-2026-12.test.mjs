@@ -664,7 +664,7 @@ test('Saugroboter: Nach Abhängen und Einhängen fährt er wieder, auch wenn sic
   assert.equal(offen().length, 1, 'der Zeitgeber fürs Umdrehen ist wieder gestellt');
   // (seine Fahrt von vorhin ist längst zu Ende: Er dreht um und fährt zurück)
   assert.ok(V.ms > 0 && Math.abs(V.to - erstes) > 100, `neues Ziel (${V.to} statt ${erstes})`);
-  assert.equal(V.el.style.left, `${V.to.toFixed(1)}px`);
+  assert.equal(V.el.style.transform ?? V.el.style.left, V.el.style.transform ? `translateX(${V.to.toFixed(1)}px)` : `${V.to.toFixed(1)}px`); // (seit 0.50.1 über transform)
   // … und danach immer weiter hin und her
   const zweites = V.to;
   await vor(V.ms + 2600);

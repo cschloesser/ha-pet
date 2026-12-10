@@ -69,6 +69,7 @@ export class Lebensschleife {
     }
     this._showReq();
     this._start();
+    this._loopsWake();
     this._startCritters();
     this._hiddenFeatures(false);
     this._planeSnap();
@@ -383,25 +384,37 @@ export class Lebensschleife {
   }
 
   _loop(fn, min, max) {
-    const h = { t: 0 };
-    // Unsichtbar nur weiterzählen, nichts tun (Blinzeln, Ohrenzucken, Blitze sieht keiner)
+    const h = { t: 0, go: null };
+    // Unsichtbar ruht die Schleife (Blinzeln, Ohrenzucken, Blitze sieht keiner): Der Zeitgeber wird nicht neu gestellt,
+    // beim Wiedersehen stellt ihn _loopsWake. Bis 0.50.0 lief er weiter und sah nur nach: 56 Zeitgeber je Minute, die
+    // nichts taten und das Gerät trotzdem jedes Mal weckten.
     // Wirft fn einmal, läuft die Schleife trotzdem weiter (sonst blinzelte er bis zum Neuladen nie wieder)
-    const next = () => (h.t = setTimeout(() => {
-      try {
-        if (!this._away()) fn();
-      } catch (e) {
-        this._err('Kleinigkeit', e);
-      } finally {
-        next();
-      }
-    }, rnd(min, max)));
+    const next = () => {
+      h.t = this._away() ? 0 : setTimeout(() => {
+        try {
+          if (!this._away()) fn();
+        } catch (e) {
+          this._err('Kleinigkeit', e);
+        } finally {
+          next();
+        }
+      }, rnd(min, max));
+    };
+    h.go = next;
     this._loops.push(h);
     next();
+  }
+
+  // Wieder zu sehen: die Schleifen der Kleinigkeiten, die inzwischen ruhen, neu stellen (_visSync, zur Sicherheit auch der Takt)
+  _loopsWake() {
+    if (this._away()) return;
+    for (const h of this._loops || []) if (!h.t) h.go();
   }
 
   _tick() {
     // Unsichtbar: nur Fristen pflegen, alles andere holt der Tick beim Sichtbarwerden nach
     if (this._away()) return this._tickCoffee();
+    this._loopsWake();
     this._watchdog();
     // Ein Fehler in einem Teil soll die anderen nicht mitreißen (wie in set hass)
     for (const f of [this._tickCore, this._tickSky, this._tickFest, this._tickFriend, this._tickBote, this._tickCoffee,

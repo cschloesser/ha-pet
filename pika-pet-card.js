@@ -61,7 +61,180 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.50.0";
+  var VERSION = "0.50.1";
+
+  // src/logik/einstellungen.js
+  var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
+  var WAKE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
+  var LANE_DY = 0.075;
+  var LANE_S = 0.8;
+  var DEFAULTS = {
+    name: "Pika",
+    entity: null,
+    // Tagesplan (Vorrat, Frühsport, Verlauf der Beschäftigungen) für alle Geräte gemeinsam; ohne: je Gerät
+    plan_entity: null,
+    // Chronik: To-do-Liste von HA als Langzeitgedächtnis, je Pika-Tag ein Eintrag mit der Tagesbilanz (siehe
+    // src/logik/chronik.js). Nur mit beiden Helfern; ohne: keine Chronik, kein Aufruf an HA
+    chronicle_entity: null,
+    sleep_start: "sunset",
+    sleep_end: "sunrise",
+    sun_entity: "sun.sun",
+    weather_entity: "weather.forecast_home",
+    // Niederschlag in mm/h: Meldet das Wetter "rainy" bei weniger als rain_min, ist es nur bewölkt
+    precip_entity: null,
+    rain_min: 0.3,
+    areal: "huegel",
+    flight_entity: "sensor.flightradar24_current_in_area",
+    flight_radius: 15,
+    max_flights: 2,
+    show_stats: true,
+    height: 180,
+    // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
+    appliances: null,
+    // Kaffee: Kaffeevollautomat, nach jedem Bezug trinkt der Pika mit (siehe src/karte/kaffee.js)
+    coffee: null,
+    // Festtage: Deko im Jahreslauf und Geburtstage [{ name, date: 'MM-DD' }]
+    festive: true,
+    birthdays: [],
+    // Freund-Pika, der zu Besuch kommt
+    friend: true,
+    friend_name: "Pino",
+    // Himmel: Sternschnuppen nachts, Glühwürmchen in Sommernächten
+    shooting_stars: true,
+    fireflies: true,
+    // Päckchen: für gute Pflege verdient, am Ballon verschenkt (siehe src/karte/paeckchen.js)
+    gifts: true,
+    // Tiefe: Kulisse mit Parallax, hintere Spur zum Herumhoppeln für Pika, Freunde und Besuch. Seit 0.44 Standard und
+    // im Editor (bis 0.43 nur im YAML und aus); depth: false stellt die eine Spur von vorher wieder her.
+    depth: true,
+    // Tagebuch: Antippen der Statusleiste zeigt, was er heute und gestern erlebt hat, und seine Schätze.
+    // diary_house: false lässt Kaffee und Haushaltsgeräte darin weg.
+    diary: true,
+    diary_house: true,
+    // Urlaub bei Pino: Schalter im Tagebuch (false = kein Schalter; einen laufenden Urlaub zeigt die Karte trotzdem)
+    vacation: true,
+    // Haus-Bote: über jedem Gerät all = Fortschritt (Balken, Restzeit) und „fertig“, done = nur „fertig“, none = nichts
+    appliance_labels: "all",
+    // Haus-Signale (siehe src/karte/signale.js): { waste: calendar.*, wardrobe: true, vacuum: vacuum.*, door: binary_sensor.*,
+    // window: binary_sensor.* oder Liste, seit 0.40, src/karte/fenster.js }
+    signals: null
+  };
+  var HEIGHT = { min: 120, max: 800 };
+  var cfgHeight = (v) => {
+    const h = Number(v);
+    return h > 0 ? Math.min(HEIGHT.max, Math.max(HEIGHT.min, h)) : DEFAULTS.height;
+  };
+  var cfgObj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+  var cfgLeer = (v) => v == null || v === "" || v === false || (Array.isArray(v) ? v.length === 0 : cfgObj(v) && Object.keys(v).length === 0);
+  var cfgZeig = (v) => {
+    let s;
+    try {
+      s = JSON.stringify(v);
+    } catch (e) {
+    }
+    s ??= String(v);
+    return s.length > 60 ? `${s.slice(0, 57)}…` : s;
+  };
+  var cfgKontakt = (x) => typeof x === "string" ? x.trim() !== "" : cfgObj(x) && typeof x.entity === "string" && x.entity.trim() !== "";
+  var cfgFehler = (cfg) => {
+    const a = cfg?.appliances;
+    if (!cfgLeer(a)) {
+      if (!Array.isArray(a)) return `appliances muss eine Liste sein, je Gerät „- type: washer“ und „state: sensor.…“ (ist ${cfgZeig(a)})`;
+      const i = a.findIndex((x) => !cfgLeer(x) && !cfgObj(x));
+      if (i >= 0 && !a.some(cfgObj)) return `appliances: Gerät ${i + 1} braucht type und state (ist ${cfgZeig(a[i])})`;
+    }
+    const c = cfg?.coffee;
+    if (!cfgLeer(c)) {
+      if (!cfgObj(c)) return `coffee muss ein Objekt sein: „active: select.…“, dazu counter und selected (ist ${cfgZeig(c)})`;
+      if (!cfgLeer(c.active) && typeof c.active !== "string") return `coffee.active muss eine Entität sein (ist ${cfgZeig(c.active)})`;
+      if (cfgLeer(c.active) && Object.values(c).some((v) => !cfgLeer(v))) return "coffee braucht active (das laufende Programm des Kaffeevollautomaten, select.…)";
+    }
+    const b = cfg?.birthdays;
+    if (!cfgLeer(b) && !Array.isArray(b)) return `birthdays muss eine Liste sein, je Geburtstag „- name: Mia“ und „date: "03-14"“ (ist ${cfgZeig(b)})`;
+    const s = cfg?.signals;
+    if (!cfgLeer(s)) {
+      if (!cfgObj(s)) return `signals muss ein Objekt sein: waste, wardrobe, vacuum, door, window (ist ${cfgZeig(s)})`;
+      for (const k of ["waste", "vacuum", "door"]) {
+        if (!cfgLeer(s[k]) && typeof s[k] !== "string") return `signals.${k} muss eine Entität sein (ist ${cfgZeig(s[k])})`;
+      }
+      const w = s.window;
+      if (!cfgLeer(w) && !(Array.isArray(w) ? w : [w]).some(cfgKontakt)) return `signals.window muss ein Kontakt oder eine Liste von Kontakten sein (ist ${cfgZeig(w)})`;
+    }
+    return null;
+  };
+  var cfgEnts = (cfg) => {
+    const out = [];
+    const add = (k, v) => typeof v === "string" && v.trim() && out.push([k, v]);
+    for (const k of ["weather_entity", "sun_entity", "precip_entity", "screen_entity", "flight_entity"]) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
+    const c = cfgObj(cfg?.coffee) ? cfg.coffee : {};
+    for (const k of ["active", "counter", "selected"]) add(`coffee.${k}`, c[k]);
+    const s = cfgObj(cfg?.signals) ? cfg.signals : {};
+    for (const k of ["waste", "vacuum", "door"]) add(`signals.${k}`, s[k]);
+    for (const x of Array.isArray(s.window) ? s.window : [s.window]) add("signals.window", cfgObj(x) ? x.entity : x);
+    return out;
+  };
+  var CFG_WAIT = 6e4;
+  var EDITOR_LABEL = {
+    name: "Name",
+    areal: "Bau",
+    entity: "Zustand (Text-Helfer, max. 100)",
+    plan_entity: "Tagesplan (Text-Helfer, max. 255)",
+    chronicle_entity: "Chronik (To-do-Liste)",
+    show_stats: "Balken anzeigen",
+    gifts: "Päckchen",
+    friend: "Pino und Freunde kommen zu Besuch",
+    festive: "Festtage-Deko",
+    sleep_start: "Schlafenszeit",
+    sleep_end: "Aufwachzeit",
+    sun_entity: "Sonne",
+    weather_entity: "Wetter",
+    precip_entity: "Niederschlag (mm/h)",
+    rain_min: "Regen ab",
+    shooting_stars: "Sternschnuppen",
+    fireflies: "Glühwürmchen",
+    flight_entity: "Flüge (Flightradar24)",
+    flight_radius: "Radius",
+    max_flights: "Höchstens gleichzeitig",
+    friend_name: "Name des Freunds",
+    screen_entity: "Bildschirm-Schalter",
+    height: "Mindesthöhe",
+    birthdays: "Geburtstage",
+    appliances: "Haushaltsgeräte (Haus-Bote)",
+    coffee: "Kaffeevollautomat",
+    diary: "Tagebuch",
+    diary_house: "Haushalt im Tagebuch",
+    vacation: "Urlaubsschalter",
+    appliance_labels: "Anzeige an den Geräten",
+    waste: "Müllabfuhr (Kalender)",
+    wardrobe: "Garderobe aus der Vorhersage",
+    vacuum: "Saugroboter",
+    door: "Haustür (Kontakt)",
+    window: "Fenster und Türen (Kontakte)",
+    depth: "Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)"
+  };
+  var EDITOR_HELP = {
+    entity: "Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.",
+    plan_entity: "Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.",
+    chronicle_entity: "Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.",
+    diary: "Antippen der Leiste öffnet sein Tagebuch.",
+    diary_house: "Kaffee, Wäsche und Geschirr stehen mit Uhrzeit drin.",
+    appliance_labels: "Alles: Fortschrittsbalken, Restzeit („0:42“) und „fertig“. Nur fertig: wenn das Dashboard Fortschritt und Restzeit schon zeigt.",
+    waste: "Am Vortag der Abholung steht eine Tonne am Rand, bis man sie antippt („steht draußen“).",
+    wardrobe: "Von 6 bis 10 Uhr hängt an der Tür, was man heute braucht: Gummistiefel, Schirm, Mütze, Sonnenhut.",
+    vacuum: "Läuft der Sauger, fährt ein kleiner Roboter über die Wiese, und er fährt manchmal mit.",
+    door: "Geht die Haustür auf, spitzt er die Ohren.",
+    window: "Ist eins mindestens 30 s offen, öffnet er das runde Fenster am Erdhügel (nur Bau „Erdhügel“). Antippen zeigt, welche offen sind.",
+    depth: "Die Hügel stehen in Ebenen und wandern ein wenig mit. Aus: alles auf einer Spur wie bis 0.43.",
+    vacation: "Im Tagebuch: „Ferien bei Pino“. Solange er verreist ist, ruhen Hunger, Glück, Häufchen und Päckchen-Serie.",
+    sleep_start: "z. B. sunset, sunset+01:00 oder 21:00",
+    sleep_end: "z. B. sunrise, sunrise-30 oder 07:00",
+    rain_min: "Meldet das Wetter „rainy“ bei weniger, bleibt es trocken (nur mit Niederschlags-Sensor).",
+    flight_radius: "So groß wie der Radius der Flightradar24-Integration.",
+    screen_entity: "z. B. der Bildschirm-Schalter von Fully Kiosk: Bei „aus“ ruht die Karte auf dem Tablet (nicht auf Rechnern mit Maus), beim Einschalten winkt er.",
+    birthdays: '- name: Mia\n  date: "03-14"',
+    appliances: "- type: washer\n  state: sensor.waschmaschine_betriebszustand\n  progress: sensor.…_fortschritt\n  end: sensor.…_endzeit",
+    coffee: "active: select.…_aktives_programm\ncounter: sensor.…_tassen\nselected: select.…_ausgewahltes_programm"
+  };
 
   // src/logik/hilfen.js
   var Cancel = class extends Error {
@@ -1949,124 +2122,6 @@
     return h === 1 ? "eine Stunde" : `${h} Stunden`;
   };
 
-  // src/logik/einstellungen.js
-  var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
-  var WAKE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
-  var LANE_DY = 0.075;
-  var LANE_S = 0.8;
-  var DEFAULTS = {
-    name: "Pika",
-    entity: null,
-    // Tagesplan (Vorrat, Frühsport, Verlauf der Beschäftigungen) für alle Geräte gemeinsam; ohne: je Gerät
-    plan_entity: null,
-    // Chronik: To-do-Liste von HA als Langzeitgedächtnis, je Pika-Tag ein Eintrag mit der Tagesbilanz (siehe
-    // src/logik/chronik.js). Nur mit beiden Helfern; ohne: keine Chronik, kein Aufruf an HA
-    chronicle_entity: null,
-    sleep_start: "sunset",
-    sleep_end: "sunrise",
-    sun_entity: "sun.sun",
-    weather_entity: "weather.forecast_home",
-    // Niederschlag in mm/h: Meldet das Wetter "rainy" bei weniger als rain_min, ist es nur bewölkt
-    precip_entity: null,
-    rain_min: 0.3,
-    areal: "huegel",
-    flight_entity: "sensor.flightradar24_current_in_area",
-    flight_radius: 15,
-    max_flights: 2,
-    show_stats: true,
-    height: 180,
-    // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
-    appliances: null,
-    // Kaffee: Kaffeevollautomat, nach jedem Bezug trinkt der Pika mit (siehe src/karte/kaffee.js)
-    coffee: null,
-    // Festtage: Deko im Jahreslauf und Geburtstage [{ name, date: 'MM-DD' }]
-    festive: true,
-    birthdays: [],
-    // Freund-Pika, der zu Besuch kommt
-    friend: true,
-    friend_name: "Pino",
-    // Himmel: Sternschnuppen nachts, Glühwürmchen in Sommernächten
-    shooting_stars: true,
-    fireflies: true,
-    // Päckchen: für gute Pflege verdient, am Ballon verschenkt (siehe src/karte/paeckchen.js)
-    gifts: true,
-    // Tiefe: Kulisse mit Parallax, hintere Spur zum Herumhoppeln für Pika, Freunde und Besuch. Seit 0.44 Standard und
-    // im Editor (bis 0.43 nur im YAML und aus); depth: false stellt die eine Spur von vorher wieder her.
-    depth: true,
-    // Tagebuch: Antippen der Statusleiste zeigt, was er heute und gestern erlebt hat, und seine Schätze.
-    // diary_house: false lässt Kaffee und Haushaltsgeräte darin weg.
-    diary: true,
-    diary_house: true,
-    // Urlaub bei Pino: Schalter im Tagebuch (false = kein Schalter; einen laufenden Urlaub zeigt die Karte trotzdem)
-    vacation: true,
-    // Haus-Bote: über jedem Gerät all = Fortschritt (Balken, Restzeit) und „fertig“, done = nur „fertig“, none = nichts
-    appliance_labels: "all",
-    // Haus-Signale (siehe src/karte/signale.js): { waste: calendar.*, wardrobe: true, vacuum: vacuum.*, door: binary_sensor.*,
-    // window: binary_sensor.* oder Liste, seit 0.40, src/karte/fenster.js }
-    signals: null
-  };
-  var EDITOR_LABEL = {
-    name: "Name",
-    areal: "Bau",
-    entity: "Zustand (Text-Helfer, max. 100)",
-    plan_entity: "Tagesplan (Text-Helfer, max. 255)",
-    chronicle_entity: "Chronik (To-do-Liste)",
-    show_stats: "Balken anzeigen",
-    gifts: "Päckchen",
-    friend: "Pino und Freunde kommen zu Besuch",
-    festive: "Festtage-Deko",
-    sleep_start: "Schlafenszeit",
-    sleep_end: "Aufwachzeit",
-    sun_entity: "Sonne",
-    weather_entity: "Wetter",
-    precip_entity: "Niederschlag (mm/h)",
-    rain_min: "Regen ab",
-    shooting_stars: "Sternschnuppen",
-    fireflies: "Glühwürmchen",
-    flight_entity: "Flüge (Flightradar24)",
-    flight_radius: "Radius",
-    max_flights: "Höchstens gleichzeitig",
-    friend_name: "Name des Freunds",
-    screen_entity: "Bildschirm-Schalter",
-    height: "Mindesthöhe",
-    birthdays: "Geburtstage",
-    appliances: "Haushaltsgeräte (Haus-Bote)",
-    coffee: "Kaffeevollautomat",
-    diary: "Tagebuch",
-    diary_house: "Haushalt im Tagebuch",
-    vacation: "Urlaubsschalter",
-    appliance_labels: "Anzeige an den Geräten",
-    waste: "Müllabfuhr (Kalender)",
-    wardrobe: "Garderobe aus der Vorhersage",
-    vacuum: "Saugroboter",
-    door: "Haustür (Kontakt)",
-    window: "Fenster und Türen (Kontakte)",
-    depth: "Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)"
-  };
-  var EDITOR_HELP = {
-    entity: "Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.",
-    plan_entity: "Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.",
-    chronicle_entity: "Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.",
-    diary: "Antippen der Leiste öffnet sein Tagebuch.",
-    diary_house: "Kaffee, Wäsche und Geschirr stehen mit Uhrzeit drin.",
-    appliance_labels: "Alles: Fortschrittsbalken, Restzeit („0:42“) und „fertig“. Nur fertig: wenn das Dashboard Fortschritt und Restzeit schon zeigt.",
-    waste: "Am Vortag der Abholung steht eine Tonne am Rand, bis man sie antippt („steht draußen“).",
-    wardrobe: "Von 6 bis 10 Uhr hängt an der Tür, was man heute braucht: Gummistiefel, Schirm, Mütze, Sonnenhut.",
-    vacuum: "Läuft der Sauger, fährt ein kleiner Roboter über die Wiese, und er fährt manchmal mit.",
-    door: "Geht die Haustür auf, spitzt er die Ohren.",
-    window: "Ist eins mindestens 30 s offen, öffnet er das runde Fenster am Erdhügel (nur Bau „Erdhügel“). Antippen zeigt, welche offen sind.",
-    depth: "Die Hügel stehen in Ebenen und wandern ein wenig mit. Aus: alles auf einer Spur wie bis 0.43.",
-    vacation: "Im Tagebuch: „Ferien bei Pino“. Solange er verreist ist, ruhen Hunger, Glück, Häufchen und Päckchen-Serie.",
-    sleep_start: "z. B. sunset, sunset+01:00 oder 21:00",
-    sleep_end: "z. B. sunrise, sunrise-30 oder 07:00",
-    rain_min: "Meldet das Wetter „rainy“ bei weniger, bleibt es trocken (nur mit Niederschlags-Sensor).",
-    flight_radius: "So groß wie der Radius der Flightradar24-Integration.",
-    screen_entity: "z. B. der Bildschirm-Schalter von Fully Kiosk: Bei „aus“ ruht die Karte auf dem Tablet (nicht auf Rechnern mit Maus), beim Einschalten winkt er.",
-    birthdays: '- name: Mia\n  date: "03-14"',
-    appliances: "- type: washer\n  state: sensor.waschmaschine_betriebszustand\n  progress: sensor.…_fortschritt\n  end: sensor.…_endzeit",
-    coffee: "active: select.…_aktives_programm\ncounter: sensor.…_tassen\nselected: select.…_ausgewahltes_programm"
-  };
-
   // src/logik/buehne.js
   var REIHE = { bau: -0.12, hinten: -LANE_DY, stein: -0.04, vorn: 0, rand: BOTE_FRONT_DY };
   var RANG = [
@@ -2631,10 +2686,10 @@
   .overcast .sky-grey { opacity: .9; }
   .sky-storm { background: linear-gradient(rgba(30, 38, 50, .7), rgba(62, 72, 86, .5)); }
 
-  /* Sonne und Mond: left/top setzt das Skript nach dem echten Stand, Wechsel gleiten langsam */
+  /* Sonne und Mond: left/top setzt das Skript nach dem echten Stand; Sprünge gleiten über translate (_place) */
   .sun, .moon {
     position: absolute; left: 80%; top: 20%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
-    opacity: 0; transition: opacity 2.5s, left 90s linear, top 90s linear, background 2.5s;
+    opacity: 0; transition: opacity 2.5s, background 2.5s;
   }
   .sun {
     width: calc(var(--H) * .15);
@@ -9073,6 +9128,7 @@
       }
       this._showReq();
       this._start();
+      this._loopsWake();
       this._startCritters();
       this._hiddenFeatures(false);
       this._planeSnap();
@@ -9358,21 +9414,30 @@
       return this["_" + name](...args);
     }
     _loop(fn, min, max) {
-      const h = { t: 0 };
-      const next = () => h.t = setTimeout(() => {
-        try {
-          if (!this._away()) fn();
-        } catch (e) {
-          this._err("Kleinigkeit", e);
-        } finally {
-          next();
-        }
-      }, rnd(min, max));
+      const h = { t: 0, go: null };
+      const next = () => {
+        h.t = this._away() ? 0 : setTimeout(() => {
+          try {
+            if (!this._away()) fn();
+          } catch (e) {
+            this._err("Kleinigkeit", e);
+          } finally {
+            next();
+          }
+        }, rnd(min, max));
+      };
+      h.go = next;
       this._loops.push(h);
       next();
     }
+    // Wieder zu sehen: die Schleifen der Kleinigkeiten, die inzwischen ruhen, neu stellen (_visSync, zur Sicherheit auch der Takt)
+    _loopsWake() {
+      if (this._away()) return;
+      for (const h of this._loops || []) if (!h.t) h.go();
+    }
     _tick() {
       if (this._away()) return this._tickCoffee();
+      this._loopsWake();
       this._watchdog();
       for (const f3 of [
         this._tickCore,
@@ -19131,6 +19196,7 @@
   };
 
   // src/karte/himmel.js
+  var SKY_GLIDE = 9e4;
   var Himmel = class {
     // Blickrichtung: auf der Südhalbkugel (hass.config.latitude < 0) nach Norden, dann liegt Osten rechts und
     // Westen links (Sonne, Mond, Flugzeuge, Wind). Sonst nach Süden: Osten links, Westen rechts.
@@ -19252,15 +19318,27 @@
       const prev = el._pos;
       if (prev && Math.abs(prev.x - x) < 0.05 && Math.abs(prev.y - y) < 0.05) return;
       el._pos = { x, y };
-      const now2 = Date.now();
-      if (prev && Math.hypot(prev.x - x, prev.y - y) > 1) el._glide = now2 + 9e4;
-      el.style.transition = !prev ? "none" : now2 < (el._glide || 0) ? "" : "opacity 2.5s, background 2.5s";
       el.style.left = `${x.toFixed(2)}%`;
       el.style.top = `${y.toFixed(2)}%`;
-      if (!prev) {
-        void el.offsetWidth;
-        el.style.transition = "";
-      }
+      const now2 = Date.now();
+      const G = el._glide;
+      const sprung = !!prev && Math.hypot(prev.x - x, prev.y - y) > 1;
+      const laeuft = !!G && now2 < G.bis;
+      if (!prev || !sprung && !laeuft) return;
+      const rest = laeuft ? 1 - (now2 - G.at) / (G.bis - G.at) : 0;
+      const fx = (laeuft ? G.fx : 0) * rest + (prev.x - x) / 100 * this._W;
+      const fy = (laeuft ? G.fy : 0) * rest + (prev.y - y) / 100 * this._Hs;
+      const bis = sprung ? now2 + SKY_GLIDE : G.bis;
+      G?.anim?.cancel();
+      el._glide = null;
+      if (typeof el.animate !== "function" || !Number.isFinite(fx + fy) || bis - now2 < 100 || el.isConnected === false || !this._attached || this._away()) return;
+      el._glide = {
+        at: now2,
+        bis,
+        fx,
+        fy,
+        anim: el.animate({ translate: [`${fx.toFixed(1)}px ${fy.toFixed(1)}px`, "0px 0px"] }, { duration: bis - now2, easing: "linear" })
+      };
     }
     // Sternschnuppen (nur zum Anschauen, kein Zähler): ein Zeitgeber alle 1,5–5 Minuten, der nur nachts bei
     // klarem Himmel eine losschickt. Jede läuft als CSS-Animation in .meteors und entfernt sich danach selbst.
@@ -19283,6 +19361,10 @@
       this._wxHistAsk(15 * 6e4, false);
     }
     _detachSky() {
+      for (const el of [this._el.sun, this._el.moon]) {
+        el?._glide?.anim?.cancel();
+        if (el) el._glide = null;
+      }
       this._meteorStop();
       clearTimeout(this._ffRestT);
       this._el.meteors.textContent = "";
@@ -25516,6 +25598,7 @@
         this._el.props.appendChild(el);
         V = this._sigVac = { el, mode: null, x: -w, dir: 1, w, hold: false };
         this._sigVacPos(V, -w, 0);
+        void el.offsetWidth;
         relayout = true;
       }
       V.w = w;
@@ -25540,8 +25623,8 @@
       V.at = Date.now();
       V.ms = ms;
       V.x = x;
-      V.el.style.transition = ms ? `left ${(ms / 1e3).toFixed(2)}s linear` : "none";
-      V.el.style.left = `${x.toFixed(1)}px`;
+      V.el.style.transition = ms ? `transform ${(ms / 1e3).toFixed(2)}s linear` : "none";
+      V.el.style.transform = `translateX(${x.toFixed(1)}px)`;
       V.el.classList.toggle("flip", V.dir < 0);
     }
     // Nächste Fahrt: hin und her zwischen Bau und Stein (gemächlich, ein Fünftel der Kartenhöhe je Sekunde), heim nach
@@ -30869,6 +30952,7 @@
 
   // src/karte.js
   var LAYOUT_GAP = 100;
+  var CFG_WARNED = /* @__PURE__ */ new Set();
   var PikaPetCard = class extends HTMLElement {
     constructor() {
       super();
@@ -30912,6 +30996,8 @@
       }
       if (cfg.entity && cfg.entity === cfg.plan_entity) throw new Error("pika-pet-card: entity und plan_entity brauchen zwei verschiedene Helfer");
       if (cfg.chronicle_entity && !/^todo\.\w+$/.test(cfg.chronicle_entity)) throw new Error(`pika-pet-card: chronicle_entity muss eine To-do-Liste sein (ist "${cfg.chronicle_entity}")`);
+      const fehler = cfgFehler(cfg);
+      if (fehler) throw new Error(`pika-pet-card: ${fehler}`);
       if (cfg.areal && !AREALE[cfg.areal]) console.warn(`pika-pet-card: areal "${cfg.areal}" gibt es nicht (${Object.keys(AREALE).join(", ")}), nehme huegel`);
       if (roh !== cfg.name) this._lsRename(roh, cfg.name, true);
       this._lsRename(this._cfg?.name, cfg.name);
@@ -30922,7 +31008,7 @@
       this._el.stats.hidden = !this._cfg.show_stats;
       this._diarySync();
       if (this._W) this._btnFit();
-      this._el.scene.style.minHeight = `${Number(this._cfg.height) || DEFAULTS.height}px`;
+      this._el.scene.style.minHeight = `${cfgHeight(this._cfg.height)}px`;
       this._el.scene.classList.toggle("tiefe", !!this._cfg.depth);
       if (!this._cfg.depth) {
         this._el.scene.style.removeProperty("--plx");
@@ -30973,6 +31059,7 @@
       this._hass = hass;
       const c = this._cfg;
       this._guard("Uhr", () => this._clockHass(hass));
+      this._guard("Einstellungen", () => this._cfgEntsCheck(hass));
       if (fresh && hass.connected !== false) this._hassN = (this._hassN || 0) + 1;
       if (c.entity) {
         const st = hass.states[c.entity]?.state;
@@ -31087,6 +31174,30 @@
       this._planConn = conn;
       if (fresh && this._planStale && hass.connected !== false && hass.states !== this._staleStates) this._planFresh();
       this._guard("Tagesplan", () => this._planHass(hass, fresh));
+    }
+    // Eingetragene Entitäten, die es in HA nicht gibt (Tippfehler): einmal je Seite in der Konsole melden. Bis 0.50.0
+    // blieb das still; mit einem Tippfehler in screen_entity ruhte die Karte auf dem Tablet dann nie. Geprüft wird einmal
+    // je Konfiguration, CFG_WAIT nach dem ersten verbundenen Stand (beim Start von HA fehlen Entitäten kurz, und nach
+    // einer Trennung sind die Zustände erst alt): mit dem ersten hass danach, ohne eigenen Zeitgeber.
+    _cfgEntsCheck(hass) {
+      const cfg = this._cfg;
+      if (!cfg || this._entsDone === cfg) return;
+      const now2 = Date.now();
+      if (hass.connected === false || this._entsFor !== cfg) {
+        this._entsFor = cfg;
+        this._entsAt = hass.connected === false ? null : now2;
+        return;
+      }
+      this._entsAt ??= now2;
+      if (now2 - this._entsAt < CFG_WAIT) return;
+      this._entsDone = cfg;
+      for (const [k, id] of cfgEnts(cfg)) {
+        if (id in hass.states) continue;
+        const m = `pika-pet-card: ${k} "${id}" gibt es in Home Assistant nicht (Tippfehler?)`;
+        if (CFG_WARNED.has(m)) continue;
+        CFG_WARNED.add(m);
+        console.warn(m);
+      }
     }
     getCardSize() {
       return 4;
@@ -31380,6 +31491,9 @@
       winLage,
       winSeit,
       winText,
+      cfgFehler,
+      cfgEnts,
+      cfgHeight,
       freshStats,
       serialize,
       parseStats,

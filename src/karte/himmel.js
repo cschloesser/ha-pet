@@ -7,6 +7,9 @@ import { twilight, seasonPos, seasonKey, seasonPal, landColors } from '../logik/
 import { festDay } from '../logik/feste.js';
 import { FLOWER_SVG } from '../grafik/szene.js';
 
+// So lange gleiten Sonne und Mond nach einem Sprung an ihren neuen Platz (_place)
+const SKY_GLIDE = 90000;
+
 export class Himmel {
   // Blickrichtung: auf der Südhalbkugel (hass.config.latitude < 0) nach Norden, dann liegt Osten rechts und
   // Westen links (Sonne, Mond, Flugzeuge, Wind). Sonst nach Süden: Osten links, Westen rechts.
@@ -131,17 +134,34 @@ export class Himmel {
     const prev = el._pos;
     if (prev && Math.abs(prev.x - x) < 0.05 && Math.abs(prev.y - y) < 0.05) return;
     el._pos = { x, y };
-    // Kleine Schritte (der Mond wandert alle 30 s ein Stückchen) ohne Gleiten: ein 90-s-Übergang, der ständig neu
-    // startet, ließe Layout und Malen in jedem Bild laufen. Nur Sprünge (Sonnenuntergang, Neuladen) gleiten.
-    const now = Date.now();
-    if (prev && Math.hypot(prev.x - x, prev.y - y) > 1) el._glide = now + 90000;
-    el.style.transition = !prev ? 'none' : now < (el._glide || 0) ? '' : 'opacity 2.5s, background 2.5s';
     el.style.left = `${x.toFixed(2)}%`;
     el.style.top = `${y.toFixed(2)}%`;
-    if (!prev) {
-      void el.offsetWidth;
-      el.style.transition = '';
-    }
+    // Der neue Platz gilt sofort. Kleine Schritte (der Mond wandert alle 30 s ein Stückchen) bleiben dabei; nur
+    // Sprünge über 1 % des Bilds (Sonnenuntergang, Neuladen, eine Lücke in der Verbindung) gleiten SKY_GLIDE lang: Eine
+    // Verschiebung (translate) holt das Element optisch an den alten Platz zurück und läuft auf null. Bis 0.50.0 glitt es
+    // über left/top: Der Browser legte die Szene dann 90 s lang in jedem Bild neu aus und malte sie neu (gemessen
+    // 345 statt 13 ms Rechenzeit je Sekunde), im Juni an 31 Meldungen der Sonne am Tag. Eine Verschiebung rechnet die
+    // Grafikkarte. Ein kleiner Schritt mitten im Gleiten setzt von dort neu an, wo das Element gerade zu sehen ist, und
+    // kommt zur selben Zeit an (G.bis): Nur ein neuer Sprung verlängert das Gleiten, sonst endete es nie (der Mond
+    // macht alle 30 s einen Schritt).
+    const now = Date.now();
+    const G = el._glide;
+    const sprung = !!prev && Math.hypot(prev.x - x, prev.y - y) > 1;
+    const laeuft = !!G && now < G.bis;
+    if (!prev || (!sprung && !laeuft)) return;
+    const rest = laeuft ? 1 - (now - G.at) / (G.bis - G.at) : 0;
+    const fx = (laeuft ? G.fx : 0) * rest + ((prev.x - x) / 100) * this._W;
+    const fy = (laeuft ? G.fy : 0) * rest + ((prev.y - y) / 100) * this._Hs;
+    const bis = sprung ? now + SKY_GLIDE : G.bis;
+    G?.anim?.cancel();
+    el._glide = null;
+    // Nicht zu sehen (abgehängt, Tab im Hintergrund, Bildschirm aus): ohne Gleiten. An einem Element außerhalb des
+    // Dokuments liefe die Animation sonst Bild für Bild im Hauptthread (gemessen: 240 Stilberechnungen je Sekunde).
+    if (typeof el.animate !== 'function' || !Number.isFinite(fx + fy) || bis - now < 100 || el.isConnected === false || !this._attached || this._away()) return;
+    el._glide = {
+      at: now, bis, fx, fy,
+      anim: el.animate({ translate: [`${fx.toFixed(1)}px ${fy.toFixed(1)}px`, '0px 0px'] }, { duration: bis - now, easing: 'linear' }),
+    };
   }
 
   // Sternschnuppen (nur zum Anschauen, kein Zähler): ein Zeitgeber alle 1,5–5 Minuten, der nur nachts bei
@@ -169,6 +189,11 @@ export class Himmel {
   }
 
   _detachSky() {
+    // (ein laufendes Gleiten endet: Sonne und Mond stehen dann an ihrem Platz)
+    for (const el of [this._el.sun, this._el.moon]) {
+      el?._glide?.anim?.cancel();
+      if (el) el._glide = null;
+    }
     this._meteorStop();
     clearTimeout(this._ffRestT);
     this._el.meteors.textContent = '';

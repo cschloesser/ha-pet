@@ -468,6 +468,10 @@ export class Signale {
       // kommt von links aus der Station
       V = this._sigVac = { el, mode: null, x: -w, dir: 1, w, hold: false };
       this._sigVacPos(V, -w, 0);
+      // (den Platz links außen einmal rechnen lassen: Ein Übergang beginnt nur von einem Stil, den der Browser schon
+      // kennt. Bis 0.50.0 stand der Roboter beim ersten Erscheinen sofort am Ziel seiner ersten Fahrt und blieb dort,
+      // bis sie rechnerisch zu Ende war.)
+      void el.offsetWidth;
       relayout = true;
     }
     V.w = w;
@@ -494,8 +498,10 @@ export class Signale {
     V.at = Date.now();
     V.ms = ms;
     V.x = x;
-    V.el.style.transition = ms ? `left ${(ms / 1000).toFixed(2)}s linear` : 'none';
-    V.el.style.left = `${x.toFixed(1)}px`;
+    // (über transform statt left: Der Browser legt die Szene dann nicht in jedem Bild neu aus, solange er fährt.
+    // Gemessen bis 0.50.0: 139 statt 13 ms Rechenzeit je Sekunde.)
+    V.el.style.transition = ms ? `transform ${(ms / 1000).toFixed(2)}s linear` : 'none';
+    V.el.style.transform = `translateX(${x.toFixed(1)}px)`;
     V.el.classList.toggle('flip', V.dir < 0);
   }
 

@@ -61,6 +61,7 @@
  */
 
 import { VERSION } from './version.js';
+import { cfgFehler, cfgEnts, cfgHeight } from './logik/einstellungen.js';
 import { hasKey, seedRnd, weightedR, sceneUnit, clearSpot } from './logik/hilfen.js';
 import { GAIN, POOP, freshStats, serialize, parseStats, mergeStats, statsNeuer, feldKey, feldNeuer, feldZeit, FELD_VORAUS, HEIL } from './logik/zustand.js';
 import { sunTimes, skyPos } from './logik/himmel.js';
@@ -145,6 +146,7 @@ if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'funct
     URLAUB, urlaubAt, urlaubCut, chronikUrlaub, coffeeBrews, coffeeLabel, coffeeQueue, COFFEE_NEXT_GAP, boteEmptyOn, boteMap, boteLabel, boteLabelMode, boteSmell,
     SIG, sigTime, binKind, binPlan, binDone, wardrobePick, vacMode, vacRuns, MEM_TONNE, MEM_TONNE2,
     WIN, winIds, winName, winLage, winSeit, winText,
+    cfgFehler, cfgEnts, cfgHeight,
     freshStats, serialize, parseStats, mergeStats, statsNeuer, feldKey, feldNeuer, feldZeit, FELD_VORAUS, HEIL, seedRnd, weightedR,
     sunTimes, festDay, festEaster, festAdvent1, festBirthdate,
     GAIN, PET_CALM, KRAUL, petGain, kraulGain, worldPick, worldFront, MIMIK, FINDS, FIND_GROUPS, findsParse, findsSer,
