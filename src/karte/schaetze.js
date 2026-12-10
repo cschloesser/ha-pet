@@ -578,13 +578,15 @@ export class Schaetze {
     if (delay) el.style.animationDelay = `${delay}ms`;
     this._el.fx.appendChild(el);
     (this._goldEls ??= new Set()).add(el);
-    setTimeout(() => this._goldDrop([el]), ms + delay);
+    el._goldT = setTimeout(() => this._goldDrop([el]), ms + delay);
     return el;
   }
 
-  // Diese Teilchen sofort wegnehmen (Abbruch der Aktion, Ende der Lebensdauer)
+  // Diese Teilchen sofort wegnehmen (Abbruch der Aktion, Ende der Lebensdauer), samt ihrem Zeitgeber: Der hielte die
+  // Karte sonst nach dem Abhängen noch fest (die Glühwürmchen der Laterne bis zu sechs Minuten)
   _goldDrop(F) {
     for (const el of F.splice(0)) {
+      clearTimeout(el._goldT);
       this._goldEls?.delete(el);
       el.remove();
     }

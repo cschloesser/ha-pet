@@ -137,6 +137,7 @@ export class Alltag {
     this._setX(x);
     this._jump('hop1', true);
     await this._wait(620);
+    this._bubbleRefit(); // gelandet: wie am Ende von _walkTo
   }
 
   // ---------- Bau ----------

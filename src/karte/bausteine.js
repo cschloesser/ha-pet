@@ -61,6 +61,7 @@ export class Bausteine {
     }
     p.classList.remove('walking');
     this._cls('lnd', 600, true);
+    this._bubbleRefit(); // angekommen: eine Blase, die unterwegs nur für den Start passte, gilt jetzt fürs Ziel
   }
 
   async _approach(x, speed) {
@@ -155,9 +156,15 @@ export class Bausteine {
   _freeze() {
     const x = this._liveX();
     const e = this._liveLift();
-    // Mitten im Spurwechsel: auf der Spur bleiben, der er schon näher ist
-    if (this._cfg.depth && !(this._lift > 0)) this._lane = e > this._H * LANE_DY / 2 ? 1 : 0;
-    this._lift = Math.max(0, e - this._laneDy());
+    if (this._lift > 0) this._lift = Math.max(0, e);
+    else {
+      // Am Boden misst _liveLift nur die Höhe der Spur. Mitten im Spurwechsel: auf der Spur bleiben, der er schon
+      // näher ist. Eine eigene Höhe hat er dabei nicht: Bis 0.49.1 blieb hier der Rest des Spurwechsels stehen
+      // (oder auf der hinteren Spur ein Rundungsrest von 3e-15 px, die Höhe steht mit einer Nachkommastelle im
+      // Stil), und _step schickte ihn mit hopDown quer über die Wiese an den Fuß des Aussichtssteins.
+      if (this._cfg.depth) this._lane = e > this._H * LANE_DY / 2 ? 1 : 0;
+      this._lift = 0;
+    }
     this._setX(x, true);
   }
 
@@ -244,18 +251,22 @@ export class Bausteine {
     if (!on) return;
     // Am Kartenrand ins Bild schieben: der Pika (auf dem Stein 0,9 groß um die Füße) bzw. Pino an seinem Ziel
     const fr = this._fr?.say === el ? this._fr : null;
-    if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr));
-    else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1);
+    if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), 1, this._frLive(fr).x);
+    else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1, this._g ? this._liveX() : null);
   }
 
   // Blase el so verschieben (--bx), dass sie 4 px vom Rand bleibt. cx: Mitte der Hülle (Ziel, beim Laufen schon dort),
   // w0: deren Breite, s: Verkleinerung um die Mitte. Gemessen wird nur, wenn sie gerade zu sehen ist.
-  _bubbleFit(el, cx, w0, s = 1) {
+  // cx2: wo die Hülle gerade wirklich ist (unterwegs; sonst wie cx). Die Blase soll dann am Start und am Ziel im Bild
+  // sein, dazwischen ist sie es damit auch. Bis 0.49.1 zählte nur das Ziel: Sagte er am Rand etwas und lief gleich
+  // los, stand sie die ersten Schritte bis zu 70 px über den Rand hinaus. Reicht der Platz nicht für beide Enden
+  // (langer Weg auf schmaler Karte), zählt, wo er gerade ist; am Ziel passt _walkTo sie noch einmal ein.
+  _bubbleFit(el, cx, w0, s = 1, cx2 = null) {
     if (!this._g || !el.classList.contains('on')) return;
     const w = el.offsetWidth;
-    const ax = cx + (el.parentElement.offsetLeft - w0 / 2) * s;
     const inside = el.parentElement === this._el.anchor && this._el.pika.classList.contains('inside');
-    const L = ax - w * (inside ? 0.06 : 0.35);
+    const off = (el.parentElement.offsetLeft - w0 / 2) * s - w * (inside ? 0.06 : 0.35);
+    const now = cx2 ?? cx;
     // Auf gleicher Höhe wie Futter- oder Päckchen-Knopf: links davon bleiben, sonst verdeckt der Knopf die Blase
     let R = this._W - 4;
     const sr = this._el.scene.getBoundingClientRect();
@@ -264,15 +275,25 @@ export class Bausteine {
       const r = b?.getBoundingClientRect();
       if (r?.width && er.bottom > r.top && er.top < r.bottom) R = Math.min(R, r.left - sr.left - 4);
     }
-    const bx = L < 4 ? 4 - L : L + w > R ? Math.max(4 - L, R - (L + w)) : 0;
+    // Spielraum von --bx: mindestens lo (linker Rand), höchstens hi (rechter Rand, Knöpfe); am liebsten 0. Passt die
+    // Blase gar nicht hinein, gewinnt der linke Rand (der Anfang des Texts bleibt lesbar).
+    const fit = (a, b) => {
+      const lo = 4 - (Math.min(a, b) + off);
+      const hi = R - w - (Math.max(a, b) + off);
+      return lo > hi ? null : clamp(0, lo, hi);
+    };
+    const bx = fit(cx, now) ?? fit(now, now) ?? 4 - (now + off);
     el.style.setProperty('--bx', `${bx.toFixed(1)}px`);
   }
 
   // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
   _bubbleRefit() {
     if (!this._g) return;
+    const on = [this._el.say, this._el.think].filter((el) => el.classList.contains('on'));
+    if (!on.length) return;
     const s = this._lift > 0 ? 0.9 : 1;
-    for (const el of [this._el.say, this._el.think]) this._bubbleFit(el, this._x, this._g.pW, s);
+    const live = this._liveX();
+    for (const el of on) this._bubbleFit(el, this._x, this._g.pW, s, live);
   }
 
   _hearts(n) {
@@ -382,7 +403,9 @@ export class Bausteine {
     s.className = 'squeak';
     s.textContent = text;
     s.style.left = `${x}px`;
-    s.style.top = `${y}px`;
+    // Er steht über der Stelle (translate -100 %) und steigt noch 6 px: so tief ansetzen, dass er im Bild bleibt. Das
+    // „plopp!“ am abgeschossenen Ballon war bis 0.49.1 oben abgeschnitten. (Schrift: max(10 px, H × 0,05), .squeak)
+    s.style.top = `${Math.max(y, Math.max(10, (this._H || 0) * 0.05) * 1.5 + 8)}px`;
     this._el.fx.appendChild(s);
     setTimeout(() => s.remove(), 1100);
   }

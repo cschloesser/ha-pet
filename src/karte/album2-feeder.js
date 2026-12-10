@@ -71,7 +71,9 @@ export class Album2Feeder {
     const F = this._a2FeederPos();
     if (rock.l - hayR < F.w) return false;
     if (F.side > 0 && this._a2FeederXR() - pW * 0.4 < F.left + F.w) return false;
-    return !Object.values(this._festPos || {}).some((q) => q && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
+    // (Ostereier und die Raketenstäbe von Neujahr liegen verstreut und zählen nicht, wie in _groundBlocks: Bis 0.49.1
+    // verschwand das Häuschen ihretwegen an Neujahr und über Ostern)
+    return !Object.entries(this._festPos || {}).some(([n, q]) => q && !/^(egg|stick)/.test(n) && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
   }
 
   // Szene (Hook): da, solange der Schatz da ist und Platz hat, oder für seinen Moment (_a2FeederTemp)

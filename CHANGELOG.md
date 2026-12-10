@@ -2,6 +2,38 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.49.2 (2026-12-10)
+
+Kleine Korrekturen aus dem Audit vom 2. Dezember. Am Format von Tagesplan und Zustand ändert sich nichts.
+
+**Behoben**
+
+- **Sprung zum Stein:** Tippte man ihn an (oder fiel Futter), während er auf der hinteren Spur lief oder gerade die Spur wechselte, sprang er in einem Satz quer über die Wiese an den Fuß des Aussichtssteins und reagierte erst dort (seit die Tiefe Standard ist, 0.44.0). Beim Anhalten blieb eine Resthöhe stehen, auf der hinteren Spur ein Rundungsrest von 3 × 10⁻¹⁵ px, und jede Höhe über null galt als „steht auf dem Stein“. Jetzt bleibt er stehen, wo er ist.
+- **Vogelhäuschen an Neujahr und Ostern:** Es verschwand am 1. Januar (Karten bis 600 px) und über Ostern (alle Breiten), weil die verstreuten Raketenstäbe und Ostereier als Festdeko an seinem Platz zählten. Sie zählen dort nicht mehr, wie schon beim Haus-Boten und bei der Garderobe. Ebenso die Laterne am Bau.
+- **„Frohes Neues!“:** Wach in der Stunde nach Mitternacht sagte er es bei jedem Blick aufs Feuerwerk wieder, bis zu Dutzende Male. Jetzt nur beim ersten Zuschauen im neuen Jahr (zu Beginn und höchstens noch einmal mittendrin), danach staunt er nur noch.
+- **Sprechblase am Rand:** Sagte er am Rand der Karte etwas und lief gleich los, stand die Blase die ersten Schritte bis zu 43 px über den Rand hinaus und war dort abgeschnitten (etwa „tschüss, Rufus!“). Sie wird jetzt so eingepasst, dass sie am Start und am Ziel im Bild ist; reicht der Platz dafür nicht, zählt, wo er gerade ist, und am Ziel wird neu eingepasst (nach dem Laufen, nach einem Sprung, nach der Fahrt auf dem Saugroboter). Gilt auch für die Blase des Freunds.
+- **„plopp!“:** Der Schriftzug am abgeschossenen Ballon war oben abgeschnitten (5–7 px). Kleine Schriftzüge setzen jetzt nie höher an, als sie Platz haben.
+- **Saugroboter nach dem Wiederkommen:** Kam man auf das Dashboard zurück, während der Sauger lief, stand der Roboter am Rand, bis sich sein Zustand änderte. Er fährt jetzt gleich wieder.
+- **Pflücken:** Blumen, die von Anfang an auf der Wiese standen, verschwanden beim Pflücken oft ohne die kleine Bewegung (ihr Versatz fürs Schaukeln galt auch dafür).
+
+**Leistung und Speicher**
+
+- **Nachgewachsene Blumen:** Sobald eine Blume nachgewachsen war, rechnete der Browser ihr Schaukeln in jedem Bild im Hauptthread statt im Compositor, den ganzen Tag (die abgelaufene Wachs-Animation stand weiter neben dem Schaukeln in der Liste). Gemessen im Headless-Chromium bei stehendem Pika: 60 Stil-Berechnungen je Sekunde, jetzt 10–25 wie mit den Blumen von Anfang an. Auf den Tablets nicht gemessen.
+- **Seifenblasen:** Jede geplatzte Blase blieb samt Tipp-Listener im Speicher, bis die Seite neu lud (eine angehaltene Animation hält ihr Element fest).
+- **Nach dem Wechsel des Dashboards:** Wurde die Karte mitten im Mitfahren auf dem Saugroboter abgehängt, stellte sich dessen Fahr-Zeitgeber an der abgehängten Karte alle paar Sekunden neu, bis die Seite neu lud. Die Zeitgeber fürs Welken des Blumengeschenks (bis 12 Min) und der Gold-Teilchen (Glühwürmchen bis 6 Min) werden beim Abhängen gelöscht und beim Wiederkommen neu gestellt; legt er die Blüte erst im Augenblick des Abhängens hin, stellt die abgehängte Karte keinen mehr.
+
+**Geprüft, nicht geändert**
+
+- **Schlitten neben Baum und Stiefel:** Im Audit als Verdacht notiert (die Schneewehe überlappt auf schmalen Karten die Box der Festdeko). Im Bild steht die Deko sauber vor dem Fuß der Wehe, der Schlitten läuft dahinter aus.
+- **Rückblick am Monatsersten:** Der Kalender zeigt dann den neuen Monat mit dem umrandeten Heute, der jüngste Tag steht darunter. Das ist so gewollt (Test in `test/rueckblick.test.mjs`).
+
+**Für Entwickler**
+
+- `_bubbleFit(el, cx, w0, s, cx2)`: `cx2` ist, wo die Hülle gerade ist (`_liveX()` bzw. `_frLive(fr).x`); ohne `cx2` rechnet es wie bisher.
+- `GROW_SHIFT` in `src/karte/wiese.js`: −77,8 s sind 1,4 s minus 79,2 s, also 11 ganze Hin-und-Her des ruhigen und 36 des windigen Schaukelns. Wer die Dauern von `sway` oder `sway-wind` ändert, muss ihn nachrechnen (ein Test liest sie aus dem Stil). Die Klasse `grow` nur abzunehmen reicht nicht: Der teure Zustand bleibt, bis sich die Zeiten des Schaukelns ändern. Eine positive Verzögerung allein kostet nichts.
+- **Tests:** `test/audit-2026-12.test.mjs` (29) hält die Korrekturen fest; mit `PIKA_BUNDLE=<Datei>` läuft sie gegen ein anderes gebautes Bündel, gegen 0.49.1 sind 27 davon rot. Ohne eigenen Test: das Nachpassen der Blase nach der Fahrt auf dem Saugroboter und nach dem Weg in den Urlaub. 583 Tests.
+- **Geprüft:** im Headless-Chromium gegen 0.49.1 nachgemessen (Sprung zum Stein in 3 von 8 Abbrüchen, jetzt 0; Blase bis 43 px deckend außerhalb, jetzt 0; 400 Seifenblasen: 800 Knoten Zuwachs, jetzt 0), alle 354 Knöpfe der Vorschau ohne Fehler, ein unabhängiges Review des Diffs. Safari und die Tablets nicht gemessen.
+
 ## 0.49.1 (2026-11-29)
 
 **Geändert**

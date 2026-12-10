@@ -356,5 +356,6 @@ export class Urlaub {
     } finally {
       p.classList.remove('walking');
     }
+    this._bubbleRefit();
   }
 }

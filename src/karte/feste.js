@@ -954,15 +954,23 @@ export class Feste {
       await this._wait(900);
       // Vor Mitternacht (ab 23:55) wird noch nicht gratuliert
       const ny = () => new Date(this._festNow()).getMonth() === 0;
-      this._say(ny() ? 'Frohes Neues!' : pick(['gleich!', 'bald ist Neujahr!', 'ohh!']), 2400);
+      // Gratuliert wird nur beim ersten Zuschauen im neuen Jahr (zu Beginn und noch einmal mittendrin). Bis 0.49.1
+      // sagte er es bei jedem Durchlauf wieder, wach in der Stunde nach Mitternacht Dutzende Male.
+      // (_festNyJahr: das Jahr, in dem er schon gratuliert hat. mine: Dieser Durchlauf ist der, der gratuliert. Beginnt
+      // er vor Mitternacht und läuft hinüber, gratuliert er mittendrin einmal.)
+      const jahr = () => new Date(this._festNow()).getFullYear();
+      const mine = ny() && this._festNyJahr !== jahr();
+      if (mine) this._festNyJahr = jahr();
+      this._say(ny() ? (mine ? 'Frohes Neues!' : pick(['ohh!', 'schön!', 'wuiii!'])) : pick(['gleich!', 'bald ist Neujahr!', 'ohh!']), 2400);
       const until = Date.now() + rnd(35000, 50000);
       let again = true;
       while (Date.now() < until && this._fest?.fireworks) {
         await this._wait(rnd(2500, 5000));
         const r = Math.random();
         if (r < 0.25) this._say(pick(['ohh!', 'wuiii!', 'oh!']), 1100);
-        else if (r < 0.4 && again && ny()) {
+        else if (r < 0.4 && again && ny() && (mine || this._festNyJahr !== jahr())) {
           again = false;
+          this._festNyJahr = jahr();
           this._say('Frohes Neues!', 2200);
         } else if (r < 0.55 && !peek) this._face(-this._dir);
       }

@@ -8,6 +8,12 @@ import {
 import { HAY_MAX, FOOD_KINDS, hayNow } from '../logik/tagesplan.js';
 import { STASH_MAX, FLOWER_SVG, HAY_BITE, FOOD } from '../grafik/szene.js';
 
+// Versatz des Schaukelns einer nachgewachsenen Blume, sobald .grow ab ist (src/stil/szene.js: mit .grow beginnt das
+// Schaukeln 1,4 s nach dem Wachsen). 1,4 s minus 79,2 s: Das sind genau 11 ganze Hin-und-Her des ruhigen Schaukelns
+// (2 × 3,6 s) und 36 des windigen (2 × 1,1 s), die Blume steht also in beiden Fällen dort, wo sie gerade war. Negativ
+// wie bei den Blumen, die von Anfang an da sind: Dreht der Wind, schaukelt sie gleich weiter statt erst nach 1,4 s.
+const GROW_SHIFT = '-77.8s';
+
 export class Wiese {
   async _haySnack() {
     await this._walkTo(this._g.stand);
@@ -225,6 +231,19 @@ export class Wiese {
     el.className = grow ? 'flower grow' : 'flower';
     el.style.setProperty('--xf', xf.toFixed(4));
     el.style.animationDelay = grow ? '' : `${rnd(-3.6, 0).toFixed(2)}s`;
+    // Ist sie gewachsen, kommt .grow wieder ab: Solange die Wachs-Animation neben dem Schaukeln in der Liste steht
+    // (auch abgelaufen), rechnet Chromium das Schaukeln in jedem Bild im Hauptthread statt im Compositor (gemessen:
+    // 60 Stil-Berechnungen je Sekunde statt 10–25, bis 0.49.1 den ganzen Tag, sobald eine Blume nachgewachsen war).
+    // Die Klasse abzunehmen reicht dafür nicht: Der Zustand bleibt, bis sich die Zeiten des Schaukelns ändern. Darum
+    // der neue Versatz GROW_SHIFT, dieselbe Stelle im Takt. (Eine positive Verzögerung allein kostet nichts.)
+    if (grow) {
+      el.onanimationend = (e) => {
+        if (e.animationName !== 'grow' || e.target !== el || el.classList.contains('picked')) return;
+        el.onanimationend = null;
+        el.style.animationDelay = GROW_SHIFT;
+        el.classList.remove('grow');
+      };
+    }
     el.innerHTML = FLOWER_SVG(color);
     this._el.flowers.appendChild(el);
     const f = { xf, color, el };
@@ -283,6 +302,8 @@ export class Wiese {
 
   _pickFlower(f) {
     this._flowers = this._flowers.filter((o) => o !== f);
+    // (der Versatz des Schaukelns gälte sonst auch fürs Pflücken: Die Blume wäre sofort weg oder bliebe erst stehen)
+    f.el.style.animationDelay = '';
     f.el.classList.add('picked');
     setTimeout(() => f.el.remove(), 400);
   }

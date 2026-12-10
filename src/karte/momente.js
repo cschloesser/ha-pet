@@ -338,7 +338,14 @@ export class Momente {
         setTimeout(() => el.remove(), 4200);
       }
     }
-    if (this._giftEl || left <= 0 || left > FLGIFT.life + 6e4) return;
+    if (this._giftEl) {
+      // liegt schon: nur den Zeitgeber fürs Welken (wieder) stellen, _detachGift hat ihn gelöscht. Abgehängt nicht
+      // (das Ende von _gift legt die Blüte erst nach _detachGift hin): _attachGift kommt hier wieder vorbei.
+      clearTimeout(this._giftT);
+      if (this._attached) this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
+      return;
+    }
+    if (left <= 0 || left > FLGIFT.life + 6e4) return;
     const pal = this._flowerPal();
     const g = document.createElement('div');
     g.className = 'pgift';
@@ -353,7 +360,7 @@ export class Momente {
     this._el.fx.appendChild(g);
     this._giftEl = g;
     clearTimeout(this._giftT);
-    this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
+    if (this._attached) this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
   }
 
   // Ganz vorn im Gras, nah am Betrachter

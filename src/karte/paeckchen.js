@@ -846,6 +846,8 @@ export class Paeckchen {
     clearTimeout(this._albumPT);
     clearTimeout(this._bellT);
     clearTimeout(this._giftArrT);
+    // (Welken des Blumengeschenks: liefe sonst bis zu zwölf Minuten an der abgehängten Karte; _attachGift stellt ihn neu)
+    clearTimeout(this._giftT);
     this._goldClear();
     this._a2Detach();
     this._albumHeld = false;
@@ -860,6 +862,7 @@ export class Paeckchen {
 
   _attachGift() {
     this._giftFromPlan();
+    this._flowerFromPlan();
   }
 
   _tickGift() {

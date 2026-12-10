@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.49.1";
+  var VERSION = "0.49.2";
 
   // src/logik/hilfen.js
   var Cancel = class extends Error {
@@ -9469,6 +9469,7 @@
       this._setX(x);
       this._jump("hop1", true);
       await this._wait(620);
+      this._bubbleRefit();
     }
     // ---------- Bau ----------
     // Rein, ein paarmal herausschauen, wieder raus
@@ -9624,6 +9625,7 @@
   };
 
   // src/karte/wiese.js
+  var GROW_SHIFT = "-77.8s";
   var Wiese = class {
     async _haySnack() {
       await this._walkTo(this._g.stand);
@@ -9815,6 +9817,14 @@
       el.className = grow ? "flower grow" : "flower";
       el.style.setProperty("--xf", xf.toFixed(4));
       el.style.animationDelay = grow ? "" : `${rnd(-3.6, 0).toFixed(2)}s`;
+      if (grow) {
+        el.onanimationend = (e) => {
+          if (e.animationName !== "grow" || e.target !== el || el.classList.contains("picked")) return;
+          el.onanimationend = null;
+          el.style.animationDelay = GROW_SHIFT;
+          el.classList.remove("grow");
+        };
+      }
       el.innerHTML = FLOWER_SVG(color);
       this._el.flowers.appendChild(el);
       const f3 = { xf, color, el };
@@ -9867,6 +9877,7 @@
     }
     _pickFlower(f3) {
       this._flowers = this._flowers.filter((o) => o !== f3);
+      f3.el.style.animationDelay = "";
       f3.el.classList.add("picked");
       setTimeout(() => f3.el.remove(), 400);
     }
@@ -12319,7 +12330,10 @@
       const q = tap && this._g && !this._asleep && !this._inside ? this._bubPos(b) : null;
       b.anim.pause();
       b.el.classList.add("pop");
-      setTimeout(() => b.el.remove(), 220);
+      setTimeout(() => {
+        b.el.remove();
+        b.anim.finish();
+      }, 220);
       if (q && Date.now() - (this._bubSnzAt || 0) > 15e3) {
         const n = this._nosePos();
         if (Math.hypot(q.x - n.x, q.y - n.y) < this._g.pH * 0.3) {
@@ -12616,6 +12630,7 @@
       }
       p.classList.remove("walking");
       this._cls("lnd", 600, true);
+      this._bubbleRefit();
     }
     async _approach(x, speed) {
       const dir = Math.abs(x - this._x) < 2 ? this._dir : Math.sign(x - this._x);
@@ -12693,8 +12708,11 @@
     _freeze() {
       const x = this._liveX();
       const e = this._liveLift();
-      if (this._cfg.depth && !(this._lift > 0)) this._lane = e > this._H * LANE_DY / 2 ? 1 : 0;
-      this._lift = Math.max(0, e - this._laneDy());
+      if (this._lift > 0) this._lift = Math.max(0, e);
+      else {
+        if (this._cfg.depth) this._lane = e > this._H * LANE_DY / 2 ? 1 : 0;
+        this._lift = 0;
+      }
       this._setX(x, true);
     }
     _face(dir) {
@@ -12772,17 +12790,21 @@
       el.classList.toggle("on", on);
       if (!on) return;
       const fr = this._fr?.say === el ? this._fr : null;
-      if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr));
-      else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1);
+      if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), 1, this._frLive(fr).x);
+      else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1, this._g ? this._liveX() : null);
     }
     // Blase el so verschieben (--bx), dass sie 4 px vom Rand bleibt. cx: Mitte der Hülle (Ziel, beim Laufen schon dort),
     // w0: deren Breite, s: Verkleinerung um die Mitte. Gemessen wird nur, wenn sie gerade zu sehen ist.
-    _bubbleFit(el, cx, w0, s = 1) {
+    // cx2: wo die Hülle gerade wirklich ist (unterwegs; sonst wie cx). Die Blase soll dann am Start und am Ziel im Bild
+    // sein, dazwischen ist sie es damit auch. Bis 0.49.1 zählte nur das Ziel: Sagte er am Rand etwas und lief gleich
+    // los, stand sie die ersten Schritte bis zu 70 px über den Rand hinaus. Reicht der Platz nicht für beide Enden
+    // (langer Weg auf schmaler Karte), zählt, wo er gerade ist; am Ziel passt _walkTo sie noch einmal ein.
+    _bubbleFit(el, cx, w0, s = 1, cx2 = null) {
       if (!this._g || !el.classList.contains("on")) return;
       const w = el.offsetWidth;
-      const ax = cx + (el.parentElement.offsetLeft - w0 / 2) * s;
       const inside = el.parentElement === this._el.anchor && this._el.pika.classList.contains("inside");
-      const L = ax - w * (inside ? 0.06 : 0.35);
+      const off = (el.parentElement.offsetLeft - w0 / 2) * s - w * (inside ? 0.06 : 0.35);
+      const now2 = cx2 ?? cx;
       let R2 = this._W - 4;
       const sr = this._el.scene.getBoundingClientRect();
       const er = el.getBoundingClientRect();
@@ -12790,14 +12812,22 @@
         const r = b?.getBoundingClientRect();
         if (r?.width && er.bottom > r.top && er.top < r.bottom) R2 = Math.min(R2, r.left - sr.left - 4);
       }
-      const bx = L < 4 ? 4 - L : L + w > R2 ? Math.max(4 - L, R2 - (L + w)) : 0;
+      const fit = (a, b) => {
+        const lo = 4 - (Math.min(a, b) + off);
+        const hi = R2 - w - (Math.max(a, b) + off);
+        return lo > hi ? null : clamp(0, lo, hi);
+      };
+      const bx = fit(cx, now2) ?? fit(now2, now2) ?? 4 - (now2 + off);
       el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
     }
     // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
     _bubbleRefit() {
       if (!this._g) return;
+      const on = [this._el.say, this._el.think].filter((el) => el.classList.contains("on"));
+      if (!on.length) return;
       const s = this._lift > 0 ? 0.9 : 1;
-      for (const el of [this._el.say, this._el.think]) this._bubbleFit(el, this._x, this._g.pW, s);
+      const live = this._liveX();
+      for (const el of on) this._bubbleFit(el, this._x, this._g.pW, s, live);
     }
     _hearts(n) {
       const { pW, pH, gy, hole } = this._g;
@@ -12896,7 +12926,7 @@
       s.className = "squeak";
       s.textContent = text;
       s.style.left = `${x}px`;
-      s.style.top = `${y}px`;
+      s.style.top = `${Math.max(y, Math.max(10, (this._H || 0) * 0.05) * 1.5 + 8)}px`;
       this._el.fx.appendChild(s);
       setTimeout(() => s.remove(), 1100);
     }
@@ -15463,7 +15493,12 @@
           setTimeout(() => el.remove(), 4200);
         }
       }
-      if (this._giftEl || left <= 0 || left > FLGIFT.life + 6e4) return;
+      if (this._giftEl) {
+        clearTimeout(this._giftT);
+        if (this._attached) this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
+        return;
+      }
+      if (left <= 0 || left > FLGIFT.life + 6e4) return;
       const pal = this._flowerPal();
       const g = document.createElement("div");
       g.className = "pgift";
@@ -15478,7 +15513,7 @@
       this._el.fx.appendChild(g);
       this._giftEl = g;
       clearTimeout(this._giftT);
-      this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
+      if (this._attached) this._giftT = setTimeout(() => this._flowerFromPlan(), left + 100);
     }
     // Ganz vorn im Gras, nah am Betrachter
     _flowerGiftPlace(el) {
@@ -16718,15 +16753,19 @@
         p.classList.add("look-up");
         await this._wait(900);
         const ny = () => new Date(this._festNow()).getMonth() === 0;
-        this._say(ny() ? "Frohes Neues!" : pick(["gleich!", "bald ist Neujahr!", "ohh!"]), 2400);
+        const jahr = () => new Date(this._festNow()).getFullYear();
+        const mine = ny() && this._festNyJahr !== jahr();
+        if (mine) this._festNyJahr = jahr();
+        this._say(ny() ? mine ? "Frohes Neues!" : pick(["ohh!", "schön!", "wuiii!"]) : pick(["gleich!", "bald ist Neujahr!", "ohh!"]), 2400);
         const until = Date.now() + rnd(35e3, 5e4);
         let again = true;
         while (Date.now() < until && this._fest?.fireworks) {
           await this._wait(rnd(2500, 5e3));
           const r = Math.random();
           if (r < 0.25) this._say(pick(["ohh!", "wuiii!", "oh!"]), 1100);
-          else if (r < 0.4 && again && ny()) {
+          else if (r < 0.4 && again && ny() && (mine || this._festNyJahr !== jahr())) {
             again = false;
+            this._festNyJahr = jahr();
             this._say("Frohes Neues!", 2200);
           } else if (r < 0.55 && !peek) this._face(-this._dir);
         }
@@ -17783,6 +17822,7 @@
       fr.el.classList.add("walking");
       await w(dur * 1e3);
       fr.el.classList.remove("walking");
+      if (fr.say?.classList.contains("on")) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
     }
     async _frHop(fr, x, lift, w) {
       if (Math.abs(x - fr.x) > 2) this._frFace(fr, x > fr.x ? 1 : -1);
@@ -17822,7 +17862,7 @@
         fr.laneZT = setTimeout(() => this._frZ(fr), ms / 2);
       } else this._frZ(fr);
       if (!(ms > 0)) void fr.el.offsetWidth;
-      this._bubbleFit(fr.say, x, this._g.pW * this._frSc(), sc);
+      this._bubbleFit(fr.say, x, this._g.pW * this._frSc(), sc, from.x);
     }
     // Tiefe (depth): Höhe der hinteren Spur über der Bodenlinie für Pino (px), sonst 0. Auf dem Stein zählt die vordere.
     _frLaneDy(fr, lane = fr.lane) {
@@ -17858,7 +17898,7 @@
       fr.dir = dir;
       fr.el.classList.toggle("left", dir < 0);
       fr.sw.classList.toggle("left", dir < 0);
-      this._bubbleFit(fr.say, fr.x, this._g.pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
+      this._bubbleFit(fr.say, fr.x, this._g.pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1, this._frLive(fr).x);
     }
     // wie _jump: ein Sprung, der noch in der Luft ist, wird zu Ende gesprungen (fresh: _frHop trägt ihn woandershin)
     _frJump(fr, kind, fresh = false) {
@@ -21889,6 +21929,7 @@
       clearTimeout(this._albumPT);
       clearTimeout(this._bellT);
       clearTimeout(this._giftArrT);
+      clearTimeout(this._giftT);
       this._goldClear();
       this._a2Detach();
       this._albumHeld = false;
@@ -21902,6 +21943,7 @@
     }
     _attachGift() {
       this._giftFromPlan();
+      this._flowerFromPlan();
     }
     _tickGift() {
       if (!this._g) return;
@@ -22511,12 +22553,14 @@
       if (delay) el.style.animationDelay = `${delay}ms`;
       this._el.fx.appendChild(el);
       (this._goldEls ??= /* @__PURE__ */ new Set()).add(el);
-      setTimeout(() => this._goldDrop([el]), ms + delay);
+      el._goldT = setTimeout(() => this._goldDrop([el]), ms + delay);
       return el;
     }
-    // Diese Teilchen sofort wegnehmen (Abbruch der Aktion, Ende der Lebensdauer)
+    // Diese Teilchen sofort wegnehmen (Abbruch der Aktion, Ende der Lebensdauer), samt ihrem Zeitgeber: Der hielte die
+    // Karte sonst nach dem Abhängen noch fest (die Glühwürmchen der Laterne bis zu sechs Minuten)
     _goldDrop(F) {
       for (const el of F.splice(0)) {
+        clearTimeout(el._goldT);
         this._goldEls?.delete(el);
         el.remove();
       }
@@ -24874,6 +24918,7 @@
       } finally {
         p.classList.remove("walking");
       }
+      this._bubbleRefit();
     }
   };
 
@@ -24919,7 +24964,7 @@
     _attachSig() {
       this._sigBinSync();
       this._sigWearSync();
-      this._sigVacSync();
+      this._sigVacSync(true);
       this._winAttach();
     }
     _detachSig() {
@@ -25324,7 +25369,7 @@
       if (!V || !this._g) return;
       const cur = this._sigVacNow(V);
       const speed = this._H * 0.2 / 1e3;
-      if (V.mode === "drive" && !this._away()) {
+      if (V.mode === "drive" && !this._away() && this._attached) {
         const a = this._g.fMin * this._W * 0.5;
         const b = this._W - V.w - (this._sigBinW || 0) - 0.03 * this._H;
         let to = V.dir > 0 ? b : a;
@@ -25377,6 +25422,7 @@
         p.classList.add("happy");
         await this._wait(ms);
         p.classList.remove("happy");
+        this._bubbleRefit();
         await this._hopTo(to + V.dir * pW * 0.8, 0);
         on = false;
         this._reiter = false;
@@ -26331,7 +26377,7 @@
       const F = this._a2FeederPos();
       if (rock.l - hayR < F.w) return false;
       if (F.side > 0 && this._a2FeederXR() - pW * 0.4 < F.left + F.w) return false;
-      return !Object.values(this._festPos || {}).some((q) => q && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
+      return !Object.entries(this._festPos || {}).some(([n, q]) => q && !/^(egg|stick)/.test(n) && q.l < F.x + F.w && q.l + q.w > F.x - F.w);
     }
     // Szene (Hook): da, solange der Schatz da ist und Platz hat, oder für seinen Moment (_a2FeederTemp)
     _a2FeederScene(lv) {
@@ -26727,7 +26773,7 @@
       const gap = hayL - hole.r;
       const R2 = gap >= w * 1.5 ? hole.r + gap / 2 : hole.r + w * 0.75;
       const L = Math.max(w * 0.6, hole.l - w * 0.9);
-      const frei = (x) => !Object.values(this._festPos || {}).some((q) => q && q.l < x + w * 0.6 && q.l + q.w > x - w * 0.6);
+      const frei = (x) => !Object.entries(this._festPos || {}).some(([n, q]) => q && !/^(egg|stick)/.test(n) && q.l < x + w * 0.6 && q.l + q.w > x - w * 0.6);
       return { x: frei(R2) || !frei(L) ? R2 : L, foot: LANTERN_FOOT, home: true };
     }
     // Mitte des Glases, während er sie im Maul trägt (px der Szene): vom Maul (_nosePos) aus nach vorn und unten, auf dem

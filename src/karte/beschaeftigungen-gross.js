@@ -558,7 +558,12 @@ export class BeschaeftigungenGross {
     const q = tap && this._g && !this._asleep && !this._inside ? this._bubPos(b) : null;
     b.anim.pause();
     b.el.classList.add('pop');
-    setTimeout(() => b.el.remove(), 220);
+    // (finish: Eine angehaltene Animation hält ihr Element fest, auch wenn es aus dem DOM ist. Bis 0.49.1 blieb so
+    // jede geplatzte Blase samt Tipp-Listener im Speicher, bis die Seite neu lud.)
+    setTimeout(() => {
+      b.el.remove();
+      b.anim.finish();
+    }, 220);
     if (q && Date.now() - (this._bubSnzAt || 0) > 15000) {
       const n = this._nosePos();
       if (Math.hypot(q.x - n.x, q.y - n.y) < this._g.pH * 0.3) {

@@ -75,7 +75,8 @@ export class Album2Lantern {
     const gap = hayL - hole.r;
     const R = gap >= w * 1.5 ? hole.r + gap / 2 : hole.r + w * 0.75;
     const L = Math.max(w * 0.6, hole.l - w * 0.9);
-    const frei = (x) => !Object.values(this._festPos || {}).some((q) => q && q.l < x + w * 0.6 && q.l + q.w > x - w * 0.6);
+    // (Ostereier und Raketenstäbe liegen verstreut und zählen nicht, wie in _groundBlocks)
+    const frei = (x) => !Object.entries(this._festPos || {}).some(([n, q]) => q && !/^(egg|stick)/.test(n) && q.l < x + w * 0.6 && q.l + q.w > x - w * 0.6);
     return { x: frei(R) || !frei(L) ? R : L, foot: LANTERN_FOOT, home: true };
   }
 

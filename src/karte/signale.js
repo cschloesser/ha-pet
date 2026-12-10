@@ -55,7 +55,9 @@ export class Signale {
   _attachSig() {
     this._sigBinSync();
     this._sigWearSync();
-    this._sigVacSync();
+    // (true: Fährt der Sauger, fährt er wieder an. _detachSig hat seinen Zeitgeber gelöscht, und der Modus ist
+    // derselbe wie vorher: Bis 0.49.1 stand der Roboter nach dem Wiederkommen am Rand, bis sich etwas änderte.)
+    this._sigVacSync(true);
     this._winAttach();
   }
 
@@ -502,7 +504,10 @@ export class Signale {
     if (!V || !this._g) return;
     const cur = this._sigVacNow(V);
     const speed = this._H * 0.2 / 1000;
-    if (V.mode === 'drive' && !this._away()) {
+    // Abgehängt (anderes Dashboard) fährt er nicht: Das Ende von _sigRide läuft erst nach _detachSig und stellte
+    // bis 0.49.1 die Fahrt neu, die sich dann an der abgehängten Karte alle paar Sekunden wieder stellte, bis die
+    // Seite neu lud. _attachSig fährt ihn wieder an.
+    if (V.mode === 'drive' && !this._away() && this._attached) {
       const a = this._g.fMin * this._W * 0.5;
       const b = this._W - V.w - (this._sigBinW || 0) - 0.03 * this._H;
       let to = V.dir > 0 ? b : a;
@@ -560,6 +565,7 @@ export class Signale {
       p.classList.add('happy');
       await this._wait(ms);
       p.classList.remove('happy');
+      this._bubbleRefit();
       await this._hopTo(to + V.dir * pW * 0.8, 0);
       on = false;
       // unten angekommen: zurück auf die Bühne der Bodenlinie

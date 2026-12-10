@@ -604,6 +604,8 @@ export class Pino {
     fr.el.classList.add('walking');
     await w(dur * 1000);
     fr.el.classList.remove('walking');
+    // angekommen: eine Blase, die unterwegs nur für den Start passte, gilt jetzt fürs Ziel (wie _walkTo beim Pika)
+    if (fr.say?.classList.contains('on')) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
   }
 
   async _frHop(fr, x, lift, w) {
@@ -651,7 +653,7 @@ export class Pino {
       fr.laneZT = setTimeout(() => this._frZ(fr), ms / 2);
     } else this._frZ(fr);
     if (!(ms > 0)) void fr.el.offsetWidth;
-    this._bubbleFit(fr.say, x, this._g.pW * this._frSc(), sc);
+    this._bubbleFit(fr.say, x, this._g.pW * this._frSc(), sc, from.x);
   }
 
   // Tiefe (depth): Höhe der hinteren Spur über der Bodenlinie für Pino (px), sonst 0. Auf dem Stein zählt die vordere.
@@ -693,7 +695,7 @@ export class Pino {
     fr.dir = dir;
     fr.el.classList.toggle('left', dir < 0);
     fr.sw.classList.toggle('left', dir < 0);
-    this._bubbleFit(fr.say, fr.x, this._g.pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
+    this._bubbleFit(fr.say, fr.x, this._g.pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1, this._frLive(fr).x);
   }
 
   // wie _jump: ein Sprung, der noch in der Luft ist, wird zu Ende gesprungen (fresh: _frHop trägt ihn woandershin)
