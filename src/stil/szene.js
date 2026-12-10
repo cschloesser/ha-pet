@@ -140,8 +140,8 @@ const STYLE = `
   }
   /* Hintere Spur: Schatten etwas blasser, tagsüber ein Hauch Dunst (heller, weniger satt) */
   .pika.lane1 .shadow { opacity: .75; }
-  .pika .br { transition: filter 1s; }
-  .day:not(.overcast) .pika.lane1 .br { filter: saturate(.85) brightness(1.05); }
+  /* (Der Dunst selbst steht unten bei .pk: in den Fellfarben und am Zubehör wie das Nachtlicht. Bis 0.49.2 lag er als
+     Filter auf .br: Was über die Box des Pikas hinaus malt, ein Ohr beim Putzen, die Mütze, schneidet Safari dann ab.) */
   /* Wer auf der hinteren Spur vor oder hinter ihm steht, folgt seit 0.38 aus dem Fußpunkt (Bühne, _pikaZ); den
      Wechsel der Ebene setzt _walkTo auf halbem Weg. */
   @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
@@ -411,6 +411,8 @@ const STYLE = `
   .night .pika .pk { ${PK_DIM(0.8, 0.85)} }
   .pika.inside .pk { ${PK_DIM(0.85, 1)} }
   .night .pika.inside .pk { ${PK_DIM(0.68, 0.85)} }
+  /* Hintere Spur am Tag: ein Hauch Dunst (heller, weniger satt), ebenfalls über die Fellfarben */
+  .day:not(.overcast) .pika.lane1 .pk { ${PK_DIM(1.05, 0.85)} }
   .pk stop, .pk [fill^="var(--pk-"], .pk [stroke^="var(--pk-"] { transition: fill 1s, stop-color 1s, stroke 1s; }
   /* Schal, Hüte und Tasse haben feste Farben: nachts und im Bau per Filter so gedimmt wie das Fell. Die Gruppen sind
      klein und stehen still; die Pfoten an der Tasse (.cps) und die Zipfelmütze laufen schon über die Fellfarben. */
@@ -418,6 +420,7 @@ const STYLE = `
   ${PK_ACC('.night .pika')} { filter: brightness(.8) saturate(.85); }
   ${PK_ACC('.pika.inside')} { filter: brightness(.85); }
   ${PK_ACC('.night .pika.inside')} { filter: brightness(.68) saturate(.85); }
+  ${PK_ACC('.day:not(.overcast) .pika.lane1')} { filter: saturate(.85) brightness(1.05); }
   .friend .pk { transition: filter 2.5s; }
   .night .friend .pk { filter: brightness(.8) saturate(.85); }
 
@@ -1010,16 +1013,21 @@ const STYLE = `
 
   /* Maus: läuft hinter Stein und Bau (Ebene davor); translate (auf der hinteren Spur auch scale) und Ebene setzt das Skript */
   .mouse { position: absolute; left: 0; top: 0; width: 0; height: 0; --mw: calc(var(--H) * .15); }
+  /* (--mr: Rand links und rechts. Er wächst mit der Karte, wie der Schwanz, der über die Grafik hinausragt: Auf .mw
+     liegen Lichtfilter und Dunst, und Safari schneidet an einem Filter ab, was über die Box malt.) */
   .mouse .mw {
-    position: absolute; left: calc(var(--mw) * -.5 - 8px); bottom: -6px; width: var(--mw); padding: 10px 8px 6px;
+    --mr: max(8px, calc(var(--mw) * .22));
+    position: absolute; left: calc(var(--mw) * -.5 - var(--mr)); bottom: -6px; width: var(--mw); padding: 10px var(--mr) 6px;
     pointer-events: auto; cursor: pointer;
   }
   .mf, .mb { transform-origin: 50% 100%; }
   .mouse.left .mf { transform: scaleX(-1); }
-  /* Hintere Spur (depth): ein Hauch Dunst wie bei Pika und Pino (heller, weniger satt), auf der inneren Hülle, das
-     Licht der Dämmerung liegt außen auf .mw bzw. .cw */
-  .mf, .cf { transition: filter 1s; }
-  .day:not(.overcast) .lane1 .mf, .day:not(.overcast) .lane1 .cf { filter: saturate(.85) brightness(1.05); }
+  /* Hintere Spur (depth): ein Hauch Dunst wie bei Pika und Pino (heller, weniger satt). Er liegt wie das Licht der
+     Dämmerung außen auf .mw bzw. .cw: Deren Box hat einen Rand (padding), über den Schwanz, gestrecktes Bein und
+     Zunge nicht hinausragen. Bis 0.49.2 lag er auf der inneren Hülle (.mf, .cf), deren Box so groß ist wie die
+     Grafik: Safari schneidet am Filter ab, was darüber hinaus malt. Gilt beides (tiefe Sonne), stehen beide Filter. */
+  .day:not(.overcast) .lane1 .mw, .day:not(.overcast) .lane1 .cw { filter: saturate(.85) brightness(1.05); }
+  .shade.day:not(.overcast) .lane1 .mw, .shade.day:not(.overcast) .lane1 .cw { filter: ${LICHT} saturate(.85) brightness(1.05); }
   .mouse svg { display: block; width: 100%; height: auto; overflow: visible; }
   .mouse.run .mb { animation: scurry .12s linear infinite alternate; }
   @keyframes scurry { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-9%) rotate(2deg); } }
@@ -1039,8 +1047,12 @@ const STYLE = `
   /* Regen-Besucher Frosch und Schnecke: kommen hinter dem Stein hervor wie die Maus, translate setzt das Skript */
   .frog, .snail { position: absolute; left: 0; top: 0; width: 0; height: 0; --cw: calc(var(--H) * .13); }
   .snail { --cw: calc(var(--H) * .12); }
+  /* (--cr: Rand links und rechts, mindestens 11 px und mit der Karte wachsend: Das gestreckte Bein des Froschs ragt
+     gut ein Drittel der Grafikbreite hinaus, über die festen 8 px bis 0.49.2 schon bei 248 px Kartenhöhe. Auf .cw
+     liegen Lichtfilter und Dunst.) */
   .cw {
-    position: absolute; left: calc(var(--cw) * -.5 - 8px); bottom: -6px; width: var(--cw); padding: 10px 8px 6px;
+    --cr: max(11px, calc(var(--cw) * .36));
+    position: absolute; left: calc(var(--cw) * -.5 - var(--cr)); bottom: -6px; width: var(--cw); padding: 10px var(--cr) 6px;
     pointer-events: auto; cursor: pointer;
   }
   .cf, .cb { transform-origin: 50% 100%; }

@@ -60,7 +60,8 @@ export class Lebensschleife {
     // Über die Pause wurde es Schlafenszeit (Bildschirm abends aus, nachts an): Er liegt längst im Bett, statt jetzt erst
     // hinzulaufen. Das Aufwachen am Morgen spielt dagegen die Schleife (_wakeUp), danach begrüßt er (_showReq).
     // Ist er verreist, liegt niemand im Bett: _asleep folgt dann still der Uhr (_urlaubSchlaf, gleich im Takt unten).
-    if (long && this._g && !this._fort && !this._asleep && this._sleepTime()) {
+    // (Wartet frischer Kaffee, bleibt er auf: Die Schleife weckte ihn sonst gleich wieder, mit Strecken und „iiep!“.)
+    if (long && this._g && !this._fort && !this._asleep && this._sleepTime() && !this._coffeeDue()) {
       if (this._next === 'poop') this._next = null;
       this._revealPending();
       this._sleepNow(true);

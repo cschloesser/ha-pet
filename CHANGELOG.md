@@ -2,6 +2,35 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.49.3 (2026-12-10)
+
+Zweiter Teil der Korrekturen aus dem Audit: Safari, Fensterkontakte, Feinschliff. Am Format von Tagesplan und Zustand ändert sich nichts.
+
+**Safari (iPhone, iPad)**
+
+- **Hintere Spur am Tag:** Der Hauch Dunst (heller, weniger satt) lag als Filter auf der inneren Hülle von Pika, Maus, Frosch und Schnecke, deren Box nur so groß ist wie die Grafik. Was darüber hinaus malt, schneidet Safari an einem Filter ab: beim Pika das Ohr beim Putzen (3–5 px), der Schwanz der Maus (4 px), das gestreckte Bein des Froschs (7 px). Der Dunst des Pikas steckt jetzt wie das Nachtlicht in den Fellfarben und am Zubehör, ganz ohne Filter auf der Hülle; bei Maus, Frosch und Schnecke liegt er auf der äußeren Hülle mit Rand, dort, wo schon das Licht der Dämmerung liegt. Der Rand von Maus, Frosch und Schnecke wächst jetzt mit der Karte (Frosch und Schnecke mindestens 11 px statt fester 8 px: Das Froschbein reichte auch in der Dämmerung 2 px hinaus, auf höheren Karten mehr). Aussehen unverändert. Der Freund ist nicht angefasst: Bei ihm ragen am Tag hinten höchstens 3 px über die gefilterte Hülle (Rufus’ Ohr).
+- **Maibaum:** Die Bänder wehen bis 34 px über die Box des Baums hinaus (drei Viertel ihrer Länge); im Licht von Dämmerung, Nacht und bedecktem Himmel schnitte Safari sie ab. Das `<svg>` hat jetzt einen Rand wie Erdhügel und Drachen, auch für den Fuß des Stamms. Der Baum steht, wo er stand.
+- Gemessen ist der Überstand in Chromium mit `buehneUeberstand` (vorher gemeldet, jetzt in allen Läufen leer; die Messung zählt auch unsichtbare Formen mit und meldet darum eher zu viel). Ob Safari wirklich abschnitt, hat niemand gesehen.
+
+**Behoben**
+
+- **Fensterkontakt fällt aus:** War ein Fenster offen und sein Kontakt länger als 20 Sekunden nicht erreichbar (Neustart von Home Assistant, Funkloch), ging das Fenster am Bau zu. Kam der Kontakt zurück, galt das Fenster als frisch geöffnet: Der Pika hoppelte noch einmal hin, schwang es auf und sagte „frische Luft!“. Ein Kontakt, der offen war und ausfällt, gilt jetzt 15 Minuten weiter als offen (wie der Saugroboter), das Fähnchen nennt ihn weiter; kommt er zurück, ist es dasselbe Lüften. Bleibt er länger weg, geht das Fenster zu. Ein Kontakt, der zu war, wird durch einen Ausfall nicht offen. Grenze: Ein Gerät, das während des Ausfalls lädt, zeigt „zu“, bis der Kontakt wiederkommt.
+- **Haustür:** Stand die Tür offen und kam ihr Kontakt nach einem Ausfall zurück, sagte er noch einmal „Hallo?“. Als Öffnen zählt jetzt nur der Wechsel von „zu“ nach „auf“.
+- **Nachts zurück aufs Dashboard:** Wechselte man abends die Ansicht und kam nach der Schlafenszeit zurück, stand er noch da, wo er abends war, gähnte und lief erst dann ins Bett. Nach mehr als 30 Sekunden Trennung liegt er jetzt gleich im Bett, wie nach langem Wegsehen; war das Tablet beim Zurückkommen dunkel, liegt er im Bett, sobald man hinsieht. Wartet frischer Kaffee, bleibt er auf (er wäre sonst ins Bett gesetzt und sofort wieder geweckt worden, das galt bisher auch nach langem Wegsehen).
+- **Urlaub:** „Ich bin bei Pino seit Dienstag, 09:30 Uhr“ las sich eine Woche später wie „seit heute“. Ab dem siebten Tag steht das Datum da („seit 22. Dezember, 09:30 Uhr“).
+- **Tipp auf eine Blüte:** Auf schmalen Karten steht das Vogelhäuschen hinter dem Blumenstreifen; ein Tipp auf die obere Hälfte einer Blüte davor traf das Häuschen („riesel!“ statt Blütenstaub). Blumen stehen jetzt in derselben Rangfolge wie Wollknäuel, Windrad und die Schätze aus Album 2: Was vorn liegt, bekommt den Tipp.
+- **Vogelhäuschen bei neuer Kartengröße:** Drehte man das iPad oder fuhr die Seitenleiste ein, während die Vögel da waren, rückte das Häuschen mit dem Stein, und die Vögel saßen bis zum Ende der Aktion an den alten Stellen in der Luft. Die Aktion bricht jetzt ab wie bei Radio und Schlitten.
+- **Saugroboter aus den Einstellungen entfernt:** Er fuhr noch 15 Minuten weiter, weil das wie ein Ausfall zählte. Jetzt ist er sofort weg.
+- **Speicher:** Die Liste gefressenen Futters wuchs, solange die Seite offen war (ein Eintrag je Futter); sie vergisst jetzt, was älter als ein Tag ist.
+
+**Für Entwickler**
+
+- `winLage` liefert zusätzlich `ids` (offene Kontakte) und `hold` (ausgefallene, die noch als offen gelten: id → seit wann); `WIN.dead` ist die Frist.
+- `FEST_MAI.rand`, `_a2FeederWH` (Kartengröße zu Beginn der Aktion), `--mr`/`--cr` (Rand von `.mw`/`.cw`).
+- **Tests:** `test/audit-2026-12b.test.mjs` (29); mit `PIKA_BUNDLE=<Datei>` gegen 0.49.2 sind 27 davon rot, 69 gezielte Rückbauten werden alle gefangen. Der alte Test zu `winLage` in `test/pika.test.mjs` vergleicht nur noch den Kern der Lage. 612 Tests.
+- **Geprüft:** Überstand alt gegen neu im Headless-Chromium, Bildvergleich der hinteren Spur und des Maibaums (gleich), alle 354 Knöpfe der Vorschau ohne Fehler, ein unabhängiges Review des Diffs. Safari und die Tablets nicht gemessen.
+- **Offen aus dem Review:** In Safari wirken Filter auf Gruppen innerhalb eines SVG womöglich gar nicht (WebKit-Bug 246106): Dann blieben Schal, Hüte und Tasse nachts und im Bau ungedimmt, und hinten am Tag ohne Dunst. Nicht geprüft.
+
 ## 0.49.2 (2026-12-10)
 
 Kleine Korrekturen aus dem Audit vom 2. Dezember. Am Format von Tagesplan und Zustand ändert sich nichts.

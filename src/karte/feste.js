@@ -415,7 +415,7 @@ export class Feste {
       const mw = mh / 4;
       const x = bur.l + 80 * bur.u;
       back.push(`<div class="fi fmai" style="left:${festF1(x - mw / 2)}px;top:${festF1(top)}px;width:${festF1(mw)}px;height:${festF1(mh)}px;`
-        + `--wd:${this._windDir < 0 ? -1 : 1}">${festSvg(FEST_MAI.vb, FEST_MAI.b, 'b')}</div>`);
+        + `--wd:${this._windDir < 0 ? -1 : 1}">${festSvg(FEST_MAI.vb, FEST_MAI.b, 'b', RAND_SVG(FEST_MAI.rand, FEST_MAI.vb[0]))}</div>`);
     }
     if (f.birthday || f.sommer) back.push(this._festString(f.birthday ? ['A', 'L', 'L', 'E', 'S', '♥', 'G', 'U', 'T', 'E'] : null));
     // Wiese für Eier und Raketenstäbe: rechts neben der Tür bis kurz vor den rechten Rand, ohne die Stellen, an

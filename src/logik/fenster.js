@@ -6,7 +6,10 @@
 // WIN.close: „zu“ erst, wenn seit so langer Zeit keiner mehr offen ist. Die Kammer flattert (im 7-Tage-Verlauf vom
 // 2026-11-12 an einem Nachmittag 40 Wechsel in 10 Minuten, Pausen bis 11 s): Mit der Nachfrist bleibt das eine Lüften.
 // WIN.list: so viele Namen im Fähnchen, der Rest als „+n“.
-const WIN = { open: 30000, close: 20000, list: 3 };
+// WIN.dead: So lange gilt ein Kontakt, der offen war und dann ausfällt (unavailable, unknown, fehlt), weiter als
+// offen, wie der Saugroboter (SIG.vacDead).
+const WIN = { open: 30000, close: 20000, list: 3, dead: 15 * 6e4 };
+const winTot = (s) => s == null || s === '' || s === 'unavailable' || s === 'unknown';
 
 // Option signals.window: ein Kontakt, eine Liste, Einträge auch als { entity, name } → [{ id, name }] (ohne doppelte)
 const winIds = (v) => {
@@ -31,26 +34,45 @@ const winName = (st, id, name) => {
 
 // Lage der Kontakte zum Zeitpunkt now. rows: [{ id, name, state, t (last_changed in ms) }] in der Reihenfolge der
 // Option. was: die vorige Lage (oder null nach dem Laden).
-// → { open, since (Beginn des Lüftens, ms), names (offene Kontakte), due (nächster Zeitpunkt, an dem sich die Lage
-// von selbst ändern kann, oder null) }. In der Nachfrist ist names leer (alle zu).
-// Nur „on“ ist offen; unavailable, unknown und leere Zustände (Neustart von HA, Funkloch) zählen als zu.
+// → { open, since (Beginn des Lüftens, ms), names (offene Kontakte), ids (dieselben), hold (ausgefallene, die noch als
+// offen gelten: id → seit wann ausgefallen), due (nächster Zeitpunkt, an dem sich die Lage von selbst ändern kann,
+// oder null) }. In der Nachfrist ist names leer (alle zu).
+// Nur „on“ ist offen. unavailable, unknown und leere Zustände zählen als zu, mit einer Ausnahme: Ein Kontakt, der
+// eben noch offen war, gilt WIN.dead lang weiter als offen (Neustart von HA, Funkloch). Bis 0.49.2 ging das Fenster
+// am Bau 20 s nach dem Ausfall zu, und kam der Kontakt als „on“ mit neuem last_changed zurück, zählte das als frisch
+// geöffnet: Der Pika hoppelte noch einmal hin und sagte „frische Luft!“. Grenze: Ein Gerät, das während des Ausfalls
+// lädt, kennt die Vorgeschichte nicht und zeigt „zu“, bis der Kontakt wiederkommt (dann, mehr als 50 s nach dem
+// Laden, mit Auftritt nur auf diesem Gerät).
 // Ist es zu, wird es offen, sobald ein Kontakt WIN.open lang offen ist. Ist es offen, bleibt es offen, solange einer
 // offen ist (auch ein frisch wieder geöffneter), und noch WIN.close nach dem letzten Schließen.
 // Nach dem Laden (was = null) fehlt die Vorgeschichte: Mitten im Flattern oder in der Nachfrist zeigt ein frisch
 // geladenes Gerät kurz „zu“, die anderen „offen“ (im echten Verlauf bei 80 von 60 124 Ladezeitpunkten, alle 10 s
 // über die Woche). „Schon offen, wenn einer offen ist“ wäre schlechter (97).
 const winLage = (rows, now, was) => {
-  const on = rows.filter((r) => r.state === 'on');
-  const names = on.map((r) => r.name);
-  const first = on.length ? Math.min(...on.map((r) => r.t)) : null;
+  const live = rows.filter((r) => r.state === 'on');
+  const first = live.length ? Math.min(...live.map((r) => r.t)) : null;
   if (was?.open) {
-    if (on.length) return { open: true, since: Math.min(was.since, first), names, due: null };
+    // ausgefallen, war aber offen: seit wann (last_changed des Ausfalls; fehlt der Kontakt ganz, seit jetzt)
+    const hold = {};
+    for (const r of rows) {
+      if (!winTot(r.state)) continue;
+      const t0 = was.hold?.[r.id] ?? (was.ids?.includes(r.id) ? (r.t > 0 ? Math.min(r.t, now) : now) : null);
+      if (t0 != null && now - t0 < WIN.dead) hold[r.id] = t0;
+    }
+    const on = rows.filter((r) => r.state === 'on' || r.id in hold);
+    if (on.length) {
+      const ende = Object.values(hold).map((t) => t + WIN.dead);
+      return {
+        open: true, since: live.length ? Math.min(was.since, first) : was.since, names: on.map((r) => r.name), ids: on.map((r) => r.id), hold,
+        due: ende.length ? Math.min(...ende) : null,
+      };
+    }
     const zu = Math.max(0, ...rows.map((r) => r.t).filter(Number.isFinite));
-    if (now - zu < WIN.close) return { open: true, since: was.since, names: [], due: zu + WIN.close };
-    return { open: false, since: null, names: [], due: null };
+    if (now - zu < WIN.close) return { open: true, since: was.since, names: [], ids: [], hold: {}, due: zu + WIN.close };
+    return { open: false, since: null, names: [], ids: [], hold: {}, due: null };
   }
-  if (on.length && now - first >= WIN.open) return { open: true, since: first, names, due: null };
-  return { open: false, since: null, names: [], due: on.length ? first + WIN.open : null };
+  if (live.length && now - first >= WIN.open) return { open: true, since: first, names: live.map((r) => r.name), ids: live.map((r) => r.id), hold: {}, due: null };
+  return { open: false, since: null, names: [], ids: [], hold: {}, due: live.length ? first + WIN.open : null };
 };
 
 // „seit 12 Min“, „seit 1 Std 20 Min“, „seit eben“

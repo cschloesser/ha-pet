@@ -4577,32 +4577,34 @@ test('Fenster: Option als Kontakt oder Liste, Namen ohne „Fenster“ und „Fe
 test('Fenster: offen erst nach 30 s, zu erst 20 s nach dem letzten Schließen; unavailable zählt als zu', () => {
   const t0 = NOW;
   const r = (state, t, name = 'Küche') => ({ id: name, name, state, t });
+  // (seit 0.49.3 trägt die Lage auch ids und hold, siehe test/audit-2026-12b.test.mjs: hier zählt der Kern)
+  const kern = (L) => (({ open, since, names, due }) => ({ open, since, names, due }))(plain(L));
   // frisch auf: noch zu, Frist bei 30 s
   let L = T.winLage([r('on', t0)], t0 + 10000, { open: false });
-  assert.deepEqual(plain(L), { open: false, since: null, names: [], due: t0 + 30000 });
+  assert.deepEqual(kern(L), { open: false, since: null, names: [], due: t0 + 30000 });
   L = T.winLage([r('on', t0)], t0 + 30000, L);
-  assert.deepEqual(plain(L), { open: true, since: t0, names: ['Küche'], due: null });
+  assert.deepEqual(kern(L), { open: true, since: t0, names: ['Küche'], due: null });
   // zu: noch 20 s offen (ohne Namen, das Fähnchen sagt „alle zu“), dann zu
   L = T.winLage([r('off', t0 + 60000)], t0 + 65000, L);
-  assert.deepEqual(plain(L), { open: true, since: t0, names: [], due: t0 + 80000 });
+  assert.deepEqual(kern(L), { open: true, since: t0, names: [], due: t0 + 80000 });
   assert.equal(T.winText(L, t0 + 65000), 'alle zu · gerade eben');
   // in der Nachfrist wieder auf (Flattern): bleibt dasselbe Lüften, sofort offen
   const L2 = T.winLage([r('on', t0 + 70000)], t0 + 70000, L);
-  assert.deepEqual(plain(L2), { open: true, since: t0, names: ['Küche'], due: null });
+  assert.deepEqual(kern(L2), { open: true, since: t0, names: ['Küche'], due: null });
   L = T.winLage([r('off', t0 + 60000)], t0 + 80000, L);
   assert.equal(L.open, false);
   // unavailable, unknown, leer: zu (auch nicht „frisch auf“)
   for (const s of ['unavailable', 'unknown', '', null, undefined]) {
-    assert.deepEqual(plain(T.winLage([r(s, t0)], t0 + 99999, null)), { open: false, since: null, names: [], due: null }, String(s));
+    assert.deepEqual(kern(T.winLage([r(s, t0)], t0 + 99999, null)), { open: false, since: null, names: [], due: null }, String(s));
   }
   // Laden, während offen: sofort offen, seit last_changed (nicht seit dem Laden)
   L = T.winLage([r('on', t0 - 5 * 6e4), r('off', t0 - 9e5, 'Bad')], t0, null);
-  assert.deepEqual(plain(L), { open: true, since: t0 - 5 * 6e4, names: ['Küche'], due: null });
+  assert.deepEqual(kern(L), { open: true, since: t0 - 5 * 6e4, names: ['Küche'], due: null });
   // Laden 10 s nach dem Öffnen: noch zu, in 20 s auf
   assert.equal(T.winLage([r('on', t0 - 10000)], t0, null).due, t0 + 20000);
   // zwei offen: beide Namen in der Reihenfolge der Option, seit dem früheren
   L = T.winLage([r('on', t0 - 6e4), r('off', t0 - 1e6, 'Kim'), r('on', t0 - 12 * 6e4, 'Bad unten')], t0, null);
-  assert.deepEqual(plain(L), { open: true, since: t0 - 12 * 6e4, names: ['Küche', 'Bad unten'], due: null });
+  assert.deepEqual(kern(L), { open: true, since: t0 - 12 * 6e4, names: ['Küche', 'Bad unten'], due: null });
 });
 
 test('Fenster im echten Verlauf: 25-mal gelüftet in 7 Tagen, die flatternde Kammer ist einmal, nicht fünfmal', () => {

@@ -172,6 +172,8 @@ export class Wiese {
     if (!this._el || !this._g) return;
     const now = this._haNow();
     const done = (this._foodDone ??= new Set());
+    // (älter als ein Tag fällt ohnehin heraus, siehe unten: Die Liste wüchse sonst, solange die Seite offen ist)
+    for (const t of done) if (now - t > 864e5) done.delete(t);
     for (const f of this._plan?.fd || []) {
       const have = this._foods.find((o) => o.t === f.t);
       if (f.e) {

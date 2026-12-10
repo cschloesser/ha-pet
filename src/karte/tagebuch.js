@@ -449,7 +449,11 @@ export class Tagebuch {
     const fr = esc(this._frName());
     const may = this._urlaubMay();
     if (this._urlaubOn()) {
-      const t = new Date(this._plan.ur.t).toLocaleString('de-DE', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+      // (ab dem siebten Tag mit Datum: „seit Dienstag“ läse sich eine Woche später wie „seit heute“)
+      const ab = new Date(this._plan.ur.t);
+      const t = this._haNow() - this._plan.ur.t < 6 * 864e5
+        ? ab.toLocaleString('de-DE', { weekday: 'long', hour: '2-digit', minute: '2-digit' })
+        : `${ab.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}, ${ab.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
       return `<div class="ur on"><i>${URLAUB_SIGN(this._frName())}</i><div><b>Ich bin bei ${fr}</b>`
         + `<span>seit ${esc(t)} Uhr. Hunger, Glück, Häufchen und meine Päckchen-Serie ruhen so lange, auf allen Geräten.</span>`
         + `${may ? '<div class="bt"><button data-ur="back">Zurückholen</button></div>' : ''}</div></div>`;

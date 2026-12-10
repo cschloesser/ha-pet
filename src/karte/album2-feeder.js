@@ -78,6 +78,13 @@ export class Album2Feeder {
 
   // Szene (Hook): da, solange der Schatz da ist und Platz hat, oder für seinen Moment (_a2FeederTemp)
   _a2FeederScene(lv) {
+    // Neue Größe der Karte mitten in der Aktion: Das Häuschen rückt mit dem Stein, die Vögel säßen an alten Pixeln in
+    // der Luft. Abbrechen wie beim Radio (_a2RadioScene); das Ende der Aktion räumt auf.
+    const G = this._a2FeederWH;
+    if (this._a2FeederBusy && G && (G[0] !== this._W || G[1] !== this._H)) {
+      this._a2FeederWH = null;
+      this._interrupt();
+    }
     if (!(lv > 0 && (this._a2FeederTemp || this._a2FeederRoom()))) {
       if (!this._a2FeederBusy) this._a2Drop('feeder');
       return;
@@ -155,6 +162,7 @@ export class Album2Feeder {
   async _a2FeederPlay(o = {}) {
     if (!this._a2Lv('feeder')) return;
     return this._a2Busy('feeder', async () => {
+      this._a2FeederWH = [this._W, this._H];
       this._a2FeederShow();
       await this._a2FeederAside();
       await this._a2FeederGo();
@@ -215,6 +223,7 @@ export class Album2Feeder {
     const p = this._el.pika;
     let el = null;
     return this._a2Busy('feeder', async () => {
+      this._a2FeederWH = [this._W, this._H];
       this._a2FeederShow();
       await this._a2FeederAside();
       el = this._a2Els?.get('feeder');

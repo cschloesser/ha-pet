@@ -204,8 +204,12 @@ const FEST_GIFT = {
       <path d="M12 5.6 Q6.5 .5 7.6 4.6 Q8.4 6.6 12 5.6Z M12 5.6 Q17.5 .5 16.4 4.6 Q15.6 6.6 12 5.6Z" fill="#e8584e" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>`,
 };
 // Maibaum (viewBox 40 × 160): Birkenstamm, Birkenkrone, Kranz, Bänder wehen mit dem Wind (nach rechts gezeichnet)
+// rand: Das längste Band reicht bis x 66 und schwingt noch ein Stück weiter, bei Ostwind gespiegelt nach links bis
+// x -26; der Stamm steckt 4 Einheiten im Boden (wie randStil in grafik/areale.js: Safari schneidet im Licht der
+// Dämmerung sonst an der Box ab)
 const FEST_MAI = {
   vb: [40, 160],
+  rand: { l: 34, r: 34, b: 5 },
   b: `<rect x="18.3" y="24" width="3.4" height="140" fill="#f4efe6" stroke="${OUT}" stroke-width=".8"/>
       <path d="M18.4 50 h1.7 M20 60 h1.5 M18.4 71 h1.9 M20.2 82 h1.3 M18.4 94 h1.6 M20 106 h1.5 M18.4 118 h1.8 M20 130 h1.4 M18.4 142 h1.7"
         stroke="#3a3330" stroke-width="1.2"/>

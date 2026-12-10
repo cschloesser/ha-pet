@@ -378,6 +378,17 @@ class PikaPetCard extends HTMLElement {
       // … und nach unbestätigten Schreiben des Zustands wird wieder geschaut
       this._sentWake();
     }
+    // Über die Trennung wurde es Schlafenszeit (abends auf ein anderes Dashboard gewechselt, nachts zurück): Er liegt
+    // längst im Bett, wie nach langem Wegsehen (_visSync). Bis 0.49.2 stand er noch, wo er abends war, und ging erst
+    // jetzt schlafen. (Wartet frischer Kaffee, bleibt er auf: Die Schleife weckte ihn sonst gleich wieder.) Ist die Karte gerade nicht zu sehen (Tab im Hintergrund, Bildschirm aus), holt _visSync das
+    // beim Hinsehen nach: Dafür gilt sie seit dem Abhängen als versteckt (_hidAt setzt sonst nur das Wegsehen selbst).
+    if (this._away0 && this._detachAt) this._hidAt ??= this._detachAt;
+    if (this._g && this._detachAt && Date.now() - this._detachAt > 30000 && !this._away0 && !this._fort && !this._asleep && this._sleepTime() && !this._coffeeDue()) {
+      if (this._next === 'poop') this._next = null;
+      this._revealPending();
+      this._sleepNow(true);
+      this._updateSky();
+    }
     this._showReq();
     this._start();
     // Wie beim Sichtbarwerden (_visSync → _tick) gleich den Stand zeigen: Häufchen, die während der Trennung fällig

@@ -47,7 +47,9 @@ export class Signale {
     if (d !== this._sigD) {
       const prev = this._sigD;
       this._sigD = d;
-      if (prev && d?.state === 'on' && prev.state !== 'on') this._sigDoorOpen(d);
+      // (nur von „zu“ aus: Kam der Kontakt einer offenen Tür nach einem Ausfall zurück, sagte er bis 0.49.2 noch
+      // einmal „Hallo?“)
+      if (d?.state === 'on' && prev?.state === 'off') this._sigDoorOpen(d);
     }
     this._winHass(hass);
   }
@@ -441,7 +443,8 @@ export class Signale {
     const dead = !st || ['unavailable', 'unknown'].includes(st.state);
     const now = this._haNow();
     this._sigVDead = dead ? this._sigVDead ?? Math.min(now, Date.parse(st?.last_changed) || now) : null;
-    const lost = dead && now - this._sigVDead >= SIG.vacDead;
+    // (aus den Einstellungen entfernt: sofort weg. Bis 0.49.2 zählte das wie ein Ausfall, er fuhr noch 15 Minuten.)
+    const lost = dead && (!this._sigCfg().vacuum || now - this._sigVDead >= SIG.vacDead);
     const mode = dead ? (lost ? null : this._sigVac?.mode ?? null) : vacMode(st.state);
     let V = this._sigVac;
     if (!mode) {

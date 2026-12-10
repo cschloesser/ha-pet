@@ -564,19 +564,20 @@ export class Interaktion {
       const x = this._sigVacNow(V);
       if (x + V.w > 0 && x < this._W) thing('vac', x, V.top, x + V.w, V.top + V.w * (18 / 44), V.el);
     }
-    // Wollknäuel, Windrad und die Schätze aus Album 2 (mit Hook Tap, src/karte/album2.js): untereinander nach ihrer Ebene,
-    // was vorn liegt, bekommt den Tipp (worldFront)
+    // Wollknäuel, Windrad, die Schätze aus Album 2 (mit Hook Tap, src/karte/album2.js) und die Blumen: untereinander
+    // nach ihrer Ebene, was vorn liegt, bekommt den Tipp (worldFront). Die Blumen kamen bis 0.49.2 erst danach: Stand
+    // das Vogelhäuschen auf schmalen Karten hinter dem Blumenstreifen, traf ein Tipp auf die Blüte das Häuschen.
     const E = this._gtEls;
     const n0 = Z.length;
     if (E?.has(0)) add('yarn', E.get(0), 8);
     if (E?.has(1)) add('wheel', E.get(1), 4);
     this._a2Zones(Z, sr);
-    const G = Z.splice(n0);
-    for (const z of G) z.z = Number(getComputedStyle(z.el).zIndex) || 0;
-    Z.push(...worldFront(G));
     if (!sc.classList.contains('snowcover')) {
       for (const f of this._flowers) if (!f.el.classList.contains('picked')) add('flower', f.el, 6);
     }
+    const G = Z.splice(n0);
+    for (const z of G) z.z = Number(getComputedStyle(z.el).zIndex) || 0;
+    Z.push(...worldFront(G));
     // Vorrat: die Nische im Hügel bzw. der Heuhaufen, so groß er gerade ist (.hay ist mit Nische ausgeblendet)
     const S = this._areal().stash;
     if (S && g.bur) thing('hay', g.hayL, g.bur.base + S.top * g.bur.u, g.hayR, g.gy);

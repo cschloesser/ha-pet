@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.49.2";
+  var VERSION = "0.49.3";
 
   // src/logik/hilfen.js
   var Cancel = class extends Error {
@@ -1849,7 +1849,8 @@
   };
 
   // src/logik/fenster.js
-  var WIN = { open: 3e4, close: 2e4, list: 3 };
+  var WIN = { open: 3e4, close: 2e4, list: 3, dead: 15 * 6e4 };
+  var winTot = (s) => s == null || s === "" || s === "unavailable" || s === "unknown";
   var winIds = (v) => {
     const out = [];
     for (const x of Array.isArray(v) ? v : v ? [v] : []) {
@@ -1867,17 +1868,33 @@
     return kurz || fn || String(id).replace(/^[^.]*\./, "");
   };
   var winLage = (rows, now2, was) => {
-    const on = rows.filter((r) => r.state === "on");
-    const names = on.map((r) => r.name);
-    const first = on.length ? Math.min(...on.map((r) => r.t)) : null;
+    const live = rows.filter((r) => r.state === "on");
+    const first = live.length ? Math.min(...live.map((r) => r.t)) : null;
     if (was?.open) {
-      if (on.length) return { open: true, since: Math.min(was.since, first), names, due: null };
+      const hold = {};
+      for (const r of rows) {
+        if (!winTot(r.state)) continue;
+        const t0 = was.hold?.[r.id] ?? (was.ids?.includes(r.id) ? r.t > 0 ? Math.min(r.t, now2) : now2 : null);
+        if (t0 != null && now2 - t0 < WIN.dead) hold[r.id] = t0;
+      }
+      const on = rows.filter((r) => r.state === "on" || r.id in hold);
+      if (on.length) {
+        const ende = Object.values(hold).map((t) => t + WIN.dead);
+        return {
+          open: true,
+          since: live.length ? Math.min(was.since, first) : was.since,
+          names: on.map((r) => r.name),
+          ids: on.map((r) => r.id),
+          hold,
+          due: ende.length ? Math.min(...ende) : null
+        };
+      }
       const zu = Math.max(0, ...rows.map((r) => r.t).filter(Number.isFinite));
-      if (now2 - zu < WIN.close) return { open: true, since: was.since, names: [], due: zu + WIN.close };
-      return { open: false, since: null, names: [], due: null };
+      if (now2 - zu < WIN.close) return { open: true, since: was.since, names: [], ids: [], hold: {}, due: zu + WIN.close };
+      return { open: false, since: null, names: [], ids: [], hold: {}, due: null };
     }
-    if (on.length && now2 - first >= WIN.open) return { open: true, since: first, names, due: null };
-    return { open: false, since: null, names: [], due: on.length ? first + WIN.open : null };
+    if (live.length && now2 - first >= WIN.open) return { open: true, since: first, names: live.map((r) => r.name), ids: live.map((r) => r.id), hold: {}, due: null };
+    return { open: false, since: null, names: [], ids: [], hold: {}, due: live.length ? first + WIN.open : null };
   };
   var winSeit = (ms) => {
     const m = Math.max(0, Math.floor(ms / 6e4));
@@ -2686,8 +2703,8 @@
   }
   /* Hintere Spur: Schatten etwas blasser, tagsüber ein Hauch Dunst (heller, weniger satt) */
   .pika.lane1 .shadow { opacity: .75; }
-  .pika .br { transition: filter 1s; }
-  .day:not(.overcast) .pika.lane1 .br { filter: saturate(.85) brightness(1.05); }
+  /* (Der Dunst selbst steht unten bei .pk: in den Fellfarben und am Zubehör wie das Nachtlicht. Bis 0.49.2 lag er als
+     Filter auf .br: Was über die Box des Pikas hinaus malt, ein Ohr beim Putzen, die Mütze, schneidet Safari dann ab.) */
   /* Wer auf der hinteren Spur vor oder hinter ihm steht, folgt seit 0.38 aus dem Fußpunkt (Bühne, _pikaZ); den
      Wechsel der Ebene setzt _walkTo auf halbem Weg. */
   @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
@@ -2957,6 +2974,8 @@
   .night .pika .pk { ${PK_DIM(0.8, 0.85)} }
   .pika.inside .pk { ${PK_DIM(0.85, 1)} }
   .night .pika.inside .pk { ${PK_DIM(0.68, 0.85)} }
+  /* Hintere Spur am Tag: ein Hauch Dunst (heller, weniger satt), ebenfalls über die Fellfarben */
+  .day:not(.overcast) .pika.lane1 .pk { ${PK_DIM(1.05, 0.85)} }
   .pk stop, .pk [fill^="var(--pk-"], .pk [stroke^="var(--pk-"] { transition: fill 1s, stop-color 1s, stroke 1s; }
   /* Schal, Hüte und Tasse haben feste Farben: nachts und im Bau per Filter so gedimmt wie das Fell. Die Gruppen sind
      klein und stehen still; die Pfoten an der Tasse (.cps) und die Zipfelmütze laufen schon über die Fellfarben. */
@@ -2964,6 +2983,7 @@
   ${PK_ACC(".night .pika")} { filter: brightness(.8) saturate(.85); }
   ${PK_ACC(".pika.inside")} { filter: brightness(.85); }
   ${PK_ACC(".night .pika.inside")} { filter: brightness(.68) saturate(.85); }
+  ${PK_ACC(".day:not(.overcast) .pika.lane1")} { filter: saturate(.85) brightness(1.05); }
   .friend .pk { transition: filter 2.5s; }
   .night .friend .pk { filter: brightness(.8) saturate(.85); }
 
@@ -3556,16 +3576,21 @@
 
   /* Maus: läuft hinter Stein und Bau (Ebene davor); translate (auf der hinteren Spur auch scale) und Ebene setzt das Skript */
   .mouse { position: absolute; left: 0; top: 0; width: 0; height: 0; --mw: calc(var(--H) * .15); }
+  /* (--mr: Rand links und rechts. Er wächst mit der Karte, wie der Schwanz, der über die Grafik hinausragt: Auf .mw
+     liegen Lichtfilter und Dunst, und Safari schneidet an einem Filter ab, was über die Box malt.) */
   .mouse .mw {
-    position: absolute; left: calc(var(--mw) * -.5 - 8px); bottom: -6px; width: var(--mw); padding: 10px 8px 6px;
+    --mr: max(8px, calc(var(--mw) * .22));
+    position: absolute; left: calc(var(--mw) * -.5 - var(--mr)); bottom: -6px; width: var(--mw); padding: 10px var(--mr) 6px;
     pointer-events: auto; cursor: pointer;
   }
   .mf, .mb { transform-origin: 50% 100%; }
   .mouse.left .mf { transform: scaleX(-1); }
-  /* Hintere Spur (depth): ein Hauch Dunst wie bei Pika und Pino (heller, weniger satt), auf der inneren Hülle, das
-     Licht der Dämmerung liegt außen auf .mw bzw. .cw */
-  .mf, .cf { transition: filter 1s; }
-  .day:not(.overcast) .lane1 .mf, .day:not(.overcast) .lane1 .cf { filter: saturate(.85) brightness(1.05); }
+  /* Hintere Spur (depth): ein Hauch Dunst wie bei Pika und Pino (heller, weniger satt). Er liegt wie das Licht der
+     Dämmerung außen auf .mw bzw. .cw: Deren Box hat einen Rand (padding), über den Schwanz, gestrecktes Bein und
+     Zunge nicht hinausragen. Bis 0.49.2 lag er auf der inneren Hülle (.mf, .cf), deren Box so groß ist wie die
+     Grafik: Safari schneidet am Filter ab, was darüber hinaus malt. Gilt beides (tiefe Sonne), stehen beide Filter. */
+  .day:not(.overcast) .lane1 .mw, .day:not(.overcast) .lane1 .cw { filter: saturate(.85) brightness(1.05); }
+  .shade.day:not(.overcast) .lane1 .mw, .shade.day:not(.overcast) .lane1 .cw { filter: ${LICHT} saturate(.85) brightness(1.05); }
   .mouse svg { display: block; width: 100%; height: auto; overflow: visible; }
   .mouse.run .mb { animation: scurry .12s linear infinite alternate; }
   @keyframes scurry { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-9%) rotate(2deg); } }
@@ -3585,8 +3610,12 @@
   /* Regen-Besucher Frosch und Schnecke: kommen hinter dem Stein hervor wie die Maus, translate setzt das Skript */
   .frog, .snail { position: absolute; left: 0; top: 0; width: 0; height: 0; --cw: calc(var(--H) * .13); }
   .snail { --cw: calc(var(--H) * .12); }
+  /* (--cr: Rand links und rechts, mindestens 11 px und mit der Karte wachsend: Das gestreckte Bein des Froschs ragt
+     gut ein Drittel der Grafikbreite hinaus, über die festen 8 px bis 0.49.2 schon bei 248 px Kartenhöhe. Auf .cw
+     liegen Lichtfilter und Dunst.) */
   .cw {
-    position: absolute; left: calc(var(--cw) * -.5 - 8px); bottom: -6px; width: var(--cw); padding: 10px 8px 6px;
+    --cr: max(11px, calc(var(--cw) * .36));
+    position: absolute; left: calc(var(--cw) * -.5 - var(--cr)); bottom: -6px; width: var(--cw); padding: 10px var(--cr) 6px;
     pointer-events: auto; cursor: pointer;
   }
   .cf, .cb { transform-origin: 50% 100%; }
@@ -9005,7 +9034,7 @@
       this._hidAt = null;
       this._blindAt = Date.now();
       this._blindFirst = false;
-      if (long && this._g && !this._fort && !this._asleep && this._sleepTime()) {
+      if (long && this._g && !this._fort && !this._asleep && this._sleepTime() && !this._coffeeDue()) {
         if (this._next === "poop") this._next = null;
         this._revealPending();
         this._sleepNow(true);
@@ -9766,6 +9795,7 @@
       if (!this._el || !this._g) return;
       const now2 = this._haNow();
       const done = this._foodDone ??= /* @__PURE__ */ new Set();
+      for (const t of done) if (now2 - t > 864e5) done.delete(t);
       for (const f3 of this._plan?.fd || []) {
         const have = this._foods.find((o) => o.t === f3.t);
         if (f3.e) {
@@ -13438,12 +13468,12 @@
       if (E?.has(0)) add("yarn", E.get(0), 8);
       if (E?.has(1)) add("wheel", E.get(1), 4);
       this._a2Zones(Z, sr);
-      const G = Z.splice(n0);
-      for (const z of G) z.z = Number(getComputedStyle(z.el).zIndex) || 0;
-      Z.push(...worldFront(G));
       if (!sc.classList.contains("snowcover")) {
         for (const f3 of this._flowers) if (!f3.el.classList.contains("picked")) add("flower", f3.el, 6);
       }
+      const G = Z.splice(n0);
+      for (const z of G) z.z = Number(getComputedStyle(z.el).zIndex) || 0;
+      Z.push(...worldFront(G));
       const S = this._areal().stash;
       if (S && g.bur) thing("hay", g.hayL, g.bur.base + S.top * g.bur.u, g.hayR, g.gy);
       else {
@@ -14795,7 +14825,8 @@
       const fr = esc(this._frName());
       const may = this._urlaubMay();
       if (this._urlaubOn()) {
-        const t = new Date(this._plan.ur.t).toLocaleString("de-DE", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+        const ab = new Date(this._plan.ur.t);
+        const t = this._haNow() - this._plan.ur.t < 6 * 864e5 ? ab.toLocaleString("de-DE", { weekday: "long", hour: "2-digit", minute: "2-digit" }) : `${ab.toLocaleDateString("de-DE", { day: "numeric", month: "long" })}, ${ab.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
         return `<div class="ur on"><i>${URLAUB_SIGN(this._frName())}</i><div><b>Ich bin bei ${fr}</b><span>seit ${esc(t)} Uhr. Hunger, Glück, Häufchen und meine Päckchen-Serie ruhen so lange, auf allen Geräten.</span>${may ? '<div class="bt"><button data-ur="back">Zurückholen</button></div>' : ""}</div></div>`;
       }
       if (!may) return "";
@@ -15880,6 +15911,7 @@
   };
   var FEST_MAI = {
     vb: [40, 160],
+    rand: { l: 34, r: 34, b: 5 },
     b: `<rect x="18.3" y="24" width="3.4" height="140" fill="#f4efe6" stroke="${OUT}" stroke-width=".8"/>
       <path d="M18.4 50 h1.7 M20 60 h1.5 M18.4 71 h1.9 M20.2 82 h1.3 M18.4 94 h1.6 M20 106 h1.5 M18.4 118 h1.8 M20 130 h1.4 M18.4 142 h1.7"
         stroke="#3a3330" stroke-width="1.2"/>
@@ -16267,7 +16299,7 @@
         const mh = gy - top;
         const mw = mh / 4;
         const x = bur.l + 80 * bur.u;
-        back.push(`<div class="fi fmai" style="left:${festF1(x - mw / 2)}px;top:${festF1(top)}px;width:${festF1(mw)}px;height:${festF1(mh)}px;--wd:${this._windDir < 0 ? -1 : 1}">${festSvg(FEST_MAI.vb, FEST_MAI.b, "b")}</div>`);
+        back.push(`<div class="fi fmai" style="left:${festF1(x - mw / 2)}px;top:${festF1(top)}px;width:${festF1(mw)}px;height:${festF1(mh)}px;--wd:${this._windDir < 0 ? -1 : 1}">${festSvg(FEST_MAI.vb, FEST_MAI.b, "b", RAND_SVG(FEST_MAI.rand, FEST_MAI.vb[0]))}</div>`);
       }
       if (f3.birthday || f3.sommer) back.push(this._festString(f3.birthday ? ["A", "L", "L", "E", "S", "♥", "G", "U", "T", "E"] : null));
       const lo = hole.r + H * 0.12;
@@ -24957,7 +24989,7 @@
       if (d !== this._sigD) {
         const prev = this._sigD;
         this._sigD = d;
-        if (prev && d?.state === "on" && prev.state !== "on") this._sigDoorOpen(d);
+        if (d?.state === "on" && prev?.state === "off") this._sigDoorOpen(d);
       }
       this._winHass(hass);
     }
@@ -25310,7 +25342,7 @@
       const dead = !st || ["unavailable", "unknown"].includes(st.state);
       const now2 = this._haNow();
       this._sigVDead = dead ? this._sigVDead ?? Math.min(now2, Date.parse(st?.last_changed) || now2) : null;
-      const lost = dead && now2 - this._sigVDead >= SIG.vacDead;
+      const lost = dead && (!this._sigCfg().vacuum || now2 - this._sigVDead >= SIG.vacDead);
       const mode = dead ? lost ? null : this._sigVac?.mode ?? null : vacMode(st.state);
       let V = this._sigVac;
       if (!mode) {
@@ -26381,6 +26413,11 @@
     }
     // Szene (Hook): da, solange der Schatz da ist und Platz hat, oder für seinen Moment (_a2FeederTemp)
     _a2FeederScene(lv) {
+      const G = this._a2FeederWH;
+      if (this._a2FeederBusy && G && (G[0] !== this._W || G[1] !== this._H)) {
+        this._a2FeederWH = null;
+        this._interrupt();
+      }
       if (!(lv > 0 && (this._a2FeederTemp || this._a2FeederRoom()))) {
         if (!this._a2FeederBusy) this._a2Drop("feeder");
         return;
@@ -26449,6 +26486,7 @@
     async _a2FeederPlay(o = {}) {
       if (!this._a2Lv("feeder")) return;
       return this._a2Busy("feeder", async () => {
+        this._a2FeederWH = [this._W, this._H];
         this._a2FeederShow();
         await this._a2FeederAside();
         await this._a2FeederGo();
@@ -26506,6 +26544,7 @@
       const p = this._el.pika;
       let el = null;
       return this._a2Busy("feeder", async () => {
+        this._a2FeederWH = [this._W, this._H];
         this._a2FeederShow();
         await this._a2FeederAside();
         el = this._a2Els?.get("feeder");
@@ -30935,6 +30974,13 @@
         this._clkConn = false;
         this._planWake(Date.now() - this._detachAt > 2e3);
         this._sentWake();
+      }
+      if (this._away0 && this._detachAt) this._hidAt ??= this._detachAt;
+      if (this._g && this._detachAt && Date.now() - this._detachAt > 3e4 && !this._away0 && !this._fort && !this._asleep && this._sleepTime() && !this._coffeeDue()) {
+        if (this._next === "poop") this._next = null;
+        this._revealPending();
+        this._sleepNow(true);
+        this._updateSky();
       }
       this._showReq();
       this._start();
