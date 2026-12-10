@@ -50,7 +50,9 @@ const ATTRAPPEN = {
 // kontext: false stellt ein HA ohne Kennungen nach (ältere Version): Stände ohne context, callService antwortet leer.
 // speicher: true gibt der Welt ein localStorage (W.speicher ist die Map dahinter); ohne wirft jeder Zugriff, wie in
 // einem gesperrten Browser.
-export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 20, alt = null, kontext = true, speicher = false } = {}) => {
+// haVersatz: um so viele ms geht die Uhr von HA vor der Uhr der Geräte (negativ: nach). HA stempelt seine Zustände
+// (last_changed, last_updated) mit seiner Uhr; die Karten leben in der Uhr der Welt, also der ihres Geräts.
+export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 20, alt = null, kontext = true, speicher = false, haVersatz = 0 } = {}) => {
   // ---------- Uhr und Zeitgeber ----------
   let jetzt = start;
   let lfd = 0;
@@ -112,7 +114,8 @@ export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 
     ...(speicher ? { localStorage: { getItem: (k) => (lager.has(k) ? lager.get(k) : null), setItem: (k, v) => void lager.set(k, String(v)), removeItem: (k) => void lager.delete(k) } } : {}),
     __pikaTest: (x) => (T = x),
   };
-  vm.runInNewContext(fs.readFileSync(new URL('../pika-pet-card.js', import.meta.url), 'utf8'), WELT, { filename: 'pika-pet-card.js' });
+  // (PIKA_BUNDLE: ein anderes gebautes Bündel statt des eigenen, um einen Test gegen eine ältere Version zu prüfen)
+  vm.runInNewContext(fs.readFileSync(process.env.PIKA_BUNDLE || new URL('../pika-pet-card.js', import.meta.url), 'utf8'), WELT, { filename: 'pika-pet-card.js' });
   let TA = null;
   if (alt) vm.runInNewContext(alt, { ...WELT, __pikaTest: (x) => (TA = x) }, { filename: 'pika-pet-card-alt.js' });
 
@@ -139,7 +142,7 @@ export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 
     setze(id, s, von = 'ha', attributes = null, kennung = neueKennung()) {
       const alt = ha.zustand[id];
       if (alt && alt.state === s) return false;
-      const t = new Date(jetzt).toISOString();
+      const t = new Date(jetzt + haVersatz).toISOString();
       ha.zustand = { ...ha.zustand, [id]: { state: s, attributes: attributes || alt?.attributes || {}, last_changed: t, last_updated: t, ...(kontext ? { context: { id: kennung, parent_id: null, user_id: null } } : {}) } };
       ha.verlauf.push({ t: jetzt, id, s, von });
       const bild = ha.zustand;

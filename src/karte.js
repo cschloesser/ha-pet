@@ -2,7 +2,7 @@
 
 import { clamp } from './logik/hilfen.js';
 import { WAKE_EVENTS, DEFAULTS } from './logik/einstellungen.js';
-import { freshStats, parseStats } from './logik/zustand.js';
+import { freshStats, parseStats, serialize, statsNeuer } from './logik/zustand.js';
 import { AREALE } from './grafik/areale.js';
 import { Editor } from './karte/editor.js';
 import { Aufbau } from './karte/aufbau.js';
@@ -80,6 +80,7 @@ class PikaPetCard extends HTMLElement {
     this._planes = new Map(); // Flug-ID → Flugzeug am Himmel
     this._planeT = null;
     this._sent = [];
+    this._feldSeen = { s: [], g: [] };
   }
 
   setConfig(config) {
@@ -133,7 +134,11 @@ class PikaPetCard extends HTMLElement {
       this._gain = { s: 0, g: 0, c: false };
       this._gainOld = false; // im Ungesendeten steckt ein Gewinn, der vielleicht schon in HA steht (siehe _echoFremd)
       this._sentV = []; // die zuletzt gesendeten Texte (ein zweites Mal derselbe: siehe _echoDup)
-      this._sent = []; // gesendet, von HA noch nicht bestätigt: { v, gain, at, n, due, step, ctx, seen, ok, gap, failed }
+      this._sent = []; // gesendet, von HA noch nicht bestätigt: { v, fk, gain, at, ha, n, due, step, ctx, seen, seenLu, ok, haOk, gap, failed, txt }
+      this._feldSeen = { s: [], g: [] }; // Paare (Wert@Zeit), die diese Karte im Helfer gesehen oder bestätigt geschrieben hat
+      this._heilT = []; // wann zuletzt ohne eigene Eingabe geschrieben wurde (Notbremse, siehe _saveNow)
+      this._heilWarn = false;
+      this._statsNewer = false; // im Helfer steht das Format einer neueren Karte: nur lesen
       this._lastEntityState = null; // beim nächsten hass neu lesen, auch wenn der Helfer fehlt
       this._stats = null;
       if (!ent) this._loadLocal();
@@ -164,7 +169,7 @@ class PikaPetCard extends HTMLElement {
       // Ungesendetes, weil die Verbindung weg war: jetzt hinaus
       if (this._saveWait && hass.connected !== false && st !== 'unavailable') this._save();
       // Zurückgehalten, weil die Karte Vorschau war (Editor, Dashboard in Bearbeitung): Ist das vorbei, jetzt hinaus
-      if (this._saveHeld && this.preview !== true) {
+      if (this._saveHeld && this.preview !== true && !this._statsNewer) {
         this._saveHeld = false;
         this._save();
       }
@@ -177,6 +182,12 @@ class PikaPetCard extends HTMLElement {
       if (st !== this._lastEntityState) {
         this._lastEntityState = st;
         const parsed = parseStats(st);
+        // Mehr Felder, als diese Karte kennt: das Format einer neueren. Gelesen werden die ersten sieben, geschrieben
+        // wird nichts mehr, bis der Helfer wieder das eigene Format hat (_saveNow).
+        const newer = statsNeuer(st);
+        if (newer && !this._statsNewer) console.warn(`pika-pet-card: ${c.entity} hat das Format einer neueren Karte, dieses Gerät schreibt den Zustand nicht mehr. Bitte neu laden.`);
+        // (ist der Helfer gerade nicht lesbar, etwa beim Neustart von HA, bleibt es dabei: Er kommt so wieder)
+        if (newer || parsed) this._statsNewer = newer;
         clearTimeout(this._freshT);
         clearTimeout(this._unavT);
         // Helfer gibt es nicht: auf diesem Gerät weiterspielen (localStorage) statt ins Leere zu schreiben
@@ -207,14 +218,21 @@ class PikaPetCard extends HTMLElement {
           // Echo eines eigenen Schreibens: bestätigt (ältere auch, HA arbeitet der Reihe nach). Der eigene Stand
           // ist schon so weit oder weiter, nichts übernehmen.
           const e = this._sent[own];
-          this._sent.splice(0, own + 1);
+          for (const x of this._sent.splice(0, own + 1)) this._feldMerkE(x);
           this._lostW = this._lostW?.filter((l) => l.v !== st);
           this._saveFail = 0;
           this._sentArm();
-          // Derselbe Wortlaut, aber laut Kennung das Schreiben eines anderen Geräts (beide haben in derselben Sekunde
-          // dasselbe getan, das eigene Schreiben änderte in HA nichts mehr): Der eigene Gewinn fehlt dort, er kommt
-          // obendrauf. Steht die Antwort auf das eigene Schreiben noch aus, entscheidet sie (_saveNow).
-          if (this._echoFremd(e, ctx, e.at)) this._sentAgain(e);
+          this._feldMerk(parsed);
+          // Der eigene Stand ist inzwischen ein anderer als dieses Schreiben (ein fremder Stand kam dazwischen und ist
+          // im Helfer jetzt überschrieben): Was hier gilt, noch einmal schreiben
+          if (this._stats && !this._saveT && serialize(this._stats) !== st) this._save();
+          // Derselbe Wortlaut, aber laut Kennung das Schreiben eines anderen Geräts, und HA hat es vor dem eigenen
+          // ausgeführt (beide haben in derselben Sekunde dasselbe getan, das eigene Schreiben änderte in HA nichts mehr):
+          // Der eigene Gewinn fehlt dort, er kommt obendrauf. Steht die Antwort auf das eigene Schreiben noch aus,
+          // entscheidet sie (_saveNow); bis dahin merkt sich e, wann HA diesen Stand ausgeführt hat.
+          const lu = Date.parse(hass.states[c.entity]?.last_updated);
+          if (e.ctx === undefined) e.seenLu = lu;
+          if (this._echoFremd(e, ctx, e.at) && this._echoVor(e, lu)) this._sentAgain(e);
         } else if (late) {
           // Spätes Echo eines Schreibens, das schon als verloren galt: Es ist doch angekommen und gilt als eigenes.
           // Sein Gewinn liegt inzwischen wieder im Ungesendeten bzw. im neuen Schreiben: dort heraus, sonst käme er
@@ -222,19 +240,24 @@ class PikaPetCard extends HTMLElement {
           this._lostW = this._lostW.filter((e) => e !== late);
           this._gainSub(late.gain);
           this._saveFail = 0;
+          this._feldMerk(parsed);
         } else if (parsed) {
+          const erst = !this._synced;
           this._synced = true;
           // Den eigenen, jetzt veralteten Stand hier nicht mehr bewerten: Wer gepflegt hat, hat das vor seiner Änderung
           // selbst getan (_add, _cleanPile) und schon entwarnt. Eine Warnung von hier käme danach und bliebe stehen,
           // die Serie risse trotz Füttern.
-          // Eigene Änderung ungesendet oder noch unbestätigt: zusammenführen statt den fremden Stand zu
-          // übernehmen. Der fremde kam bei HA vor dem eigenen an, ihm fehlt also alles, was hier noch offen ist.
+          // Der erste Stand aus dem Helfer gilt, wenn hier noch nichts geschehen ist. Jeder andere wird mit dem eigenen
+          // zusammengeführt, je Feld (_statsMerge): Was hier noch offen ist, kommt obendrauf, und ein Feld, das der
+          // fremde Stand nur überschrieben hat, bleibt.
           // (Nicht mehr offen ist, was HA ausgeführt hat und was nur ohne Echo blieb, weil diese Karte abgehängt
           // oder getrennt war: Darauf baut der fremde Stand schon auf, siehe _sentSettle.)
           this._sentSettle();
           const gain = this._sentGain();
-          if (this._stats && (this._pendingWrite || gain.s || gain.g || gain.c)) this._statsMerge(parsed, gain);
-          else this._stats = parsed;
+          if (!this._stats || (erst && !(this._pendingWrite || gain.s || gain.g || gain.c))) {
+            this._stats = parsed;
+            this._feldMerk(parsed);
+          } else this._statsMerge(parsed, erst);
         } else if (!this._synced && st !== undefined && st !== 'unavailable') {
           // Helfer neu angelegt, leer oder mit fremdem Inhalt: mit Startwerten füllen. "unknown" gibt es auch kurz
           // beim Start von HA, darum erst, wenn es so bleibt – sonst wäre der gespeicherte Stand weg. unavailable: abwarten.
@@ -414,6 +437,15 @@ class PikaPetCard extends HTMLElement {
     this._guard('Tagesplan', () => this._planPark());
     // Nach unbestätigten Schreiben des Zustands schaut eine abgehängte Karte nicht weiter (kein Zeitgeber ohne Ende)
     this._sentPark();
+    // Der Zustand-Helfer ist noch nicht gelesen (frisch angelegt und leer, oder beim Laden nicht erreichbar): Die
+    // Fristen dafür (20 s, 60 s) laufen abgehängt nicht weiter. Die Karte sieht nicht mehr, was im Helfer geschieht;
+    // bis 0.49.3 füllte sie ihn nach der Frist trotzdem mit Startwerten und überschrieb, was ein anderes Gerät dort
+    // inzwischen angelegt hatte. Das nächste hass nach dem Einhängen liest den Helfer neu und setzt die Frist neu an.
+    if (!this._synced) {
+      clearTimeout(this._freshT);
+      clearTimeout(this._unavT);
+      this._lastEntityState = null;
+    }
     this._stop();
     this._stopCritters();
     this._ro?.disconnect();

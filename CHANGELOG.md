@@ -2,6 +2,48 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.50.0 (2026-12-10)
+
+Abgleich des Zustands zwischen Geräten (Audit vom 2. Dezember, P16 bis P20). Am Format von Tagesplan und Zustand ändert sich nichts. **Nach dem Update alle Geräte neu laden:** Solange eines noch 0.49.3 oder älter fährt, zählt es gemeinsam so falsch wie bisher.
+
+**Zwei Geräte bedienen den Pika gleichzeitig**
+
+- **Was falsch war:** Home Assistant merkt sich im Helfer nur den letzten Text, und jede Karte schreibt ihn ganz zurück. Schrieben zwei Geräte kurz nacheinander, legte die Karte ihre noch offene Eingabe auf den fremden Stand und trug sie ins nächste Schreiben weiter. Baute das andere Gerät inzwischen schon darauf auf, kam sie ein zweites Mal obendrauf: Füttern zählte doppelt. War nichts mehr offen, galt der fremde Stand ganz, auch wenn er das eigene, längst bestätigte Füttern nur überschrieben hatte: Ein Streicheln fehlte. An einer langsamen Leitung (ab etwa 0,4 Sekunden je Richtung) traf jeder fremde Stand auf ein offenes Schreiben, und zwei Karten schrieben ohne Ende gegeneinander (gemessen bei 0,8 Sekunden: 641 Schreiben in zehn Minuten, am Ende 100/100).
+- **Neu, je Feld (satt, glücklich):** Eine Eingabe gehört zu dem Schreiben, mit dem sie zuerst hinausging; ist dessen Bestätigung da, wird sie nie wieder aufgelegt. Jede Karte merkt sich die letzten 32 Stände eines Felds (Wert und Zeit), die sie im Helfer gesehen oder selbst bestätigt geschrieben hat. Bringt ein fremder Stand einen bekannten zurück, hat das andere Gerät das Feld nur überschrieben: Es gilt der neuere (späterer Zeitstempel, sonst höherer Wert). Ist der Stand neu und hier noch etwas offen, kommt das Offene obendrauf; ist nichts offen, gilt der neuere. Steht danach im Helfer nicht, was gilt, schreibt die Karte es hinein. Putzen wird ebenso zusammengelegt: Der spätere Großputz gilt, einzeln weggemachte Häufchen beider Geräte zählen.
+- **Gemessen** (Zufallssitzungen mit festen Startwerten, zwei oder drei Karten, 6 bis 12 Eingaben in 12 Sekunden; Anteil mit falschem Ergebnis bei 30 / 100 / 400 / 800 ms Laufzeit je Richtung):
+
+  | | 0.49.3 | 0.50.0 |
+  |---|---|---|
+  | Jedes Gerät sein Feld (einer füttert, einer streichelt) | 4 / 7,5 / 32,5 / 47,5 % | 0 / 0 / 0 / 0 % |
+  | Alle treffen beide Felder | 6 / 10 / 33,5 / 49,5 % | 2,6 / 8,2 / 21 / 34,8 % |
+  | Zwei kraulen gleichzeitig | 7,5 / 26,5 / 36,5 / 53 % | 9 / 30 / 38,5 / 52,5 % |
+  | Schreiben je Sitzung | bis 385, bei langer Leitung ohne Ende | höchstens 20, immer Ruhe |
+
+- **Was bleibt:** Treffen zwei Geräte dasselbe Feld in denselben Sekunden mehrmals (beide kraulen), fehlt weiter öfter eine Eingabe; doppelt zählt sie nur noch selten. Entscheiden ließe sich das nur mit einem Zähler je Gerät, also einem weiteren Feld im Helfer. Der Streichelzähler im Tagesplan verliert wie bisher eins, wenn zwei Geräte im selben Augenblick streicheln.
+- **Ein Gerät noch auf 0.49.3:** Es trägt Eingaben weiter doppelt auf, die Zählung ist dann so falsch wie bisher. Die Schreiben enden aber (gemessen höchstens 70 je Sitzung statt bis zu 230).
+- **Notbremse:** Sind sich Geräte dauerhaft uneins, welcher Stand der neuere ist (eine Uhr geht mehr als 15 Minuten falsch, oder ein Gerät fährt eine ältere Karte), hört jede Karte nach 20 Wiederherstellungen in fünf Minuten auf und übernimmt, was im Helfer steht (eine Warnung in der Konsole). Solange auf dem Gerät eine Eingabe offen ist, schreibt es immer. Fahren alle Geräte 0.50.0, greift sie in keiner der Messungen oben und auch nicht, wenn zwei Karten fünf Minuten lang alle ein bis drei Sekunden gedrückt werden (höchstens 13 Wiederherstellungen je Karte).
+- **Gleicher Text von einem anderen Gerät:** Füttern zwei Geräte in derselben Sekunde gleich viel, senden beide denselben Text; an der Kennung des Aufrufs erkennt die Karte, dass ihre Portion fehlt, und legt sie obendrauf. Weil Karten jetzt auch überschriebene Stände wiederherstellen, gilt das nur noch, wenn Home Assistant den gleichlautenden Stand vor dem eigenen Schreiben ausgeführt hat (sein Zeitstempel). Ein späterer ist eine Wiederherstellung, die Portion steckt darin.
+- **Von Hand gesetzter Zustand:** Wer den Helfer in den Entwicklerwerkzeugen ändert, gibt dem Feld die Zeit von jetzt. Ein gesenkter Wert mit dem alten Zeitstempel gilt den Karten als veraltet und wird zurückgeschrieben.
+- **Uhren:** Stempel, die mehr als 15 Minuten in der Zukunft liegen, gelten als die ältesten; die Eingaben eines Geräts mit so falscher Uhr zählen nicht (bis 0.49.3 zählten sie). Siehe „Geräteuhr“ unten: Beim Laden wird so eine Uhr jetzt gleich gestellt.
+
+**Behoben**
+
+- **Frisch angelegter Helfer:** Sah eine Karte den neu angelegten, leeren Zustand-Helfer und wurde dann abgehängt (andere Ansicht), lief ihre Frist weiter, und sie überschrieb nach gut 30 Sekunden mit 80/80, was ein anderes Gerät inzwischen hineingeschrieben hatte. Abgehängt laufen die Fristen nicht mehr; beim Einhängen liest die Karte den Helfer neu.
+- **Seite lädt, bevor die Helfer da sind** (Neustart von Home Assistant): Was man in dieser Zeit streichelte oder verschenkte, fiel nach 15 Sekunden aus dem Tagesplan, während der Zustand es behielt. Ein in dieser Zeit verschenktes Päckchen wurde belohnt und lag danach wieder im Vorrat. Änderungen bleiben jetzt offen, bis der eingerichtete Helfer da ist, und gehen dann auf seinen Stand. Grenze: Ist der Plan im Browser veraltet (dort liegt er nur, wenn die Karte schon einmal ohne Helfer geplant hat), kann es weiter einmal eine Belohnung ohne Päckchen geben.
+- **Geräteuhr geht grob falsch:** Bis zur ersten Zeitprobe können Minuten vergehen; wer vorher fütterte, stempelte Zustand und Pika-Tag mit der Geräteuhr, für alle Geräte. Beim ersten Stand von Home Assistant dient jetzt der jüngste Zeitstempel aller Zustände als grobe Probe: Geht die Geräteuhr nach, wird sie gleich gestellt; geht sie vor, ab zehn Minuten. Grenze: Hat Home Assistant selbst seit über zehn Minuten nichts gemeldet, wird eine richtige Uhr bis zur ersten echten Probe um diese Zeit zurückgestellt.
+- **Leeres Feld bei den Päckchen:** Ein leeres Feld „unter 50 % seit“ im Tagesplan wurde zu „NaN“ und beim nächsten Lesen zu 1970. Es gilt jetzt als „nicht gesetzt“.
+- **Tagebuch nach einer Neueinrichtung:** Am ersten Tag stand ein Päckchen im Tagebuch, das es nie gab.
+- **Neueres Format im Zustand-Helfer:** Bis 0.49.3 hielt die Karte jeden Text mit mehr als sieben Feldern für Unsinn und überschrieb ihn mit Startwerten. Mehr als sieben Zahlenfelder gelten jetzt als Format einer neueren Karte: Dieses Gerät liest die ersten sieben, schreibt den Zustand nicht mehr und warnt einmal in der Konsole („bitte neu laden“). Was dort gefüttert wird, zählt nur auf diesem Gerät, bis der Helfer wieder das eigene Format hat. Das schützt künftige Versionen; 0.49.3 und älter überschreiben weiter.
+
+**Für Entwickler**
+
+- **Verlorenes Schreiben:** Gilt ein Schreiben als verloren, während der Stand mit einem späteren schon unterwegs ist, hängt die Eingabe ab jetzt an diesem (sie galt sonst als erledigt, und ein fremder Stand konnte sie überschreiben). Fund aus dem Review.
+- `src/logik/zustand.js`: `feldKey`, `feldNeuer`, `feldZeit`, `FELD_VORAUS` (15 Min), `HEIL` (Notbremse: 20 in 5 Min), `ECHO_SPIEL`, `statsNeuer`, `CLOCK_COARSE`; `parseStats` liest von mehr als sieben Zahlenfeldern die ersten sieben. `src/karte/zustand.js`: `_statsMerge(parsed, erst)` je Feld, `_feldSeen`/`_feldMerk`, `_echoVor`, Notbremse und `_statsNewer` in `_saveNow`; ein gesendetes Schreiben trägt `fk` (seine Paare), `ha` und `haOk` (wann HA es etwa ausgeführt hat).
+- `test/welt.mjs`: `PIKA_BUNDLE` (anderes Bündel), `haVersatz` (Uhr von HA gegen die der Geräte).
+- **Tests:** `test/zustand-abgleich.test.mjs` (29); mit `PIKA_BUNDLE=<Datei>` gegen 0.49.3 sind 22 davon rot. Ein Test in `test/kern.test.mjs` hielt den weitergetragenen Gewinn fest und ist umgeschrieben. Der Zufallstest in `test/wiederverbinden.test.mjs` fragte an zwei Stellen die Methode `_away` statt des Zustands ab (immer wahr). 641 Tests.
+- **Geprüft:** der echte Verlauf beider Helfer vom 2. bis 10. Dezember (235 und 892 Zeilen: kein Rücksprung, kein Hin und Her; aber auch kein Augenblick mit zwei Geräten, und die Werte stehen fast immer bei 100, wo Doppeltes nicht auffiele), die Messung oben mit 500 Sitzungen je Laufzeit (0.49.3: 200), die Vorschau mit zwei Karten an denselben Helfern und allen 354 Knöpfen ohne Fehler, ein unabhängiges Review des Diffs (ein Fund an der Speicherlogik, zwei am Format-Schutz, alle eingearbeitet). Auf den Tablets nicht gemessen.
+- **Offen aus dem Review:** Führt Home Assistant ein Schreiben aus und reißt die Verbindung, bevor Antwort und Bestätigung da sind, und baut ein anderes Gerät inzwischen darauf auf, zählt die Eingabe nach dem Wiederverbinden doppelt (wie bis 0.49.3). An den gemerkten Paaren ließe sich das erkennen; das rührt an die Regel für verpasste Bestätigungen (`_sentSettle`) und ist nicht angefasst. Bevor die erste Zeitprobe da ist, kann eine Wiederherstellung des eigenen Textes als gleiche Eingabe eines anderen Geräts gelten, wenn die Geräteuhr vorgeht.
+
 ## 0.49.3 (2026-12-10)
 
 Zweiter Teil der Korrekturen aus dem Audit: Safari, Fensterkontakte, Feinschliff. Am Format von Tagesplan und Zustand ändert sich nichts.

@@ -135,6 +135,9 @@ const planParse = (str) => {
   if (gq.length === GIFT_F.length) {
     const G = {};
     GIFT_F.forEach((f, i) => (G[f] = gq[i] === '-' ? null : parseInt(gq[i], 36) * (GIFT_T.has(f) ? 1000 : 1)));
+    // (b leer oder unlesbar: wie „-“. Bis 0.49.3 wurde daraus NaN, geschrieben „NaN“ und zurückgelesen ein Tag im
+    // Januar 1970: „seit damals unter GIFT.min“, die Serie riss.)
+    if (!Number.isFinite(G.b)) G.b = null;
     const gp = parseInt(gq[1].split('_')[1] ?? '', 36) * 1000;
     G.p = Number.isFinite(gp) ? gp : null;
     // Stufen: "u_v". Ohne Anhang (Stand bis 0.22, oder ein Gerät bis 0.22 hat sie weggelassen) 0 und nov: dann trägt

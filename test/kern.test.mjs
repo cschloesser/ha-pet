@@ -665,20 +665,23 @@ test('Tagesplan: ohne Lücke, aber das eigene Echo ging in einer Meldung mit dem
   einig(W, T, B);
 });
 
-test('Zustand: nach dem Zusammenführen trägt das nächste Schreiben einen Gewinn, der schon in HA stehen kann – ein gleichlautender fremder Stand gilt dann als Echo', async () => {
+// Bis 0.49.3 wanderte der Gewinn beim Zusammenführen ins nächste Schreiben (und stand dann vielleicht schon in HA: Ein
+// gleichlautender fremder Stand durfte darum nur als Echo gelten). Seit 0.50.0 bleibt er beim ersten Schreiben.
+test('Zustand: nach dem Zusammenführen trägt das nächste Schreiben keinen Gewinn mehr – ein gleichlautender fremder Stand legt nichts obendrauf', async () => {
   const { W, T, stand } = anfang();
   const A = W.karte('A');
   A.laufzeit = 100;
   await W.vor(1000);
   A.fuettern(10);
   await W.vor(1250); // gesendet nach 1,2 s, in HA nach 1,3 s
-  // Ein fremder Stand erreicht HA knapp vor A's Schreiben und A vor dessen Echo: A führt zusammen (fremd + 10) …
+  // Ein fremder Stand (nur glücklich ist neu) erreicht HA knapp vor A's Schreiben und A vor dessen Echo: A behält
+  // sein satt und nimmt das fremde glücklich …
   const F = T.serialize({ ...T.parseStats(W.ha.wert(ZUSTAND)), g: 77 });
   W.ha.setze(ZUSTAND, F, 'fremd');
   await W.vor(300);
   assert.equal(A.c._sent.length, 0, 'das Echo des ersten Schreibens ist da');
-  assert.ok(A.c._pendingWrite && A.c._gain.s === 10, 'der Gewinn steckt wieder im Ungesendeten');
-  // … und während A's zweites Schreiben unterwegs ist, schreibt jemand genau diesen Text (er enthält die 10 also schon)
+  assert.ok(A.c._pendingWrite && A.c._gain.s === 0, 'A schreibt noch einmal (sein Schreiben hat das fremde glücklich überschrieben), aber ohne Gewinn');
+  // … und während A's zweites Schreiben unterwegs ist, schreibt jemand genau diesen Text
   await W.vor(1000);
   assert.equal(A.geschrieben(ZUSTAND).length, 2);
   W.ha.setze(ZUSTAND, A.geschrieben(ZUSTAND)[1], 'fremd');
@@ -702,8 +705,8 @@ test('Zustand: zwei füttern in derselben Sekunde, eins ist vor dem Echo abgehä
   await W.vor(5000);
   assert.ok(um(stand().s, 70), 'B\'s Schreiben hat in HA nichts geändert (derselbe Text wie das von A)');
   // B kommt zurück, der gleichlautende Stand steht noch im Helfer und trägt eine andere Kennung als B's Aufruf: Er
-  // stammt nicht von B. Anders als beim Tagesplan stellt beim Zustand niemand einen fremden Wortlaut wieder her: Wer
-  // denselben Text schrieb, hat selbst gefüttert. B's Portion fehlt also und kommt obendrauf.
+  // stammt nicht von B. Und HA hat ihn ausgeführt, bevor B's Schreiben dort ankam (sein Stempel): Er ist also keine
+  // spätere Wiederherstellung von B's Text, sondern jemand hat selbst gefüttert. B's Portion fehlt und kommt obendrauf.
   B.einhaengen();
   await W.vor(30000);
   assert.ok(um(stand().s, 80), `satt ${stand().s} (60 + 10 + 10)`);

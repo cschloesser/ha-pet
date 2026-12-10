@@ -473,7 +473,11 @@ export class Tagesplan {
         localStorage.setItem(this._planLsKey(), v);
       } catch (e) { /* privat/gesperrt: dann nur bis zum Neuladen */ }
       this._diaryLog('p', v);
-      this._planAck = this._haNow(); // lokal gibt es kein Echo
+      // Lokal gibt es kein Echo. Ist ein Helfer eingerichtet, aber (noch) nicht da (die Seite lädt, während HA startet),
+      // bleibt die Änderung offen: Kommt er, kommt sie auf seinen Stand (_hassPlan → _planCompose), wie beim Zustand.
+      // Bis 0.49.3 galt sie hier als bestätigt und fiel nach 15 s weg: Das Streicheln fehlte dann im Tagesplan, ein
+      // verschenktes Päckchen war belohnt und lag wieder im Vorrat. (Helfer zu kurz: Der Plan bleibt auf Dauer hier.)
+      if (!id || ent) this._planAck = this._haNow();
     }
     this._planBase = P;
     this._giftCredit();

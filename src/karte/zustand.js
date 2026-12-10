@@ -2,7 +2,8 @@
 
 import { clamp } from '../logik/hilfen.js';
 import {
-  RATE, SLEEP_DECAY, CLOCK_KEEP, CLOCK_STEP, SELF_MAX, ECHO_JUDGE, PLAN_DOUBT, sec, freshStats, serialize, parseStats, mergeStats,
+  RATE, SLEEP_DECAY, CLOCK_KEEP, CLOCK_STEP, CLOCK_COARSE, SELF_MAX, ECHO_JUDGE, PLAN_DOUBT, sec, freshStats, serialize, parseStats, mergeStats,
+  feldKey, feldNeuer, feldZeit, HEIL, ECHO_SPIEL,
 } from '../logik/zustand.js';
 import { CRIT_KINDS } from '../logik/besucher.js';
 import { urlaubCut } from '../logik/urlaub.js';
@@ -97,7 +98,7 @@ export class Zustand {
     this._careEval(); // vorher: lag schon etwas unter GIFT.min, steht es damit fest
     if (!this._stats) this._stats = freshStats(this._haNow());
     this._stats[k] = clamp(this._raw(k) + d, 0, 100);
-    this._stats[k + 't'] = this._haNow();
+    this._stats[k + 't'] = feldZeit(this._haNow(), this._stats[k + 't']);
     this._gain[k] += d; // noch nicht gesendet (für das Zusammenführen mit fremden Ständen)
     this._renderStats();
     this._save();
@@ -170,12 +171,15 @@ export class Zustand {
   //     nichts mehr ändert, bekommt eine andere. Das Echo des eigenen Schreibens sähe fremd aus (Füttern zählte doppelt).
   //   - Tagesplan: Die Karte war seit dem Senden abgehängt oder getrennt, ihr Echo kann sie verpasst haben. Ein anderes
   //     Gerät kann den Plan inzwischen überschrieben und genau diesen Wortlaut wiederhergestellt haben (planKeep kopiert,
-  //     was fehlt), dann unter seiner Kennung: Das Streicheln steckt darin und zählte doppelt. Beim Zustand gibt es
-  //     kein solches Wiederherstellen: Wer dort denselben Text schreibt, hat selbst gefüttert, dem Stand fehlt dann
-  //     auch nach einer Lücke eine der beiden Portionen.
+  //     was fehlt), dann unter seiner Kennung: Das Streicheln steckt darin und zählte doppelt. Beim Zustand zählt
+  //     eine Lücke nicht: Dort entscheidet zusätzlich die Zeit (siehe unten „Zustand, seit 0.50.0“).
   //   - Sie hat seit dem Senden einen anderen Stand des Helfers gesehen: Dann kann das eigene Echo in einer Meldung mit
   //     ihm untergegangen sein, und was jetzt gleich lautet, kann wieder eine Wiederherstellung sein.
   //   - Der Gewinn darin stammt aus einem früheren Schreiben, das vielleicht schon angekommen war (_gainOld).
+  // Zustand, seit 0.50.0: Auch dort stellen Geräte einen überschriebenen Stand wieder her (_statsMerge), auch den Text
+  // eines anderen Geräts. Ein gleichlautender Stand mit fremder Kennung ist darum nur dann „dieselbe Eingabe von einem
+  // anderen Gerät“, wenn HA ihn ausgeführt hat, bevor das eigene Schreiben dort ankam (dann änderte das eigene nichts
+  // mehr). Ein späterer ist eine Wiederherstellung des eigenen Schreibens: Der Gewinn steckt darin (_echoVor).
 
   // Das Schreiben in list, dessen Echo der Stand st mit der Kennung ctx ist (→ Index, -1: keins): das mit dieser
   // Kennung, sonst das erste mit diesem Wortlaut
@@ -194,19 +198,34 @@ export class Zustand {
     return !!e.ctx && e.ctx !== ctx;
   }
 
+  // Hat HA den Stand mit dem Stempel lu (last_updated, ms) ausgeführt, bevor das eigene Schreiben e dort ankam? e.haOk:
+  // wann HA das eigene etwa ausgeführt hat (Uhr von HA): beim Senden plus die Laufzeit hin und zurück. Die geschätzte
+  // Uhr geht um die Laufzeit einer Meldung nach (_clockSample), zusammen ist das ziemlich genau der Augenblick des
+  // Ausführens, vor der ersten Zeitprobe bis zu einer Laufzeit später (und um so viel, wie die Geräteuhr dann noch
+  // vorgeht: Eine Wiederherstellung kann in dieser Zeit als „davor“ gelten). Als Laufzeit gilt die kürzeste der letzten
+  // Schreiben (_saveNow): Staut sich die Leitung, kommt die Antwort spät und sagt nichts darüber, wann HA ausgeführt
+  // hat. Ohne Stempel oder ohne Antwort: nein (dann zählt der Wortlaut, und schlimmstenfalls fehlt eine Portion, statt
+  // doppelt zu zählen).
+  _echoVor(e, lu) {
+    return Number.isFinite(lu) && Number.isFinite(e.haOk) && lu <= e.haOk + ECHO_SPIEL;
+  }
+
   // Der als Echo angenommene Stand war der gleichlautende eines anderen Geräts: Das eigene Schreiben e hat in HA nichts
-  // mehr geändert, sein Gewinn fehlt dort. Wie bei jedem fremden Stand obendrauf legen und schreiben. (Putzen braucht
-  // das nicht: Dasselbe Häufchen zweimal wegzumachen ändert nichts.)
+  // mehr geändert, sein Gewinn fehlt dort. Er kommt auf den eigenen Stand obendrauf und geht als neue Eingabe hinaus.
+  // (Putzen braucht das nicht: Dasselbe Häufchen zweimal wegzumachen ändert nichts.)
   _sentAgain(e) {
     const g = e.gain;
     if (!this._stats || !(g.s || g.g)) return;
     e.gain = { s: 0, g: 0, c: false };
-    this._gain.s += g.s;
-    this._gain.g += g.g;
+    const now = this._haNow();
+    for (const k of ['s', 'g']) {
+      if (!g[k]) continue;
+      this._stats[k] = clamp(this._raw(k) + g[k], 0, 100);
+      this._stats[k + 't'] = feldZeit(now, this._stats[k + 't']);
+      this._gain[k] += g[k];
+    }
     this._gain.c ||= g.c;
-    const cur = parseStats(this._hass?.states[this._cfg.entity]?.state);
-    if (cur) this._statsMerge(cur);
-    else this._save();
+    this._save();
     this._renderStats();
   }
 
@@ -225,12 +244,62 @@ export class Zustand {
     return dup;
   }
 
-  // Fremden Stand (parsed, eben aus dem Helfer gelesen) mit dem eigenen zusammenführen: Alles, was hier noch offen ist
-  // (ungesendet oder unbestätigt), kommt obendrauf und geht mit dem nächsten Schreiben hinaus.
-  _statsMerge(parsed, gain = this._sentGain()) {
-    // (War eins der unbestätigten doch schon angekommen, steht sein Gewinn bereits in HA, siehe _echoFremd)
-    if (this._sent.some((e) => e.gain.s || e.gain.g)) this._gainOld = true;
-    this._stats = mergeStats(this._stats, parsed, gain, this._haNow(), (a, b) => this._decayH(a, b));
+  // ---------- Abgleich zwischen Geräten ----------
+  // HA merkt sich im Helfer nur den letzten Text. Jede Karte liest ihn, rechnet und schreibt ihn ganz zurück: Schreiben
+  // zwei Geräte kurz nacheinander, überschreibt das zweite, was das erste eben hineingelegt hat, ohne es zu kennen.
+  // Bis 0.49.3 half dagegen nur „was hier noch offen ist, kommt auf den fremden Stand obendrauf“. Das hatte zwei Fehler:
+  // (a) Der Gewinn wanderte beim Zusammenführen ins nächste Schreiben. Kam danach ein fremder Stand, der schon auf dem
+  //     ersten Schreiben aufbaute, kam der Gewinn noch einmal obendrauf (Füttern zählte doppelt). Bei langer Leitung
+  //     (ab etwa 0,4 s je Richtung) traf jeder fremde Stand auf ein offenes Schreiben, und zwei Karten schrieben ohne Ende.
+  // (b) War nichts mehr offen, galt der fremde Stand ganz, auch wenn er das eigene, längst bestätigte Füttern nur
+  //     überschrieben hatte (ein Streicheln fehlte).
+  // Seit 0.50.0, ohne den Text im Helfer zu ändern:
+  // - Ein Gewinn gehört zu dem Schreiben, mit dem er zum ersten Mal hinausging. Ist dessen Echo da, ist er nicht mehr
+  //   offen und wird nie wieder aufgelegt.
+  // - Je Feld (satt, glücklich) merkt sich die Karte die Paare „Wert@Zeit“, die sie im Helfer gesehen oder selbst
+  //   bestätigt geschrieben hat (_feldSeen, die letzten 32).
+  // - Ein fremder Stand wird je Feld beurteilt (_statsMerge), und steht danach im Helfer nicht, was gilt, schreibt die
+  //   Karte es hinein (stellt also auch ein überschriebenes Feld wieder her).
+  // Was bleibt: Treffen zwei Geräte dasselbe Feld ineinander verschränkt, kann eine Eingabe fehlen (selten doppelt
+  // zählen). Entscheiden ließe sich das nur mit einem Zähler je Gerät im Helfer, also einem neuen Format.
+
+  // Fremden Stand (parsed, eben aus dem Helfer gelesen) mit dem eigenen zusammenführen.
+  // erst: der erste Stand aus dem Helfer (bis dahin hat die Karte nur Startwerte): Er gilt, eigene Gewinne obendrauf.
+  // Danach je Feld:
+  // - Das Paar kennt diese Karte schon: Ein Gerät hat es nur weitergereicht (es kannte das Neuere hier nicht). Es gilt
+  //   das neuere von beiden (feldNeuer).
+  // - Ein neues Paar, und hier ist für das Feld noch etwas offen (ungesendet, oder gesendet und noch ohne Echo): Wer es
+  //   schrieb, kann das Offene nicht gekannt haben (HA meldet in der Reihenfolge, in der es ausführt, und das eigene
+  //   Echo war noch nicht da). Das Offene kommt obendrauf.
+  // - Ein neues Paar, nichts offen: Es gilt das neuere von beiden.
+  // Putzen wächst nur: Der spätere Großputz gilt, beim selben zählen die Einzelputze beider.
+  _statsMerge(parsed, erst = false) {
+    const gain = this._sentGain();
+    const now = this._haNow();
+    const own = this._stats;
+    const dH = (a, b) => this._decayH(a, b);
+    let out;
+    if (erst) out = mergeStats(own, parsed, gain, now, dH);
+    else {
+      out = { ...own };
+      for (const k of ['s', 'g']) {
+        const fk = feldKey(parsed, k);
+        // (bekannt ist auch das Paar eines eigenen Schreibens, das HA ausgeführt hat, dessen Echo aber noch aussteht)
+        const known = this._feldSeen[k].includes(fk) || this._sent.some((e) => e.ok && e.fk?.[k] === fk);
+        if (gain[k] && !known) {
+          const v = clamp(parsed[k] - dH(parsed[k + 't'], now) * RATE[k], 0, 100);
+          out[k] = clamp(v + gain[k], 0, 100);
+          out[k + 't'] = feldZeit(now, Math.max(parsed[k + 't'], own[k + 't']));
+        } else if (fk !== feldKey(own, k) && feldNeuer(parsed, own, k, now)) {
+          out[k] = parsed[k];
+          out[k + 't'] = parsed[k + 't'];
+        }
+      }
+      if (parsed.c > own.c) Object.assign(out, { c: parsed.c, m: parsed.m, l: parsed.l });
+      else if (parsed.c === own.c) Object.assign(out, { m: (own.m | parsed.m) >>> 0, l: Math.max(own.l, parsed.l) });
+    }
+    this._feldMerk(parsed);
+    this._stats = out;
     // Zwei Geräte haben fast gleichzeitig die letzten Häufchen einzeln weggemacht: Zusammen ist alles
     // sauber, aber keines hat den Großputz gesehen. Den jetzt nachholen, sonst blieben alle Plätze belegt
     // (nach dem achten käme nie wieder eins).
@@ -240,9 +309,24 @@ export class Zustand {
       Object.assign(this._stats, { c: t, l: t, m: 0 });
       this._poopCache = null;
     }
-    this._sent.forEach((e) => (e.gain = { s: 0, g: 0, c: false })); // steckt jetzt im nächsten Schreiben
-    this._gain = gain;
-    this._save();
+    // Im Helfer steht nicht, was jetzt gilt: schreiben
+    if (erst || serialize(this._stats) !== serialize(parsed)) this._save();
+  }
+
+  // Die Paare (satt, glücklich) eines Stands aus dem Helfer merken, je Feld die letzten 32 (siehe _statsMerge)
+  _feldMerk(st) {
+    this._feldMerkE({ fk: { s: feldKey(st, 's'), g: feldKey(st, 'g') } });
+  }
+
+  // … und die eines eigenen Schreibens e, das angekommen ist (Echo gesehen, oder es gilt als angekommen)
+  _feldMerkE(e) {
+    for (const k of ['s', 'g']) {
+      const L = this._feldSeen[k];
+      const key = e?.fk?.[k];
+      if (!key || L.includes(key)) continue;
+      L.push(key);
+      if (L.length > 32) L.shift();
+    }
   }
 
   // Vor dem Zusammenführen mit einem fremden Stand: Ein unbestätigtes Schreiben, das HA ausgeführt hat (ok: die Antwort
@@ -258,7 +342,7 @@ export class Zustand {
   // verpasst hat (HA liefert sie im Nachhinein nicht); ohne _sentSettle käme der viel häufigere Fall oben zurück.
   _sentSettle() {
     const n = this._sent.length;
-    for (let i = n - 1; i >= 0; i--) if (this._sent[i].ok && this._sent[i].gap) this._sent.splice(i, 1);
+    for (let i = n - 1; i >= 0; i--) if (this._sent[i].ok && this._sent[i].gap) this._feldMerkE(this._sent.splice(i, 1)[0]);
     if (this._sent.length !== n) this._sentArm();
   }
 
@@ -289,7 +373,7 @@ export class Zustand {
       }
       // (Wessen Schreiben es war, wird hier nicht mehr gefragt: Dafür ist es zu spät, siehe ECHO_JUDGE. Ein Echo
       // erkennt ohnehin set hass; hierher kommt nur, was dort nie ankam.)
-      if (this._hass?.states[this._cfg.entity]?.state === e.v) this._sent.splice(this._sent.indexOf(e), 1);
+      if (this._hass?.states[this._cfg.entity]?.state === e.v) this._feldMerkE(this._sent.splice(this._sent.indexOf(e), 1)[0]);
       else if (this._hassN === e.n || this._hass?.connected === false) {
         e.step = Math.min(e.step * 2, SENT_MAX);
         e.due = now - e.at < SENT_END ? now + e.step : null;
@@ -364,6 +448,13 @@ export class Zustand {
         this._saveHeld = true;
         return;
       }
+      // Im Helfer steht das Format einer neueren Karte (statsNeuer): ebenso nur im Speicher weiterspielen. Diese Karte
+      // schriebe die Felder weg, die sie nicht kennt. Was hier gefüttert wird, bleibt offen und liegt auf jedem
+      // fremden Stand obendrauf, bis der Helfer wieder das eigene Format hat (oder die Seite neu geladen ist).
+      if (this._statsNewer) {
+        this._saveHeld = true;
+        return;
+      }
       this._saveHeld = false;
       const id = this._cfg.entity;
       const st = this._hass.states[id]?.state;
@@ -389,14 +480,46 @@ export class Zustand {
         return;
       }
       // Derselbe Wert ändert in HA nichts (es käme kein Echo): nicht senden
-      if (st !== v) {
+      const last = this._sent.at(-1);
+      if (st !== v && last?.v === v) {
+        // Genau dieser Text ist schon unterwegs (das letzte Schreiben, noch ohne Echo): nicht noch einmal senden. Was
+        // hier ungesendet ist (der Gewinn eines verlorenen Schreibens, _sentLost), steckt in ihm und hängt ab jetzt
+        // an ihm: Es bleibt offen, bis sein Echo da ist.
+        last.gain = { s: last.gain.s + this._gain.s, g: last.gain.g + this._gain.g, c: last.gain.c || this._gain.c };
+        if (this._gainOld) last.txt = true;
+      } else if (st !== v) {
+        // Notbremse: Ein Schreiben, bei dem hier nichts Eigenes offen ist, stellt nur wieder her, was ein anderes Gerät
+        // überschrieben hat. Das endet nach ein, zwei Runden, außer die Geräte sind sich dauerhaft uneins, welcher
+        // Stand der neuere ist (eine Uhr geht um mehr als FELD_VORAUS falsch, oder ein Gerät fährt eine Karte, die
+        // anders zusammenführt): Dann schrieben sie ohne Ende gegeneinander. Nach HEIL.max solchen Schreiben in
+        // HEIL.ms gibt diese Karte nach und nimmt, was im Helfer steht. Solange hier eine Eingabe offen ist
+        // (ungesendet oder unbestätigt), wird immer geschrieben.
+        const offen = this._sentGain();
+        const heil = !(offen.s || offen.g || offen.c);
+        if (heil) {
+          const H = (this._heilT = (this._heilT || []).filter((t) => Date.now() - t < HEIL.ms));
+          const cur = H.length >= HEIL.max ? parseStats(st) : null;
+          if (cur) {
+            if (!this._heilWarn) console.warn(`pika-pet-card: ${id} wird von mehreren Geräten immer wieder überschrieben, dieses Gerät übernimmt jetzt den Stand aus dem Helfer. Bitte alle Geräte neu laden und ihre Uhren prüfen.`);
+            this._heilWarn = true;
+            this._stats = cur;
+            this._feldMerk(cur);
+            this._rawM = null;
+            this._poopCache = null;
+            this._pendingWrite = false;
+            this._renderStats();
+            return;
+          }
+          H.push(Date.now());
+        }
         const L = this._sent;
         const now = Date.now();
         // n: so viele hass-Objekte kamen bis zum Senden; due, step: wann nach dem Echo geschaut wird (_sentLook);
         // gap: Die Karte ist schon abgehängt (der Zeitgeber von _save lief noch), sie wird das Echo nicht sehen
         // txt: Ob ein gleichlautender Stand das eigene Echo ist, entscheidet nur der Wortlaut (siehe _echoFremd)
         const dup = this._echoDup(L, (this._sentV ??= []), v);
-        const e = { v, gain: this._gain, at: now, n: this._hassN, step: SENT_FIRST, due: now + SENT_FIRST, gap: this._sentOff === true, txt: dup || !!this._gainOld };
+        // fk: die Paare der beiden Felder in diesem Schreiben (siehe _statsMerge); ha: die Uhr von HA beim Senden (_echoVor)
+        const e = { v, fk: { s: feldKey(this._stats, 's'), g: feldKey(this._stats, 'g') }, gain: this._gain, at: now, ha: this._haNow(), n: this._hassN, step: SENT_FIRST, due: now + SENT_FIRST, gap: this._sentOff === true, txt: dup || !!this._gainOld };
         L.push(e);
         if (L.length > 8) L.shift();
         this._hass
@@ -405,10 +528,15 @@ export class Zustand {
             // HA hat das Schreiben ausgeführt. Kam ein gleichlautender Stand schon vorher an und trug eine andere
             // Kennung, war er nicht das Echo (siehe „Echo oder fremder Stand?“).
             e.ok = true;
+            // (für _echoVor: die Laufzeiten der letzten Schreiben hin und zurück)
+            const R = (this._rtS ??= []);
+            R.push(Date.now() - e.at);
+            if (R.length > 8) R.shift();
+            e.haOk = e.ha + Math.min(...R);
             e.ctx = r?.context?.id || null;
             // Nur, wenn die Antwort bald kommt (HA schickt sie gleich nach dem Stand): Eine, die erst viel später
             // eintrifft, gehört zu einem Schreiben, das so lange unterwegs war, und sagt über den Stand von damals nichts.
-            if (this._sent === L && e.seen && e.ctx && e.seen !== e.ctx && Date.now() - e.at < ECHO_JUDGE) this._guard('Zustand', () => this._sentAgain(e));
+            if (this._sent === L && e.seen && e.ctx && e.seen !== e.ctx && Date.now() - e.at < ECHO_JUDGE && this._echoVor(e, e.seenLu)) this._guard('Zustand', () => this._sentAgain(e));
           }, (err) => {
             console.warn('pika-pet-card: Speichern fehlgeschlagen, neuer Versuch', err);
             // mit wachsender Pause (5 s, 10 s … höchstens 5 Min): lehnt HA den Wert ab, nicht alle paar Sekunden
@@ -513,6 +641,22 @@ export class Zustand {
     const conn = hass.connected !== false;
     if (conn && !this._clkConn) this._clkSkip = now + 5000;
     this._clkConn = conn;
+    // Erste Sicht: Zeitproben gibt es noch keine, bis zur ersten können Minuten vergehen. Geht die Geräteuhr grob falsch
+    // (Tablet ohne Zeitabgleich, falsche Zone), stempelte die erste Eingabe bis 0.49.3 Zustand und Pika-Tag mit ihr,
+    // für alle Geräte. Der jüngste Stempel aller Zustände (max) ist eine sichere untere Grenze für die Uhr von HA:
+    // Liegt er nach der Geräteuhr, geht sie um mindestens so viel nach. Liegt er weit davor (HA meldet sonst alle paar
+    // Sekunden etwas), geht sie vor. Beides ist eine erste, grobe Probe; die echten Proben stellen danach genau.
+    if (!this._clkFirst && conn) {
+      let max = -Infinity;
+      for (const id in hass.states) {
+        const lu = Date.parse(hass.states[id]?.last_updated);
+        if (lu > max) max = lu;
+      }
+      if (max > -Infinity) {
+        this._clkFirst = true;
+        if (max - now > CLOCK_STEP || max - now < -CLOCK_COARSE) this._clockSample(max, now, true);
+      }
+    }
     const c = this._cfg;
     const seen = (this._clkSeen ??= {});
     for (const id of [c.sun_entity, c.entity, c.plan_entity, c.weather_entity, c.flight_entity]) {
@@ -522,9 +666,10 @@ export class Zustand {
     }
   }
 
-  _clockSample(lu, now = Date.now()) {
+  // grob: die erste Probe aus dem jüngsten Stempel aller Zustände (siehe _clockHass), auch im Hintergrund
+  _clockSample(lu, now = Date.now(), grob = false) {
     // Im Hintergrund kommen Meldungen verspätet an: nicht werten
-    if (!Number.isFinite(lu) || document.hidden) return;
+    if (!Number.isFinite(lu) || (document.hidden && !grob)) return;
     // Der größte Wert der letzten Meldungen (die mit der kürzesten Laufzeit) passt am besten. Eine später gestellte
     // Geräteuhr (NTP) ist nach CLOCK_KEEP neuen Meldungen vergessen.
     const S = (this._clockS ??= []);

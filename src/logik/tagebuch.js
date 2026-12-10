@@ -176,6 +176,7 @@ const diaryDerive = (S, P, from, { decayAt, until }) => {
   let hayM = p0 ? p0.hay.m : -Infinity;
   const fls = new Set(p0?.fl ? [p0.fl.t] : []);
   const g00 = p0?.gift;
+  let gSeen = !!g00;
   let maxO = g00 ? g00.o : -Infinity;
   let maxZ = g00 ? g00.z : -Infinity;
   let maxK = g00 ? g00.k : -Infinity;
@@ -228,6 +229,17 @@ const diaryDerive = (S, P, from, { decayAt, until }) => {
     urSee(b.ur);
     const g0 = a.gift;
     const g1 = b.gift;
+    // Die Päckchen tauchen erst im Verlauf auf (Neueinrichtung: Der erste Stand hatte noch keine): Ihr erster Stand
+    // ist die Ausgangslage. Bis 0.49.3 blieben die Höchststände bei -Infinity, und der nächste Stand „packte“ ein
+    // Päckchen aus, das es nie gab.
+    if (g1 && !gSeen) {
+      gSeen = true;
+      maxO = g1.o;
+      maxZ = g1.z;
+      maxK = g1.k;
+      maxF = g1.f ?? null;
+      maxA[g1.k] = g1.a;
+    }
     if (g0 && g1) {
       // Verdient: nur, wenn auch eins in den Vorrat kam (bei vollem Vorrat wächst a weiter, es kommt aber keins dazu)
       if (g1.k === g0.k && g1.a > (maxA[g1.k] ?? g0.a) && g0.n < GIFT.max) add(t, 'earn');

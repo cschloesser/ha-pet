@@ -131,7 +131,7 @@ const lauf = async (seed, STEPS = 250) => {
     else if (x < 0.76) K.leitung = ['sofort', 'sofort', 'halten', 'verlieren', 'kappen', 'ablehnen'][ri(6)];
     else if (x < 0.78) { if (K.stau.length) K.freigeben(ri(K.stau.length) + 1); }
     else if (x < 0.81) { if (K.beliefert) K.abhaengen(); else K.einhaengen({ hass: R() < 0.7 }); }
-    else if (x < 0.83) { if (c._away) K.zeigen(); else K.verstecken(); }
+    else if (x < 0.83) { if (Object.hasOwn(c, '_away')) K.zeigen(); else K.verstecken(); }
     else if (x < 0.85) K.laufzeit = [10, 20, 200, 1500, 4000][ri(5)];
     else if (x < 0.865) {
       c._flush();
@@ -159,7 +159,7 @@ const lauf = async (seed, STEPS = 250) => {
     if (K.stau.length) K.freigeben();
     if (!K.verbunden) { K.aufbauen(); K.verbinden(); }
     if (!K.beliefert) K.einhaengen();
-    if (K.c._away) K.zeigen();
+    if (Object.hasOwn(K.c, '_away')) K.zeigen();
   }
   for (let k = 0; k < 6; k++) { W.regung(); await W.vor(5 * 6e4); }
   const funde = [];
