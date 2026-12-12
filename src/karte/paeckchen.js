@@ -345,6 +345,8 @@ export class Paeckchen {
     // item: Nummer in GIFT_ITEMS (Album 1, Leckerli), bei Album 2 (alb 2) die Nummer dort
     const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: 'hover' };
     this._gb = B;
+    // Im Raum (Bau von innen) sähe man den Ballon nicht, der Knopf wirkte tot: Er kommt dafür heraus (_roomGift)
+    if (this._roomOn && this._roomGift()) this._interrupt();
     const left = G.x + GIFT.arrive - this._haNow();
     const calm = ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble'];
     if (left > 0) {

@@ -707,6 +707,8 @@ export class Feste {
   _festForce(name) {
     if (!this._g || this._urlaubFern()) return;
     this._step = () => {
+      // Im Raum (Bau von innen): erst hinaus, wie in _step; der eingeschobene Schritt folgt danach
+      if (this._roomOn) return this._run('roomLeave');
       delete this._step;
       this._planWaiting = false; // wie in _step: Dieser Schritt wartet nicht auf den Plan
       return this._run(name);

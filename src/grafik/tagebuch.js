@@ -42,6 +42,18 @@ const DIARY_ICON = {
       <rect x="2.8" y="6" width="18.4" height="12.6" rx="2.2" fill="#a0703f" stroke="${OUT}" stroke-width="1"/>
       <rect x="4.8" y="8" width="11.4" height="8.6" rx="1.2" fill="#9fdcff" stroke="${OUT}" stroke-width=".6"/>
       <circle cx="18.6" cy="10.2" r=".9" fill="#f6c945"/><circle cx="18.6" cy="13.4" r=".9" fill="#f6c945"/><path d="M7 21 h10" stroke="${OUT}" stroke-width="1.2" stroke-linecap="round"/>`),
+  // Im Raum (Bau von innen, seit 0.51): Topf, Hammer, Bett mit Mond
+  cook: DI(`<path d="M9 5.4 q-1.6 -1.6 0 -3.2 M13 5.4 q1.6 -1.6 0 -3.2" stroke="#9aa3ad" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M4.6 9.4 h14.8 v7.2 q0 3.4 -3.4 3.4 h-8 q-3.4 0 -3.4 -3.4z" fill="#cfd5da" stroke="${OUT}" stroke-width="1" stroke-linejoin="round"/>
+      <ellipse cx="12" cy="9.4" rx="7.4" ry="2" fill="#ee8a4a" stroke="${OUT}" stroke-width="1"/>
+      <path d="M4.6 12.4 h-2.2 M19.4 12.4 h2.2" stroke="${OUT}" stroke-width="1.6" stroke-linecap="round"/>`),
+  craft: DI(`<path d="M6 19.6 L14.4 9.6" stroke="${OUT}" stroke-width="3.4" stroke-linecap="round"/><path d="M6 19.6 L14.4 9.6" stroke="#d2a46c" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="11" y="3.4" width="10" height="5.6" rx="1.2" fill="#7c838a" stroke="${OUT}" stroke-width="1" transform="rotate(40 16 6.2)"/>
+      <path d="M3.4 21.4 h17" stroke="${OUT}" stroke-width="1.2" stroke-linecap="round"/>`),
+  bedread: DI(`<path d="M17.6 2.4 a4 4 0 1 0 3.6 5.6 a3.2 3.2 0 0 1 -3.6 -5.6z" fill="#f6c945" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M3 20.4 v-9.6 M21 20.4 v-5" stroke="${OUT}" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="3" y="13.6" width="18" height="4.6" rx="1.4" fill="#7fb3d5" stroke="${OUT}" stroke-width="1"/>
+      <ellipse cx="6.8" cy="12.6" rx="2.6" ry="1.5" fill="#fff" stroke="${OUT}" stroke-width=".8"/>`),
   music: DI(`<path d="M9.2 17.4 V5 L19.4 3 v12.4" fill="none" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/>
       <ellipse cx="6.6" cy="17.6" rx="3" ry="2.3" fill="#b99cf0" stroke="${OUT}" stroke-width="1"/><ellipse cx="16.8" cy="15.6" rx="3" ry="2.3" fill="#b99cf0" stroke="${OUT}" stroke-width="1"/>`),
   paint: DI(`<path d="M12 3 a9 9 0 1 0 0 18 c1.7 0 2.1 -1.2 1.4 -2.3 c-.8 -1.3 0 -2.7 1.6 -2.7 H17 a4 4 0 0 0 4 -4 c0 -5 -4 -9 -9 -9Z" fill="#f0e2cf" stroke="${OUT}" stroke-width="1"/>

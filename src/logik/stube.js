@@ -1,0 +1,116 @@
+// Der Bau von innen (seit 0.51): Bei Regen und im Dunkeln geht der Pika für eine große Beschäftigung in seinen Bau,
+// und die ganze Karte zeigt den Raum darin: Tür, Haken, Ofen, Werkbank, rundes Fenster, Bett. Hier stehen die Maße
+// des Raums, die Plätze der Stationen und die Regeln, wann er hineingeht. Grafik: src/grafik/stube.js, Stil:
+// src/stil/stube.js, Ablauf (hinein, heraus, Übergang): src/karte/stube.js, je Station ein Teil src/karte/stube-*.js.
+
+import { clamp } from './hilfen.js';
+
+// Die Beschäftigungen im Raum (Schlüssel im Tagesplan wie die anderen großen; kurz, der Plan-Helfer ist knapp).
+const ROOM_ACTS = ['cook', 'craft', 'bedread'];
+const ROOM_SET = new Set(ROOM_ACTS);
+// Areale mit Raum (Stufe 1: nur der Erdhügel)
+const ROOM_AREALE = new Set(['huegel']);
+
+// Der Raum ist in festen Einheiten gezeichnet: RU Einheiten je Größeneinheit H (wie eine 248 px hohe Karte), die
+// Breite folgt aus der Karte (W / H · RU, mindestens 1,5 H: siehe sceneUnit). GY: Bodenlinie, auf der der Pika steht
+// (wie draußen 0,9 H); die Möbel stehen ein paar Einheiten dahinter.
+const RU = 248;
+const ROOM_GY = 0.9 * RU;
+// Breiten der Möbel (Einheiten) und wie sich der freie Platz auf die Lücken verteilt: Wand–Tür, Tür–Ofen,
+// Ofen–Werkbank (dort steht er beim Kochen), Werkbank–Bett, Bett–Wand
+const ROOM_W = { door: 52, stove: 58, bench: 88, benchS: 76, bed: 132 };
+const ROOM_GAPS = [0.05, 0.19, 0.5, 0.2, 0.06];
+const ROOM_PAD = 12; // Erde links und rechts der Höhle
+// Pfoten des Pikas in seiner Grafik (120 × 100): die vordere 98/61, die hintere 84/61. Als Anteil seiner Breite ab
+// der Mitte (in Blickrichtung) und seiner Höhe ab der Oberkante.
+const ROOM_PAW = { vorn: (98 - 60) / 120, hinten: (84 - 60) / 120, y: 0.61 };
+
+// Maße des Raums für eine Karte der Breite W mit Größeneinheit H und Pika-Breite pW (alles px) → Einheiten.
+// Alle x sind Mitten bzw. linke Kanten in Einheiten; spots: wo der Pika an einer Station steht (x = seine Mitte,
+// dir = Blickrichtung), hand: wo dann seine vordere Pfote ist.
+const roomGeo = (W, H, pW) => {
+  const Wu = Math.round((W / H) * RU);
+  const pw = (pW / H) * RU;
+  const ph = pw / 1.2;
+  const top = ROOM_GY - ph * 0.945; // Oberkante der Pika-Grafik
+  const bench = Wu >= 480 ? ROOM_W.bench : ROOM_W.benchS;
+  const free = Math.max(0, Wu - 2 * ROOM_PAD - ROOM_W.door - ROOM_W.stove - bench - ROOM_W.bed);
+  const g = ROOM_GAPS.map((f) => f * free);
+  const doorL = ROOM_PAD + g[0];
+  const stove = doorL + ROOM_W.door + g[1];
+  const benchX = stove + ROOM_W.stove + g[2];
+  const bed = benchX + bench + g[3];
+  const handY = top + ph * ROOM_PAW.y;
+  // Kochen: rechts vom Ofen, Blick nach links; die vordere Pfote hält den Löffel 26 Einheiten rechts vom Topf
+  const pot = stove + 43;
+  const cookX = pot + 26 + pw * ROOM_PAW.vorn;
+  // Basteln: links an der Werkbank, Blick nach rechts; die vordere Pfote liegt über ihrem linken Ende
+  const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
+  // Lesen im Bett: mit dem Rücken am Kopfende (rechts), Blick nach links
+  const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+  return {
+    key: `${Wu}:${Math.round(pw)}`,
+    Wu, pw, ph, top, free,
+    door: doorL + ROOM_W.door / 2,
+    stove, pot,
+    potY: 167 + Math.round(ROOM_GY - 218), // Rand des Topfs (Einheiten ab der Oberkante des Raums): dorthin fallen die Zutaten
+    bench: benchX, benchW: bench,
+    bed, bedW: ROOM_W.bed,
+    fenster: [benchX + bench * 0.6, 108],
+    // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
+    tv: [doorL + ROOM_W.door / 2, 131],
+    // Haken und Bild nur, wo zwischen den Möbeln Platz ist (schmale Karten: ohne)
+    haken: g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null,
+    bild: g[2] >= 150 ? stove + ROOM_W.stove + 26 : null,
+    schnur: [stove + 70, bed - 6],
+    spots: {
+      // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
+      // schmalen Karten ist das ein Stück rechts der Türmitte, aber noch in der Öffnung. Sonst käme er zu Fuß nicht
+      // wieder an die Stelle, an der er hereinkam.
+      door: { x: Math.max(doorL + ROOM_W.door / 2, pw * 0.45), dir: 1 },
+      cook: { x: cookX, dir: -1, hand: [cookX - pw * ROOM_PAW.vorn, handY] },
+      craft: { x: craftX, dir: 1, hand: [craftX + pw * ROOM_PAW.vorn, handY] },
+      bedread: { x: bedX, dir: -1 },
+      // Fernsehen: auf dem Kissen rechts vom Ofen, Blick nach links hinauf zum Fernseher über der Tür
+      tv: { x: cookX + 12, dir: -1 },
+    },
+  };
+};
+
+// Zeiten des Übergangs (ms): der Kreis öffnet sich von der Tür aus und schließt sich wieder; mit „Bewegung
+// reduzieren“ blendet die Ansicht nur über (fade). pk: der Pika erscheint in der Tür des Raums bzw. verschwindet.
+const ROOM_T = { open: 950, close: 700, fade: 450, pk: 280 };
+
+// Gewichte der drei für die Auswahl der großen Beschäftigung (_bigW). drin: Regen, Starkregen, Gewitter;
+// dunkel: Sonne tiefer als 4° (wie beim Fernsehen); bett: genug Wachzeit bis zum Schlafengehen (er soll fürs
+// Abendritual wieder draußen sein); abend: ab 16 Uhr (im Winter ist es auch nach dem Aufwachen noch dunkel, dann
+// liest er nicht im Bett). Bei Tag und trocken bleibt er draußen.
+// ok: Diese Karte hat den Raum (Areal). Ohne ihn wählt sie wie bis 0.50, also bei Regen Fernsehen und abends aus dem
+// alten Programm. Haben die Geräte eines Haushalts verschiedene Areale (oder verschiedene Schlafenszeiten: wachMs),
+// können sie für ein Fenster Verschiedenes wählen; es gilt dann wie immer, wer zuerst in den Plan schreibt. Steht dort
+// eine Station, zeigt ein Gerät ohne Raum ersatzweise Fernsehen (_bigAt), statt in dem Fenster nichts zu zeigen.
+const ROOM_BED_MIN = 20 * 6e4;
+// Auch Kochen und Basteln beginnen nicht mehr kurz vor der Schlafenszeit: Mit Weg hinein, Hauptteil, Schluss und Weg
+// hinaus dauern sie gut zwei Minuten, und käme er erst zur Schlafenszeit aus dem Bau, entfiele das Abendritual.
+const ROOM_OUT_MIN = 4 * 6e4;
+const roomWeights = ({ ok, drin, dunkel, wachMs, abend = true }) => {
+  const an = ok && (drin || dunkel) && wachMs >= ROOM_OUT_MIN;
+  return {
+    cook: an ? (drin ? 3 : 1.3) : 0,
+    craft: an ? (drin ? 3 : 1.3) : 0,
+    bedread: an && dunkel && abend && wachMs >= ROOM_BED_MIN ? (drin ? 3 : 1.3) : 0,
+  };
+};
+
+// Suppe nach dem Monat (0–11, Südhalbkugel schon versetzt): Name und Farbe im Topf
+const ROOM_SOUP = [
+  { mo: [2, 3, 4, 5, 6, 7], name: 'Löwenzahnsuppe', c: '#8fbf5a' },
+  { mo: [8, 9, 10], name: 'Kürbissuppe', c: '#e89a3c' },
+  { mo: [11, 0, 1], name: 'Möhrensuppe', c: '#ee8a4a' },
+];
+const roomSoup = (mo) => ROOM_SOUP.find((s) => s.mo.includes(clamp(mo, 0, 11))) || ROOM_SOUP[0];
+
+export {
+  ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
+  ROOM_SOUP, roomSoup,
+};

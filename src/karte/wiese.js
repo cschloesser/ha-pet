@@ -156,6 +156,8 @@ export class Wiese {
     }
     this._found('feed');
     this._add('s', GAIN.feed);
+    // Im Raum (Bau von innen): Er kommt gleich heraus, statt erst zu warten, bis das Futter liegt
+    if (this._roomOn) this._interrupt();
     const { fMin, fMax } = this._g;
     let xf = rnd(fMin, fMax);
     // nicht direkt auf den Pika fallen lassen
@@ -208,7 +210,9 @@ export class Wiese {
       } else if (!['eatFood', 'coffee', 'giftOpen'].includes(this._action)) {
         // Beim Kaffee nicht: das Futter frisst er ohnehin erst danach, er hüpfte nur vom Stein. Beim Auspacken
         // nicht: Der Inhalt verschwände ohne Vorführung („neuer Trick!“), das Futter frisst er gleich danach.
-        this._interrupt();
+        if (this._action !== 'roomLeave') this._interrupt();
+        // (roomLeave, Bau von innen: Der Tipp auf den Futterknopf hat ihn schon aus dem Raum losgeschickt, ein Abbruch
+        // ließe ihn auf dem Weg zur Tür nur stocken)
       }
     };
     if (!drop) return land();

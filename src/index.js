@@ -81,7 +81,7 @@ import { PET_CALM, petGain, KRAUL, kraulGain, MIMIK, worldPick, worldFront } fro
 import {
   ACT_WIN, ACT_GAP, ACT_WALK, ACT_LEN, ACT_NOJOIN, bigStart, miniStart, miniHas, ACT_SMALL, poopClean, poopWhen,
   WALK_MAX, WALK_LATE, WALK_REJOIN, walkSpeed, HOP_MS, KITE_LEAN, kitePaw, hopRound, JUMPS, EAR_SWING, jumpBusy,
-  JUMP_IN, jumpInOk, chaseFar, ACT_PX, WX_STOP, sportPlan, PROP_SEL, KRAM,
+  JUMP_IN, jumpInOk, chaseFar, ACT_PX, WX_STOP, sportPlan, PROP_SEL, KRAM, ACT_BIG, ACT_CLS, ACT_RECENT,
 } from './logik/beschaeftigungen.js';
 import {
   MINI_W, MINI_ACTS, MINI_PROG, MINI_REST, miniProg, miniOk, miniBase, miniSwap, miniChain, BOAT_T, boatPuffs, bezAt,
@@ -107,9 +107,15 @@ import { STYLE_URLAUB } from './stil/urlaub.js';
 import { STYLE_SIG } from './stil/signale.js';
 import { STYLE_FEN } from './stil/fenster.js';
 import { STYLE_A2 } from './stil/album2.js';
+import { STYLE_STUBE } from './stil/stube.js';
+import { STYLE_STUBE_BASTELN } from './stil/stube-basteln.js';
+import { STYLE_STUBE_BETT } from './stil/stube-bett.js';
+import { STYLE_STUBE_TV } from './stil/stube-tv.js';
+import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup } from './logik/stube.js';
+import { roomBack, roomFront } from './grafik/stube.js';
 
 // Das Stylesheet der Karte in der Reihenfolge von _build (src/karte/aufbau.js), für die Tests der Bühne
-const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2].join('');
+const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_STUBE_BASTELN, STYLE_STUBE_BETT].join('');
 import { FIND_GROUPS, FINDS, findsParse, findsSer, diaryDerive } from './logik/tagebuch.js';
 import {
   CHRONIK, chronikDatum, chronikTag, chronikStart, chronikVersatz, chronikZoneOk, chronikKod, chronikLies, chronikMisch, chronikBilanz,
@@ -162,5 +168,7 @@ if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'funct
     RUECK, RUECK_TXT, rueckDatum, rueckTage, rueckMonat, rueckJm, rueckJmPlus, rueckJmVgl, rueckSerien, rueckSummen, rueckGast, rueckSatz, rueckFazit,
     AREALE, randStil, LOOKOUT_SVG, LOOKOUT_RAND,
     FRIENDS, FRIEND_KEYS, friendKind, FRIEND_SVG, KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, MEM_BITS,
+    ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup,
+    roomBack, roomFront, ACT_BIG, ACT_CLS, ACT_RECENT,
   });
 }

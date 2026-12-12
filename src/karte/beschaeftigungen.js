@@ -8,6 +8,7 @@ import {
   ACT_BIG, ACT_MOOD, walkSpeed, jumpInOk, ACT_RECENT, ACT_SHOW_COOL, ACT_GREET, SPORT_WIN, KRAM,
 } from '../logik/beschaeftigungen.js';
 import { MINI_W, miniProg, miniOk, miniChain } from '../logik/beschaeftigungen-klein.js';
+import { ROOM_SET, roomWeights } from '../logik/stube.js';
 
 export class Beschaeftigungen {
   // Die Beschäftigungen selbst stehen in beschaeftigungen-gross.js und beschaeftigungen-klein.js, _slotNow wählt aus
@@ -206,7 +207,7 @@ export class Beschaeftigungen {
   _runSlot(S) {
     this._slot = S;
     if (S.kind === 'big') {
-      this._planOp({ t: 'rec', k: S.k, a: S.act });
+      this._planOp({ t: 'rec', k: S.k, a: S.rec || S.act });
       if (S.act === 'sport') this._planOp({ t: 'sport', d: localDay(S.start), k: S.k });
     }
     return this._run(S.act).then(() => {
@@ -220,10 +221,14 @@ export class Beschaeftigungen {
     const k = Math.floor(now / ACT_WIN.big);
     const start = bigStart(k);
     if (now < start) return null;
-    const act = this._bigAct(k, start);
-    if (!act) return null;
+    const plan = this._bigAct(k, start);
+    if (!plan) return null;
+    // Eine Station im Raum auf einer Karte ohne Raum (anderes Areal): Selbst wählt sie keine, aber ein anderes Gerät
+    // kann sie in den Plan geschrieben haben. Dann zeigt sie in dem Fenster Fernsehen (wie bis 0.50 bei Regen), statt
+    // nichts zu zeigen. Im Plan bleibt die Station stehen (rec).
+    const act = ROOM_SET.has(plan) && !this._roomOk() ? 'tv' : plan;
     const r = (n) => seedRnd('big', k, n);
-    return { id: `b${k}`, kind: 'big', k, act, start, end: start + ACT_WALK + ACT_LEN[act](r), r };
+    return { id: `b${k}`, kind: 'big', k, act, rec: plan, start, end: start + ACT_WALK + ACT_LEN[act](r), r };
   }
 
   // Welche große im Fenster k? Steht sie schon im Plan (ein Gerät hat sie begonnen), die; sonst ausgewürfelt.
@@ -234,7 +239,7 @@ export class Beschaeftigungen {
     if (this._sportSlot(k, start)) return 'sport';
     const recent = rec.filter((e) => e[0] < k).slice(0, ACT_RECENT).map((e) => e[1]);
     const tf = this._tagesform(start);
-    const w = this._bigW(new Date(start).getHours());
+    const w = this._bigW(new Date(start).getHours(), start);
     const ok = ACT_BIG.filter((a) => a !== 'sport' && w[a] > 0);
     // Bleibt nach der Sperre nichts übrig (Regen: nur Fernsehen), dann doch eine der letzten statt gar keiner
     const fresh = ok.filter((a) => !recent.includes(a));
@@ -242,8 +247,8 @@ export class Beschaeftigungen {
     return weightedR(list, seedRnd('big', k, 99));
   }
 
-  // Gewichte der großen nach Wetter, Licht und Stunde h (des Fensterbeginns)
-  _bigW(h) {
+  // Gewichte der großen nach Wetter, Licht und Stunde h (des Fensterbeginns start)
+  _bigW(h, start = this._planNow()) {
     const wx = this._wx;
     const elev = this._dbgElev ?? this._elev;
     const dry = !wx.wet && !wx.storm && !wx.shelter;
@@ -257,6 +262,8 @@ export class Beschaeftigungen {
       music: dry ? 1.1 * (h >= 17 ? 1.5 : 1) : 0,
       paint: dry && light ? 1.1 * (h >= 10 && h < 16 ? 1.4 : 1) : 0,
       bubbles: dry && light && !wx.snowcover && (this._wind || 0) < 30 ? 1 : 0,
+      // Im Raum (Bau von innen): nur bei Regen oder im Dunkeln, und nur, wo es den Raum gibt (siehe roomWeights)
+      ...roomWeights({ ok: this._roomOk(), drin: !!(wx.wet || wx.shelter), dunkel: elev != null && elev < 4, wachMs: this._wakeLeft(start), abend: h >= 16 }),
     };
   }
 
@@ -264,7 +271,10 @@ export class Beschaeftigungen {
   // nicht wegen eines Grads Sonnenhöhe etwas anderes macht: nur Regen, Sturm, Wind und Schnee zählen.
   _actOk(act) {
     const wx = this._wx;
-    if (act === 'tv') return true;
+    if (act === 'tv' && !this._roomOk()) return true;
+    // Im Raum geht es bei jedem Wetter; nicht, solange Futter fällt oder liegt oder ein Päckchen wartet (beides holt
+    // ihn heraus, siehe _onFeed und _roomGift)
+    if (this._roomAct(act)) return this._roomOk() && !this._foods.length && !this._roomGift();
     // Blumenkranz: nicht, wenn auf dem Kopf schon ein Festtagshut sitzt. Der Hut hängt an der Konfiguration dieser
     // Karte (festive, birthdays) und gehört deshalb nicht in die Auswahl: Auf einem Gerät mit Hut fällt der Kranz
     // aus, auf allen Geräten bleiben die Fenster davor und danach dieselben.

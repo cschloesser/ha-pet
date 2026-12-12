@@ -973,7 +973,8 @@ export class Interaktion {
   // Klick in die Szene, den kein Tippziel abgefangen hat: Die Welt antwortet (Blume, Wolke, Stern, Tür, Windrad,
   // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
   _onLookAt(e) {
-    if (!this._g) return;
+    // Im Raum (Bau von innen) liegt die Welt verdeckt darunter: Sie antwortet nicht
+    if (!this._g || this._roomOn) return;
     const p = this._el.pika;
     const sr = this._el.scene.getBoundingClientRect();
     const x = e.clientX - sr.left;

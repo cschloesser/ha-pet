@@ -208,6 +208,8 @@ export class BeschaeftigungenGross {
 
   // Fernsehen im Bau: sitzt mit dem Rücken zu uns im Eingang, das Licht vom Fernseher flackert bunt
   async _tv() {
+    // Wo es den Raum gibt (Bau von innen, Areal Erdhügel), sieht er dort fern: src/karte/stube-tv.js
+    if (this._roomOk()) return this._tvRoom();
     const S = this._slotFor('tv');
     const p = this._el.pika;
     if (this._jumpIn(S)) {
@@ -285,7 +287,7 @@ export class BeschaeftigungenGross {
     // Farbe nur dort setzen, wo sie gebraucht wird (an der Szene würde sie den ganzen Baum neu berechnen)
     const next = () => {
       const c = pick(TV_COLORS);
-      for (const el of [this._el.tvl, this._el.lights, this._el.pika, this._el.fen].filter(Boolean)) el.style.setProperty('--tvc', c);
+      for (const el of [this._el.tvl, this._el.lights, this._el.pika, this._el.fen, this._el.raum, this._el.raumv].filter(Boolean)) el.style.setProperty('--tvc', c);
       // Bewegung reduzieren: Das Bild wechselt seltener (und flackert nicht, siehe Stil)
       this._tvT = setTimeout(next, calmMotion() ? rnd(4000, 9000) : rnd(600, 2600));
     };

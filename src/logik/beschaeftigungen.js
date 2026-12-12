@@ -4,6 +4,7 @@
 import { clamp, seedRnd } from './hilfen.js';
 import { POOP } from './zustand.js';
 import { CUTE_SMALL } from './interaktion.js';
+import { ROOM_ACTS } from './stube.js';
 import {
   MINI_ACTS, PUDDLE_MS, puddleJumps, BOAT_T, boatPuffs, YOYO_MS, YOYO_DEAD, yoyoThrows, yoyoDead, PUSTE_MS, PURZEL_MS,
   purzelRolls, STONE_MS, GLIDER_STEP, angelLen, snowballLen, dropsLen, twirlLen,
@@ -37,6 +38,10 @@ const ACT_LEN = {
   music: (r) => 60000 + r(1) * 50000,
   paint: (r) => 30000 + r(1) * 15000,
   bubbles: (r) => 45000 + r(1) * 35000,
+  // Im Raum (Bau von innen, seit 0.51; src/logik/stube.js)
+  cook: (r) => 55000 + r(1) * 40000,
+  craft: (r) => 50000 + r(1) * 40000,
+  bedread: (r) => 60000 + r(1) * 50000,
   sport: (r) => sportPlan(r).len - ACT_WALK,
   rope: (r) => 600 + ropeJumps(r) * (620 + r(4) * 100),
   weights: (r) => 600 + (1 + Math.floor(r(1) * 3)) * WEIGHT_REP,
@@ -74,7 +79,7 @@ const localDay = (t) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) /
 // Kleinigkeiten, die der Beginn einer Beschäftigung aus dem Plan sofort abbricht
 const ACT_SMALL = ['idle', 'look', 'wander', 'groom', 'squeak', 'sniff', 'binky', 'hungry', 'lookout', 'burrow', 'nibble',
   'haySnack', 'hideout', 'watchBird', 'watchMouse', 'watchFrog', 'watchSnail', 'watchPlane', ...CUTE_SMALL];
-const ACT_BIG = ['read', 'game', 'tablet', 'kite', 'tv', 'music', 'paint', 'bubbles', 'sport'];
+const ACT_BIG = ['read', 'game', 'tablet', 'kite', 'tv', 'music', 'paint', 'bubbles', 'sport', ...ROOM_ACTS];
 const ACT_MOOD = ['read', 'game', 'tablet', 'music', 'paint', 'bubbles'];
 // Ein fälliges Häufchen und das, was er gerade tut: 'go' = eine Kleinigkeit (ACT_SMALL) abbrechen und es gleich
 // machen; 'wait' = erst zu Ende bringen, was läuft (Beschäftigung, Fressen, Kaffee, Auspacken, Spiel mit Pino,

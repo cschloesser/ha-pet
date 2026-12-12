@@ -106,7 +106,7 @@ export class Alltag {
       el.style.left = `${x + side * rnd(pW * 0.1, pW * 0.3)}px`;
       el.style.top = `${y - this._H * 0.03}px`;
       el.style.setProperty('--px', `${side * rnd(this._H * 0.03, this._H * 0.07)}px`);
-      this._el.fx.appendChild(el);
+      this._fxEl().appendChild(el);
       setTimeout(() => el.remove(), 650);
     }
   }

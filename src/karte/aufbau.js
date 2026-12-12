@@ -21,6 +21,10 @@ import { STYLE_URLAUB } from '../stil/urlaub.js';
 import { STYLE_SIG } from '../stil/signale.js';
 import { STYLE_FEN } from '../stil/fenster.js';
 import { STYLE_A2 } from '../stil/album2.js';
+import { STYLE_STUBE } from '../stil/stube.js';
+import { STYLE_STUBE_BASTELN } from '../stil/stube-basteln.js';
+import { STYLE_STUBE_BETT } from '../stil/stube-bett.js';
+import { STYLE_STUBE_TV } from '../stil/stube-tv.js';
 
 export class Aufbau {
   _build() {
@@ -35,7 +39,7 @@ export class Aufbau {
     ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join('');
 
     this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_STUBE_BASTELN}${STYLE_STUBE_BETT}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -100,6 +104,9 @@ export class Aufbau {
             <div class="precip"></div>
             <div class="fog"><i></i><i></i></div>
             <div class="flash"></div>
+            <div class="raum"></div>
+            <div class="raumv"></div>
+            <div class="fxr"></div>
             <div class="phits"></div>
             <div class="ptags"></div>
             <div class="fx"></div>
@@ -125,7 +132,7 @@ export class Aufbau {
       flowers: $('.flowers'), foods: $('.foods'), fx: $('.fx'), hay: $('.hay'),
       stats: $('.stats'), name: $('.nm'), barS: $('.bar-s'), barG: $('.bar-g'),
       birds: $('.birds'), mice: $('.mice'), planes: $('.planes'), ptags: $('.ptags'), phits: $('.phits'),
-      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'),
+      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'), raum: $('.raum'), raumv: $('.raumv'), fxr: $('.fxr'),
       stS: $('.st-s'), stG: $('.st-g'), barC: $('.bar-c'), stC: $('.st-c'), poops: $('.poops'), feed: $('.feed'), say: $('.say'), think: $('.think'),
       sun: $('.sun'), moon: $('.moon'), moonLit: $('.moon-lit'), clouds: [...this.shadowRoot.querySelectorAll('.cloud')],
       precip: $('.precip'), flash: $('.flash'),
@@ -204,6 +211,7 @@ export class Aufbau {
     if (this._plan) this._hayFromPlan();
     if (this._g) {
       this._stop();
+      this._roomG = null;
       this._g = null;
       this._flowers.forEach((f) => f.el.remove());
       this._flowers = [];
@@ -321,6 +329,10 @@ export class Aufbau {
     // --gb: Abstand der Bodenlinie vom unteren Rand (für alles, was mit bottom am Boden steht)
     const vars = { W, H, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
     for (const [k, v] of Object.entries(vars)) this._el.scene.style.setProperty(`--${k}`, `${v}px`);
+    // Bau von innen: Der Raum ist für die alte Größe gezeichnet. Ansicht sofort zu (er sitzt dann verborgen im Bau),
+    // die Beschäftigung bricht ab und beginnt, solange ihr Fenster läuft, in der neuen Größe noch einmal.
+    const stubeZu = !first && this._roomOn;
+    if (stubeZu) this._roomShut();
 
     if (first) {
       this._initFlowers();
@@ -368,6 +380,7 @@ export class Aufbau {
       // und Purzelbaum sind für dieses Fenster vorbei (ACT_NOJOIN). Ohne Größenänderung kommt _layout nicht bis hier.
       if (this._easelEl || this._kiteEl || this._aprops?.size || ACT_PX.has(this._action)) this._interrupt();
       if (this._giftEl) this._flowerGiftPlace(this._giftEl); // Blumengeschenk an seiner relativen Stelle
+      if (stubeZu) this._interrupt();
     } else {
       this._flowerFromPlan(); // lag schon eins (anderes Gerät, Neuladen)
       this._foodFromPlan();

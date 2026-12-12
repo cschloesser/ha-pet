@@ -44,6 +44,11 @@ import { Album2Radio } from './karte/album2-radio.js';
 import { Album2Tramp } from './karte/album2-tramp.js';
 import { Album2Picnic } from './karte/album2-picnic.js';
 import { Album2Pool } from './karte/album2-pool.js';
+import { Stube } from './karte/stube.js';
+import { StubeKochen } from './karte/stube-kochen.js';
+import { StubeBasteln } from './karte/stube-basteln.js';
+import { StubeBett } from './karte/stube-bett.js';
+import { StubeTv } from './karte/stube-tv.js';
 
 // So viele ms liegen mindestens zwischen zwei Auslegungen der Szene, die der ResizeObserver auslöst (siehe _resized)
 const LAYOUT_GAP = 100;
@@ -561,6 +566,8 @@ const TEILE = [
   Kaffee, Paeckchen, Schaetze, Tagesplan, BeschaeftigungenKlein, Chronik, Urlaub, Signale, Fenster, Messung,
   // Album 2 (seit 0.46): die Schnittstelle und je Schatz ein Teil (leer, solange er nicht gebaut ist)
   Album2, Album2Feeder, Album2Lantern, Album2Sled, Album2Camera, Album2Radio, Album2Tramp, Album2Picnic, Album2Pool,
+  // Der Bau von innen (seit 0.51): Raum und Übergang, je Station ein Teil
+  Stube, StubeKochen, StubeBasteln, StubeBett, StubeTv,
 ];
 for (const Teil of TEILE) {
   for (const k of Reflect.ownKeys(Teil.prototype)) {

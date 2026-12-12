@@ -83,10 +83,17 @@ const DIARY_TXT = {
       'Ich hab {m} gemalt. Dabei hatte ich einen Farbklecks auf der Nase.'],
     bubbles: ['Seifenblasen gepustet und hinterhergesprungen. Plopp!', 'Seifenblasen! Eine ist direkt vor meiner Nase geplatzt.'],
     sport: ['Frühsport! Hampelmann, Kniebeugen, Strecken. Danach war ich platt.', 'Stirnband auf und los: Frühsport. Ich hab sogar mitgezählt.'],
+    // Im Raum (Bau von innen, seit 0.51)
+    cook: ['Blüten gepflückt und in die Suppe geworfen. Plumps!', 'Suppe gekocht. Beim Probieren hab ich mir fast die Zunge verbrannt.', 'Am Ofen gestanden und im Topf gerührt. Es hat im ganzen Bau geduftet.',
+      'Ich hab gekocht. Ein bisschen Salz hat noch gefehlt.'],
+    craft: ['An der Werkbank gebastelt. Tock, tock, tock!', 'Gehämmert, gemessen und geleimt. Am Ende war es fertig.',
+      'Ich hab etwas gebaut. Einmal hab ich die eigene Pfote erwischt, au.'],
+    bedread: ['Im Bett gelesen, mit Zipfelmütze und Lampe. So gemütlich!', 'Noch ein Kapitel im Bett gelesen. Fast wäre ich dabei eingeschlafen.'],
   },
   // dasselbe kurz, für die Zeile „Außerdem: …“, und als Hauptwort für die Tagesform
   actShort: { read: 'gelesen', game: 'Gameboy gespielt', tablet: 'am Tablet gewischt', kite: 'Drachen steigen lassen', tv: 'ferngesehen',
-    music: 'Musik gemacht', paint: 'gemalt', bubbles: 'Seifenblasen gepustet', sport: 'geturnt' },
+    music: 'Musik gemacht', paint: 'gemalt', bubbles: 'Seifenblasen gepustet', sport: 'geturnt',
+    cook: 'Suppe gekocht', craft: 'gebastelt', bedread: 'im Bett gelesen' },
   actNoun: { read: 'Lesen', game: 'Gameboy', tablet: 'Tablet', music: 'Musik', paint: 'Malen', bubbles: 'Seifenblasen' },
   // (kirby, rufus, katzumi ab 0.44: der Freund, der beim Malen zu Besuch war; ihre Namen sind fest, nur Pinos kommt aus friend_name)
   motif: { blume: 'eine Blume', pika: 'mich selbst', pino: '{n}', bau: 'meinen Bau', flieger: 'ein Flugzeug', regenbogen: 'einen Regenbogen',

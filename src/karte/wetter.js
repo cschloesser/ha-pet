@@ -237,7 +237,7 @@ export class Wetter {
     this._cloudWind();
     // Unwetter beginnt: ab in den Bau. Sitzt er dort schon vor dem Fernseher, bleibt er sitzen (der Abbruch schaltete
     // den Fernseher aus und gleich wieder ein).
-    if (fx.shelter && !wasShelter && !this._asleep && this._action !== 'eatFood' && !(this._action === 'tv' && this._inside)) this._interrupt();
+    if (fx.shelter && !wasShelter && !this._asleep && this._action !== 'eatFood' && !(this._action === 'tv' && this._inside) && !this._roomOn) this._interrupt();
     // Regen oder Schnee beginnt oder endet: eine Beschäftigung, die beim neuen Wetter nicht geht, einpacken (sonst
     // springt er Seil mit dem Blatt als Schirm, liegt mit dem Tablet im Regen, hüpft in der Sonne in eine Pfütze
     // oder baut auf der grünen Wiese am Schnee-Pika weiter)

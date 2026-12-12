@@ -24,10 +24,13 @@ const STYLE = `
        .mice … .poops sind nur Behälter ohne Ebene). Darüber folgen diese. Zahlen ohne Variable gelten nur innerhalb
        ihres Elternteils. */
     --z-wx: ${BUEHNE_MAX + 1};    /* Regen, Schnee, Nebel, Blitz */
-    --z-talk: ${BUEHNE_MAX + 2};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
-    --z-ui: ${BUEHNE_MAX + 3};    /* Statusleiste und Knöpfe */
-    --z-fx: ${BUEHNE_MAX + 4};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
-    --z-tag: ${BUEHNE_MAX + 5};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
+    --z-st: ${BUEHNE_MAX + 2};    /* Bau von innen: der Raum hinter dem Pika (src/stil/stube.js) */
+    --z-stp: ${BUEHNE_MAX + 3};   /* … der Pika im Raum */
+    --z-stv: ${BUEHNE_MAX + 4};   /* … und was vor ihm liegt (Bettdecke, Werkzeug, Lampenschein) */
+    --z-talk: ${BUEHNE_MAX + 5};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
+    --z-ui: ${BUEHNE_MAX + 6};    /* Statusleiste und Knöpfe */
+    --z-fx: ${BUEHNE_MAX + 7};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
+    --z-tag: ${BUEHNE_MAX + 8};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
   }
   /* --h0 bis --h3, --m1, --mcap, --mound, --mound-s (Hügel, Wiese, Halme, Berge, Kuppe) und --lb, --ls, --lbp (Licht auf dem Land) setzt
      _light am Element: nach Jahreszeit, Sonnenhöhe, Wetter und Schneedecke (landColors). Oben stehen nur die

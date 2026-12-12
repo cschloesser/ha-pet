@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.50.1";
+  var VERSION = "0.51.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1447,6 +1447,87 @@
   var RITUAL = { late: 10 * 6e4, stretch: 1700, gap: 200, yawn: 2300, cap: 700, sit: 400, read: 2200, night: 1500, look: 500, star: 2100 };
   var RITUAL_STORY = ["…und dann schliefen alle ein.", "…und alle Sterne gingen an.", "…und der kleine Pika fand nach Hause."];
 
+  // src/logik/stube.js
+  var ROOM_ACTS = ["cook", "craft", "bedread"];
+  var ROOM_SET = new Set(ROOM_ACTS);
+  var ROOM_AREALE = /* @__PURE__ */ new Set(["huegel"]);
+  var RU = 248;
+  var ROOM_GY = 0.9 * RU;
+  var ROOM_W = { door: 52, stove: 58, bench: 88, benchS: 76, bed: 132 };
+  var ROOM_GAPS = [0.05, 0.19, 0.5, 0.2, 0.06];
+  var ROOM_PAD = 12;
+  var ROOM_PAW = { vorn: (98 - 60) / 120, hinten: (84 - 60) / 120, y: 0.61 };
+  var roomGeo = (W, H, pW) => {
+    const Wu = Math.round(W / H * RU);
+    const pw = pW / H * RU;
+    const ph = pw / 1.2;
+    const top = ROOM_GY - ph * 0.945;
+    const bench = Wu >= 480 ? ROOM_W.bench : ROOM_W.benchS;
+    const free = Math.max(0, Wu - 2 * ROOM_PAD - ROOM_W.door - ROOM_W.stove - bench - ROOM_W.bed);
+    const g = ROOM_GAPS.map((f3) => f3 * free);
+    const doorL = ROOM_PAD + g[0];
+    const stove = doorL + ROOM_W.door + g[1];
+    const benchX = stove + ROOM_W.stove + g[2];
+    const bed = benchX + bench + g[3];
+    const handY = top + ph * ROOM_PAW.y;
+    const pot = stove + 43;
+    const cookX = pot + 26 + pw * ROOM_PAW.vorn;
+    const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
+    const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+    return {
+      key: `${Wu}:${Math.round(pw)}`,
+      Wu,
+      pw,
+      ph,
+      top,
+      free,
+      door: doorL + ROOM_W.door / 2,
+      stove,
+      pot,
+      potY: 167 + Math.round(ROOM_GY - 218),
+      // Rand des Topfs (Einheiten ab der Oberkante des Raums): dorthin fallen die Zutaten
+      bench: benchX,
+      benchW: bench,
+      bed,
+      bedW: ROOM_W.bed,
+      fenster: [benchX + bench * 0.6, 108],
+      // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
+      tv: [doorL + ROOM_W.door / 2, 131],
+      // Haken und Bild nur, wo zwischen den Möbeln Platz ist (schmale Karten: ohne)
+      haken: g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null,
+      bild: g[2] >= 150 ? stove + ROOM_W.stove + 26 : null,
+      schnur: [stove + 70, bed - 6],
+      spots: {
+        // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
+        // schmalen Karten ist das ein Stück rechts der Türmitte, aber noch in der Öffnung. Sonst käme er zu Fuß nicht
+        // wieder an die Stelle, an der er hereinkam.
+        door: { x: Math.max(doorL + ROOM_W.door / 2, pw * 0.45), dir: 1 },
+        cook: { x: cookX, dir: -1, hand: [cookX - pw * ROOM_PAW.vorn, handY] },
+        craft: { x: craftX, dir: 1, hand: [craftX + pw * ROOM_PAW.vorn, handY] },
+        bedread: { x: bedX, dir: -1 },
+        // Fernsehen: auf dem Kissen rechts vom Ofen, Blick nach links hinauf zum Fernseher über der Tür
+        tv: { x: cookX + 12, dir: -1 }
+      }
+    };
+  };
+  var ROOM_T = { open: 950, close: 700, fade: 450, pk: 280 };
+  var ROOM_BED_MIN = 20 * 6e4;
+  var ROOM_OUT_MIN = 4 * 6e4;
+  var roomWeights = ({ ok, drin, dunkel, wachMs, abend = true }) => {
+    const an = ok && (drin || dunkel) && wachMs >= ROOM_OUT_MIN;
+    return {
+      cook: an ? drin ? 3 : 1.3 : 0,
+      craft: an ? drin ? 3 : 1.3 : 0,
+      bedread: an && dunkel && abend && wachMs >= ROOM_BED_MIN ? drin ? 3 : 1.3 : 0
+    };
+  };
+  var ROOM_SOUP = [
+    { mo: [2, 3, 4, 5, 6, 7], name: "Löwenzahnsuppe", c: "#8fbf5a" },
+    { mo: [8, 9, 10], name: "Kürbissuppe", c: "#e89a3c" },
+    { mo: [11, 0, 1], name: "Möhrensuppe", c: "#ee8a4a" }
+  ];
+  var roomSoup = (mo) => ROOM_SOUP.find((s) => s.mo.includes(clamp(mo, 0, 11))) || ROOM_SOUP[0];
+
   // src/logik/beschaeftigungen-klein.js
   var MINI_W = {
     rope: 0.7,
@@ -1671,6 +1752,10 @@
     music: (r) => 6e4 + r(1) * 5e4,
     paint: (r) => 3e4 + r(1) * 15e3,
     bubbles: (r) => 45e3 + r(1) * 35e3,
+    // Im Raum (Bau von innen, seit 0.51; src/logik/stube.js)
+    cook: (r) => 55e3 + r(1) * 4e4,
+    craft: (r) => 5e4 + r(1) * 4e4,
+    bedread: (r) => 6e4 + r(1) * 5e4,
     sport: (r) => sportPlan(r).len - ACT_WALK,
     rope: (r) => 600 + ropeJumps(r) * (620 + r(4) * 100),
     weights: (r) => 600 + (1 + Math.floor(r(1) * 3)) * WEIGHT_REP,
@@ -1733,7 +1818,7 @@
     "watchPlane",
     ...CUTE_SMALL
   ];
-  var ACT_BIG = ["read", "game", "tablet", "kite", "tv", "music", "paint", "bubbles", "sport"];
+  var ACT_BIG = ["read", "game", "tablet", "kite", "tv", "music", "paint", "bubbles", "sport", ...ROOM_ACTS];
   var ACT_MOOD = ["read", "game", "tablet", "music", "paint", "bubbles"];
   var POOP_GO = new Set(ACT_SMALL);
   var poopClean = (piles, now2) => clamp(100 - piles.reduce((d, p) => d + (10 + 2 * Math.min(20, (now2 - p.due) / 36e5)), 0), 0, 100);
@@ -2664,10 +2749,13 @@
        .mice … .poops sind nur Behälter ohne Ebene). Darüber folgen diese. Zahlen ohne Variable gelten nur innerhalb
        ihres Elternteils. */
     --z-wx: ${BUEHNE_MAX + 1};    /* Regen, Schnee, Nebel, Blitz */
-    --z-talk: ${BUEHNE_MAX + 2};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
-    --z-ui: ${BUEHNE_MAX + 3};    /* Statusleiste und Knöpfe */
-    --z-fx: ${BUEHNE_MAX + 4};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
-    --z-tag: ${BUEHNE_MAX + 5};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
+    --z-st: ${BUEHNE_MAX + 2};    /* Bau von innen: der Raum hinter dem Pika (src/stil/stube.js) */
+    --z-stp: ${BUEHNE_MAX + 3};   /* … der Pika im Raum */
+    --z-stv: ${BUEHNE_MAX + 4};   /* … und was vor ihm liegt (Bettdecke, Werkzeug, Lampenschein) */
+    --z-talk: ${BUEHNE_MAX + 5};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
+    --z-ui: ${BUEHNE_MAX + 6};    /* Statusleiste und Knöpfe */
+    --z-fx: ${BUEHNE_MAX + 7};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
+    --z-tag: ${BUEHNE_MAX + 8};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
   }
   /* --h0 bis --h3, --m1, --mcap, --mound, --mound-s (Hügel, Wiese, Halme, Berge, Kuppe) und --lb, --ls, --lbp (Licht auf dem Land) setzt
      _light am Element: nach Jahreszeit, Sonnenhöhe, Wetter und Schneedecke (landColors). Oben stehen nur die
@@ -4471,7 +4559,8 @@
   .pika.hb-hold .paws, .pika.hb-stir .paws, .pika.hb-polish .paws, .pika.hb-pat .paws { display: inline; }
   /* Bei Regen hält eine Pfote das Blatt (.brolly): dann arbeitet nur die andere, nie drei Pfoten.
      Gilt für jede Haltung, die .paws zeigt (Arbeit, Putzen, Fest-Aktionen) */
-  .pika.wet:not(.inside) .paws ellipse + ellipse { display: none; }
+  /* (im Raum des Baus, .inroom, hält er kein Blatt: Dort arbeiten beide, Löffel und Hammer sitzen an der vorderen) */
+  .pika.wet:not(.inside):not(.inroom) .paws ellipse + ellipse { display: none; }
   .pika.hb-stir .paws { transform-box: fill-box; animation: hb-stirp .8s linear infinite; }
   @keyframes hb-stirp { 0%, 100% { transform: translate(-1.6px, 0); } 25% { transform: translate(0, 1.2px); } 50% { transform: translate(1.6px, 0); } 75% { transform: translate(0, -1.2px); } }
   .pika.hb-stir .hop { animation: hb-stir .8s ease-in-out infinite; }
@@ -6963,6 +7052,445 @@
   // src/stil/album2.js
   var STYLE_A2 = [STYLE_A2_FEEDER, STYLE_A2_LANTERN, STYLE_A2_SLED, STYLE_A2_CAMERA, STYLE_A2_RADIO, STYLE_A2_TRAMP, STYLE_A2_PICNIC, STYLE_A2_POOL].join("");
 
+  // src/stil/stube.js
+  var STYLE_STUBE = `
+  /* Die Schichten füllen die Bühne (die unteren H px der Karte; auf hohen Karten bleibt darüber der Himmel). Der
+     Übergang ist ein Kreis, der sich von der Tür des Hügels aus öffnet (--rx, --ry setzt _roomDraw). */
+  .raum, .raumv {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
+    clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
+    transition: clip-path .7s ease-in, visibility 0s .7s;
+  }
+  .raum { z-index: var(--z-st); }
+  .raumv { z-index: var(--z-stv); }
+  .raum.on, .raumv.on {
+    visibility: visible; clip-path: circle(150% at var(--rx, 20%) var(--ry, 75%));
+    transition: clip-path .95s ease-out, visibility 0s;
+  }
+  /* Der Raum fängt Tipps ab: Was draußen unter ihm liegt (Häufchen, Blumen, Geräte), ist nicht zu sehen */
+  .raum.on { pointer-events: auto; }
+  .raum.cut, .raumv.cut { transition: none; }
+  .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
+  .scene.stube .phits, .scene.stube .ptags, .scene.stube .hb-t, .scene.stube .fen-t { display: none; }
+
+  /* Alles, was draußen steht oder aufsteigt, ist verborgen, solange die Ansicht steht: Was über dem Raum läge
+     (Effekte in .fx wie der Schein der Laterne, das Blumengeschenk, Noten der Vögel; Sprechblasen des Freunds),
+     sofort; was unter ihm liegt, erst wenn der Kreis offen ist (sonst verschwände es sichtbar neben dem Kreis). So
+     bleibt auch nichts davon mit der Tastatur erreichbar. Geht die Ansicht zu, ist alles sofort wieder da (noch
+     unter dem Raum). Himmel, Wolken und Wetter bleiben: Man sieht sie durch das Fenster. */
+  .scene.stube .fx, .scene.stube .frsay { visibility: hidden; }
+  .scene.stube :is(.poops, .mice, .props, .friends, .gifts, .foods, .flowers, .birds, .ff, .kites, .fest-b, .fest-f,
+    .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
+  /* Effekte, die in den Raum gehören (Herzchen, „tock“, Funkeln, Staub: _fxEl), liegen in einer eigenen Ebene */
+  .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
+
+  /* Der Pika im Raum: ohne Blattschirm; in der Tür des Raums erscheint und verschwindet er */
+  .pika.inroom { z-index: var(--z-stp); }
+  .pika.inroom .brolly, .pika.inroom .scarf { display: none; } /* drinnen ist es warm: Der Schal hängt am Haken */
+  .pika.rin .clipw { animation: st-rin .28s ease-out; }
+  /* (eine Animation, kein Übergang: _pose setzt an .clipw selbst transition: clip-path, das gewönne) */
+  .pika.rout .clipw { animation: st-rout .26s ease-in forwards; }
+  @keyframes st-rin { from { opacity: 0; transform: scale(.8); } }
+  @keyframes st-rout { to { opacity: 0; transform: scale(.8); } }
+
+  /* Licht: Bei tiefer Sonne und im Dunkeln wird der Raum dunkler, die Lampe am Bett heller; die Glut im Ofen leuchtet immer */
+  .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
+  .sun-low .st-dunkel { opacity: .16; }
+  .sun-down .st-dunkel { opacity: .3; }
+  .st-lampe { opacity: .35; transition: opacity 1.2s; }
+  .sun-low .st-lampe { opacity: .7; }
+  .sun-down .st-lampe, .raumv.t-bedread .st-lampe { opacity: .8; }
+  .st-suppe { fill: var(--suppe, #8fbf5a); }
+  .raum.on .st-flamme { animation: st-flamme .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .raum.on .st-dampf path { animation: st-dampf 2.6s ease-out infinite; }
+  .raum.on .st-dampf path:nth-child(2) { animation-delay: -.9s; }
+  .raum.on .st-dampf path:nth-child(3) { animation-delay: -1.7s; }
+  @keyframes st-flamme { from { transform: scaleY(.85); } to { transform: scaleY(1.1); } }
+  @keyframes st-dampf { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-12px); opacity: 0; } }
+
+  /* Werkzeug in der Pfote (in .raumv, vor dem Pika): nur an der Station. _roomTool setzt t-<station> und Zusätze. */
+  .st-loeffel, .st-hammer { display: none; }
+  .raumv.t-cook .st-loeffel, .raumv.t-craft .st-hammer { display: inline; }
+
+  /* Kochen: rührt im Topf; t-taste: der Löffel geht zum Maul */
+  .cooking .paws { display: inline; }
+  .raumv.t-cook .st-loeffel { animation: st-ruehr 1.1s ease-in-out infinite alternate; }
+  .raumv.t-cook.t-taste .st-loeffel { animation: none; transform: rotate(38deg) translate(-6%, -2%); transition: transform .35s ease-out; }
+  @keyframes st-ruehr { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Ohne Kreis: Die Ansicht blendet über; es rührt, dampft und flackert nichts */
+    .raum, .raumv { clip-path: none; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
+    .raum.on, .raumv.on { clip-path: none; opacity: 1; transition: opacity .45s, visibility 0s; }
+    .raum.cut, .raumv.cut { transition: none; }
+    .raum.on .st-flamme, .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
+    .pika.rin .clipw { animation: none; }
+    .pika.rout .clipw { animation: none; opacity: 0; }
+  }
+`;
+
+  // src/stil/stube-basteln.js
+  var STYLE_STUBE_BASTELN = `
+  /* Er streckt die Pfoten auf die Werkbank (13: HAND_VOR in src/grafik/stube.js, dort setzt das Werkzeug an) */
+  .crafting .paws { display: inline; transform: translate(13px, 0); }
+  .crafting.cr-au .paws { animation: stb-au .13s ease-in-out infinite alternate; }
+  .crafting.cr-bind .paws { animation: stb-bind .28s ease-in-out infinite alternate; }
+  @keyframes stb-au { from { transform: translate(12px, -4px); } to { transform: translate(14px, 1px); } }
+  @keyframes stb-bind { from { transform: translate(12px, -1.5px); } to { transform: translate(14.5px, 1px); } }
+
+  /* Werkstück: welches, und wie weit es ist. Ein neues Teil ploppt kurz auf. */
+  .st-w-boot, .st-w-stern, .st-ab1, .st-ab2, .st-dach1 { display: none; }
+  .raum.w-boot .st-w-boot, .raum.w-stern .st-w-stern { display: inline; }
+  .raum.w-boot .st-w-haus, .raum.w-stern .st-w-haus { display: none; }
+  .raum.w-s1 .st-ab1, .raum.w-s2 .st-ab2, .raum.w-dach .st-dach1 {
+    display: inline; transform-box: fill-box; transform-origin: 50% 100%; animation: stb-neu .32s ease-out;
+  }
+  .raum.w-s2 .st-bis2, .raum.w-dach .st-dach0 { display: none; }
+  @keyframes stb-neu { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
+
+  /* Werkzeug: Was er nicht in der Pfote hat, liegt bzw. steht auf der Bank */
+  .raum.t-craft .st-liegt, .raum.t-leim .st-leimst { display: none; }
+  .raum.t-craft.t-ohne .st-liegt, .raum.t-craft.t-leim .st-liegt, .raum.t-craft.t-mass .st-liegt,
+  .raum.t-craft.t-bind .st-liegt { display: inline; }
+  .st-fl, .st-zs, .st-fd, .raumv.t-ohne .st-hm, .raumv.t-leim .st-hm, .raumv.t-mass .st-hm, .raumv.t-bind .st-hm { display: none; }
+  .raumv.t-leim .st-fl, .raumv.t-mass .st-zs, .raumv.t-bind .st-fd { display: inline; }
+  /* Der Hammer ist so gezeichnet, wie er das Werkstück trifft: In der Pfote hält er ihn zum Ausholen angehoben */
+  .st-hm { transform: rotate(-42deg); transition: transform .3s ease-out; }
+  .raumv.t-hit .st-hm { transform: none; transition: transform .11s ease-in; }
+  .raumv.t-leim .st-fl { animation: stb-drueck .45s ease-in-out infinite alternate; }
+  .raumv.t-leim .st-tropf { animation: stb-tropf .9s ease-in infinite; }
+  .raumv.t-bind .st-fd { animation: stb-faden .28s ease-in-out infinite alternate; }
+  @keyframes stb-drueck { from { transform: rotate(-3deg); } to { transform: rotate(2deg); } }
+  @keyframes stb-tropf { 0% { transform: translateX(-1px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateX(4px); opacity: 0; } }
+  @keyframes stb-faden { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Kein Klopfen, kein Schütteln, kein Wickeln: Der Hammer liegt ruhig am Werkstück an */
+    .st-hm, .raumv.t-hit .st-hm { transform: none; transition: none; }
+    .crafting.cr-au .paws, .crafting.cr-bind .paws, .raumv.t-leim .st-fl, .raumv.t-leim .st-tropf, .raumv.t-bind .st-fd,
+    .raum.w-s1 .st-ab1, .raum.w-s2 .st-ab2, .raum.w-dach .st-dach1 { animation: none; }
+  }
+`;
+
+  // src/stil/stube-bett.js
+  var STYLE_STUBE_BETT = `
+  .pika.inbed .depth { transform: translateY(calc(var(--ph) * -.14)); }
+  /* (visibility statt opacity: Hüpft er im Bett, weil man ihn streichelt, blendet der Sprung den Schatten sonst ein) */
+  .pika.inbed .shadow { visibility: hidden; }
+  /* Blasen, zzz und Zeichen über dem Kopf rücken mit hoch: Die Sprech-Ebene kennt nur die Lage des Pikas, nicht die
+     Höhe der Matratze (der Anker steht sonst bei 20 % von --ph) */
+  .pika.inbed ~ .psay .anchor { top: 6%; }
+  /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett. Nur solange er drin
+     sitzt, liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm; im Sprung hinein und heraus (bedhop) noch nicht
+     bzw. nicht mehr. (.raumv folgt im DOM auf den Pika, wie die Sprech-Ebene.) */
+  .st-bettv { visibility: hidden; }
+  .pika.inbed:not(.bedhop) ~ .raumv .st-bettv { visibility: visible; }
+  /* Sprung ins Bett und heraus (_bedHop): Die Höhe der Matratze kommt und geht am Scheitel weich */
+  .pika.bedhop .depth { transition: transform .24s ease-out; }
+  /* Die Lampe flackert: Er schaut vom Buch auf, über die Schulter zu ihr */
+  .pika.bedauf .face { animation: none; transform: translate(-3px, -1.6px); transition: transform .25s; }
+  /* Mütze ab: Sie hebt sich und verblasst (die Weihnachtsmütze bleibt, sie gehört zum Fest) */
+  .pika.bedab:not(.fest-xmas) .cap { display: inline; transform-box: fill-box; transform-origin: 60% 100%; animation: bed-ab .3s ease-in both; }
+  @keyframes bed-ab { to { transform: translateY(-9px) rotate(-14deg); opacity: 0; } }
+
+  /* Leselicht: ein warmer Schein über Kopf und Buch (.st-lese, vor dem Pika), die Birne leuchtet auf, die Zugschnur
+     wippt nach. Den großen Schein der Lampe (.st-lampe) stellt schon der gemeinsame Stil hell. */
+  .st-lese { opacity: 0; transition: opacity .35s; }
+  .raumv.t-bedread .st-lese { opacity: .5; }
+  .raumv.t-bedread .st-lampe { transition: opacity .35s; }
+  .st-birne2 { opacity: 0; transition: opacity .35s; }
+  .raum.t-bedread .st-birne2 { opacity: .85; }
+  .st-zug { transform-box: fill-box; transform-origin: 50% 0%; }
+  .raum.t-bedread .st-zug { animation: st-zug .5s ease-out; }
+  @keyframes st-zug { 25% { transform: scaleY(1.35); } 55% { transform: scaleY(.9) rotate(7deg); } 80% { transform: rotate(-4deg); } }
+  /* Sein Buch ist das rote aus dem Brett: Solange er liest, fehlt es dort */
+  .raum.t-buch .st-buch { visibility: hidden; }
+  /* Flackern: ein paar Aussetzer, dann brennt sie wieder ruhig */
+  .raumv.t-flacker .st-lampe, .raum.t-flacker .st-birne2 { animation: st-flacker 1.5s steps(1, end) both; }
+  .raumv.t-flacker .st-lese { animation: st-flacker2 1.5s steps(1, end) both; }
+  @keyframes st-flacker {
+    0% { opacity: .3; } 9% { opacity: .9; } 17% { opacity: .2; } 30% { opacity: .8; } 38% { opacity: .25; }
+    52% { opacity: .9; } 61% { opacity: .45; } 70% { opacity: .85; }
+  }
+  @keyframes st-flacker2 {
+    0% { opacity: .1; } 9% { opacity: .45; } 17% { opacity: .05; } 30% { opacity: .4; } 38% { opacity: .08; }
+    52% { opacity: .45; } 61% { opacity: .2; } 70% { opacity: .42; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* Nichts flackert, wippt oder fliegt: Licht und Mütze wechseln einfach (das Skript lässt Sprung und Flackern weg) */
+    .raumv.t-flacker .st-lampe, .raumv.t-flacker .st-lese, .raum.t-flacker .st-birne2, .raum.t-bedread .st-zug { animation: none; }
+    .pika.bedab:not(.fest-xmas) .cap { display: none; animation: none; }
+    .pika.bedhop .depth { transition: none; }
+  }
+`;
+
+  // src/stil/stube-tv.js
+  var STYLE_STUBE_TV = `
+  .st-tvbild { fill: #2b2f38; transition: fill .5s; }
+  .st-tvglanz { opacity: .35; }
+  .st-kissen { display: none; }
+  .raum.t-tv .st-kissen { display: inline; }
+  .raum.t-an .st-tvbild { fill: var(--tvc, #9fdcff); animation: st-tvflk 1.3s linear infinite; }
+  .st-tvfarbe { stop-color: var(--tvc, #9fdcff); transition: stop-color .5s; }
+  .st-tvschein { opacity: 0; transition: opacity .6s; }
+  .raumv.t-an .st-tvschein { opacity: 1; animation: st-tvflk 1.3s linear infinite; }
+  @keyframes st-tvflk { 0%, 100% { opacity: .8; } 20% { opacity: 1; } 35% { opacity: .7; } 60% { opacity: .95; } 80% { opacity: .75; } }
+  /* Er sitzt auf dem Kissen: ein kleines Stück höher, ohne Schatten */
+  .pika.tvsit .depth { transform: translateY(calc(var(--ph) * -.045)); }
+  .pika.tvsit .shadow { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .raum.t-an .st-tvbild, .raumv.t-an .st-tvschein { animation: none; }
+  }
+`;
+
+  // src/grafik/stube.js
+  var O = OUT;
+  var DY = Math.round(ROOM_GY - 218);
+  var r1 = (v) => Math.round(v * 10) / 10;
+  var hoehle = (Wu) => `M12 224 V100 Q12 54 58 54 H${Wu - 58} Q${Wu - 12} 54 ${Wu - 12} 100 V224Z`;
+  var tuer = (cx) => `
+  <path d="M${r1(cx - 26)} 216 V182 A26 26 0 0 1 ${r1(cx + 26)} 182 V216Z" fill="url(#st-tun)"/>
+  <path d="M${r1(cx - 27)} 218 V182 A27 27 0 0 1 ${r1(cx + 27)} 182 V218" fill="none" stroke="#5e3d26" stroke-width="8"/>
+  <path d="M${r1(cx - 27)} 218 V182 A27 27 0 0 1 ${r1(cx + 27)} 182 V218" fill="none" stroke="#9a6a45" stroke-width="5.4"/>
+  <ellipse cx="${r1(cx)}" cy="219" rx="30" ry="4.5" fill="#8d9b62" stroke="${O}" stroke-width="1.1"/>`;
+  var fernseher = ([cx, cy]) => `<g transform="translate(${r1(cx)} ${cy})">
+  <path d="M-22 17 l-4 7 M22 17 l4 7" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
+  <rect x="-27" y="15" width="54" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
+  <path d="M-2 -15 L-10 -27 M2 -15 L10 -27" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="-21" y="-15" width="42" height="30" rx="5" fill="#a0703f" stroke="${O}" stroke-width="1.5"/>
+  <rect class="st-tvbild" x="-17" y="-11" width="25" height="22" rx="3.5" stroke="${O}" stroke-width="1.1"/>
+  <path class="st-tvglanz" d="M-14 -7 q4 -3 9 -2" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <circle cx="14.5" cy="-5" r="2.6" fill="#f6c945" stroke="${O}" stroke-width=".9"/><circle cx="14.5" cy="4" r="2.6" fill="#f6c945" stroke="${O}" stroke-width=".9"/></g>`;
+  var kissen = (x, pw) => `<g class="st-kissen"><ellipse cx="${r1(x)}" cy="216" rx="${r1(pw * 0.44)}" ry="6.5" fill="#b58ad6" stroke="${O}" stroke-width="1.3"/>
+  <path d="M${r1(x - pw * 0.3)} 215 q${r1(pw * 0.3)} -4 ${r1(pw * 0.6)} 0" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+  var haken = (x) => `<g transform="translate(${r1(x)} 0)">
+  <rect x="0" y="126" width="40" height="6" rx="2" fill="#b8834f" stroke="${O}" stroke-width="1.2"/>
+  <path d="M9 131 v5 M30 131 v5" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M5 136 q4 -3 8 0 l2 26 q-5 3 -9 0z" fill="#d9534f" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M6 150 h8 M6 156 h9" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
+  <path d="M30 136 v34 q0 5 -5 4" fill="none" stroke="#7a5a3e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M30 138 l-7 22 h14z" fill="#6a9c78" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  var ofen = (x) => `<g transform="translate(${r1(x)} 0)">
+  <rect x="8" y="${-DY - 2}" width="10" height="${184 + DY}" fill="#6f757b" stroke="${O}" stroke-width="1.2"/>
+  <rect x="6" y="150" width="14" height="4" rx="1" fill="#5a6066" stroke="${O}" stroke-width="1"/>
+  <path d="M5 211 v5 M53 211 v5" stroke="${O}" stroke-width="4" stroke-linecap="round"/>
+  <rect x="0" y="184" width="58" height="28" rx="6" fill="#5c6268" stroke="${O}" stroke-width="1.5"/>
+  <rect x="-3" y="180" width="64" height="7" rx="2.5" fill="#757b82" stroke="${O}" stroke-width="1.4"/>
+  <rect x="8" y="191" width="24" height="16" rx="4" fill="#2a1d16" stroke="${O}" stroke-width="1.2"/>
+  <g class="st-flamme"><path d="M13 206 q-2 -8 4 -12 q1 5 4 3 q5 4 3 9z" fill="#ff8a3c"/>
+    <path d="M17 206 q-1 -5 3 -7 q3 3 1 7z" fill="#ffd66a"/></g>
+  <circle cx="44" cy="199" r="2.6" fill="#8a9097" stroke="${O}" stroke-width="1"/>
+  <path d="M30 180 v-13 h26 v13z" fill="#cfd5da" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
+  <ellipse class="st-suppe" cx="43" cy="167" rx="13" ry="3.4" stroke="${O}" stroke-width="1.2"/>
+  <path d="M30 172 h-4 M56 172 h4" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+    <path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>
+  <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
+  ${[["#f07a95", 0], ["#f6c945", 14], ["#b58ad6", 28]].map(([c, d]) => `
+  <rect x="${23 + d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
+  <rect x="${24.2 + d}" y="116" width="7.6" height="7" rx="1.5" fill="${c}"/>
+  <rect x="${22.4 + d}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
+  var halm = (d, c = "#f6d77a", b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
+      <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
+  var bank = (x, w) => `<g transform="translate(${r1(x)} 0)">
+  <path d="M7 192 V214 M${w - 7} 192 V214" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M7 192 V214 M${w - 7} 192 V214" stroke="#b8834f" stroke-width="4" stroke-linecap="round"/>
+  <rect x="5" y="203" width="${w - 10}" height="4" fill="#a9763f" stroke="${O}" stroke-width="1"/>
+  <rect x="0" y="186" width="${w}" height="8" rx="2" fill="#d2a46c" stroke="${O}" stroke-width="1.4"/>
+  <g class="st-werk" transform="translate(${r1(w * 0.56)} 186)">
+    <g class="st-w-haus">
+      <rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
+      <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
+        <path d="M11 -4.2 v.1" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M11 -4.2 v.1" stroke="#b8834f" stroke-width="1.6" stroke-linecap="round"/></g>
+      <path class="st-bis2" d="M-3 -18 L11 -30" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path class="st-ab2" d="M-3 -18 L11 -30" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
+      <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
+    </g>
+    <g class="st-w-boot">
+      <path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+      <g class="st-ab1">${halm("M11 -17 V-39", "#b8834f", 1.8)}</g>
+      <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+      <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>
+    </g>
+    <g class="st-w-stern">
+      <rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
+      ${halm("M-1 -18 H23")}${halm("M11 -30 V-6")}
+      <g class="st-ab1">${halm("M2.5 -26.5 L19.5 -9.5")}${halm("M19.5 -26.5 L2.5 -9.5")}</g>
+      <g class="st-ab2"><circle cx="11" cy="-18" r="6.2" fill="none" stroke="#d9534f" stroke-width="1.4"/>
+        <circle cx="11" cy="-18" r="3.2" fill="#d9534f" stroke="${O}" stroke-width="1"/></g>
+      <path class="st-dach1" d="M11 -30 q-4.5 -6.5 0 -7.5 q4.5 1 0 7.5" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="st-leimst" transform="translate(${r1(Math.min(w * 0.56 + 28, w - 9))} 186)">
+    <rect x="0" y="-9" width="7" height="9" rx="1.8" fill="#fffaf0" stroke="${O}" stroke-width="1"/>
+    <path d="M2 -9 l1.5 -4 l1.5 4z" fill="#d9534f" stroke="${O}" stroke-width=".9" stroke-linejoin="round"/></g>
+  <g class="st-liegt" transform="translate(10 184)"><path d="M0 0 h20" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M0 0 h20" stroke="#d2a46c" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="18" y="-4" width="6" height="8" rx="1" fill="#7c838a" stroke="${O}" stroke-width="1"/></g></g>`;
+  var HAND_VOR = 13;
+  var hammer = (G, h) => {
+    const [hx, hy] = [h[0] + HAND_VOR, h[1] - 1];
+    const wx = G.bench + G.benchW * 0.56;
+    const zu = (x, y) => [Math.hypot(x - hx, y - hy), Math.atan2(y - hy, x - hx) * 180 / Math.PI];
+    const lage = (grad) => `transform="translate(${r1(hx)} ${r1(hy)}) rotate(${r1(grad)})"`;
+    const [R2, a] = zu(wx - 2, 186 + DY - 18);
+    const L = Math.sqrt(Math.max(R2 * R2 - 49, 100));
+    const aS = a - Math.atan2(7, L) * 180 / Math.PI;
+    const [Rz, az] = zu(wx + 22, 186 + DY - 9);
+    const [Rf, af] = zu(wx + 11, 186 + DY - 18);
+    return `<g class="st-hammer" style="transform-origin:${r1(hx)}px ${r1(hy)}px">
+    <g class="st-hm" style="transform-origin:${r1(hx)}px ${r1(hy)}px"><g ${lage(aS)}>
+      ${halm(`M-4 0 H${r1(L - 2)}`, "#d2a46c", 2.8)}
+      <rect x="${r1(L - 4.5)}" y="-7" width="9" height="14" rx="2" fill="#7c838a" stroke="${O}" stroke-width="1.3"/></g></g>
+    <g class="st-fl" style="transform-origin:${r1(hx)}px ${r1(hy)}px"><g ${lage(a)}>
+      <rect x="2" y="-4" width="${r1(R2 * 0.56)}" height="8" rx="2.4" fill="#fffaf0" stroke="${O}" stroke-width="1.2"/>
+      <path d="M${r1(R2 * 0.3)} -3.4 v6.8" stroke="#7fb3d5" stroke-width="3"/>
+      <path d="M${r1(R2 * 0.56 + 2)} -2.6 L${r1(R2 * 0.92)} 0 L${r1(R2 * 0.56 + 2)} 2.6Z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
+      <circle class="st-tropf" cx="${r1(R2 * 0.92 + 1.5)}" cy="0" r="1.5" fill="#fffaf0" stroke="${O}" stroke-width=".8"/></g></g>
+    <g class="st-zs"><g ${lage(az)}>
+      ${halm(`M-4 0 H${r1(Rz)}`, "#f4c95d", 3.4)}
+      <path d="${Array.from({ length: Math.floor(Rz / 5) }, (_, i) => `M${i * 5 + 3} -1.7 v${i % 2 ? 1.6 : 2.6}`).join(" ")}" stroke="${O}" stroke-width=".8"/></g></g>
+    <g class="st-fd" style="transform-origin:${r1(hx)}px ${r1(hy)}px"><g ${lage(af)}>
+      <path d="M0 0 Q${r1(Rf * 0.5)} 5 ${r1(Rf)} 0" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/></g></g>
+  </g>`;
+  };
+  var FEN_R = 18;
+  var fensterRahmen = ([cx, cy]) => `
+  <circle cx="${r1(cx)}" cy="${cy}" r="22.55" fill="none" stroke="#5e3d26" stroke-width="1.9"/>
+  <circle cx="${r1(cx)}" cy="${cy}" r="${(FEN_R + 21.6) / 2}" fill="none" stroke="#9a6a45" stroke-width="${21.6 - FEN_R}"/>`;
+  var fensterSprossen = ([cx, cy]) => `<g transform="translate(${r1(cx)} ${cy})">
+  <path d="M0 -18 V18 M-18 0 H18" stroke="#9a6a45" stroke-width="2.6"/>
+  <path d="M-17 -7 q9 -1 11 15 h-11z M17 -7 q-9 -1 -11 15 h11z" fill="#e58a7a" opacity=".9"/>
+  <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
+  var bild = (x) => `<g transform="translate(${r1(x)} 104)">
+  <rect x="0" y="0" width="34" height="27" rx="1.5" fill="#fffaf0" stroke="#8a5a3b" stroke-width="3"/>
+  <rect x="2.5" y="2.5" width="29" height="13" fill="#bfe0f5"/><circle cx="25" cy="8" r="3.4" fill="#f6c945"/>
+  <path d="M2.5 24.5 V16 q14 -6 29 0 V24.5z" fill="#9fd07a"/>
+  <path d="M14 22 v-7" stroke="#4f8a3a" stroke-width="1.4"/><circle cx="14" cy="13" r="3.2" fill="#f07a95"/><circle cx="14" cy="13" r="1.1" fill="#f6c945"/></g>`;
+  var bettHinten = (x, w) => `<g transform="translate(${r1(x)} 0)">
+  <path d="M4 208 v8 M${w - 6} 208 v8" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>
+  <rect x="${w - 13}" y="152" width="13" height="60" rx="6" fill="#b8834f" stroke="${O}" stroke-width="1.5"/>
+  <rect x="3" y="197" width="${w - 14}" height="14" rx="3" fill="#f3ead8" stroke="${O}" stroke-width="1.3"/>
+  <ellipse cx="${w - 36}" cy="192" rx="21" ry="8.5" fill="#fff" stroke="${O}" stroke-width="1.3"/>
+  <path d="M${w - 6} 150 v-22 h-9" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
+  <circle class="st-birne2" cx="${w - 15}" cy="130" r="6.5" fill="#fff3b0"/>
+  <g class="st-zug"><path d="M${w - 9.5} 128 v6.5" stroke="${O}" stroke-width=".9" stroke-linecap="round"/>
+    <circle cx="${w - 9.5}" cy="135.6" r="1.4" fill="#d9534f" stroke="${O}" stroke-width=".7"/></g>
+  <path d="M${w - 24} 128 l4 -9 h10 l4 9z" fill="#f4c95d" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+  <circle class="st-birne" cx="${w - 15}" cy="130" r="2.6" fill="#fff7c9"/>
+  <rect x="8" y="102" width="50" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
+  <path d="M14 106 v4 M52 106 v4" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
+  ${[["#d9534f", 5, 14], ["#6a9c78", 5, 17], ["#f4c95d", 4, 13], ["#7fb3d5", 6, 16], ["#b58ad6", 4, 12]].reduce((a, [c, bw, bh]) => {
+    a.s += `<rect${a.x ? "" : ' class="st-buch"'} x="${12 + a.x}" y="${102 - bh}" width="${bw}" height="${bh}" rx=".8" fill="${c}" stroke="${O}" stroke-width=".9"/>`;
+    a.x += bw + 1;
+    return a;
+  }, { s: "", x: 0 }).s}
+  <path d="M44 102 l3 -15 l5 1 l-3 15z" fill="#e58a7a" stroke="${O}" stroke-width=".9"/>
+  ${bettVorn(0, w, false)}</g>`;
+  var bettVorn = (x, w, vorn = true) => `<g${vorn ? ' class="st-bettv"' : ""} transform="translate(${r1(x)} 0)">
+  <path d="M4 213 V198 Q4 190 13 190 H${w - 24} Q${w - 15} 190 ${w - 15} 198 V213Z" fill="#7fb3d5" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M6 199 H${w - 16}" stroke="#fff" stroke-opacity=".55" stroke-width="2.6"/>
+  <g fill="#f4c95d" opacity=".9"><rect x="22" y="203" width="8" height="8" rx="1.5"/><rect x="64" y="203" width="8" height="8" rx="1.5"/></g>
+  <g fill="#e58a7a" opacity=".9"><rect x="43" y="203" width="8" height="8" rx="1.5"/><rect x="85" y="203" width="8" height="8" rx="1.5"/></g>
+  <rect x="-3" y="174" width="11" height="42" rx="5" fill="#b8834f" stroke="${O}" stroke-width="1.5"/>${vorn ? `
+  <path class="st-dunkel" d="M4 213 V198 Q4 190 13 190 H${w - 24} Q${w - 15} 190 ${w - 15} 198 V213Z M2 174 h1 a5 5 0 0 1 5 5 v32 a5 5 0 0 1 -5 5 h-1 a5 5 0 0 1 -5 -5 v-32 a5 5 0 0 1 5 -5z"/>
+  <ellipse class="st-lese" cx="40" cy="164" rx="54" ry="42" fill="url(#st-lampe)"/>` : ""}</g>`;
+  var erde = (Wu) => {
+    const st = [
+      [0.08, 30, 7, 4],
+      [0.22, 22, 5, 3],
+      [0.36, 36, 8, 4.5],
+      [0.55, 26, 6, 3.4],
+      [0.7, 38, 7, 4],
+      [0.86, 24, 6, 3.5],
+      [0.95, 44, 5, 3],
+      [0.12, 240, 8, 4],
+      [0.33, 242, 6, 3],
+      [0.6, 239, 9, 4.4],
+      [0.82, 242, 6, 3.4]
+    ];
+    return `<rect x="0" y="0" width="${Wu}" height="${RU}" fill="#7c5b3f"/>
+  <rect x="0" y="0" width="${Wu}" height="9" fill="#8fc56e"/>
+  <path d="M0 9 H${Wu}" stroke="#5f8f45" stroke-width="1.5"/>
+  <g fill="#6b4c33">${[0.05, 0.18, 0.31, 0.47, 0.62, 0.78, 0.9].map((p, i) => `<ellipse cx="${r1(p * Wu)}" cy="${18 + i % 3 * 9}" rx="${22 + i % 2 * 10}" ry="5"/>`).join("")}</g>
+  <g fill="#a3a9ae" stroke="#5c6166" stroke-width="1">${st.map(([p, y, rx, ry]) => `<ellipse cx="${r1(p * Wu)}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("")}</g>`;
+  };
+  var wurzeln = (xs) => `<g fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round">${xs.map((x, i) => `<path d="M${r1(x)} 54 q${i % 2 ? 5 : -5} 8 ${i % 2 ? -2 : 3} 15 q${i % 2 ? -4 : 4} 5 ${i % 2 ? 1 : -1} 10"/>`).join("")}</g>`;
+  var kopf = (G, cls) => `<svg class="${cls}" viewBox="0 0 ${G.Wu} ${RU}" aria-hidden="true">`;
+  var roomBack = (G) => {
+    const { Wu } = G;
+    const fen = [G.fenster[0], G.fenster[1]];
+    return `${kopf(G, "st st-h")}
+  <defs>
+    <linearGradient id="st-wand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcb6"/><stop offset="1" stop-color="#dcbd8e"/></linearGradient>
+    <linearGradient id="st-tun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d09"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient>
+    <radialGradient id="st-glut"><stop offset="0" stop-color="#ffb65c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb65c" stop-opacity="0"/></radialGradient>
+    <clipPath id="st-hk"><path d="${hoehle(Wu)}" transform="translate(0 ${DY})"/></clipPath>
+    <mask id="st-loch" maskUnits="userSpaceOnUse" x="0" y="0" width="${Wu}" height="${RU}">
+      <rect x="0" y="0" width="${Wu}" height="${RU}" fill="#fff"/><circle cx="${r1(fen[0])}" cy="${fen[1] + DY}" r="${FEN_R}" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#st-loch)">
+    ${erde(Wu)}
+    <g transform="translate(0 ${DY})">
+      <path d="${hoehle(Wu)}" fill="url(#st-wand)"/>
+      <g clip-path="url(#st-hk)" transform="translate(0 ${-DY})"><g transform="translate(0 ${DY})">
+        <rect x="0" y="202" width="${Wu}" height="24" fill="#bd8e5e"/>
+        <path d="M0 202 H${Wu}" stroke="${O}" stroke-opacity=".5" stroke-width="1.2"/>
+        <path d="M0 210 H${Wu} M0 218 H${Wu}" stroke="#8f6842" stroke-opacity=".45" stroke-width="1"/>
+        ${wurzeln([Wu * 0.3, Wu * 0.66, Wu * 0.9])}
+      </g></g>
+      <path d="${hoehle(Wu)}" fill="none" stroke="${O}" stroke-width="1.6"/>
+    </g>
+  </g>
+  <g>
+    <g transform="translate(0 ${DY})">
+      <ellipse cx="${r1(G.bench + G.benchW * 0.35)}" cy="214" rx="${G.free > 120 ? 74 : 52}" ry="6.5" fill="#c9705f" stroke="${O}" stroke-width="1.2"/>
+      <ellipse cx="${r1(G.bench + G.benchW * 0.35)}" cy="214" rx="${G.free > 120 ? 58 : 38}" ry="4.2" fill="none" stroke="#f1d9a8" stroke-width="1.4"/>
+      ${tuer(G.door)}
+      ${fernseher(G.tv)}
+      ${kissen(G.spots.tv.x, G.pw)}
+      ${G.haken != null ? haken(G.haken) : ""}
+      ${G.bild != null ? bild(G.bild) : ""}
+      ${fensterRahmen(fen)}
+      ${bank(G.bench, G.benchW)}
+      ${ofen(G.stove)}
+      ${bettHinten(G.bed, G.bedW)}
+    </g>
+  </g>
+  <g transform="translate(0 ${DY})">${fensterSprossen(fen)}</g>
+  <g clip-path="url(#st-hk)">
+    <rect class="st-dunkel" x="0" y="0" width="${Wu}" height="${RU}" mask="url(#st-loch)"/>
+    <circle class="st-glut" cx="${r1(G.stove + 20)}" cy="${200 + DY}" r="46" fill="url(#st-glut)"/>
+  </g></svg>`;
+  };
+  var roomFront = (G) => {
+    const c = G.spots.cook.hand;
+    const h = G.spots.craft.hand;
+    const lampX = G.bed + G.bedW - 15;
+    return `${kopf(G, "st st-v")}
+  <defs>
+    <radialGradient id="st-lampe"><stop offset="0" stop-color="#ffe9a6" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="st-tvg"><stop class="st-tvfarbe" offset="0" stop-opacity=".38"/><stop class="st-tvfarbe" offset="1" stop-opacity="0"/></radialGradient>
+    <clipPath id="st-hkv"><path d="${hoehle(G.Wu)}" transform="translate(0 ${DY})"/></clipPath>
+  </defs>
+  <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}</g>
+  <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+  ${hammer(G, h)}
+  <g clip-path="url(#st-hkv)">
+    <circle class="st-lampe" cx="${r1(lampX)}" cy="${132 + DY}" r="62" fill="url(#st-lampe)"/>
+    <circle class="st-tvschein" cx="${r1(G.tv[0])}" cy="${G.tv[1] + DY}" r="${r1(Math.max(120, G.spots.tv.x - G.tv[0] + 20))}" fill="url(#st-tvg)"/>
+  </g></svg>`;
+  };
+
   // src/logik/tagebuch.js
   var DIARY = { keep: 3 * 864e5, max: 400, close: 6e4, gap: 100 * 6e4, acts: 2 };
   var FIND_GROUPS = ["Streicheln", "Kümmern", "Meine Welt"];
@@ -7030,7 +7558,20 @@
         "Ich hab {m} gemalt. Dabei hatte ich einen Farbklecks auf der Nase."
       ],
       bubbles: ["Seifenblasen gepustet und hinterhergesprungen. Plopp!", "Seifenblasen! Eine ist direkt vor meiner Nase geplatzt."],
-      sport: ["Frühsport! Hampelmann, Kniebeugen, Strecken. Danach war ich platt.", "Stirnband auf und los: Frühsport. Ich hab sogar mitgezählt."]
+      sport: ["Frühsport! Hampelmann, Kniebeugen, Strecken. Danach war ich platt.", "Stirnband auf und los: Frühsport. Ich hab sogar mitgezählt."],
+      // Im Raum (Bau von innen, seit 0.51)
+      cook: [
+        "Blüten gepflückt und in die Suppe geworfen. Plumps!",
+        "Suppe gekocht. Beim Probieren hab ich mir fast die Zunge verbrannt.",
+        "Am Ofen gestanden und im Topf gerührt. Es hat im ganzen Bau geduftet.",
+        "Ich hab gekocht. Ein bisschen Salz hat noch gefehlt."
+      ],
+      craft: [
+        "An der Werkbank gebastelt. Tock, tock, tock!",
+        "Gehämmert, gemessen und geleimt. Am Ende war es fertig.",
+        "Ich hab etwas gebaut. Einmal hab ich die eigene Pfote erwischt, au."
+      ],
+      bedread: ["Im Bett gelesen, mit Zipfelmütze und Lampe. So gemütlich!", "Noch ein Kapitel im Bett gelesen. Fast wäre ich dabei eingeschlafen."]
     },
     // dasselbe kurz, für die Zeile „Außerdem: …“, und als Hauptwort für die Tagesform
     actShort: {
@@ -7042,7 +7583,10 @@
       music: "Musik gemacht",
       paint: "gemalt",
       bubbles: "Seifenblasen gepustet",
-      sport: "geturnt"
+      sport: "geturnt",
+      cook: "Suppe gekocht",
+      craft: "gebastelt",
+      bedread: "im Bett gelesen"
     },
     actNoun: { read: "Lesen", game: "Gameboy", tablet: "Tablet", music: "Musik", paint: "Malen", bubbles: "Seifenblasen" },
     // (kirby, rufus, katzumi ab 0.44: der Freund, der beim Malen zu Besuch war; ihre Namen sind fest, nur Pinos kommt aus friend_name)
@@ -7509,8 +8053,8 @@
   var rueckMonat = (j, m) => {
     const tage = new Date(Date.UTC(j, m, 0)).getUTCDate();
     const vor = (new Date(Date.UTC(j, m - 1, 1)).getUTCDay() + 6) % 7;
-    const kopf = `${String(j).padStart(4, "0")}-${String(m).padStart(2, "0")}-`;
-    const zellen = [...Array(vor).fill(null), ...Array.from({ length: tage }, (_, i) => `${kopf}${String(i + 1).padStart(2, "0")}`)];
+    const kopf2 = `${String(j).padStart(4, "0")}-${String(m).padStart(2, "0")}-`;
+    const zellen = [...Array(vor).fill(null), ...Array.from({ length: tage }, (_, i) => `${kopf2}${String(i + 1).padStart(2, "0")}`)];
     while (zellen.length % 7) zellen.push(null);
     return { j, m, name: `${RUECK_MONAT[m - 1]} ${j}`, tage, vor, zellen };
   };
@@ -8425,6 +8969,18 @@
       <rect x="2.8" y="6" width="18.4" height="12.6" rx="2.2" fill="#a0703f" stroke="${OUT}" stroke-width="1"/>
       <rect x="4.8" y="8" width="11.4" height="8.6" rx="1.2" fill="#9fdcff" stroke="${OUT}" stroke-width=".6"/>
       <circle cx="18.6" cy="10.2" r=".9" fill="#f6c945"/><circle cx="18.6" cy="13.4" r=".9" fill="#f6c945"/><path d="M7 21 h10" stroke="${OUT}" stroke-width="1.2" stroke-linecap="round"/>`),
+    // Im Raum (Bau von innen, seit 0.51): Topf, Hammer, Bett mit Mond
+    cook: DI(`<path d="M9 5.4 q-1.6 -1.6 0 -3.2 M13 5.4 q1.6 -1.6 0 -3.2" stroke="#9aa3ad" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M4.6 9.4 h14.8 v7.2 q0 3.4 -3.4 3.4 h-8 q-3.4 0 -3.4 -3.4z" fill="#cfd5da" stroke="${OUT}" stroke-width="1" stroke-linejoin="round"/>
+      <ellipse cx="12" cy="9.4" rx="7.4" ry="2" fill="#ee8a4a" stroke="${OUT}" stroke-width="1"/>
+      <path d="M4.6 12.4 h-2.2 M19.4 12.4 h2.2" stroke="${OUT}" stroke-width="1.6" stroke-linecap="round"/>`),
+    craft: DI(`<path d="M6 19.6 L14.4 9.6" stroke="${OUT}" stroke-width="3.4" stroke-linecap="round"/><path d="M6 19.6 L14.4 9.6" stroke="#d2a46c" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="11" y="3.4" width="10" height="5.6" rx="1.2" fill="#7c838a" stroke="${OUT}" stroke-width="1" transform="rotate(40 16 6.2)"/>
+      <path d="M3.4 21.4 h17" stroke="${OUT}" stroke-width="1.2" stroke-linecap="round"/>`),
+    bedread: DI(`<path d="M17.6 2.4 a4 4 0 1 0 3.6 5.6 a3.2 3.2 0 0 1 -3.6 -5.6z" fill="#f6c945" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M3 20.4 v-9.6 M21 20.4 v-5" stroke="${OUT}" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="3" y="13.6" width="18" height="4.6" rx="1.4" fill="#7fb3d5" stroke="${OUT}" stroke-width="1"/>
+      <ellipse cx="6.8" cy="12.6" rx="2.6" ry="1.5" fill="#fff" stroke="${OUT}" stroke-width=".8"/>`),
     music: DI(`<path d="M9.2 17.4 V5 L19.4 3 v12.4" fill="none" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/>
       <ellipse cx="6.6" cy="17.6" rx="3" ry="2.3" fill="#b99cf0" stroke="${OUT}" stroke-width="1"/><ellipse cx="16.8" cy="15.6" rx="3" ry="2.3" fill="#b99cf0" stroke="${OUT}" stroke-width="1"/>`),
     paint: DI(`<path d="M12 3 a9 9 0 1 0 0 18 c1.7 0 2.1 -1.2 1.4 -2.3 c-.8 -1.3 0 -2.7 1.6 -2.7 H17 a4 4 0 0 0 4 -4 c0 -5 -4 -9 -9 -9Z" fill="#f0e2cf" stroke="${OUT}" stroke-width="1"/>
@@ -8495,7 +9051,7 @@
         [18, 0.95, 120, -95]
       ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join("");
       this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_STUBE_BASTELN}${STYLE_STUBE_BETT}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -8560,6 +9116,9 @@
             <div class="precip"></div>
             <div class="fog"><i></i><i></i></div>
             <div class="flash"></div>
+            <div class="raum"></div>
+            <div class="raumv"></div>
+            <div class="fxr"></div>
             <div class="phits"></div>
             <div class="ptags"></div>
             <div class="fx"></div>
@@ -8601,6 +9160,9 @@
         tvl: $(".tvl"),
         kites: $(".kites"),
         bflip: $(".bflip"),
+        raum: $(".raum"),
+        raumv: $(".raumv"),
+        fxr: $(".fxr"),
         stS: $(".st-s"),
         stG: $(".st-g"),
         barC: $(".bar-c"),
@@ -8698,6 +9260,7 @@
       if (this._plan) this._hayFromPlan();
       if (this._g) {
         this._stop();
+        this._roomG = null;
         this._g = null;
         this._flowers.forEach((f3) => f3.el.remove());
         this._flowers = [];
@@ -8804,6 +9367,8 @@
       ts.borderRadius = `${tw / 2}px ${tw / 2}px 0 0`;
       const vars = { W, H, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
       for (const [k, v] of Object.entries(vars)) this._el.scene.style.setProperty(`--${k}`, `${v}px`);
+      const stubeZu = !first && this._roomOn;
+      if (stubeZu) this._roomShut();
       if (first) {
         this._initFlowers();
         if (this._sleepTime()) this._sleepNow(true);
@@ -8840,6 +9405,7 @@
         if (CRIT_KINDS.some((k) => this["_" + k])) this._restartCritters();
         if (this._easelEl || this._kiteEl || this._aprops?.size || ACT_PX.has(this._action)) this._interrupt();
         if (this._giftEl) this._flowerGiftPlace(this._giftEl);
+        if (stubeZu) this._interrupt();
       } else {
         this._flowerFromPlan();
         this._foodFromPlan();
@@ -9232,6 +9798,7 @@
       if (this._el) {
         this._pressFx(null);
         this._cleanup();
+        this._roomShut();
         this._layPending();
       }
     }
@@ -9300,6 +9867,7 @@
         this._giftScene();
       }
       this._a2Cleanup();
+      this._roomTidy();
       this._mouth(null);
       this._bubble(this._el.think, false);
       this._action = null;
@@ -9313,6 +9881,7 @@
       }
       if (!this._g) return this._wait(500);
       const ur = this._urlaubNext();
+      if (this._roomOn && (ur || !this._roomStay())) return this._run("roomLeave");
       if (ur) {
         this._next = null;
         return this._run(ur);
@@ -9333,12 +9902,13 @@
       if (!sleepy && this._asleep) return this._run("wakeUp");
       if (this._asleep) return this._run("dream");
       const food = this._foods.find((f3) => f3.landed);
+      if (ROOM_SET.has(this._next) && !this._roomOk()) this._next = null;
       const next = this._next;
       this._slot = null;
       this._slotArm();
       this._planWaiting = !next && !food && this._planWait();
       if (this._planWaiting) return this._wait(100);
-      const fu = next || food || this._inside ? null : this._friendUrgent();
+      const fu = next || food || this._inside || this._roomOn ? null : this._friendUrgent();
       if (fu) return this._run(fu);
       const S = next || food ? null : this._slotNow();
       if (S) {
@@ -9354,7 +9924,7 @@
         if (Date.now() - this._showAt < 3e4) return this._run("greet");
       }
       const wx = this._wx;
-      const stayIn = next ? next === "burrow" || next === "tv" : wx.shelter && !food;
+      const stayIn = next ? next === "burrow" || next === "tv" || ROOM_SET.has(next) : wx.shelter && !food;
       if (this._inside && !stayIn) return this._run("comeOut");
       if (next) {
         this._next = null;
@@ -9566,7 +10136,7 @@
         el.style.left = `${x + side * rnd(pW * 0.1, pW * 0.3)}px`;
         el.style.top = `${y - this._H * 0.03}px`;
         el.style.setProperty("--px", `${side * rnd(this._H * 0.03, this._H * 0.07)}px`);
-        this._el.fx.appendChild(el);
+        this._fxEl().appendChild(el);
         setTimeout(() => el.remove(), 650);
       }
     }
@@ -9878,6 +10448,7 @@
       }
       this._found("feed");
       this._add("s", GAIN.feed);
+      if (this._roomOn) this._interrupt();
       const { fMin, fMax } = this._g;
       let xf = rnd(fMin, fMax);
       if (Math.abs(xf * this._W - this._x) < this._g.pW * 0.6) xf = clamp(xf + 0.25 * pick([-1, 1]), fMin, fMax);
@@ -9921,7 +10492,7 @@
           this._el.pika.classList.add("peek");
           setTimeout(() => this._el.pika.classList.remove("peek"), 900);
         } else if (!["eatFood", "coffee", "giftOpen"].includes(this._action)) {
-          this._interrupt();
+          if (this._action !== "roomLeave") this._interrupt();
         }
       };
       if (!drop) return land();
@@ -10801,7 +11372,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, m);
-        if (m.out && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+        if (m.out && !this._roomPk && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
         if (m.scared) throw FLEE;
       };
       const run = async (x, speed = 1, y = yG) => {
@@ -10958,7 +11529,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, f3);
-        if (f3.out && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
+        if (f3.out && !this._roomPk && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
         if (f3.scared) throw FLEE;
       };
       const hop = async (x, fast = false, y = f3.y) => {
@@ -11100,7 +11671,7 @@
       };
       let shy = true;
       const near = () => {
-        const n = s.out && Math.abs(this._liveX() - s.x) < pW * 0.6;
+        const n = s.out && !this._roomPk && Math.abs(this._liveX() - s.x) < pW * 0.6;
         const hit = n && shy;
         shy = !n;
         return hit;
@@ -11788,7 +12359,7 @@
     _runSlot(S) {
       this._slot = S;
       if (S.kind === "big") {
-        this._planOp({ t: "rec", k: S.k, a: S.act });
+        this._planOp({ t: "rec", k: S.k, a: S.rec || S.act });
         if (S.act === "sport") this._planOp({ t: "sport", d: localDay(S.start), k: S.k });
       }
       return this._run(S.act).then(() => {
@@ -11801,10 +12372,11 @@
       const k = Math.floor(now2 / ACT_WIN.big);
       const start = bigStart(k);
       if (now2 < start) return null;
-      const act = this._bigAct(k, start);
-      if (!act) return null;
+      const plan = this._bigAct(k, start);
+      if (!plan) return null;
+      const act = ROOM_SET.has(plan) && !this._roomOk() ? "tv" : plan;
       const r = (n) => seedRnd("big", k, n);
-      return { id: `b${k}`, kind: "big", k, act, start, end: start + ACT_WALK + ACT_LEN[act](r), r };
+      return { id: `b${k}`, kind: "big", k, act, rec: plan, start, end: start + ACT_WALK + ACT_LEN[act](r), r };
     }
     // Welche große im Fenster k? Steht sie schon im Plan (ein Gerät hat sie begonnen), die; sonst ausgewürfelt.
     _bigAct(k, start) {
@@ -11814,14 +12386,14 @@
       if (this._sportSlot(k, start)) return "sport";
       const recent = rec.filter((e) => e[0] < k).slice(0, ACT_RECENT).map((e) => e[1]);
       const tf = this._tagesform(start);
-      const w = this._bigW(new Date(start).getHours());
+      const w = this._bigW(new Date(start).getHours(), start);
       const ok = ACT_BIG.filter((a) => a !== "sport" && w[a] > 0);
       const fresh = ok.filter((a) => !recent.includes(a));
       const list = (fresh.length ? fresh : ok).map((a) => [w[a] * (tf.fav.includes(a) ? 2 : tf.meh === a ? 0.2 : 1), a]);
       return weightedR(list, seedRnd("big", k, 99));
     }
-    // Gewichte der großen nach Wetter, Licht und Stunde h (des Fensterbeginns)
-    _bigW(h) {
+    // Gewichte der großen nach Wetter, Licht und Stunde h (des Fensterbeginns start)
+    _bigW(h, start = this._planNow()) {
       const wx = this._wx;
       const elev = this._dbgElev ?? this._elev;
       const dry = !wx.wet && !wx.storm && !wx.shelter;
@@ -11834,14 +12406,17 @@
         tv: wx.wet ? 3 : elev != null && elev < 4 ? 1 : 0,
         music: dry ? 1.1 * (h >= 17 ? 1.5 : 1) : 0,
         paint: dry && light ? 1.1 * (h >= 10 && h < 16 ? 1.4 : 1) : 0,
-        bubbles: dry && light && !wx.snowcover && (this._wind || 0) < 30 ? 1 : 0
+        bubbles: dry && light && !wx.snowcover && (this._wind || 0) < 30 ? 1 : 0,
+        // Im Raum (Bau von innen): nur bei Regen oder im Dunkeln, und nur, wo es den Raum gibt (siehe roomWeights)
+        ...roomWeights({ ok: this._roomOk(), drin: !!(wx.wet || wx.shelter), dunkel: elev != null && elev < 4, wachMs: this._wakeLeft(start), abend: h >= 16 })
       };
     }
     // Geht die Beschäftigung bei diesem Wetter? Großzügiger als die Auswahl, damit ein später einsteigendes Gerät
     // nicht wegen eines Grads Sonnenhöhe etwas anderes macht: nur Regen, Sturm, Wind und Schnee zählen.
     _actOk(act) {
       const wx = this._wx;
-      if (act === "tv") return true;
+      if (act === "tv" && !this._roomOk()) return true;
+      if (this._roomAct(act)) return this._roomOk() && !this._foods.length && !this._roomGift();
       const f3 = this._fest || {};
       if (act === "crown" && (f3.xmas || f3.birthday || f3.witch || f3.karneval)) return false;
       if (hasKey(MINI_W, act)) return miniOk(act, this._lage());
@@ -12127,6 +12702,7 @@
     }
     // Fernsehen im Bau: sitzt mit dem Rücken zu uns im Eingang, das Licht vom Fernseher flackert bunt
     async _tv() {
+      if (this._roomOk()) return this._tvRoom();
       const S = this._slotFor("tv");
       const p = this._el.pika;
       if (this._jumpIn(S)) {
@@ -12199,7 +12775,7 @@
       if (!on) return;
       const next = () => {
         const c = pick(TV_COLORS);
-        for (const el of [this._el.tvl, this._el.lights, this._el.pika, this._el.fen].filter(Boolean)) el.style.setProperty("--tvc", c);
+        for (const el of [this._el.tvl, this._el.lights, this._el.pika, this._el.fen, this._el.raum, this._el.raumv].filter(Boolean)) el.style.setProperty("--tvc", c);
         this._tvT = setTimeout(next, calmMotion() ? rnd(4e3, 9e3) : rnd(600, 2600));
       };
       next();
@@ -12810,7 +13386,7 @@
     _pikaZ(lane = this._lane) {
       const p = this._el.pika;
       const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-      p.style.zIndex = String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(-hinten, "pika"));
+      p.style.zIndex = this._roomPk ? "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(-hinten, "pika"));
     }
     // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
     // alles in der Luft, das zum Pika gehört (Drachen, Ballon, Funkeln am Himmel). Auf normalen Karten H · f.
@@ -12971,7 +13547,7 @@
         h.style.top = `${y}px`;
         h.style.setProperty("--dx", `${rnd(-pW * 0.3, pW * 0.3)}px`);
         h.style.animationDelay = `${i * 110}ms`;
-        this._el.fx.appendChild(h);
+        this._fxEl().appendChild(h);
         setTimeout(() => h.remove(), 1700 + i * 110);
       }
     }
@@ -13046,14 +13622,22 @@
       const s = lift > 0 ? 0.9 : 1;
       return { x: this._liveX() + this._dir * pW * 0.258 * s, y: gy - lift - pH * 0.43 * s };
     }
+    // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
+    // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
+    _fxEl() {
+      return this._roomPk && this._el.fxr || this._el.fx;
+    }
     // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
-    _peep(x, y, text) {
+    // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
+    // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
+    _peep(x, y, text, drin = false) {
+      if (this._roomOn && !drin) return;
       const s = document.createElement("span");
       s.className = "squeak";
       s.textContent = text;
       s.style.left = `${x}px`;
       s.style.top = `${Math.max(y, Math.max(10, (this._H || 0) * 0.05) * 1.5 + 8)}px`;
-      this._el.fx.appendChild(s);
+      this._fxEl().appendChild(s);
       setTimeout(() => s.remove(), 1100);
     }
     _sparkle(x, y, n) {
@@ -13065,7 +13649,7 @@
         s.style.top = `${y + rnd(-4, 4)}px`;
         s.style.setProperty("--dx", `${rnd(-12, 12).toFixed(1)}px`);
         s.style.animationDelay = `${i * 120}ms`;
-        this._el.fx.appendChild(s);
+        this._fxEl().appendChild(s);
         setTimeout(() => s.remove(), 1e3 + i * 120);
       }
     }
@@ -13925,7 +14509,7 @@
     // Klick in die Szene, den kein Tippziel abgefangen hat: Die Welt antwortet (Blume, Wolke, Stern, Tür, Windrad,
     // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
     _onLookAt(e) {
-      if (!this._g) return;
+      if (!this._g || this._roomOn) return;
       const p = this._el.pika;
       const sr = this._el.scene.getBoundingClientRect();
       const x = e.clientX - sr.left;
@@ -15094,8 +15678,8 @@
       h += `<div class="kl"><span><i>${DIARY_PAW_O}</i>aufgeschrieben</span><span><i class="g">${DIARY_PAW}</i>guter Tag</span>${sum.urlaub ? `<span><i>${DIARY_CASE}</i>bei ${esc(fr)}</span>` : ""}</div>`;
       const t = M.get(R2.sel);
       const z = rueckSatz(t, fr);
-      const bild = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
-      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild).join("")}</div>` : ""}</div>`;
+      const bild2 = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
+      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild2).join("")}</div>` : ""}</div>`;
       const chips = (list, kl = "") => list.length ? `<div class="chips sum${kl}">${list.map(([i, text]) => `<span>${i ? `<i>${i}</i>` : ""}${esc(text)}</span>`).join("")}</div>` : "";
       const a = [[DIARY_PAW_O, `${sum.n === 1 ? "1 Tag" : `${sum.n} Tage`} aufgeschrieben`], [DIARY_PAW, sum.gut === 1 ? "1 guter Tag" : `${sum.gut} gute Tage`]];
       if (sum.gut) a.push(["", `Gute Tage am Stück: längstens ${sum.laengste}, gerade ${sum.aktuell}`]);
@@ -16656,6 +17240,7 @@
     _festForce(name) {
       if (!this._g || this._urlaubFern()) return;
       this._step = () => {
+        if (this._roomOn) return this._run("roomLeave");
         delete this._step;
         this._planWaiting = false;
         return this._run(name);
@@ -19838,7 +20423,7 @@
       p.toggle("wet", fx.wet);
       p.toggle("cold", fx.cold);
       this._cloudWind();
-      if (fx.shelter && !wasShelter && !this._asleep && this._action !== "eatFood" && !(this._action === "tv" && this._inside)) this._interrupt();
+      if (fx.shelter && !wasShelter && !this._asleep && this._action !== "eatFood" && !(this._action === "tv" && this._inside) && !this._roomOn) this._interrupt();
       else if ((fx.wet !== wasWet || fx.snowcover !== wasSnow) && !this._asleep && WX_STOP.includes(this._action) && !this._actOk(this._action)) this._interrupt();
     }
     // Regen und Schnee je als eigener Satz von Teilchen. Ändert sich die Stärke, blendet der neue Satz ein und der alte
@@ -21733,6 +22318,7 @@
       this._el.gifts.appendChild(el);
       const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: "hover" };
       this._gb = B;
+      if (this._roomOn && this._roomGift()) this._interrupt();
       const left = G.x + GIFT.arrive - this._haNow();
       const calm = ["idle", "look", "wander", "groom", "squeak", "curious", "nibble"];
       if (left > 0) {
@@ -28131,8 +28717,8 @@
     // Für ein Foto: er hinter der Kamera, danach dreht er sich um, das Bild in seinen Pfoten auf der anderen Seite
     _a2CameraShotRoom(d) {
       const { pW } = this._g;
-      const O = this._a2CameraOff();
-      return this._a2CameraRoom(d, [[0, O.w / 2, "cam"], [-O.behind, pW * 0.4, "pika"], [-O.behind - pW * 0.2, pW * PHOTO_HELD * 0.55, "cam"]]);
+      const O2 = this._a2CameraOff();
+      return this._a2CameraRoom(d, [[0, O2.w / 2, "cam"], [-O2.behind, pW * 0.4, "pika"], [-O2.behind - pW * 0.2, pW * PHOTO_HELD * 0.55, "cam"]]);
     }
     // Himmel für das Bild (wie er gerade ist)
     _a2CameraSky() {
@@ -28153,16 +28739,16 @@
     // Motiv Vogel: der Besuch sitzt (auf dem Bau oder dem Stein). Kamera mit Abstand davor, Linse hinauf zu ihm
     _a2CameraAimBird(b) {
       const { pW, gy } = this._g;
-      const O = this._a2CameraOff();
+      const O2 = this._a2CameraOff();
       const name = b.el?.querySelector?.(".bw")?.getAttribute?.("aria-label");
       const v = BIRDS.find((x) => x.name === name) || BIRDS[0];
       for (const d of [b.x >= this._x ? 1 : -1, b.x >= this._x ? -1 : 1]) {
         const R2 = this._a2CameraShotRoom(d);
         if (!R2) continue;
-        const cx = this._a2Free(R2[0], R2[1], O.w, clamp(b.x - d * (O.tip + pW * 0.9), R2[0], R2[1]), "camera");
-        const dx = d * (b.x - (cx + d * O.tip));
+        const cx = this._a2Free(R2[0], R2[1], O2.w, clamp(b.x - d * (O2.tip + pW * 0.9), R2[0], R2[1]), "camera");
+        const dx = d * (b.x - (cx + d * O2.tip));
         if (dx < pW * 0.3) continue;
-        const dy = gy - O.lensY - (b.y - this._H * 0.04);
+        const dy = gy - O2.lensY - (b.y - this._H * 0.04);
         const tilt = clamp(-Math.atan2(dy, dx) * 180 / Math.PI, -48, 0);
         return { d, cx, tilt, M: { k: "bird", bird: v, b } };
       }
@@ -28171,13 +28757,13 @@
     // Motiv Blume: die nächste, die mit Platz für ihn und die Kamera erreichbar ist (die Linse kurz vor der Blüte)
     _a2CameraAimFlower() {
       const { pW } = this._g;
-      const O = this._a2CameraOff();
+      const O2 = this._a2CameraOff();
       const F = (this._flowers || []).filter((f3) => !f3.el?.classList?.contains("picked")).map((f3) => ({ f: f3, x: f3.xf * this._W })).sort((a, b) => Math.abs(a.x - this._x) - Math.abs(b.x - this._x));
       for (const { f: f3, x } of F) {
         for (const d of [x >= this._x ? 1 : -1, x >= this._x ? -1 : 1]) {
           const R2 = this._a2CameraShotRoom(d);
-          const cx = x - d * (O.tip + pW * 0.4);
-          if (R2 && cx >= R2[0] - 0.01 && cx <= R2[1] + 0.01 && !this._a2Hit(cx, O.w, "camera")) {
+          const cx = x - d * (O2.tip + pW * 0.4);
+          if (R2 && cx >= R2[0] - 0.01 && cx <= R2[1] + 0.01 && !this._a2Hit(cx, O2.w, "camera")) {
             const o = (this._flowers || []).find((g) => g !== f3 && Math.abs(g.xf - f3.xf) * this._W < pW * 0.8);
             return { d, cx, tilt: 8, M: { k: "flower", color: f3.color, color2: o?.color } };
           }
@@ -28187,13 +28773,13 @@
     }
     // Motiv Himmel (gibt es immer): wo er gerade steht, Linse schräg nach oben
     _a2CameraAimSky() {
-      const O = this._a2CameraOff();
+      const O2 = this._a2CameraOff();
       const pref = this._x + this._dir * this._g.pW * 1.2 <= this._g.xR ? this._dir || 1 : -(this._dir || 1);
       for (const d of [pref, -pref]) {
         const R2 = this._a2CameraShotRoom(d);
-        if (R2) return { d, cx: this._a2Free(R2[0], R2[1], O.w, clamp(this._x + d * O.behind, R2[0], R2[1]), "camera"), tilt: -30, M: { k: "sky" } };
+        if (R2) return { d, cx: this._a2Free(R2[0], R2[1], O2.w, clamp(this._x + d * O2.behind, R2[0], R2[1]), "camera"), tilt: -30, M: { k: "sky" } };
       }
-      return { d: -1, cx: Math.max(this._g.hayR + O.w / 2, this._W - O.behind - this._g.pW * 0.45), tilt: -30, M: { k: "sky" } };
+      return { d: -1, cx: Math.max(this._g.hayR + O2.w / 2, this._W - O2.behind - this._g.pW * 0.45), tilt: -30, M: { k: "sky" } };
     }
     // Was er fotografiert: der Vogel vom Besuch am liebsten, dann eine Blume, sonst der Himmel (mit Regenbogen gern).
     // want: dieses Motiv, wenn es geht (Tests)
@@ -28216,17 +28802,17 @@
     // Für ein Selfie: Kamera, er am Knopf (vor der Linse), sein Platz, der des Freunds (fr) dahinter. → Plan oder null
     _a2CameraSelfPlan(fr) {
       const { pW } = this._g;
-      const O = this._a2CameraOff();
+      const O2 = this._a2CameraOff();
       const sc = fr ? FRIENDS[fr.kind]?.scale ?? 0.92 : 0;
-      const ff = O.pose + pW * (0.4 + 0.32 * sc);
-      const F = [[0, O.w / 2, "cam"], [O.front, pW * 0.4, "pika"], [O.pose, pW * 0.4, "pika"], [O.front + pW * 0.2, pW * PHOTO_HELD * 0.55, "cam"]];
+      const ff = O2.pose + pW * (0.4 + 0.32 * sc);
+      const F = [[0, O2.w / 2, "cam"], [O2.front, pW * 0.4, "pika"], [O2.pose, pW * 0.4, "pika"], [O2.front + pW * 0.2, pW * PHOTO_HELD * 0.55, "cam"]];
       if (fr) F.push([ff, pW * 0.45 * sc, "fr"]);
       const pref = fr ? fr.x >= this._x ? 1 : -1 : this._x < this._W * 0.55 ? 1 : -1;
       for (const d of [pref, -pref]) {
         const R2 = this._a2CameraRoom(d, F);
         if (!R2) continue;
-        const cx = this._a2Free(R2[0], R2[1], O.w, clamp(fr ? fr.x - d * ff : this._x - d * O.front, R2[0], R2[1]), "camera");
-        return { d, cx, front: cx + d * O.front, pose: cx + d * O.pose, ffx: cx + d * ff };
+        const cx = this._a2Free(R2[0], R2[1], O2.w, clamp(fr ? fr.x - d * ff : this._x - d * O2.front, R2[0], R2[1]), "camera");
+        return { d, cx, front: cx + d * O2.front, pose: cx + d * O2.pose, ffx: cx + d * ff };
       }
       return null;
     }
@@ -28256,10 +28842,10 @@
       if (gold == null) return;
       return this._a2Busy("camera", async () => {
         const L = this._a2CameraPick(o.motif ?? null);
-        const O = this._a2CameraOff();
-        const lens = L.cx + L.d * (O.tip + this._g.pW * 0.4);
-        await this._a2FrAside(Math.min(L.cx - O.w / 2, lens), Math.max(L.cx + O.w / 2, lens));
-        await this._a2CameraSetUp(L.cx, L.d, L.cx - L.d * O.behind, o.short);
+        const O2 = this._a2CameraOff();
+        const lens = L.cx + L.d * (O2.tip + this._g.pW * 0.4);
+        await this._a2FrAside(Math.min(L.cx - O2.w / 2, lens), Math.max(L.cx + O2.w / 2, lens));
+        await this._a2CameraSetUp(L.cx, L.d, L.cx - L.d * O2.behind, o.short);
         await this._a2CameraShoot(L, gold);
       });
     }
@@ -28450,9 +29036,9 @@
       const p = this._el.pika;
       const calm = calmMotion();
       const L = this._a2CameraSelfPlan(fr) || this._a2CameraSelfPlan(null) || (() => {
-        const O = this._a2CameraOff();
-        const cx = this._g.hayR + O.w / 2;
-        return { d: 1, cx, front: cx + O.front, pose: Math.min(this._g.xR, cx + O.pose), ffx: cx + O.pose };
+        const O2 = this._a2CameraOff();
+        const cx = this._g.hayR + O2.w / 2;
+        return { d: 1, cx, front: cx + O2.front, pose: Math.min(this._g.xR, cx + O2.pose), ffx: cx + O2.pose };
       })();
       await this._a2CameraSetUp(L.cx, L.d, L.front, o.short);
       const S = this._a2CameraS;
@@ -29683,7 +30269,7 @@
     _a2PicnicPlan(fr = null, near = false) {
       const { pW, hayR, xR, rock } = this._g;
       const bw = pW * (fr ? PK_W2 : PK_W1);
-      const O = fr ? PK_OFF2 : PK_OFF1;
+      const O2 = fr ? PK_OFF2 : PK_OFF1;
       const lo0 = hayR + bw / 2 - pW * 0.08;
       const hi0 = this._W - bw / 2 - 3;
       const pref = fr ? fr.x >= this._x ? 1 : -1 : this._x < this._W * 0.55 ? 1 : -1;
@@ -29691,18 +30277,18 @@
       let first = null;
       let soft = null;
       for (const [end, d] of ends.flatMap((e) => [[e, pref], [e, -pref]])) {
-        let lo = Math.max(lo0, pW * 0.45 - d * O.p * bw);
-        let hi = Math.min(hi0, end, xR - d * O.p * bw);
+        let lo = Math.max(lo0, pW * 0.45 - d * O2.p * bw);
+        let hi = Math.min(hi0, end, xR - d * O2.p * bw);
         if (fr) {
           const [fl, fh] = this._frRange();
-          lo = Math.max(lo, fl - d * O.f * bw);
-          hi = Math.min(hi, fh - d * O.f * bw);
+          lo = Math.max(lo, fl - d * O2.f * bw);
+          hi = Math.min(hi, fh - d * O2.f * bw);
         }
         if (lo > hi + 0.01) continue;
         hi = Math.max(lo, hi);
-        const want = fr ? fr.x - d * O.f * bw : near ? this._x - d * O.p * bw : lo + (hi - lo) * rnd(0.2, 0.8);
+        const want = fr ? fr.x - d * O2.f * bw : near ? this._x - d * O2.p * bw : lo + (hi - lo) * rnd(0.2, 0.8);
         const bx = this._a2Free(lo, hi, bw, clamp(want, lo, hi), "picnic");
-        const P = { d, bx, bw, px: bx + d * O.p * bw, kx: bx + d * O.k * bw, fx: fr ? bx + d * O.f * bw : null };
+        const P = { d, bx, bw, px: bx + d * O2.p * bw, kx: bx + d * O2.k * bw, fx: fr ? bx + d * O2.f * bw : null };
         if (!this._a2Hit(bx, bw, "picnic")) return P;
         if (!this._a2Hit(bx, bw, "picnic", [], true)) soft ??= P;
         first ??= P;
@@ -30950,6 +31536,733 @@
     }
   };
 
+  // src/karte/stube-kochen.js
+  var COOK_PICK = { max: 3, bis: 12e3 };
+  var COOK_CLS = ["cooking"];
+  var StubeKochen = class {
+    // Draußen Blüten für die Suppe pflücken (eine bis drei, aus der festen Zahl des Fensters; nie mehr, als da sind).
+    // → ihre Farben, in der Reihenfolge des Pflückens. Leer, wenn er nicht pflückt: Er ist schon im Raum, steigt mitten
+    // ins Fenster ein, das Fenster läuft schon länger, es ist Unwetter, es liegt Schnee oder es steht keine Blume da.
+    async _cookPick(S) {
+      const wx = this._wx;
+      if (this._roomOn || this._jumpIn(S) || wx.shelter || wx.snowcover || !this._flowers.length || this._planNow() - S.start > COOK_PICK.bis) return [];
+      if (this._inside) await this._comeOut();
+      const p = this._el.pika;
+      const n = Math.min(this._flowers.length, 1 + Math.floor(S.r(6) * COOK_PICK.max));
+      const farben = [];
+      for (let i = 0; i < n; i++) {
+        const f3 = this._nearestFlower();
+        if (!f3) break;
+        await this._approach(f3.xf * this._W, 1.3);
+        await this._sniffPick(f3);
+        farben.push(f3.color);
+        this._mouth(f3.color);
+        p.classList.add("carry");
+        if (i === 0) this._say(pick(["für die Suppe!", "Zutaten!", "mmh, die da!"]), 1200);
+        await this._wait(250);
+      }
+      return farben;
+    }
+    // Die Blüten aus dem Maul in den Topf: eine nach der anderen im Bogen, „plumps!“
+    async _cookDrop(farben) {
+      const p = this._el.pika;
+      const G = this._roomG;
+      const { pW, pH, gy } = this._g;
+      const tx = this._roomPx(G.pot);
+      const ty = this._Hs - this._H + this._roomPx(G.potY);
+      for (const [i, c] of farben.entries()) {
+        this._mouth(c);
+        await this._wait(i ? 260 : 400);
+        if (i === farben.length - 1) {
+          this._mouth(null);
+          p.classList.remove("carry");
+        }
+        if (!calmMotion()) {
+          const x0 = this._x + this._dir * 0.4 * pW;
+          const y0 = gy - pH * 0.335;
+          const el = document.createElement("span");
+          el.className = "toss";
+          el.innerHTML = `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.4" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width=".6"/><circle cx="5" cy="5" r="1.6" fill="#e0a032" opacity=".8"/></svg>`;
+          el.style.left = `${x0}px`;
+          el.style.top = `${y0}px`;
+          this._fxEl().appendChild(el);
+          el.animate([
+            { transform: "translate(0, 0) rotate(0deg)" },
+            { transform: `translate(${(tx - x0) * 0.5}px, ${Math.min(ty - y0, 0) - pH * 0.3}px) rotate(200deg)`, offset: 0.5 },
+            { transform: `translate(${tx - x0}px, ${ty - y0}px) rotate(360deg) scale(.7)` }
+          ], { duration: 460, easing: "ease-in-out", fill: "forwards" });
+          setTimeout(() => el.remove(), 480);
+          await this._wait(460);
+        }
+        this._peep(tx, ty - 4, i === farben.length - 1 ? "plumps!" : "plumps", true);
+      }
+      await this._wait(500);
+    }
+    async _cook() {
+      const S = this._slotFor("cook");
+      const p = this._el.pika;
+      const farben = await this._cookPick(S);
+      await this._roomIn(S);
+      await this._roomGo("cook", S);
+      if (farben.length) await this._cookDrop(farben);
+      p.classList.add("cooking");
+      this._roomTool("cook");
+      while (this._planNow() < S.end) {
+        await this._waitMax(rnd(2600, 5200), S.end);
+        if (this._planNow() >= S.end) break;
+        const r = Math.random();
+        if (r < 0.34) {
+          this._roomTool("cook", "taste");
+          await this._wait(650);
+          if (Math.random() < 0.3) {
+            this._say("heiß!", 900);
+            if (!calmMotion()) this._jump("hop1");
+            this._mimik("sad", 900);
+          } else {
+            p.classList.add("lick");
+            this._say(pick(["mmh!", "lecker!", "noch etwas Salz", "fast!"]), 1100);
+          }
+          await this._wait(1100);
+          p.classList.remove("lick");
+          this._roomTool("cook");
+        } else if (r < 0.5) {
+          this._noseWiggle();
+          p.classList.add("look-up");
+          await this._wait(rnd(900, 1400));
+          p.classList.remove("look-up");
+        } else if (r < 0.62) {
+          this._say(pick(["rühr, rühr", "blubb", "la-la ♪"]), 1100);
+        } else if (r < 0.7) this._twitch();
+      }
+      this._roomTool(null);
+      p.classList.remove("cooking");
+      const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
+      this._mimik("proud", 1400);
+      this._say(`${roomSoup(mo).name}!`, 1500);
+      await this._wait(1500);
+    }
+  };
+
+  // src/karte/stube-basteln.js
+  var CRAFT_CLS = ["crafting", "cr-au", "cr-bind"];
+  var CRAFT_MARKS = ["w-boot", "w-stern", "w-s1", "w-s2", "w-dach"];
+  var CRAFT_WERK = {
+    haus: {
+      mark: null,
+      haupt: "hit",
+      vor: "ein Vogelhäuschen!",
+      teile: ["Tür ist drin!", "halbes Dach!"],
+      fertig: ["Dach drauf!", "Einzugsfertig!", "Für die Meisen!"]
+    },
+    boot: {
+      mark: "w-boot",
+      haupt: "hit",
+      vor: "ein Boot!",
+      teile: ["Mast steht!", "Segel gesetzt!"],
+      fertig: ["Ahoi!", "Schiff ahoi!", "Leinen los!"]
+    },
+    stern: {
+      mark: "w-stern",
+      haupt: "bind",
+      vor: "ein Strohstern!",
+      teile: ["acht Zacken!", "schön fest!"],
+      fertig: ["Fürs Fenster!", "Ein Stern!", "Frohes Fest!"]
+    }
+  };
+  var CRAFT_T = {
+    vor: 1400,
+    griff: 1500,
+    stufe: 900,
+    min: 2400,
+    lueck: [400, 1100],
+    hit: [2500, 3900],
+    bind: [2800, 4200],
+    mass: [2600, 3200],
+    leim: [2600, 3200],
+    guck: [2e3, 2600],
+    au: [3600, 3600]
+  };
+  var StubeBasteln = class {
+    // Welches Werkstück in diesem Fenster? Aus der festen Zahl r(2), auf allen Geräten dasselbe. Im Dezember meist der
+    // Strohstern; es zählt der Monat, in dem das Fenster beginnt (über Mitternacht am Monatsende bleibt es dabei), in
+    // der Vorschau der eingestellte Tag (_dbgDate). _dbgWerk (Vorschau): genau dieses.
+    _craftWerk(S) {
+      if (hasKey(CRAFT_WERK, this._dbgWerk)) return this._dbgWerk;
+      const u = S.r(2);
+      if (new Date(this._dbgDate ?? S.start).getMonth() === 11) return u < 0.5 ? "stern" : u < 0.78 ? "haus" : "boot";
+      return u < 0.55 ? "haus" : "boot";
+    }
+    // Die Takte des Hauptteils aus den festen Zahlen des Fensters (ab r(10)): drei gleich lange Abschnitte. In jedem
+    // wechselt der Haupttakt (haupt: 'hit' oder 'bind') mit Nachmessen, Leimen und kritischem Blick; in etwa jedem
+    // dritten Abschnitt folgt auf das erste oder zweite Mal ein Missgeschick ('au'). Am Ende jedes Abschnitts steht der
+    // Handgriff ('griff'), mit dem ein Teil dazukommt. → [{ art, i: Abschnitt, t: Beginn (Planzeit), d: Dauer }]
+    _craftPlan(S, haupt = "hit") {
+      const T = CRAFT_T;
+      const t0 = S.start + ACT_WALK;
+      const L = (S.end - t0) / 3;
+      const takte = [];
+      let n = 10;
+      const z = () => S.r(n++);
+      for (let i = 0; i < 3; i++) {
+        const b = t0 + (i + 1) * L - T.griff;
+        let t = t0 + i * L + (i ? T.lueck[0] : T.vor);
+        const u = z();
+        const v = z();
+        const au = u < 0.34 ? Math.floor(v * 2) : -1;
+        let mal = 0;
+        let vor = null;
+        while (b - t >= T.min) {
+          const w = z();
+          let art = w < 0.36 ? "mass" : w < 0.7 ? "leim" : "guck";
+          if (vor !== haupt) art = haupt;
+          else if (mal - 1 === au && b - t >= T.au[0]) art = "au";
+          if (art === haupt) mal++;
+          const [lo, hi] = T[art];
+          const d = Math.min(lo + z() * (hi - lo), b - t);
+          takte.push({ art, i, t, d });
+          t += d + T.lueck[0] + z() * (T.lueck[1] - T.lueck[0]);
+          vor = art;
+        }
+        takte.push({ art: "griff", i, t: b, d: T.griff });
+      }
+      return takte;
+    }
+    // Wie weit ist das Werkstück zur Planzeit now? 0, 1 oder 2 Teile sitzen (fertig wird es erst mit dem letzten Handgriff)
+    _craftStufe(S, now2 = this._planNow()) {
+      const t0 = S.start + ACT_WALK;
+      const L = (S.end - t0) / 3;
+      return now2 >= t0 + 2 * L - CRAFT_T.stufe ? 2 : now2 >= t0 + L - CRAFT_T.stufe ? 1 : 0;
+    }
+    // Zustände am Raum auf den Stand der Zeit bringen: Werkstück k, so viele Teile wie _craftStufe (mindestens mind),
+    // fertig: der letzte Handgriff ist getan. Räumt auch weg, was von einem früheren Werkstück dieses Besuchs noch steht.
+    _craftStand(k, S, mind = 0, fertig = false) {
+      const st = Math.max(this._craftStufe(S), mind);
+      const soll = /* @__PURE__ */ new Set([CRAFT_WERK[k].mark, st >= 1 && "w-s1", st >= 2 && "w-s2", fertig && "w-dach"]);
+      for (const c of CRAFT_MARKS) if (this._el.raum.classList.contains(c) !== soll.has(c)) this._roomMark(c, soll.has(c));
+    }
+    // Wo „tock“ erscheint: knapp über der Ecke des Werkstücks, auf die er klopft (px der Szene). Maße wie bank und
+    // hammer in src/grafik/stube.js: Die Platte der Werkbank liegt 32 Einheiten über der Bodenlinie, die Ecke 18 darüber.
+    _craftOrt() {
+      const G = this._roomG;
+      return [this._roomPx(G.bench + G.benchW * 0.56 - 2), this._Hs - this._H + this._roomPx(ROOM_GY - 32 - 22)];
+    }
+    // Ein Takt b aus _craftPlan am Werkstück k. Alle Wartezeiten enden spätestens mit dem Takt (bis); das Werkzeug
+    // legt danach _craft zurück. Mit „Bewegung reduzieren“ (calm) klopft und hüpft nichts, die Sätze bleiben.
+    async _craftTakt(b, k, S, calm) {
+      const p = this._el.pika;
+      const W = CRAFT_WERK[k];
+      const bis = b.t + b.d;
+      const w = (ms) => this._waitMax(ms, bis);
+      const [x, y] = this._craftOrt();
+      if (b.art === "hit") {
+        if (calm) this._say(pick(["tock, tock", "klopf, klopf"]), 1300);
+        else {
+          while (this._planNow() < bis - 600) {
+            this._roomTool("craft", "hit");
+            await this._wait(120);
+            this._peep(x + rnd(-2, 2), y, pick(["tock", "tock", "tack"]), true);
+            await this._wait(120);
+            this._roomTool("craft");
+            await w(rnd(380, 560));
+          }
+        }
+      } else if (b.art === "bind") {
+        this._roomTool("craft", "bind");
+        p.classList.add("cr-bind");
+        if (calm || Math.random() < 0.6) this._say(pick(["wickel, wickel", "drüber, drunter", "rundherum"]), 1300);
+        await this._at(bis);
+        p.classList.remove("cr-bind");
+      } else if (b.art === "mass") {
+        this._roomTool("craft", "mass");
+        p.classList.add("tilt");
+        await w(900);
+        this._say(pick(["hmm …", "passt!", "zwei Pfoten breit", "ein Hauch zu lang"]), 1300);
+        await this._at(bis);
+        p.classList.remove("tilt");
+      } else if (b.art === "leim") {
+        this._roomTool("craft", "leim");
+        await w(700);
+        this._say(pick(["kleb, kleb", "ein Tropfen Leim", "hält!"]), 1200);
+      } else if (b.art === "guck") {
+        p.classList.add("tilt-b", "look-f");
+        if (Math.random() < 0.5) this._emote("q", 1200);
+        else this._say(pick(["hmm …", "schief?", "fast …"]), 1200);
+        await this._at(bis);
+        p.classList.remove("tilt-b", "look-f");
+      } else if (b.art === "au") {
+        if (W.haupt === "hit") {
+          if (!calm) {
+            this._roomTool("craft", "hit");
+            await this._wait(120);
+            this._jump("hop1");
+          }
+          this._roomTool("craft", "ohne");
+          p.classList.add("cr-au");
+          this._say("au!", 900);
+        } else if (calm) this._say("knack!", 900);
+        else this._peep(x, y, "knack!", true);
+        this._mimik("sad", 2500);
+        await w(1300);
+        p.classList.remove("cr-au");
+        this._say(W.haupt === "hit" ? pick(["pff …", "aua, aua", "die Pfote!"]) : pick(["oh nein …", "geknickt!"]), 1100);
+        await w(1300);
+        this._say(pick(["weiter!", "nichts passiert", "noch mal"]), 900);
+      } else if (b.art === "griff") {
+        this._roomTool("craft", "ohne");
+        p.classList.add("look-f");
+        if (b.i === 2) this._say(pick(["und jetzt …", "gleich fertig!", "das Letzte …"]), 1e3);
+        await w(CRAFT_T.griff - CRAFT_T.stufe);
+        if (b.i < 2) {
+          this._craftStand(k, S, b.i + 1);
+          this._say(W.teile[b.i], 1300);
+        }
+        await this._at(bis);
+        p.classList.remove("look-f");
+      }
+      await this._at(bis);
+    }
+    async _craft() {
+      const S = this._slotFor("craft");
+      const p = this._el.pika;
+      const calm = calmMotion();
+      const k = this._craftWerk(S);
+      const W = CRAFT_WERK[k];
+      const late = this._jumpIn(S);
+      this._craftStand(k, S);
+      try {
+        await this._roomIn(S);
+      } catch (e) {
+        if (!this._roomOn) for (const c of CRAFT_MARKS) this._roomMark(c, false);
+        throw e;
+      }
+      await this._roomGo("craft", S);
+      p.classList.add("crafting");
+      const ruhe = () => this._roomTool("craft", ...W.haupt === "hit" ? [] : ["ohne"]);
+      ruhe();
+      if (!late && this._craftStufe(S) === 0) this._say(W.vor, 1300);
+      for (const b of this._craftPlan(S, W.haupt)) {
+        this._craftStand(k, S);
+        if (this._planNow() > b.t + b.d - 1200) continue;
+        if (this._planNow() < b.t - 300 && Math.random() < 0.35) this[Math.random() < 0.5 ? "_twitch" : "_noseWiggle"]();
+        await this._at(b.t);
+        await this._craftTakt(b, k, S, calm);
+        ruhe();
+      }
+      await this._at(S.end);
+      this._roomTool(null);
+      p.classList.remove("crafting");
+      this._craftStand(k, S, 2, true);
+      this._mimik("proud", 2200);
+      this._happy(1400);
+      this._say(W.fertig[Math.floor(S.r(3) * W.fertig.length)], 1700);
+      if (!calm) {
+        const [x, y] = this._craftOrt();
+        this._jump("hop1");
+        this._sparkle(x + this._roomPx(13), y, 4);
+      }
+      await this._wait(1900);
+      p.classList.add("look-f");
+      await this._wait(1100);
+      p.classList.remove("look-f");
+    }
+  };
+
+  // src/karte/stube-bett.js
+  var BED_CLS = ["inbed", "bedhop", "bedauf", "bedab"];
+  var BED_START = ["wo war ich?", "Kapitel 3 …", "Es war einmal …"];
+  var BED_KICHER = ["hihi", "hihihi!", "hihi, der Igel!"];
+  var BED_KLEIN = ["hm…", "aha!", "oh!", "soso…"];
+  var BED_ENDE = ["…und morgen lese ich weiter.", "So. Morgen geht es weiter.", "Schönes Kapitel! Morgen mehr."];
+  var satz = (L, u) => L[Math.min(L.length - 1, Math.floor(u * L.length))];
+  var StubeBett = class {
+    async _bedread() {
+      const S = this._slotFor("bedread");
+      const p = this._el.pika;
+      const calm = calmMotion();
+      const gleich = this._jumpIn(S);
+      await this._roomIn(S);
+      const { pW } = this._g;
+      const G = this._roomG;
+      const bett = this._roomPx(G.spots.bedread.x);
+      const vor = this._roomPx(G.bed - 4) - pW * 0.46;
+      if (gleich) {
+        await this._roomGo("bedread", S);
+        p.classList.add("inbed", "rcap", "reading");
+        this._roomTool("bedread", "buch");
+      } else {
+        if (calm) {
+          await this._roomGo("bedread", S);
+          p.classList.add("inbed");
+        } else {
+          await this._walkTo(vor, walkSpeed(Math.abs(vor - this._x), pW, S.start + ACT_WALK - this._planNow(), 0.9));
+          this._face(1);
+          await this._bedHop(bett, true);
+        }
+        await this._wait(250);
+        p.classList.add("rcap");
+        await this._wait(600);
+        this._roomTool("bedread");
+        this._say("klick", 700);
+        await this._wait(650);
+        this._propOn("reading");
+        this._roomTool("bedread", "buch");
+        await this._wait(500);
+        if (this._planNow() < S.end - 8e3) this._say(satz(BED_START, S.r(7)), 1200);
+      }
+      const t0 = S.start + ACT_WALK + 3e3;
+      const gaehn = S.end - 36e3;
+      const M = Math.max(0, gaehn - t0);
+      const nick = S.r(3) < 0.45 ? [S.end - 3e4, S.end - 23e3 + S.r(4) * 5e3] : null;
+      const stellen = [
+        { t: t0 + M * (0.2 + S.r(2) * 0.2), ms: 4e3, tun: () => this._bedGiggle(satz(BED_KICHER, S.r(10))) },
+        !calm && S.r(5) < 0.7 && { t: t0 + M * (0.6 + S.r(8) * 0.2), ms: 4e3, tun: () => this._bedFlicker() },
+        { t: gaehn, ms: 4e3, tun: () => this._bedYawn() },
+        nick && { t: nick[0], ms: nick[1] - nick[0], tun: () => this._bedDoze(nick[1]) },
+        { t: S.end - 9e3, ms: 3e3, tun: () => this._bedGasp() }
+      ].filter((e) => e && e.t + e.ms > this._planNow()).sort((a, b) => a.t - b.t);
+      while (this._planNow() < S.end) {
+        const e = stellen[0];
+        if (e && this._planNow() >= e.t) {
+          stellen.shift();
+          if (this._planNow() < e.t + e.ms) await e.tun();
+          continue;
+        }
+        const bis = e ? Math.min(e.t, S.end) : S.end;
+        await this._waitMax(rnd(2600, 5200), bis);
+        if (this._planNow() >= bis) continue;
+        const r = Math.random();
+        if (r < 0.45) this._pageFlip();
+        else if (r < 0.56) this._say(pick(BED_KLEIN), 1100);
+        else if (r < 0.66) this._twitch();
+        else if (r < 0.76) this._blink();
+      }
+      await this._wait(400);
+      await this._propOff("reading", "doze");
+      this._roomTool("bedread");
+      p.classList.add("content");
+      if (!calm && S.r(6) < 0.5) {
+        this._say("mmmh…", 1e3);
+        p.classList.add("stretch");
+        await this._wait(1200);
+        p.classList.remove("stretch");
+      }
+      this._say(satz(BED_ENDE, S.r(9)), 1800);
+      await this._wait(1800);
+      p.classList.remove("content", "rcap");
+      if (!calm) {
+        p.classList.add("bedab");
+        await this._wait(300);
+        p.classList.remove("bedab");
+      }
+      this._roomTool(null);
+      if (calm) {
+        p.classList.remove("inbed");
+        await this._wait(300);
+      } else await this._bedHop(vor, false);
+    }
+    // Der Sprung ins Bett (rein) und wieder heraus: ein Bogen zwischen dem Platz vor dem Fußende und der Matratze.
+    // Solange bleibt er vor Decke und Fußende (bedhop); am Scheitel wechselt die Höhe (inbed), und hinein dreht er sich
+    // in der Luft um: Er landet mit dem Rücken am Kopfende, dann erst liegt die Decke über seinen Beinen. Die Höhe hängt
+    // nur an der Klasse (nicht an _lift): Nach einem Abbruch steht er damit von selbst am Boden, vor dem Bett.
+    async _bedHop(x, rein) {
+      const p = this._el.pika;
+      p.classList.remove("lnd");
+      p.classList.add("crouch");
+      await this._wait(180);
+      p.classList.remove("crouch");
+      p.classList.add("bedhop");
+      p.style.transition = "transform .38s linear .08s";
+      this._setX(x);
+      this._jump("hop1", true);
+      await this._wait(270);
+      p.classList.toggle("inbed", rein);
+      if (rein) this._face(-1);
+      await this._wait(350);
+      p.classList.remove("bedhop");
+      this._bubbleRefit();
+    }
+    // Eine lustige Stelle: Er kichert, die Bäckchen werden rot
+    async _bedGiggle(text) {
+      const p = this._el.pika;
+      this._say(text, 1200);
+      this._blush(1600);
+      if (!calmMotion()) p.classList.add("tickle");
+      await this._wait(1e3);
+      p.classList.remove("tickle");
+      await this._wait(400);
+      this._pageFlip();
+    }
+    // Die Lampe flackert: Er schaut vom Buch auf, sie fängt sich wieder (nicht mit „Bewegung reduzieren“)
+    async _bedFlicker() {
+      const p = this._el.pika;
+      this._roomTool("bedread", "buch", "flacker");
+      await this._wait(450);
+      p.classList.add("bedauf");
+      this._say("nanu?", 1e3);
+      await this._wait(1050);
+      this._roomTool("bedread", "buch");
+      await this._wait(700);
+      p.classList.remove("bedauf");
+    }
+    // Gähnen (wie _yawn, mit dem Buch in den Pfoten)
+    async _bedYawn() {
+      const p = this._el.pika;
+      this._say("*gähn*", 1400);
+      p.classList.add("yawning");
+      await this._wait(2300);
+      p.classList.remove("yawning");
+      if (!calmMotion()) this._cls("mlem", 950, true);
+      await this._wait(700);
+    }
+    // Kurz eingenickt: Das Buch sinkt, zzz steigen auf (doze, wie draußen). Streicheln weckt ihn (_pet nimmt die
+    // Klasse), sonst schreckt er zur Planzeit bis von selbst hoch.
+    async _bedDoze(bis) {
+      const p = this._el.pika;
+      p.classList.add("doze");
+      while (this._planNow() < bis && p.classList.contains("doze")) await this._wait(500);
+      if (p.classList.contains("doze")) {
+        p.classList.remove("doze");
+        if (!calmMotion()) this._jump("hop1");
+        this._say("!", 900);
+      }
+      await this._wait(1100);
+      this._say("wo war ich?", 1200);
+      this._pageFlip();
+      await this._wait(900);
+    }
+    // Kurz vor Schluss wird es spannend
+    async _bedGasp() {
+      this._mimik("awe", 1300);
+      this._say("oh!", 1e3);
+      await this._wait(1300);
+      this._pageFlip();
+    }
+  };
+
+  // src/karte/stube-tv.js
+  var TV_CLS = ["tvsit"];
+  var StubeTv = class {
+    async _tvRoom() {
+      const S = this._slotFor("tv");
+      const p = this._el.pika;
+      await this._roomIn(S);
+      await this._roomGo("tv", S);
+      p.classList.add("tvsit", "look-up");
+      this._roomTool("tv");
+      if (!this._roomJump) {
+        await this._wait(500);
+        this._peep(this._roomPx(this._roomG.tv[0]), this._Hs - this._H + this._roomPx(this._roomG.tv[1] - 12), "klick", true);
+      }
+      this._roomTool("tv", "an");
+      this._tvOn(true);
+      while (this._planNow() < S.end) {
+        await this._waitMax(rnd(2500, 6e3), S.end);
+        if (this._planNow() >= S.end) break;
+        const r = Math.random();
+        if (r < 0.25) this._say(pick(["hihi", "hihi!", "ohh!", "hihihi"]), 1100);
+        else if (r < 0.45) this._twitch();
+        else if (r < 0.57) {
+          p.classList.remove("look-up");
+          this._cls("tilt", 1400);
+          if (Math.random() < 0.5) this._say(pick(["mip?", "iiep!"]), 900);
+          await this._wait(rnd(1400, 2400));
+          p.classList.add("look-up");
+        } else if (r < 0.65 && !calmMotion()) {
+          this._jump("hop1");
+          this._say("!", 800);
+        }
+      }
+      this._tvOn(false);
+      this._roomTool("tv");
+      p.classList.remove("look-up");
+      await this._wait(500);
+      this._roomTool(null);
+      p.classList.remove("tvsit");
+    }
+  };
+
+  // src/karte/stube.js
+  var Stube = class {
+    // Hat diese Karte einen Raum? (Stufe 1: nur das Areal Erdhügel)
+    _roomOk() {
+      return !!this._g && ROOM_AREALE.has(this._arealKey);
+    }
+    // Wachzeit ab t (Planzeit, ms) bis zum Schlafengehen: 0, wenn dann Schlafenszeit ist
+    _wakeLeft(t) {
+      if (this._dbgSleep != null) return this._dbgSleep ? 0 : Infinity;
+      const w = this._wakeWins(t, t).find(([ws, we]) => t >= ws && t < we);
+      return w ? w[1] - t : 0;
+    }
+    // Raum-Einheiten → px der Szene (x; für y kommt die Oberkante der Bühne dazu)
+    _roomPx(u) {
+      return u * this._H / RU;
+    }
+    // Raum für die jetzige Größe der Karte zeichnen (nur, wenn sich die Maße geändert haben) und den Mittelpunkt des
+    // Übergangs setzen: die Tür des Hügels, gemessen ab der Oberkante der Bühne.
+    _roomDraw() {
+      const { raum, raumv } = this._el;
+      const G = roomGeo(this._W, this._H, this._g.pW);
+      if (this._roomG?.key !== G.key) {
+        this._roomG = G;
+        raum.innerHTML = roomBack(G);
+        raumv.innerHTML = roomFront(G);
+      }
+      const { hole } = this._g;
+      const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
+      for (const el of [raum, raumv]) {
+        el.style.setProperty("--rx", `${hole.cx.toFixed(1)}px`);
+        el.style.setProperty("--ry", `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
+      }
+      raum.style.setProperty("--suppe", roomSoup(mo).c);
+      return G;
+    }
+    // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
+    _roomView(on, jetzt = false) {
+      const { raum, raumv, scene } = this._el;
+      for (const el of [raum, raumv]) {
+        el.classList.toggle("cut", jetzt);
+        el.classList.toggle("on", on);
+      }
+      if (!on) {
+        this._roomTool(null);
+        if (jetzt) this._roomMarksOff();
+      }
+      scene.classList.toggle("stube", on);
+      this._roomAuf = on;
+      if (jetzt) void raum.offsetWidth;
+    }
+    _roomMarksOff() {
+      for (const c of this._roomMarks || []) this._el.raum.classList.remove(c);
+      this._roomMarks = null;
+    }
+    // Der Pika steht im Raum, bei x (px), in voller Größe und ohne den Ausschnitt der Tür
+    _roomPkIn(x, dir = 1) {
+      const p = this._el.pika;
+      this._roomPk = true;
+      this._inside = false;
+      this._lift = 0;
+      this._lane = 0;
+      p.classList.add("inroom");
+      this._pose("out", 0);
+      this._setX(x, true);
+      this._face(dir);
+    }
+    // … und wieder verborgen im Bau hinter der Tür des Hügels: Von dort geht es weiter wie nach dem Fernsehen
+    _roomPkOut() {
+      const p = this._el.pika;
+      this._roomPk = false;
+      p.classList.remove("inroom", "rin", "rout");
+      this._inside = true;
+      this._lift = 0;
+      this._lane = 0;
+      this._setX(this._g.home, true);
+      this._pose("hidden", 0);
+    }
+    // Hinein. Frisch geladen mitten im Fenster (_jumpIn) steht die Ansicht sofort; sonst geht er in den Bau, der
+    // Kreis öffnet sich von der Tür aus, und er kommt durch die Tür des Raums herein.
+    async _roomIn(S) {
+      this._roomJump = false;
+      if (this._roomOn && this._roomPk) return;
+      const door = () => this._roomPx(this._roomG.spots.door.x);
+      if (!this._roomOn && this._jumpIn(S)) {
+        this._roomDraw();
+        this._roomOn = true;
+        this._roomView(true, true);
+        this._roomPkIn(door(), 1);
+        this._roomJump = true;
+        return;
+      }
+      if (!this._roomOn) {
+        if (!this._inside) await this._enterBurrow(this._wx.shelter ? 1.4 : 1);
+        else if (this._poseName !== "hidden") await this._to("hidden", 400);
+        this._roomDraw();
+        this._roomOn = true;
+        this._roomView(true);
+        await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
+      } else if (!this._roomAuf) {
+        this._roomView(true);
+        await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
+      }
+      this._roomPkIn(door(), 1);
+      if (!calmMotion()) {
+        this._cls("rin", ROOM_T.pk + 40, true);
+        await this._wait(ROOM_T.pk);
+      }
+    }
+    // Zum Platz einer Station (name aus roomGeo().spots). Steht die Ansicht ohne Übergang (Einstieg), steht er gleich
+    // dort; sonst läuft er hin, so schnell, dass er zum Beginn des Hauptteils ankommt (wie _goSpot).
+    async _roomGo(name, S) {
+      const sp = this._roomG.spots[name];
+      const x = this._roomPx(sp.x);
+      if (S && this._roomJump) this._setX(x, true);
+      else await this._walkTo(x, S ? walkSpeed(Math.abs(x - this._x), this._g.pW, S.start + ACT_WALK - this._planNow(), 0.9) : 1);
+      this._face(sp.dir);
+    }
+    // Werkzeug der Station name zeigen (Klassen t-<name> und t-<zusatz> an beiden Schichten); null: alles weg
+    _roomTool(name, ...zusatz) {
+      if (!this._el?.raum) return;
+      const an = name ? [`t-${name}`, ...zusatz.map((z) => `t-${z}`)] : [];
+      const weg = (this._roomTools || []).filter((c) => !an.includes(c));
+      for (const el of [this._el.raum, this._el.raumv]) {
+        if (weg.length) el.classList.remove(...weg);
+        if (an.length) el.classList.add(...an);
+      }
+      this._roomTools = an;
+    }
+    // Aufräumen nach jeder Aktion (aus _cleanup): Haltungen der Stationen und Werkzeug weg. Die Ansicht bleibt.
+    _roomTidy() {
+      if (!this._el?.raum) return;
+      this._el.pika.classList.remove(...COOK_CLS, ...CRAFT_CLS, ...BED_CLS, ...TV_CLS, "rout");
+      this._roomTool(null);
+    }
+    // Zustand am Raum (Klasse an .raum), z. B. ein fertiges Werkstück; bleibt, bis die Ansicht schließt
+    _roomMark(cls, on) {
+      this._el.raum.classList.toggle(cls, on);
+      (this._roomMarks ??= /* @__PURE__ */ new Set())[on ? "add" : "delete"](cls);
+    }
+    // Läuft die Beschäftigung name auf dieser Karte im Raum? Die drei Stationen, und wo es den Raum gibt, das Fernsehen
+    _roomAct(name) {
+      return ROOM_SET.has(name) || name === "tv" && this._roomOk();
+    }
+    // Wartet draußen ein Päckchen (am Ballon oder am Boden), das er jetzt holen könnte? Dann bleibt er nicht im Raum
+    // und geht nicht hinein: Unter der Ansicht sähe es niemand. Bei Unwetter wartet es wie immer, bis er herauskommt.
+    _roomGift() {
+      return !!this._gb && !this._wx.shelter && this._giftOn();
+    }
+    // Bleibt er im Raum, weil gleich wieder etwas im Raum drankommt? Nur dann überspringt _step das Hinausgehen.
+    _roomStay() {
+      if (this._sleepTime() || this._coffeeDue() || this._foods.length || this._roomGift()) return false;
+      if (this._next) return this._roomAct(this._next);
+      const S = this._slotNow();
+      return !!S && this._roomAct(S.act);
+    }
+    // Hinaus (Aktion aus _step): zur Tür des Raums, dort verschwindet er, der Kreis schließt sich. Danach sitzt er
+    // verborgen im Bau. Wird das abgebrochen, fängt _step es wieder an: Jeder Schritt lässt einen gültigen Stand.
+    async _roomLeave() {
+      if (this._roomPk) {
+        await this._walkTo(this._roomPx(this._roomG.spots.door.x), 1.3);
+        if (!calmMotion()) {
+          this._el.pika.classList.add("rout");
+          await this._wait(ROOM_T.pk);
+        }
+        this._roomPkOut();
+      }
+      this._roomView(false);
+      await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.close);
+      this._roomMarksOff();
+      this._roomOn = false;
+    }
+    // Sofort zu, ohne Weg und ohne Übergang (die Schleife hält an, Größe oder Areal ändern sich)
+    _roomShut() {
+      if (!this._roomOn || !this._el) return;
+      if (this._roomPk && this._g) this._roomPkOut();
+      this._roomPk = false;
+      this._el.pika.classList.remove("inroom", "rin", "rout");
+      this._roomView(false, true);
+      this._roomOn = false;
+    }
+  };
+
   // src/karte.js
   var LAYOUT_GAP = 100;
   var CFG_WARNED = /* @__PURE__ */ new Set();
@@ -31394,7 +32707,13 @@
     Album2Radio,
     Album2Tramp,
     Album2Picnic,
-    Album2Pool
+    Album2Pool,
+    // Der Bau von innen (seit 0.51): Raum und Übergang, je Station ein Teil
+    Stube,
+    StubeKochen,
+    StubeBasteln,
+    StubeBett,
+    StubeTv
   ];
   for (const Teil of TEILE) {
     for (const k of Reflect.ownKeys(Teil.prototype)) {
@@ -31406,7 +32725,7 @@
   }
 
   // src/index.js
-  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2].join("");
+  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_STUBE_BASTELN, STYLE_STUBE_BETT].join("");
   if (!customElements.get("pika-pet-card")) {
     customElements.define("pika-pet-card", PikaPetCard);
     window.customCards = window.customCards || [];
@@ -31641,7 +32960,27 @@
       RUFUS_SVG,
       KATZUMI_SVG,
       FRIEND_ICON,
-      MEM_BITS
+      MEM_BITS,
+      ROOM_ACTS,
+      ROOM_SET,
+      ROOM_AREALE,
+      RU,
+      ROOM_GY,
+      ROOM_W,
+      ROOM_PAD,
+      ROOM_PAW,
+      roomGeo,
+      ROOM_T,
+      ROOM_BED_MIN,
+      ROOM_OUT_MIN,
+      roomWeights,
+      ROOM_SOUP,
+      roomSoup,
+      roomBack,
+      roomFront,
+      ACT_BIG,
+      ACT_CLS,
+      ACT_RECENT
     });
   }
 })();

@@ -126,7 +126,8 @@ export class Bausteine {
   _pikaZ(lane = this._lane) {
     const p = this._el.pika;
     const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-    p.style.zIndex = String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
+    // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne
+    p.style.zIndex = this._roomPk ? 'var(--z-stp)' : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
       : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(-hinten, 'pika'));
   }
 
@@ -312,7 +313,7 @@ export class Bausteine {
       h.style.top = `${y}px`;
       h.style.setProperty('--dx', `${rnd(-pW * 0.3, pW * 0.3)}px`);
       h.style.animationDelay = `${i * 110}ms`;
-      this._el.fx.appendChild(h);
+      this._fxEl().appendChild(h);
       setTimeout(() => h.remove(), 1700 + i * 110);
     }
   }
@@ -397,8 +398,17 @@ export class Bausteine {
     return { x: this._liveX() + this._dir * pW * 0.258 * s, y: gy - lift - pH * 0.43 * s };
   }
 
+  // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
+  // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
+  _fxEl() {
+    return (this._roomPk && this._el.fxr) || this._el.fx;
+  }
+
   // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
-  _peep(x, y, text) {
+  // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
+  // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
+  _peep(x, y, text, drin = false) {
+    if (this._roomOn && !drin) return;
     const s = document.createElement('span');
     s.className = 'squeak';
     s.textContent = text;
@@ -406,7 +416,7 @@ export class Bausteine {
     // Er steht über der Stelle (translate -100 %) und steigt noch 6 px: so tief ansetzen, dass er im Bild bleibt. Das
     // „plopp!“ am abgeschossenen Ballon war bis 0.49.1 oben abgeschnitten. (Schrift: max(10 px, H × 0,05), .squeak)
     s.style.top = `${Math.max(y, Math.max(10, (this._H || 0) * 0.05) * 1.5 + 8)}px`;
-    this._el.fx.appendChild(s);
+    this._fxEl().appendChild(s);
     setTimeout(() => s.remove(), 1100);
   }
 
@@ -419,7 +429,7 @@ export class Bausteine {
       s.style.top = `${y + rnd(-4, 4)}px`;
       s.style.setProperty('--dx', `${rnd(-12, 12).toFixed(1)}px`);
       s.style.animationDelay = `${i * 120}ms`;
-      this._el.fx.appendChild(s);
+      this._fxEl().appendChild(s);
       setTimeout(() => s.remove(), 1000 + i * 120);
     }
   }

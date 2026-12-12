@@ -494,7 +494,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, m);
-      if (m.out && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+      if (m.out && !this._roomPk && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
       if (m.scared) throw FLEE;
     };
     // Laufen nach (x, y); schräg (Spurwechsel) zählt die ganze Strecke
@@ -664,7 +664,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, f);
-      if (f.out && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
+      if (f.out && !this._roomPk && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
       if (f.scared) throw FLEE;
     };
     // In Sätzen bis (x, y). fast: große, schnelle Sätze auf der Flucht (dann erschrickt er nicht noch einmal).
@@ -824,7 +824,7 @@ export class Besucher {
     // Vor einem nahen Pika erschrickt sie einmal; erst wenn er wieder weg war, beim nächsten Mal wieder
     let shy = true;
     const near = () => {
-      const n = s.out && Math.abs(this._liveX() - s.x) < pW * 0.6;
+      const n = s.out && !this._roomPk && Math.abs(this._liveX() - s.x) < pW * 0.6;
       const hit = n && shy;
       shy = !n;
       return hit;

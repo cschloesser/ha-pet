@@ -10,6 +10,7 @@ import { COFFEE_CLS } from '../logik/kaffee.js';
 import { TOUCH_NEXT, TOUCH_TTL, PET_NEXT, PET_HOLD, CUTE_CLS } from '../logik/interaktion.js';
 import { ACT_SMALL, JUMP_IN, ACT_GREET, ACT_CLS } from '../logik/beschaeftigungen.js';
 import { GIFT_CLS } from '../logik/paeckchen.js';
+import { ROOM_SET } from '../logik/stube.js';
 
 export class Lebensschleife {
   // Schaut keiner hin? Tab im Hintergrund, aus dem Bild gescrollt oder (mit screen_entity) Bildschirm aus. Ein dunkler
@@ -194,6 +195,8 @@ export class Lebensschleife {
     if (this._el) {
       this._pressFx(null);
       this._cleanup();
+      // Bau von innen: Für den Weg hinaus ist keine Zeit, die Ansicht geht sofort zu (er sitzt dann verborgen im Bau)
+      this._roomShut();
       // Ein zurückgehaltenes Häufchen liegt jetzt einfach da: Bis die Schleife wieder läuft (Bildschirm an, Ansicht
       // wieder da), kann es Stunden her sein, er führte es sonst vor, obwohl es überall längst liegt
       this._layPending();
@@ -241,6 +244,8 @@ export class Lebensschleife {
     }
     // Album 2: jeder Schatz räumt auf, was zu seiner Aktion gehörte (Hook Cleanup, src/karte/album2.js)
     this._a2Cleanup();
+    // Bau von innen: Haltungen und Werkzeug weg. Die Ansicht bleibt, hinaus führt _step (roomLeave)
+    this._roomTidy();
     this._mouth(null);
     this._bubble(this._el.think, false);
     this._action = null;
@@ -263,6 +268,9 @@ export class Lebensschleife {
     if (!this._g) return this._wait(500);
     // Urlaub bei Pino: Abreise, weg sein, Rückkehr gehen allem anderen vor (er ist ja nicht da)
     const ur = this._urlaubNext();
+    // Im Raum (Bau von innen): Was nicht im Raum weitergeht, beginnt erst, wenn er wieder draußen ist. Wie beim
+    // Aussichtsstein (hopDown) führt der Weg hinaus über eine eigene Aktion; danach sitzt er verborgen im Bau.
+    if (this._roomOn && (ur || !this._roomStay())) return this._run('roomLeave');
     if (ur) {
       this._next = null;
       return this._run(ur);
@@ -290,6 +298,8 @@ export class Lebensschleife {
     if (!sleepy && this._asleep) return this._run('wakeUp');
     if (this._asleep) return this._run('dream');
     const food = this._foods.find((f) => f.landed);
+    // Vorschau-Knopf für eine Station in einem Areal ohne Raum: gibt es dort nicht
+    if (ROOM_SET.has(this._next) && !this._roomOk()) this._next = null;
     const next = this._next;
     this._slot = null;
     this._slotArm();
@@ -297,7 +307,7 @@ export class Lebensschleife {
     // _planFresh bzw. _planReady die Schleife sofort.
     this._planWaiting = !next && !food && this._planWait();
     if (this._planWaiting) return this._wait(100);
-    const fu = next || food || this._inside ? null : this._friendUrgent();
+    const fu = next || food || this._inside || this._roomOn ? null : this._friendUrgent();
     if (fu) return this._run(fu);
     // Beschäftigung aus dem Tagesplan: läuft gerade eine, macht er mit (Futter und Vorschau-Knöpfe gehen vor)
     const S = next || food ? null : this._slotNow();
@@ -315,7 +325,7 @@ export class Lebensschleife {
     }
 
     const wx = this._wx;
-    const stayIn = next ? next === 'burrow' || next === 'tv' : wx.shelter && !food;
+    const stayIn = next ? next === 'burrow' || next === 'tv' || ROOM_SET.has(next) : wx.shelter && !food;
     if (this._inside && !stayIn) return this._run('comeOut');
     if (next) {
       this._next = null;
