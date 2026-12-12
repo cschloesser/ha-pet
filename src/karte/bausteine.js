@@ -128,7 +128,7 @@ export class Bausteine {
     const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
     // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne
     p.style.zIndex = this._roomPk ? 'var(--z-stp)' : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
-      : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(-hinten, 'pika'));
+      : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(this._shyState?.foot ?? -hinten, 'pika'));
   }
 
   // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
@@ -301,7 +301,9 @@ export class Bausteine {
     const { pW, pH, gy, hole } = this._g;
     let x = this._liveX() + this._dir * pW * 0.25;
     let y = gy - pH * 0.945 + pH * 0.25 - this._liveLift();
-    if (this._inside) {
+    if (this._shyState) {
+      ({ x, y } = this._nosePos());
+    } else if (this._inside) {
       x = hole.cx;
       y = hole.top + (hole.lip - hole.top) * 0.2;
     }
@@ -392,6 +394,14 @@ export class Bausteine {
 
   // Wo die Nase gerade ist (Szene-Pixel). Auf dem Stein steht er um 0,9 verkleinert (Ursprung: Füße).
   _nosePos() {
+    if (this._shyState) {
+      const n = this._shyState.view.nose.getBoundingClientRect();
+      const r = this._el.scene.getBoundingClientRect();
+      if (r.width && r.height) return {
+        x: (n.left + n.width / 2 - r.left) * this._W / r.width,
+        y: (n.top + n.height / 2 - r.top) * this._Hs / r.height,
+      };
+    }
     const { pW, pH, gy } = this._g;
     const lift = this._liveLift();
     const s = lift > 0 ? 0.9 : 1;

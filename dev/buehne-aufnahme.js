@@ -86,7 +86,10 @@
       root.querySelectorAll(sel).forEach((el, i) => {
         if (figuren.some((f) => f.el === el)) return;
         // Hüllen ohne eigene Fläche (Besucher: 0 × 0 an ihrem Fußpunkt) zählen mit der Fläche ihrer Kinder
-        let r = el.getBoundingClientRect();
+        // Beim schüchternen Blick wächst die Figur in der Hülle. Nur ihr sichtbarer Teil gehört ins Bild.
+        const nah = art === 'pika' && el.classList.contains('shy') && el.querySelector('.all');
+        let r = (nah || el).getBoundingClientRect();
+        if (nah && r.bottom > sr.bottom) r = { left: r.left, top: r.top, width: r.width, height: sr.bottom - r.top };
         if (r.width < 1 || r.height < 1) {
           const rs = [...el.querySelectorAll('*')].map((q) => q.getBoundingClientRect()).filter((q) => q.width >= 1 && q.height >= 1);
           if (rs.length) {

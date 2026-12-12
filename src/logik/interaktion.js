@@ -4,7 +4,7 @@ import { clamp } from './hilfen.js';
 import { GAIN } from './zustand.js';
 
 // Neue kleine Momente. Leicht genug, dass der Beginn einer Beschäftigung aus dem Tagesplan sie abbricht.
-const CUTE_SMALL = ['curious', 'yawn', 'sneeze', 'earClean', 'scratch', 'hiccup', 'nod', 'butterfly', 'zoomies', 'gift', 'comeHere'];
+const CUTE_SMALL = ['curious', 'shy', 'yawn', 'sneeze', 'earClean', 'scratch', 'hiccup', 'nod', 'butterfly', 'zoomies', 'gift', 'comeHere'];
 // Dabei darf Streicheln eine eigene Reaktion starten (sonst nur Herzchen und Hüpfer obendrauf)
 // „kraul“ gehört dazu, damit er nach dem Loslassen nicht bis zum Ausklang taub ist; solange der Finger liegt,
 // sperrt _petFree selbst (_kraulOn)

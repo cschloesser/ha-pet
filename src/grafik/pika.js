@@ -448,4 +448,4 @@ const PIKA_SVG = `
     </g>
   </svg>`;
 
-export { OUT, PK_DIM, PK_ACC, BOAT_ART, PIKA_SVG };
+export { OUT, BODY, PK_DIM, PK_ACC, BOAT_ART, PIKA_SVG };

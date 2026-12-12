@@ -148,7 +148,7 @@ const ACT_PX = new Set(['glider', 'purzel', 'drops', 'twirl']);
 // Beschäftigungen, die ein Wetterwechsel abbricht, wenn sie beim neuen Wetter nicht gehen (_actOk): Regen oder
 // Schnee beginnt (Seil, Tablet …), der Regen hört auf (Pfütze, Schiffchen, Tropfen fangen, Blattschirm kreiseln),
 // der Schnee ist getaut (Schnee-Pika, Schneeengel, Schneeball)
-const WX_STOP = [...ACT_BIG, ...MINI_ACTS];
+const WX_STOP = [...ACT_BIG, ...MINI_ACTS, 'shy'];
 const ACT_RECENT = 3;
 // Wird die Karte sichtbar (Bildschirm an, App geöffnet, Ansicht gewechselt), winkt er; höchstens alle 5 Minuten.
 const ACT_SHOW_COOL = 5 * 6e4;

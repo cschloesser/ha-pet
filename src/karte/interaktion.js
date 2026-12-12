@@ -57,6 +57,7 @@ export class Interaktion {
       return;
     }
     this._happy();
+    if (this._shyState) return; // am Kartenrand lächelt er im Bild, ohne aus der Nahaufnahme zu springen
     // Mitten im Abendritual (_bedRitual): Die Herzchen bekommt er, den Rest lässt er aus und geht wie sonst ins Bett
     if (this._ritOn) return this._interrupt();
     // Beim Fernsehen dreht er sich um, beim Lesen eingenickt wacht er auf
@@ -396,8 +397,9 @@ export class Interaktion {
     }
     const at = this._pkPoint(e);
     if (at) {
-      // Auslenkung der Augen in Einheiten der Grafik, von der Gesichtsmitte (90/48) aus
-      p.style.setProperty('--ex', `${(clamp((at.x - 90) / 34, -1, 1) * 1.2).toFixed(2)}px`);
+      // Beim schüchternen Blick wandert die Gesichtsmitte mit der Drehung.
+      const faceX = this._shyState?.view.faceX ?? 90;
+      p.style.setProperty('--ex', `${(clamp((at.x - faceX) / 34, -1, 1) * 1.2).toFixed(2)}px`);
       p.style.setProperty('--ey', `${(clamp((at.y - 48) / 34, -1, 1) * 0.9).toFixed(2)}px`);
     }
     if (p.classList.contains('pressed')) return;

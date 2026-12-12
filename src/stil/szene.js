@@ -555,11 +555,24 @@ const STYLE = `
   .hd { transform-box: view-box; transform-origin: 90px 50px; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
   .tilt .hd { transform: rotate(11deg); }
   .tilt-b .hd { transform: rotate(-9deg); }
+  /* Ein bisschen schüchtern. Die Nahaufnahme bewegt die Teile des normalen Pikas selbst.
+     Neben der größeren Silhouette bleibt die Wiese erreichbar, die Pfoten liegen vor dem Schal. */
+  .pika.shy .clipw { transform-origin: 50% 94.5%; pointer-events: none; }
+  .pika.shy .all { pointer-events: visiblePainted; }
+  .pika.shy .ear, .pika.shy .nose { animation: none; }
+  /* Das Atmen ruht. .shy dreifach: schlägt auch das ruhige Atmen des zufriedenen Pikas weiter unten
+     (.calm:not(.excited):not(.sleeping) .br), und zufrieden ist er hier fast immer. */
+  .pika.shy.shy.shy .br { animation: none; }
+  .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
+  .pika.shy .hd { transform-origin: 76px 49px; }
+  .pika.shy .paws { display: inline; pointer-events: none; }
+  .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
+  .shy-blink .eye { transform: scaleY(.12); }
   /* Bäckchen werden rot, bei viel Streicheln mit Strichelchen */
   .chk { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .5s, transform .5s; }
-  .blush .chk { opacity: .95; transform: scale(1.35, 1.3); }
+  .blush .chk, .shy-red .chk { opacity: .95; transform: scale(1.35, 1.3); }
   .blines { display: none; }
-  .blush .blines { display: inline; }
+  .blush .blines, .shy-red .blines { display: inline; }
   /* Nase wackelt, Schnurrhaare zittern mit */
   .nose { transform-box: fill-box; transform-origin: 50% 80%; }
   .wsk { transform-box: fill-box; transform-origin: 50% 50%; }

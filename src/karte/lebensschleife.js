@@ -222,6 +222,7 @@ export class Lebensschleife {
   // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
   _cleanup(hold = false) {
     const p = this._el.pika;
+    this._shyEnd();
     // Mitten im Laufen oder im Purzelbaum: stehen bleiben, wo er gerade ist (sonst glitte er zum Ziel weiter)
     if (p.classList.contains('walking') || p.classList.contains('purzel')) this._freeze();
     const all = ['walking', 'eating', 'groom', 'carry', 'look-f', 'look-b', 'look-up', 'happy', 'calling', 'crouch', 'squat', 'sniff',

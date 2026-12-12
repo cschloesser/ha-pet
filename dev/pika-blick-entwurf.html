@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pika schaut vorbei · Bewegungsentwürfe</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #38291f; background: #faf8f1; font: 15px/1.45 system-ui, sans-serif }
+  main { width: min(1054px, 100%); margin: 0 auto; padding: 26px 26px 32px }
+  header, nav, figcaption, .playback { display: flex; align-items: center; gap: 12px }
+  header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 20px }
+  h1 { margin: 0; font: bold clamp(28px,4vw,36px)/1.16 Georgia, serif; letter-spacing: -.03em }
+  .eyebrow { font-size: 11px; color: #6b7356; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px }
+  figure { margin: 0; min-width: 0 }
+  section { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px }
+  .frame { border-radius: 15px; overflow: hidden; aspect-ratio: 480/210; background: #d7ecf8 }
+  .still { width: 480px; height: 210px; transform-origin: top left; pointer-events: none }
+  figcaption { margin-top: 10px; padding-left: 2px; line-height: 1.4 }
+  .key { flex: 0 0 34px; font-size: 16px; height: 34px; line-height: 34px; text-align: center; font-weight: 700; border-radius: 50%; color: #fff; background: #52714c }
+  .ref { color: #614937; background: #eee5d9 }
+  strong { display: block; font-size: 16px; letter-spacing: -.015em }
+  small { font-size: 13px; color: #705f51 }
+  button { font: 600 14px system-ui; background: #fffdf9; color: #413c2c; padding: 10px 16px; border: 1px solid #d6ccba; border-radius: 24px; cursor: pointer }
+  button:hover { filter: brightness(.95) }
+  button:focus-visible, input:focus-visible { outline: 3px solid #bd7d49; outline-offset: 3px }
+  #play { color: #fff; background: #405d3c; border-color: #405d3c; min-width: 137px }
+  .playback { margin: 26px 0 0; font-size: 13px; color: #705f51; font-weight: 550 }
+  input { flex: 1; cursor: pointer; min-width: 0; accent-color: #52714c }
+  @media(max-width:780px) {
+    main { padding: 18px 14px }
+    section { grid-template-columns: 1fr }
+    header { position: sticky; top: 0; z-index: 1; padding: 8px 0; background: #faf8f1 }
+    .eyebrow { display: none }
+    .playback { position: sticky; bottom: 0; padding: 15px 0; background: #faf8f1 }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">Drei Bewegungsentwürfe</div><h1>Pika schaut vorbei</h1></div>
+  <nav aria-label="Vorschau"><button id="still">Standbild</button><button id="play">▶ Abspielen</button></nav>
+</header>
+<section aria-label="Vergleich">
+  <figure><div class="frame"></div><figcaption><span class="key ref">♥</span><div><strong>Original</strong><small>So sitzt Pika heute auf der Wiese.</small></div></figcaption></figure>
+  <figure><div class="frame"></div><figcaption><span class="key">A</span><div><strong>Ein Hüpfer näher</strong><small>Er bleibt seitlich sitzen, hebt die Nase und spitzt die Ohren.</small></div></figcaption></figure>
+  <figure><div class="frame"></div><figcaption><span class="key">B</span><div><strong>Ein bisschen schüchtern</strong><small>Er legt den Kopf schief und schmiegt die Pfötchen aneinander.</small></div></figcaption></figure>
+  <figure><div class="frame"></div><figcaption><span class="key">C</span><div><strong>Über den Rand</strong><small>Die Pfötchen zuerst. Dann lugt er hoch und schnuppert.</small></div></figcaption></figure>
+</section>
+<label class="playback">Wiese <input aria-label="Zeit im Bewegungsentwurf" type="range" min="0" max="6400" step="10" value="2950">Zurück auf der Wiese</label>
+</main>
+<script>window.__pikaTest = t => window.stage = t;</script>
+<script src="../pika-pet-card.js"></script>
+<script>
+  // Nur eine Vorlage. Der Kartenkonstruktor bleibt außerhalb des Dokuments, die vier Ansichten sind
+  // passive Kopien. Keine HA-Verbindung, keine Lebensschleife und kein Speichern von Spielständen.
+  const source = document.createElement('pika-pet-card');
+  source._cfg = { areal: 'huegel', depth: true };
+  source._build();
+  source._applyAreal();
+  const css = `
+    .scene { --H: 210px; --W: 480px; --ph: 84px; --pw: 100.8px; --gb: 21px; --gy: 189px;
+      --h0: #bed6bc; --h1: #a7c58c; --h2: #90b774; --h3: #7aa262; --mound: #9abb74; --mound-s: #678b4e; }
+    .scene *, .scene *::before, .scene *::after { animation: none !important; transition: none !important; }
+    .burrow { width: 172.2px; left: -5.166px; top: 92.568px; }
+    .lookout { width: 126px; left: 344px; top: 131.04px; }
+    .sun { left: 79%; top: 25% }
+    .cloud:nth-child(1) { opacity: .82; left: 12%; top: 31% }
+    .cloud:nth-child(2) { opacity: .72; left: 61%; top: 16% }
+    .hay, .gbtn, .tbbtn, .room, .lights, .smoke { display: none !important }
+    .bar-s, .bar-g, .bar-c { width: 81% }
+    .pika { top: 0; left: 0; transform-origin: 0 0; will-change: auto }
+    .pika .paws { transform: none }
+    .pika .hd { transform-origin: 0 0 }
+  `;
+  const make = frame => {
+    const host = document.createElement('div');
+    host.className = 'still';
+    frame.appendChild(host);
+    const root = host.attachShadow({mode:'open'});
+    root.append(...Array.from(source.shadowRoot.children, el => el.cloneNode(true)));
+    const extra = document.createElement('style');
+    extra.textContent = css;
+    root.appendChild(extra);
+    const $ = sel => root.querySelector(sel);
+    $('.scene').classList.add('tiefe');
+    $('.nm').textContent = 'Pika';
+    $('.scene').inert = true;
+    new ResizeObserver(() => host.style.transform = `scale(${frame.clientWidth / 480})`).observe(frame);
+    return {
+      pika: $('.pika'), body: $('.body > path'), clip: $('#bodyclip path'), fur: $('#fur'), belly: $('.body ellipse'),
+      ears: [$('.ear-l'), $('.ear-r')], head: [...root.querySelectorAll('.all > .hd:not(.fear)')],
+      face: $('.face'), eyes: [...root.querySelectorAll('.face .eye')], nose: $('.nose'),
+      feet: [...root.querySelectorAll('.feet ellipse')], paws: $('.paws'), tips: [...root.querySelectorAll('.paws > ellipse')], shadow: $('.shadow'),
+    };
+  };
+  const views = [...document.querySelectorAll('.frame')].map(make);
+
+  // Die Kontur der Bohne dreht sich. Ohr, Auge, Nase, Wange, Schnurrhaare, Pfoten und Fellverlauf
+  // kommen in allen Posen aus der unveränderten Grafik der Karte.
+  const original = views[0].body.getAttribute('d');
+  const start = original.match(/[\d.]+/g).map(Number);
+  const variants = [
+    null,
+    { h: 158, cut: 94.5, center: 64, face: 91, turn: -7, ears: [75,101], paw: 0 },
+    { h: 218, cut: 82, center: 68, face: 76, turn: -11, ears: [60,89], paw: 67,
+      d: [32,90, 15,87,14,60,27,47, 37,36,49,32,55,28, 63,20,86,19,97,32,
+        107,45,108,66,100,79, 96,87,90,91,82,92, 63,94,46,94,32,90] },
+    { h: 286, cut: 70, center: 60, face: 60, turn: 4, ears: [46,74], paw: 67.75,
+      d: [38,91, 29,88,28,66,32,49, 34,35,39,28,47,25, 55,21,65,21,73,25,
+        83,29,88,43,89,61, 90,78,88,88,82,91, 71,94,49,94,38,91] }
+  ];
+  const mix = (a,b,f) => a+(b-a)*f;
+  const smooth = (a,b,t) => {const u=Math.max(0, Math.min(1,(t-a)/(b-a))); return u*u*(3-2*u)};
+  const pulse = (t,a,b,c,d) => smooth(a,b,t)-smooth(c,d,t);
+  const arc = (u) => u>0 && u<1 ? 4*u*(1-u) : 0;
+  function paint(v, i, ms) {
+    const t = ms/1000;
+    const o = variants[i] || variants[1];
+    const near = !i ? 0 : i===1 ? pulse(t,.8,1.65,5,5.83) : pulse(t,.65,2.1,4.7,6.12);
+    const turn = o.d ? pulse(t,.7,1.94,4.88,6.1) : 0;
+    const lean = i ? pulse(t,2.18,2.8,3.54,4.17) : 0;
+    const air = !i ? 0 : i===1 ? arc((t-.8)/.85)+arc((t-5)/.83)
+      : arc((t-.65)/.64) + (i===2 ? arc((t-1.42)/.67) : 0) + arc((t-4.7)/.63) + arc((t-5.48)/.64);
+    const sniff = i && t>3.1 && t<3.72 ? Math.sin((t-3.1)*Math.PI*6/.62) : 0;
+    const blink = pulse(t,.31,.38,.43,.51) + pulse(t,3.97,4.05,4.13,4.22);
+    const tilt = o.turn * lean;
+    const x = mix(91,o.face,turn);
+    const k = mix(84,o.h,near)/100;
+    const cx = mix(65,o.center,near);
+    const lift = i===3 ? 158*pulse(t,1.32,1.89,2.13,2.86)-5*arc((t-2.85)/.32) : 0;
+    const bottom = 189+(i===1?17:21)*near;
+    const base = bottom-mix(94.5,o.cut,near)*k-16*air+lift;
+    v.pika.style.transform = `translate(${251-cx*k}px,${base}px) scale(${k/.84})`;
+    v.pika.style.zIndex = stage.buehneZ((bottom-189)/210, 'pika');
+    v.shadow.style.opacity = (1-.6*air)*(o.paw ? 1-near : 1);
+    v.shadow.style.transform = `translateY(${16*air*.84/k}px) scale(${1-.3*air})`;
+    if (o.d) {
+      let j=0;
+      const path=original.replace(/[\d.]+/g, () => mix(start[j],o.d[j++],turn).toFixed(2));
+      v.body.setAttribute('d',path);
+      v.clip.setAttribute('d',path);
+      v.fur.setAttribute('cx',mix(88,o.face,turn));
+      v.belly.setAttribute('cx',mix(82,o.face,turn));
+      v.feet.forEach((foot,j)=>foot.setAttribute('cx',mix([33,82,97][j],(i===2?[35,73,88]:[43,64,78])[j],turn)));
+    }
+    const bob = .45*Math.sin(2*t);
+    v.head.forEach(el => el.setAttribute('transform', `translate(0 ${bob}) rotate(${tilt} ${x} 49)`));
+    v.ears.forEach((ear,j) => {
+      const dx = (o.ears[j] - (j ? 101 : 75))*turn;
+      const twitch = i && j ? 14*pulse(t,2.57,2.72,2.76,3.01) : 0;
+      ear.style.transform = `translate(${dx}px,${1.7*air}px) rotate(${twitch+(j?1:-1)*air*8}deg)`;
+    });
+    v.face.style.transform = `translate(${x-91-(i===1?2*lean:0)}px,${-1.7*lean}px)`;
+    v.eyes.forEach(eye=>eye.style.transform = `scaleY(${1-.88*blink})`);
+    v.nose.style.transform = `translateY(${.75*sniff}px) scale(${1+.09*sniff})`;
+    if (o.paw) {
+      v.paws.style.display='inline';
+      const hands = i===2 ? pulse(t,1.7,2.47,4.42,4.87) : pulse(t,1.92,2.16,4.55,4.98);
+      v.paws.style.opacity = hands;
+      v.pika.classList.toggle('blush',i===2 && lean>.55);
+      v.tips.forEach((paw,j)=>{
+        const px=x+(j?1:-1)*(i===3?15:mix(11,4.4,hands));
+        const py=o.paw + (i===3 ? -lift/k : -lean) + 10*(1-hands) - j*lean*.6;
+        paw.setAttribute('cx',px);
+        paw.setAttribute('cy',py);
+        paw.setAttribute('transform',`rotate(${(j?1:-1)*(i===3?8:22)} ${px} ${py})`);
+      });
+    }
+  }
+  const scrub = document.querySelector('input'), play = document.getElementById('play');
+  let raf = 0;
+  function show(ms) {
+    scrub.value=ms;
+    views.forEach((v,i)=>paint(v,i,ms));
+  }
+  function stop() {
+    cancelAnimationFrame(raf);
+    raf=0;
+    play.textContent='▶ Abspielen';
+  }
+  const still = () => { stop(); show(2950) };
+  play.onclick=()=>{
+    if (raf) return stop();
+    const start = performance.now()-(+scrub.value===2950 || +scrub.value===6400 ? 0 : +scrub.value);
+    play.textContent='Ⅱ Pause';
+    function tick(now) {
+      const t=now-start;
+      if (t>=6400) { stop(); show(6400); return; }
+      show(t);
+      raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+  };
+  scrub.oninput=()=>{stop(); show(+scrub.value)};
+  document.getElementById('still').onclick=still;
+  still();
+</script>
+</body>
+</html>

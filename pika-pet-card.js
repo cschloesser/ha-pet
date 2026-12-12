@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.51.0";
+  var VERSION = "0.52.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1352,7 +1352,7 @@
   var BOTE_SAY = { washer: ["Wäsche!", "fertig!", "Wäsche!"], dryer: ["fertig!", "Trockner!"], dishwasher: ["Geschirr!", "fertig!", "Geschirr!"] };
 
   // src/logik/interaktion.js
-  var CUTE_SMALL = ["curious", "yawn", "sneeze", "earClean", "scratch", "hiccup", "nod", "butterfly", "zoomies", "gift", "comeHere"];
+  var CUTE_SMALL = ["curious", "shy", "yawn", "sneeze", "earClean", "scratch", "hiccup", "nod", "butterfly", "zoomies", "gift", "comeHere"];
   var PET_FREE = /* @__PURE__ */ new Set([
     "idle",
     "look",
@@ -1849,7 +1849,7 @@
     return Math.abs((far ? hi : lo) - rx) < pW ? !far : far;
   };
   var ACT_PX = /* @__PURE__ */ new Set(["glider", "purzel", "drops", "twirl"]);
-  var WX_STOP = [...ACT_BIG, ...MINI_ACTS];
+  var WX_STOP = [...ACT_BIG, ...MINI_ACTS, "shy"];
   var ACT_RECENT = 3;
   var ACT_SHOW_COOL = 5 * 6e4;
   var ACT_GREET = ["Hallo!", "Hi!", "Da bist du ja!", "iiep!", "Hallöchen!", "Huhu!"];
@@ -2323,25 +2323,25 @@
   }).join(" ");
   var PK_ACC = (pre) => [".scarf", ".hats", ".cfoam", ".cup > g > g > :not(.cps)"].map((s) => `${pre} ${s}`).join(", ");
   var BODY = "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z";
-  var EAR = (cx, cy, side) => `
-    <g class="ear ear-${side}">
+  var EAR = (cx, cy, side2) => `
+    <g class="ear ear-${side2}">
       <circle cx="${cx}" cy="${cy}" r="12.4" fill="${OUT}"/>
       <circle cx="${cx}" cy="${cy}" r="10.8" fill="${PK("ear")}"/>
       <circle cx="${cx}" cy="${cy + 0.8}" r="8.8" fill="url(#fur)"/>
       <ellipse cx="${cx}" cy="${cy + 1.8}" rx="4.9" ry="5.5" fill="${PK("ein")}"/>
     </g>`;
-  var EYE = (cx, side) => `
-    <g class="eye eye-${side}">
+  var EYE = (cx, side2) => `
+    <g class="eye eye-${side2}">
       <ellipse cx="${cx}" cy="46" rx="3.9" ry="4.6" fill="#2a1a12"/>
       <circle class="hl1" cx="${cx + 1.4}" cy="44.2" r="1.5" fill="#fff"/>
       <circle cx="${cx - 0.9}" cy="47.9" r=".7" fill="#fff"/>
       <path class="estar" d="M${cx + 1.2} 41.6 Q${cx + 1.6} 43.8 ${cx + 3.6} 44.2 Q${cx + 1.6} 44.6 ${cx + 1.2} 46.8 Q${cx + 0.8} 44.6 ${cx - 1.2} 44.2 Q${cx + 0.8} 43.8 ${cx + 1.2} 41.6Z" fill="#fff"/>
     </g>
-    <path class="seye seye-${side}" d="M${cx - 3.8} 46.6 q3.8 3.2 7.6 0"/>
+    <path class="seye seye-${side2}" d="M${cx - 3.8} 46.6 q3.8 3.2 7.6 0"/>
     <path class="heye" d="M${cx - 3.8} 47.6 q3.8 -3.8 7.6 0"/>`;
   var BACK = "M58 92 C53 74 60 54 69 45 C71 33 79 28 86.5 28 C94 28 102 33 104 45 C113 54 120 74 115 92 C102 96 71 96 58 92Z";
-  var BACK_EAR = (cx, side) => `
-    <g class="ear ear-${side}">
+  var BACK_EAR = (cx, side2) => `
+    <g class="ear ear-${side2}">
       <circle cx="${cx}" cy="28" r="11.5" fill="url(#fur)" stroke="${OUT}" stroke-width="2.2"/>
       <circle cx="${cx}" cy="28" r="11.5" fill="#140d1e" opacity=".5"/>
       <circle class="rim" cx="${cx}" cy="28" r="11.5" fill="none" stroke="var(--tvc, #9fd0ff)" stroke-width="1.4"/>
@@ -3280,11 +3280,24 @@
   .hd { transform-box: view-box; transform-origin: 90px 50px; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
   .tilt .hd { transform: rotate(11deg); }
   .tilt-b .hd { transform: rotate(-9deg); }
+  /* Ein bisschen schüchtern. Die Nahaufnahme bewegt die Teile des normalen Pikas selbst.
+     Neben der größeren Silhouette bleibt die Wiese erreichbar, die Pfoten liegen vor dem Schal. */
+  .pika.shy .clipw { transform-origin: 50% 94.5%; pointer-events: none; }
+  .pika.shy .all { pointer-events: visiblePainted; }
+  .pika.shy .ear, .pika.shy .nose { animation: none; }
+  /* Das Atmen ruht. .shy dreifach: schlägt auch das ruhige Atmen des zufriedenen Pikas weiter unten
+     (.calm:not(.excited):not(.sleeping) .br), und zufrieden ist er hier fast immer. */
+  .pika.shy.shy.shy .br { animation: none; }
+  .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
+  .pika.shy .hd { transform-origin: 76px 49px; }
+  .pika.shy .paws { display: inline; pointer-events: none; }
+  .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
+  .shy-blink .eye { transform: scaleY(.12); }
   /* Bäckchen werden rot, bei viel Streicheln mit Strichelchen */
   .chk { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .5s, transform .5s; }
-  .blush .chk { opacity: .95; transform: scale(1.35, 1.3); }
+  .blush .chk, .shy-red .chk { opacity: .95; transform: scale(1.35, 1.3); }
   .blines { display: none; }
-  .blush .blines { display: inline; }
+  .blush .blines, .shy-red .blines { display: inline; }
   /* Nase wackelt, Schnurrhaare zittern mit */
   .nose { transform-box: fill-box; transform-origin: 50% 80%; }
   .wsk { transform-box: fill-box; transform-origin: 50% 50%; }
@@ -8281,8 +8294,8 @@
   var K_BODY = fluff(77, 56, 39, 35.5, 42, 2.5, 7);
   var K_ARM = (cx, cy, seed) => `<path class="karm" d="${fluff(cx, cy, 5, 6.2, 10, 1.5, seed)}"
         fill="url(#fur3)" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  var K_EAR = (cx, cy, side, seed) => `
-    <g class="ear ear-${side}">
+  var K_EAR = (cx, cy, side2, seed) => `
+    <g class="ear ear-${side2}">
       <path d="${fluff(cx, cy, 7.4, 10, 14, 1.6, seed)}" fill="${K.ear}" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
       <ellipse cx="${cx + 0.4}" cy="${cy - 0.6}" rx="3.8" ry="5.6" fill="${K.earIn}" opacity=".85"/>
       <path d="M${cx - 3.6} ${cy - 4} q1 2 .4 4 M${cx + 3.8} ${cy - 3.4} q-.6 2 0 3.8 M${cx - 1} ${cy - 7.4} q.8 1.6 .2 3"
@@ -8321,13 +8334,13 @@
     brow: "#c4a27a"
   };
   var R_BODY = fluffPath(PIKA_SVG.match(/<clipPath id="bodyclip"><path d="([^"]+)"/)[1], 84, 1.9, 51);
-  var R_EAR = (cx, cy, rot, side) => `
-    <g class="ear ear-${side}"><g transform="rotate(${rot} ${cx} ${cy})">
+  var R_EAR = (cx, cy, rot, side2) => `
+    <g class="ear ear-${side2}"><g transform="rotate(${rot} ${cx} ${cy})">
       <path d="${fluff(cx, cy, 6, 8.8, 14, 1.8, 61)}" fill="url(#fur4)" stroke="${OUT}" stroke-width="1.7" stroke-linejoin="round"/>
       <ellipse cx="${cx}" cy="${cy + 2.4}" rx="3.4" ry="4.6" fill="${R.earIn}"/>
     </g></g>`;
   var R_FOOT = (cls, cx, cy, rx, ry, seed) => `<path class="${cls}" d="${fluff(cx, cy, rx, ry, 12, 1.3, seed)}"/>`;
-  var R_BROW = (side, d) => `<path class="rbrow rbrow-${side}" d="${d}" stroke="${R.brow}" stroke-width="1.2" fill="none"
+  var R_BROW = (side2, d) => `<path class="rbrow rbrow-${side2}" d="${d}" stroke="${R.brow}" stroke-width="1.2" fill="none"
           stroke-linecap="round" stroke-linejoin="round"/>`;
   var RUFUS_SVG = body(derive(4, R), 4, R_BODY, "2.1").replace(BELLY, furMarks(
     60,
@@ -8359,8 +8372,8 @@
     whisk: "#3a2a22"
   };
   var C_BODY = fluffPath("M42 84 C35 70 38 46 54 36 C66 28 92 27 104 36 C119 46 121 70 114 84 C110 92 98 93 78 93 C58 93 46 92 42 84Z", 110, 0.8, 101);
-  var C_EAR = (cx, by, tilt, side) => `
-    <g class="ear ear-${side}"><g transform="translate(${cx} ${by}) rotate(${tilt})">
+  var C_EAR = (cx, by, tilt, side2) => `
+    <g class="ear ear-${side2}"><g transform="translate(${cx} ${by}) rotate(${tilt})">
       <path d="M-8.5 2 L-2 -12.4 Q0 -15.6 2 -12.4 L8.5 2Z" fill="url(#fur5)" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
       <path d="M-4.8 1 L-1.1 -8.6 Q0 -10.4 1.1 -8.6 L4.8 1Z" fill="${C.earIn}"/>
     </g></g>`;
@@ -9819,6 +9832,7 @@
     // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
     _cleanup(hold = false) {
       const p = this._el.pika;
+      this._shyEnd();
       if (p.classList.contains("walking") || p.classList.contains("purzel")) this._freeze();
       const all = [
         "walking",
@@ -10132,19 +10146,19 @@
       for (let i = 0; i < n; i++) {
         const el = document.createElement("span");
         el.className = "puff";
-        const side = i % 2 ? 1 : -1;
-        el.style.left = `${x + side * rnd(pW * 0.1, pW * 0.3)}px`;
+        const side2 = i % 2 ? 1 : -1;
+        el.style.left = `${x + side2 * rnd(pW * 0.1, pW * 0.3)}px`;
         el.style.top = `${y - this._H * 0.03}px`;
-        el.style.setProperty("--px", `${side * rnd(this._H * 0.03, this._H * 0.07)}px`);
+        el.style.setProperty("--px", `${side2 * rnd(this._H * 0.03, this._H * 0.07)}px`);
         this._fxEl().appendChild(el);
         setTimeout(() => el.remove(), 650);
       }
     }
     // Absprungstelle neben dem Stein (side -1 links, 1 rechts). Rechts null, wenn dort kein Platz ist.
-    _footX(side) {
+    _footX(side2) {
       const { rock, pW } = this._g;
-      const x = rock.cx + side * (rock.w / 2 + pW * 0.15);
-      if (side > 0) return x > this._g.xR ? null : x;
+      const x = rock.cx + side2 * (rock.w / 2 + pW * 0.15);
+      if (side2 > 0) return x > this._g.xR ? null : x;
       return Math.max(x, pW * 0.45);
     }
     async _hopTo(x, lift, crouch = true) {
@@ -11248,10 +11262,10 @@
       this._bird = b;
       this._el.birds.appendChild(el);
       try {
-        const side = pk2.side;
-        const dx = side * this._W * rnd(0.45, 0.7);
+        const side2 = pk2.side;
+        const dx = side2 * this._W * rnd(0.45, 0.7);
         const dy = -spot.y - this._H * 0.15;
-        this._birdFace(b, -side);
+        this._birdFace(b, -side2);
         const dur = rnd(1500, 2100);
         const fly = el.animate([
           { transform: `translate(${dx}px, ${dy}px)` },
@@ -11552,8 +11566,8 @@
       const free = (x) => {
         const s = this._snail;
         if (!s?.out || (s.lane || 0) !== f3.lane || Math.abs(x - s.x) >= fw) return x;
-        const side = x < s.x && s.x - fw * 1.1 >= minX || s.x + fw * 1.1 > maxX ? -1 : 1;
-        return clamp(s.x + side * fw * 1.1, minX, maxX);
+        const side2 = x < s.x && s.x - fw * 1.1 >= minX || s.x + fw * 1.1 > maxX ? -1 : 1;
+        return clamp(s.x + side2 * fw * 1.1, minX, maxX);
       };
       try {
         try {
@@ -13386,7 +13400,7 @@
     _pikaZ(lane = this._lane) {
       const p = this._el.pika;
       const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-      p.style.zIndex = this._roomPk ? "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(-hinten, "pika"));
+      p.style.zIndex = this._roomPk ? "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
     }
     // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
     // alles in der Luft, das zum Pika gehört (Drachen, Ballon, Funkeln am Himmel). Auf normalen Karten H · f.
@@ -13535,7 +13549,9 @@
       const { pW, pH, gy, hole } = this._g;
       let x = this._liveX() + this._dir * pW * 0.25;
       let y = gy - pH * 0.945 + pH * 0.25 - this._liveLift();
-      if (this._inside) {
+      if (this._shyState) {
+        ({ x, y } = this._nosePos());
+      } else if (this._inside) {
         x = hole.cx;
         y = hole.top + (hole.lip - hole.top) * 0.2;
       }
@@ -13617,6 +13633,14 @@
     }
     // Wo die Nase gerade ist (Szene-Pixel). Auf dem Stein steht er um 0,9 verkleinert (Ursprung: Füße).
     _nosePos() {
+      if (this._shyState) {
+        const n = this._shyState.view.nose.getBoundingClientRect();
+        const r = this._el.scene.getBoundingClientRect();
+        if (r.width && r.height) return {
+          x: (n.left + n.width / 2 - r.left) * this._W / r.width,
+          y: (n.top + n.height / 2 - r.top) * this._Hs / r.height
+        };
+      }
       const { pW, pH, gy } = this._g;
       const lift = this._liveLift();
       const s = lift > 0 ? 0.9 : 1;
@@ -13698,6 +13722,7 @@
         return;
       }
       this._happy();
+      if (this._shyState) return;
       if (this._ritOn) return this._interrupt();
       if (p.classList.contains("tv")) p.classList.remove("tv");
       if (p.classList.contains("doze")) {
@@ -13823,9 +13848,9 @@
       await this._wait(900);
     }
     // Ohr: flappt nach
-    async _petEar(side) {
+    async _petEar(side2) {
       const p = this._el.pika;
-      this._cls(`eflap-${side}`, 950, true);
+      this._cls(`eflap-${side2}`, 950, true);
       this._blink();
       await this._wait(350);
       p.classList.add("happy");
@@ -13992,7 +14017,8 @@
       }
       const at = this._pkPoint(e);
       if (at) {
-        p.style.setProperty("--ex", `${(clamp((at.x - 90) / 34, -1, 1) * 1.2).toFixed(2)}px`);
+        const faceX = this._shyState?.view.faceX ?? 90;
+        p.style.setProperty("--ex", `${(clamp((at.x - faceX) / 34, -1, 1) * 1.2).toFixed(2)}px`);
         p.style.setProperty("--ey", `${(clamp((at.y - 48) / 34, -1, 1) * 0.9).toFixed(2)}px`);
       }
       if (p.classList.contains("pressed")) return;
@@ -15891,9 +15917,145 @@
     }
   };
 
+  // src/grafik/schuechtern.js
+  var mix = (a, b, u) => a + (b - a) * u;
+  var smooth = (t, a, b) => {
+    const u = clamp((t - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+  var arc = (t, start, ms) => {
+    const u = clamp((t - start) / ms, 0, 1);
+    return 4 * u * (1 - u);
+  };
+  function shyPose(t) {
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    return {
+      near: pulse(650, 2100, 4700, 6120),
+      turn: pulse(700, 1940, 4880, 6100),
+      air: arc(t, 650, 640) + arc(t, 1420, 670) + arc(t, 4700, 630) + arc(t, 5480, 640),
+      hands: pulse(1700, 2470, 4420, 4870),
+      lean: pulse(2180, 2800, 3540, 4170),
+      twitch: 14 * pulse(2570, 2720, 2760, 3010),
+      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
+      bob: 0.45 * Math.sin(t / 500)
+    };
+  }
+  var side = BODY.match(/[\d.]+/g).map(Number);
+  var front = [
+    32,
+    90,
+    15,
+    87,
+    14,
+    60,
+    27,
+    47,
+    37,
+    36,
+    49,
+    32,
+    55,
+    28,
+    63,
+    20,
+    86,
+    19,
+    97,
+    32,
+    107,
+    45,
+    108,
+    66,
+    100,
+    79,
+    96,
+    87,
+    90,
+    91,
+    82,
+    92,
+    63,
+    94,
+    46,
+    94,
+    32,
+    90
+  ];
+  var contour = (turn) => {
+    let i = 0;
+    return BODY.replace(/[\d.]+/g, () => mix(side[i], front[i++], turn).toFixed(2));
+  };
+  function shyDrawing(pika, anchor) {
+    const $ = (sel) => pika.querySelector(sel);
+    const clip = $(".clipw"), shadow = $(".shadow");
+    const body2 = $(".body > path"), mask = $("#bodyclip path"), fur = $("#fur"), belly = $(".body ellipse");
+    const head = [...pika.querySelectorAll(".all > .hd:not(.fear)")];
+    const face2 = $(".face"), nose = $(".nose"), ears = [$(".ear-l"), $(".ear-r")];
+    const scarf = $(".scarf"), hats = $(".hats"), shades = $(".shades");
+    const feet = [...pika.querySelectorAll(".feet ellipse")];
+    const paws = $(".paws"), tips = [...paws.querySelectorAll("ellipse")];
+    const translate = (x, y = 0) => `translate(${x}px, ${y}px)`;
+    let lastTurn;
+    function draw(pose, H, Hs, pH, dir) {
+      const { near, turn, air, hands, lean, twitch, sniff, blink, bob } = pose;
+      const c = pika.classList;
+      const hat = c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
+      const height = mix(pH, Math.min(H * 218 / 210, (Hs - 39) / (hat ? 0.9 : 0.74)), near);
+      const scale = height / pH;
+      const jump = H * (16 / 210) * air;
+      const dx = dir * (H * 11 / 210 - height * 0.08) * near;
+      const dy = (H * 0.1 + height * 0.125) * near - jump;
+      clip.style.transform = `${translate(dx, dy)} scale(${scale})`;
+      shadow.style.opacity = String((1 - 0.6 * air) * (1 - near));
+      shadow.style.transform = `translateY(${jump / scale}px) scale(${1 - 0.3 * air})`;
+      anchor.style.transform = translate(dx + dir * (height * (0.3 - 0.15 * turn) - 0.3 * pH), dy - (height - pH) * 0.745);
+      if (turn !== lastTurn) {
+        lastTurn = turn;
+        const d = contour(turn);
+        body2.setAttribute("d", d);
+        mask.setAttribute("d", d);
+        fur.setAttribute("cx", mix(88, 76, turn));
+        belly.style.transform = translate(-6 * turn);
+        feet.forEach((foot, j) => {
+          foot.style.transform = translate([2, -9, -9][j] * turn);
+        });
+        scarf.style.transform = translate(-13 * turn);
+        hats.style.transform = translate(-14 * turn);
+        shades.style.transform = translate(-15 * turn, -12 * turn);
+      }
+      for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${-11 * lean}deg)`;
+      face2.style.transform = translate(-15 * turn, -1.7 * lean);
+      ears[0].style.transform = `${translate(-15 * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
+      ears[1].style.transform = `${translate(-12 * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
+      nose.style.transform = `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
+      c.toggle("shy-red", lean > 0.55);
+      c.toggle("shy-blink", blink > 0.5);
+      paws.style.opacity = String(hands);
+      tips.forEach((paw, j) => {
+        const sign = j ? 1 : -1;
+        const x = -15 * turn + sign * (mix(11, 4.4, hands) - 7);
+        const y = 6 - lean + 10 * (1 - hands) - j * lean * 0.6;
+        paw.style.transform = `${translate(x, y)} rotate(${sign * 22}deg)`;
+      });
+    }
+    function clear() {
+      body2.setAttribute("d", BODY);
+      mask.setAttribute("d", BODY);
+      fur.setAttribute("cx", 88);
+      for (const el of [clip, shadow, anchor, belly, scarf, hats, shades, face2, nose, ...head, ...ears, ...feet, ...tips]) {
+        el.style.removeProperty("transform");
+      }
+      for (const el of [paws, shadow]) el.style.removeProperty("opacity");
+    }
+    return { draw, clear, nose, get faceX() {
+      return 90 - 15 * lastTurn;
+    } };
+  }
+
   // src/karte/momente.js
   var Momente = class {
-    _cuteActs({ s, g, wx, elev, hasFlowers }) {
+    _cuteActs({ s, g, wx, elev, hasFlowers, clean }) {
       const d = new Date(this._dbgDate ?? Date.now());
       const h = d.getHours();
       const south = (this._hass?.config?.latitude ?? 50) < 0;
@@ -15905,6 +16067,7 @@
       const gift = hasFlowers && !wx.wet && g > 60 && !this._giftEl && this._haNow() - (this._plan?.fl?.t || 0) > FLGIFT.gap;
       return [
         [dry ? 0.5 : 0.25, "curious"],
+        [!wx.wet && !wx.storm && !this._fr && g >= 50 && s >= 30 && clean >= 40 && Date.now() >= (this._shyAgain || 0) ? 0.25 : 0, "shy"],
         [sleepyH ? 0.35 : 0.12, "yawn"],
         [0.06 + (this._pollenSeason ? 0.14 : 0) + (wx.cold ? 0.08 : 0), "sneeze"],
         [wx.wet ? 0 : 0.22, "earClean"],
@@ -15917,6 +16080,62 @@
         // Bewegung reduzieren: nie
         [gift ? 0.15 : 0, "gift"]
       ];
+    }
+    // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
+    // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
+    async _shy() {
+      const calm = calmMotion();
+      if (!calm) await this._walkTo(this._W / 2, 1.4, true);
+      const p = this._el.pika;
+      const S = { view: shyDrawing(p, this._el.anchor), foot: null, raf: null };
+      this._shyState = S;
+      this._shyAgain = Date.now() + 9e4;
+      p.classList.add("shy");
+      try {
+        if (calm) {
+          S.view.draw({ ...shyPose(2950), near: 0, twitch: 0 }, this._H, this._Hs, this._g.pH, this._dir);
+          await this._wait(2400);
+          return;
+        }
+        const draw = (t) => {
+          const pose = shyPose(t);
+          const foot = 0.1 * pose.near;
+          if (S.foot !== foot) {
+            S.foot = foot;
+            this._pikaZ();
+          }
+          S.view.draw(pose, this._H, this._Hs, this._g.pH, this._dir);
+        };
+        if (typeof requestAnimationFrame === "function") {
+          draw(0);
+          const start = performance.now();
+          const frame = (now2) => {
+            if (this._shyState !== S) return;
+            try {
+              draw(now2 - start);
+              S.raf = requestAnimationFrame(frame);
+            } catch (e) {
+              this._err("Schüchterner Blick", e);
+              this._interrupt();
+            }
+          };
+          S.raf = requestAnimationFrame(frame);
+        } else draw(2950);
+        await this._wait(6400);
+      } finally {
+        if (this._shyState === S) this._shyEnd();
+      }
+    }
+    // Auch synchron aus _stop, bevor das finally zum Zug kommt.
+    _shyEnd() {
+      const S = this._shyState;
+      if (!S) return;
+      this._shyState = null;
+      if (S.raf != null) cancelAnimationFrame(S.raf);
+      S.view.clear();
+      if (S.foot !== 0) void this._el.pika.offsetWidth;
+      this._el.pika.classList.remove("shy", "shy-red", "shy-blink");
+      this._pikaZ();
     }
     // Kopf schief, manchmal mit Fragezeichen, manchmal erst links, dann rechts
     async _curious() {
@@ -16911,7 +17130,7 @@
       const A = this._areal();
       const back = [];
       const on = [];
-      const front = [];
+      const front2 = [];
       const pos = {};
       const slots = {
         R: { x: hole.r + H * 0.1, a: hole.r, b: Math.max(hole.r + H * 0.1, hayL) },
@@ -16937,7 +17156,7 @@
       const edge = FEST_EDGE[this._arealKey] || FEST_EDGE.huegel;
       const ground = (cls, prefs, bottom, w, art, name) => {
         const [x, w2] = fit(slot(...prefs), w);
-        front.push(item(cls, x, bottom, w2, art, name));
+        front2.push(item(cls, x, bottom, w2, art, name));
       };
       if (f3.xmas) used.add("M");
       if (f3.halloween) ground("fpump", ["M", "R", "L"], gy + 1, H * 0.14, FEST_PUMPKIN, "pumpkin");
@@ -16956,7 +17175,7 @@
           s = { x: b - H * 0.07, a: 4, b: Math.max(4, b) };
         }
         const [x, w2] = fit(s, H * 0.14);
-        front.push(item(`fcake${this._festCakeOut ? " out" : ""}`, x, gy + 1, w2, FEST_CAKE, "cake"));
+        front2.push(item(`fcake${this._festCakeOut ? " out" : ""}`, x, gy + 1, w2, FEST_CAKE, "cake"));
       }
       if (f3.lights) on.push(onBur("flights", FEST_LIGHTS(edge)));
       if (f3.karneval) on.push(onBur("fstream", FEST_STREAMERS(edge)));
@@ -16972,7 +17191,7 @@
         const tw = H * 0.42 * 50 / 66;
         back.push(item("ftree", slots.M.x, gy + 2, tw, FEST_TREE, "tree"));
         const gw = H * 0.1;
-        front.push(item("fgift", Math.min(slots.M.x, Math.max(slots.M.x - tw * 0.32, hayR + gw / 2)), gy - 1, gw, FEST_GIFT, "gift"));
+        front2.push(item("fgift", Math.min(slots.M.x, Math.max(slots.M.x - tw * 0.32, hayR + gw / 2)), gy - 1, gw, FEST_GIFT, "gift"));
       }
       if (f3.maibaum) {
         const top = Math.max(44, this._sy(0.16));
@@ -17015,18 +17234,18 @@
           const b = gy + 1 + r(4) * 2.5;
           eggX.push(x);
           pos[`egg${i}`] = { x, l: x - w / 2, top: b - h, w, h };
-          front.push(`<div class="fi fegg" role="button" aria-label="Osterei" style="left:${festF1(x - w / 2 - 6)}px;top:${festF1(b - h - 6)}px;width:${festF1(w + 12)}px;height:${festF1(h + 12)}px"><svg class="b" viewBox="0 0 12 15" aria-hidden="true" style="rotate:${festF1((r(5) - 0.5) * 24)}deg">${FEST_EGG(c1, c2, Math.floor(r(6) * 3))}</svg></div>`);
+          front2.push(`<div class="fi fegg" role="button" aria-label="Osterei" style="left:${festF1(x - w / 2 - 6)}px;top:${festF1(b - h - 6)}px;width:${festF1(w + 12)}px;height:${festF1(h + 12)}px"><svg class="b" viewBox="0 0 12 15" aria-hidden="true" style="rotate:${festF1((r(5) - 0.5) * 24)}deg">${FEST_EGG(c1, c2, Math.floor(r(6) * 3))}</svg></div>`);
         }
       }
       if (f3.sticks) {
         [[0.3, -6], [0.68, 9]].forEach(([t, rot], i) => {
           const x = free(t + (seeded(f3.year, 31, i) - 0.5) * 0.1, H * 0.12);
-          front.push(item("fstick", x, gy - H * 0.018, H * 0.2, FEST_STICK, `stick${i}`, `;rotate:${rot}deg`));
+          front2.push(item("fstick", x, gy - H * 0.018, H * 0.2, FEST_STICK, `stick${i}`, `;rotate:${rot}deg`));
         });
       }
       E.back.innerHTML = back.join("");
       E.on.innerHTML = on.join("");
-      E.front.innerHTML = front.join("");
+      E.front.innerHTML = front2.join("");
       this._festPos = pos;
       this._festCakeEl = E.front.querySelector(".fcake");
       this._festWreathEl = E.front.querySelector(".fwreath");
@@ -18322,19 +18541,19 @@
     }
     // ---------- Besuch ----------
     // Pino (oder wer laut Plan dran ist, kind) kommt (force: sofort, bei jedem Wetter und jeder Tageszeit, für die Vorschau)
-    _friendCome(side, stayMs, force = false, kind = null) {
+    _friendCome(side2, stayMs, force = false, kind = null) {
       if (!this._g || this._fr || !this._cfg?.friend) return;
-      if (side == null || stayMs == null || !kind) {
+      if (side2 == null || stayMs == null || !kind) {
         const s = this._friendSchedule();
         kind ??= s.kind;
-        side ??= s.side;
+        side2 ??= s.side;
         stayMs ??= Math.max(s.stayMs, 9e4);
       }
       clearTimeout(this._frT);
       this._frT = null;
       this._frBye = null;
       const fr = this._friendBuild(FRIEND_ART[kind] ? kind : "pino");
-      fr.side = side < 0 ? -1 : 1;
+      fr.side = side2 < 0 ? -1 : 1;
       fr.planned = !force;
       fr.bad0 = force ? this._friendBad() : 0;
       this._fr = fr;
@@ -18668,8 +18887,8 @@
     }
     async _frHopDown(fr, w) {
       const { rock, pW, gy } = this._g;
-      const side = fr.x >= rock.cx && this._footX(1) ? 1 : -1;
-      await this._frHop(fr, rock.cx + side * (rock.w / 2 + pW * 0.1), 0, w);
+      const side2 = fr.x >= rock.cx && this._footX(1) ? 1 : -1;
+      await this._frHop(fr, rock.cx + side2 * (rock.w / 2 + pW * 0.1), 0, w);
       this._puff(fr.x, gy, 2);
     }
     // Pino nach x (und Höhe lift, Spur lane) bewegen, ms = Dauer der Überblendung (0 = sofort). Die Bewegung wird
@@ -18905,10 +19124,10 @@
     async _chaseFriend() {
       await this._withFriend(async (fr, w) => {
         const { pW, gy } = this._g;
-        const front = this._frRange();
-        const back = this._cfg.depth ? this._laneRange(pW) : front;
+        const front2 = this._frRange();
+        const back = this._cfg.depth ? this._laneRange(pW) : front2;
         const deep = !!this._cfg.depth && back[1] - back[0] > pW * 2;
-        const range = (l) => l ? back : front;
+        const range = (l) => l ? back : front2;
         const lyOf = (l) => deep && l ? this._H * LANE_DY : 0;
         this._frFace(fr, this._x >= fr.x ? 1 : -1);
         this._frSay(fr, "fang mich!", 1400);
@@ -22479,9 +22698,9 @@
       const { gy } = this._g;
       this._say("!", 900);
       await this._wait(350);
-      const side = B.x >= this._x ? 1 : -1;
-      await this._walkTo(B.x - side * this._g.pW * 0.62, 1.4);
-      this._face(side);
+      const side2 = B.x >= this._x ? 1 : -1;
+      await this._walkTo(B.x - side2 * this._g.pW * 0.62, 1.4);
+      this._face(side2);
       p.classList.add("sniff");
       await this._wait(900);
       p.classList.remove("sniff");
@@ -23062,9 +23281,9 @@
       const p = this._el.pika;
       const { pW, gy } = this._g;
       const cx = this._hamSpot();
-      const side = this._x < cx ? -1 : 1;
-      await this._walkTo(cx + side * pW * 0.95, 1);
-      this._face(-side);
+      const side2 = this._x < cx ? -1 : 1;
+      await this._walkTo(cx + side2 * pW * 0.95, 1);
+      this._face(-side2);
       this._say(pick(["erst aufbauen…", "Hängematte!", "so, aufstellen…"]), 1300);
       await this._wait(500);
       this._hamOut = true;
@@ -23225,9 +23444,9 @@
       const r = el.getBoundingClientRect();
       const sc = this._el.scene.getBoundingClientRect();
       const wx = r.left - sc.left + r.width / 2;
-      const side = wx + pW * 0.85 < this._g.fMax * this._W ? 1 : -1;
-      await this._walkTo(wx + side * pW * 0.8, 1);
-      this._face(-side);
+      const side2 = wx + pW * 0.85 < this._g.fMax * this._W ? 1 : -1;
+      await this._walkTo(wx + side2 * pW * 0.8, 1);
+      this._face(-side2);
       await this._wait(300);
       p.classList.add("look-up", "puffy");
       await this._wait(500);
@@ -23542,13 +23761,13 @@
         return () => el.classList.remove(c);
       }
       const w = this._g.pW * GIFT_HAM_W;
-      const side = pick([-1, 1]);
-      const x = this._giftX(5) + side * w * (25 / 60);
+      const side2 = pick([-1, 1]);
+      const x = this._giftX(5) + side2 * w * (25 / 60);
       const y = this._g.gy + 2 - w / 3 * 0.9;
       const g = this._goldFx(kind === "bfly" ? "hbfly" : "hff", x, y, { ms: 9e4, html: kind === "bfly" ? BFLY_SVG(pick(BFLY_COLORS)) : GOLD_FIREFLY });
       F.push(g);
       const at = (dx2, dy2, o) => ({ transform: `translate(${dx2.toFixed(1)}px, ${dy2.toFixed(1)}px)`, opacity: o });
-      const dx = side * this._W * rnd(0.3, 0.5);
+      const dx = side2 * this._W * rnd(0.3, 0.5);
       const dy = -this._H * rnd(0.3, 0.45);
       const fly = kind === "bfly" && !calm ? g.animate?.(
         [
@@ -23612,11 +23831,11 @@
       this._goldBellT = setTimeout(() => {
         if (!this._goldOk(7)) return;
         if (this._bird?.sitting) return this._tweet(this._bird);
-        const side = this._g.hole.cx < this._W / 2 ? 1 : -1;
-        const x = side > 0 ? this._W - this._H * 0.07 : this._H * 0.07;
+        const side2 = this._g.hole.cx < this._W / 2 ? 1 : -1;
+        const x = side2 > 0 ? this._W - this._H * 0.07 : this._H * 0.07;
         const y = this._sy(rnd(0.3, 0.42));
         for (let i = 0, n = calmMotion() ? 1 : 2; i < n; i++) {
-          this._goldFx("tweet", x, y + i * this._H * 0.05, { ms: 1500, delay: i * 260, html: i ? "♫" : "♪", vars: { "--dx": `${(-side * rnd(8, 18)).toFixed(1)}px` } });
+          this._goldFx("tweet", x, y + i * this._H * 0.05, { ms: 1500, delay: i * 260, html: i ? "♫" : "♪", vars: { "--dx": `${(-side2 * rnd(8, 18)).toFixed(1)}px` } });
         }
       }, 900);
     }
@@ -24121,7 +24340,7 @@
     }
     // Requisit am Boden aufstellen: Mitte x, Breite w, Höhe h; die Unterkante liegt sink px unter der Bodenlinie
     // (bottom über --gb, also von gy aus). front: vorn auf dem Wiesenstreifen vor dem Pika (.actsf), sonst hinter ihm.
-    _aprop(cls, svg, x, w, h, front = false, sink = 0) {
+    _aprop(cls, svg, x, w, h, front2 = false, sink = 0) {
       const el = document.createElement("div");
       el.className = `aprop ${cls}`;
       Object.assign(el.style, {
@@ -24131,7 +24350,7 @@
         bottom: `calc(var(--gb) - ${sink.toFixed(1)}px)`
       });
       el.innerHTML = svg;
-      (front ? this._el.actsf : this._el.acts).appendChild(el);
+      (front2 ? this._el.actsf : this._el.acts).appendChild(el);
       (this._aprops ??= /* @__PURE__ */ new Set()).add(el);
       void el.offsetWidth;
       el.classList.add("on");
@@ -24187,13 +24406,13 @@
       if (calmMotion()) return;
       const { pW, pH, gy } = this._g;
       for (let i = 0; i < n; i++) {
-        const side = i % 2 ? 1 : -1;
+        const side2 = i % 2 ? 1 : -1;
         const s = document.createElement("span");
         s.className = "splash";
         s.innerHTML = DROP_SVG;
-        s.style.left = `${(this._x + side * rnd(0.22, 0.46) * pW).toFixed(1)}px`;
+        s.style.left = `${(this._x + side2 * rnd(0.22, 0.46) * pW).toFixed(1)}px`;
         s.style.top = `${(gy - pH * 0.06).toFixed(1)}px`;
-        s.style.setProperty("--dx", `${(side * rnd(0.1, 0.4) * pW).toFixed(1)}px`);
+        s.style.setProperty("--dx", `${(side2 * rnd(0.1, 0.4) * pW).toFixed(1)}px`);
         s.style.setProperty("--dy", `${(-rnd(0.2, 0.55) * pH).toFixed(1)}px`);
         this._el.fx.appendChild(s);
         setTimeout(() => s.remove(), 800);
@@ -24309,13 +24528,13 @@
       const { pW, pH } = this._g;
       const o = this._svgPt(vx, vy);
       for (let i = 0; i < n; i++) {
-        const side = i % 2 ? 1 : -1;
+        const side2 = i % 2 ? 1 : -1;
         const el = document.createElement("span");
         el.className = "splash sn";
         el.innerHTML = DROP_SVG;
-        el.style.left = `${(o.x + side * pW * 0.03).toFixed(1)}px`;
+        el.style.left = `${(o.x + side2 * pW * 0.03).toFixed(1)}px`;
         el.style.top = `${o.y.toFixed(1)}px`;
-        el.style.setProperty("--dx", `${(side * (0.12 + u(2 * i) * 0.2) * pW).toFixed(1)}px`);
+        el.style.setProperty("--dx", `${(side2 * (0.12 + u(2 * i) * 0.2) * pW).toFixed(1)}px`);
         el.style.setProperty("--dy", `${(-(0.08 + u(2 * i + 1) * 0.12) * pH).toFixed(1)}px`);
         this._el.fx.appendChild(el);
         setTimeout(() => el.remove(), 800);
@@ -24600,10 +24819,10 @@
       for (let i = 0; i < n; i++) {
         const el = document.createElement("span");
         el.className = "puff snowy";
-        const side = i % 2 ? 1 : -1;
-        el.style.left = `${(x + side * pW * (0.2 + u(2 * i) * 0.3)).toFixed(1)}px`;
+        const side2 = i % 2 ? 1 : -1;
+        el.style.left = `${(x + side2 * pW * (0.2 + u(2 * i) * 0.3)).toFixed(1)}px`;
         el.style.top = `${(gy - H * 0.04).toFixed(1)}px`;
-        el.style.setProperty("--px", `${(side * H * (0.04 + u(2 * i + 1) * 0.05)).toFixed(1)}px`);
+        el.style.setProperty("--px", `${(side2 * H * (0.04 + u(2 * i + 1) * 0.05)).toFixed(1)}px`);
         this._el.fx.appendChild(el);
         setTimeout(() => el.remove(), 650);
       }
@@ -25686,8 +25905,8 @@
         p.classList.remove("waving");
         this._jump("hop1");
         await this._wait(400);
-        const side = this._x < this._W / 2 ? -1 : 1;
-        await this._urlaubLauf(side < 0 ? -this._g.pW : this._W + this._g.pW);
+        const side2 = this._x < this._W / 2 ? -1 : 1;
+        await this._urlaubLauf(side2 < 0 ? -this._g.pW : this._W + this._g.pW);
       } finally {
         p.classList.remove("waving");
         this._urlaubWeg();
@@ -25740,8 +25959,8 @@
         return;
       }
       if (this._asleep || this._inside) this._sleepNow(false);
-      const side = Math.random() < 0.5 ? -1 : 1;
-      this._setX(side < 0 ? -this._g.pW : this._W + this._g.pW, true);
+      const side2 = Math.random() < 0.5 ? -1 : 1;
+      this._setX(side2 < 0 ? -this._g.pW : this._W + this._g.pW, true);
       p.classList.remove("fort");
       await this._urlaubLauf(this._W * rnd(0.4, 0.55));
       this._face(1);
@@ -26255,9 +26474,9 @@
       let on = false;
       try {
         const vx = V.x + V.w / 2;
-        const side = this._x < vx ? -1 : 1;
-        await this._walkTo(vx + side * pW * 0.7, 1.4);
-        this._face(-side);
+        const side2 = this._x < vx ? -1 : 1;
+        await this._walkTo(vx + side2 * pW * 0.7, 1.4);
+        this._face(-side2);
         this._say(pick(["hopp!", "mitfahren!", "oh!"]), 1e3);
         await this._wait(500);
         this._reiter = !!this._cfg.depth;
@@ -26302,9 +26521,9 @@
       this._sigPushAt = this._haNow();
       if (!V || V.dead || V.mode !== "stuck") return;
       const vx = V.x + V.w / 2;
-      const side = this._x < vx ? -1 : 1;
-      await this._walkTo(vx + side * this._g.pW * 0.6, 1.3);
-      this._face(-side);
+      const side2 = this._x < vx ? -1 : 1;
+      await this._walkTo(vx + side2 * this._g.pW * 0.6, 1.3);
+      this._face(-side2);
       for (let i = 0; i < 3; i++) {
         this._cls("hb-pat", 450, true);
         await this._wait(550);
@@ -27196,9 +27415,9 @@
       const foot = gy - H * LANE_DY;
       const D = this._a2FeederDrift();
       let x = typeof D === "number" ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
-      const side = this._a2FeederSide(x, w);
-      if (side > 0 && typeof D !== "number") x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H * 0.01));
-      return { x, w, h, left: x - w / 2, top: foot - h, foot, side };
+      const side2 = this._a2FeederSide(x, w);
+      if (side2 > 0 && typeof D !== "number") x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H * 0.01));
+      return { x, w, h, left: x - w / 2, top: foot - h, foot, side: side2 };
     }
     // Von wo er zuschaut, wenn es mit der Mitte x steht (Breite w): -1 links mit Abstand (so sieht man es); reicht dafür
     // die Wiese vor dem Vorrat nicht (schmale Karte, er stünde davor), 1: rechts, vor dem Stein
@@ -27433,10 +27652,10 @@
         el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "backwards" });
         b.t = setTimeout(land, 500);
       } else {
-        const side = -b.dir;
-        const dx = side * this._W * rnd(0.3, 0.5);
+        const side2 = -b.dir;
+        const dx = side2 * this._W * rnd(0.3, 0.5);
         const dy = -y - this._H * 0.1;
-        b.dir = -side;
+        b.dir = -side2;
         el.classList.toggle("left", b.dir < 0);
         const dur = rnd(1300, 1800);
         b.fly = this._a2BirdIn(el, dx, dy, dur);
@@ -27820,10 +28039,10 @@
       const S = this._a2LanternStand;
       if (S) {
         const { pW, xR } = this._g;
-        let side = this._x >= S.x ? 1 : -1;
-        if (S.x + side * pW * 0.26 > xR || S.x + side * pW * 0.26 < pW * 0.45) side = -side;
-        await this._walkTo(S.x + side * pW * 0.26, 0.9);
-        this._face(-side);
+        let side2 = this._x >= S.x ? 1 : -1;
+        if (S.x + side2 * pW * 0.26 > xR || S.x + side2 * pW * 0.26 < pW * 0.45) side2 = -side2;
+        await this._walkTo(S.x + side2 * pW * 0.26, 0.9);
+        this._face(-side2);
         p.classList.add("crouch");
         await this._wait(380);
         this._a2LanternHold(true);
@@ -27845,17 +28064,17 @@
       const S = this._a2LanternSpot();
       const { pW, xR } = this._g;
       const p = this._el.pika;
-      let side = 1;
-      if (S.x + pW * 0.26 > xR) side = -1;
-      await this._walkTo(S.x + side * pW * 0.26, LANTERN_V);
-      this._face(-side);
+      let side2 = 1;
+      if (S.x + pW * 0.26 > xR) side2 = -1;
+      await this._walkTo(S.x + side2 * pW * 0.26, LANTERN_V);
+      this._face(-side2);
       await this._wait(200);
       p.classList.add("crouch");
       await this._wait(320);
       this._a2LanternSet(S);
       p.classList.remove("crouch");
       await this._wait(250);
-      await this._walkTo(S.x + side * pW * 0.95, 0.8, true, 0, true);
+      await this._walkTo(S.x + side2 * pW * 0.95, 0.8, true, 0, true);
     }
     // Bei Regen (nur aus der Vorschau, von sich aus geht er da nicht): in der Tür in den Regen leuchten, wieder abstellen
     async _a2LanternWet() {
@@ -28532,10 +28751,10 @@
       for (let i = 0; i < n; i++) {
         const el = document.createElement("span");
         el.className = "puff snowy a2slsp";
-        const side = n > 1 ? i % 2 ? 1 : -1 : 1;
-        el.style.left = `${(x + side * rnd(0, H * 0.03)).toFixed(1)}px`;
+        const side2 = n > 1 ? i % 2 ? 1 : -1 : 1;
+        el.style.left = `${(x + side2 * rnd(0, H * 0.03)).toFixed(1)}px`;
         el.style.top = `${(y - H * 0.03).toFixed(1)}px`;
-        el.style.setProperty("--px", `${(side * H * (0.03 + v * 0.05) * rnd(0.6, 1)).toFixed(1)}px`);
+        el.style.setProperty("--px", `${(side2 * H * (0.03 + v * 0.05) * rnd(0.6, 1)).toFixed(1)}px`);
         this._a2Fx(S, el, 650);
       }
     }
@@ -29722,7 +29941,7 @@
   var TRAMP_PIVOT = 0.58;
   var TRAMP_CLS = ["a2tr", "a2tr-sq", "a2tr-up", "a2tr-tuck"];
   var now = () => typeof performance !== "undefined" ? performance.now() : Date.now();
-  var smooth = (f3) => f3 * f3 * (3 - 2 * f3);
+  var smooth2 = (f3) => f3 * f3 * (3 - 2 * f3);
   var Album2Tramp = class {
     // ---------- Szene ----------
     // Szene (Hook): Es steht nie dauerhaft. Nur, solange er es benutzt (_a2TrampS), bleibt es; sonst weg. Hat sich die
@@ -29780,18 +29999,18 @@
       el.classList.remove("a2out", "fold");
       box(el);
       el.style.zIndex = String(TRAMP_Z());
-      const front = document.createElement("div");
-      front.className = "gt a2-trampf";
-      front.innerHTML = `<div class="a2trw">${TRAMP_FRONT}</div>`;
-      box(front);
-      front.style.zIndex = String(TRAMP_FZ());
-      this._el.gifts.appendChild(front);
+      const front2 = document.createElement("div");
+      front2.className = "gt a2-trampf";
+      front2.innerHTML = `<div class="a2trw">${TRAMP_FRONT}</div>`;
+      box(front2);
+      front2.style.zIndex = String(TRAMP_FZ());
+      this._el.gifts.appendChild(front2);
       const S = {
         W: this._W,
         H: this._H,
         wx0: this._a2WxBad(),
         el,
-        front,
+        front: front2,
         x,
         w,
         s,
@@ -29815,7 +30034,7 @@
       S.top = this._a2TrampTop(S.mat, x);
       this._a2TrampS = S;
       this._a2Scene();
-      for (const e of [el, front]) e.classList.add(calmMotion() ? "a2out" : "fold");
+      for (const e of [el, front2]) e.classList.add(calmMotion() ? "a2out" : "fold");
       void el.offsetWidth;
       this._a2TrampPlace();
       this._a2TrampRun();
@@ -29940,9 +30159,9 @@
       await this._a2FrAside(T.x - T.w / 2, T.x + T.w / 2);
       const off = T.w / 2 + pW * 0.38;
       const ok = (x) => x >= pW * 0.45 && x <= xR;
-      let side = this._x < T.x ? -1 : 1;
-      if (!ok(T.x + side * off) && ok(T.x - side * off)) side = -side;
-      await this._walkTo(clamp(T.x + side * off, pW * 0.45, xR), 1);
+      let side2 = this._x < T.x ? -1 : 1;
+      if (!ok(T.x + side2 * off) && ok(T.x - side2 * off)) side2 = -side2;
+      await this._walkTo(clamp(T.x + side2 * off, pW * 0.45, xR), 1);
       this._face(T.x >= this._x ? 1 : -1);
       this._say(pick(["Trampolin!", "aufklappen…", "Zeit zum Hüpfen!"]), 1200);
       await this._wait(500);
@@ -29979,7 +30198,7 @@
       this._a2TrampSay(true);
       if (!calm) this._earSwing?.(p, "hop1");
       await this._a2TrampDrive(ms, (f3) => {
-        S.y = calm ? S.mat * smooth(f3) : S.mat * f3 + pH * 0.3 * 4 * f3 * (1 - f3);
+        S.y = calm ? S.mat * smooth2(f3) : S.mat * f3 + pH * 0.3 * 4 * f3 * (1 - f3);
       });
       S.mode = "mat";
       S.air = 0;
@@ -30002,7 +30221,7 @@
       this._setX(x);
       if (!calm) this._earSwing?.(p, "hop1");
       await this._a2TrampDrive(ms, (f3) => {
-        S.y = calm ? S.mat * (1 - smooth(f3)) : S.mat * (1 - f3) + pH * 0.25 * 4 * f3 * (1 - f3);
+        S.y = calm ? S.mat * (1 - smooth2(f3)) : S.mat * (1 - f3) + pH * 0.25 * 4 * f3 * (1 - f3);
       });
       this._a2TrampCtl(false);
       this._setX(this._x, true);
@@ -30036,7 +30255,7 @@
         S.air = 4 * h * f3 * (1 - f3);
         if (f3 > 0.3) p.classList.remove("a2tr-up");
         if (flip) {
-          S.rot = 360 * smooth(clamp((f3 - 0.12) / 0.74, 0, 1));
+          S.rot = 360 * smooth2(clamp((f3 - 0.12) / 0.74, 0, 1));
           p.classList.toggle("a2tr-tuck", f3 > 0.14 && f3 < 0.82);
         }
         if (!top && f3 >= 0.5) {
@@ -30059,7 +30278,7 @@
       this._say(flip ? pick(["jetzt ein Salto!", "aufgepasst!", "Salto, los!"]) : pick(["hüpf!", "los geht's!", "boing, boing!"]), 1100);
       await this._wait(700);
       const ks = o.short ? [0.42, 0.72, 1] : [0.26, 0.46, 0.7, 1];
-      const bx = (side) => S.x + side * Math.max(S.w * 0.46, this._g.pW * 0.56);
+      const bx = (side2) => S.x + side2 * Math.max(S.w * 0.46, this._g.pW * 0.56);
       this._peep(bx(1), this._g.gy - S.mat * 0.6, "boing!");
       for (let i = 0; i < ks.length; i++) {
         const last = i === ks.length - 1;
@@ -30196,16 +30415,16 @@
       }
       p.classList.remove(...TRAMP_CLS);
       const el = S.el;
-      const front = S.front;
+      const front2 = S.front;
       if (!S.folded && el.isConnected && !calmMotion() && this._a2Els?.get("tramp") === el) {
         el.classList.add("a2out");
-        front.classList.add("a2out");
+        front2.classList.add("a2out");
         setTimeout(() => {
-          front.remove();
+          front2.remove();
           if (!this._a2TrampS) this._a2Drop("tramp");
         }, 450);
       } else {
-        front.remove();
+        front2.remove();
         this._a2Drop("tramp");
       }
     }
@@ -30724,8 +30943,8 @@
         e.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "backwards" });
         return e;
       }
-      const side = i % 2 ? 1 : -1;
-      const sx = side * this._W * rnd(0.3, 0.45);
+      const side2 = i % 2 ? 1 : -1;
+      const sx = side2 * this._W * rnd(0.3, 0.45);
       const sy = -this._H * rnd(0.35, 0.5);
       const kf = [];
       for (let k = 0; k <= 10; k++) {
@@ -30746,11 +30965,11 @@
         e.classList.remove("rest");
         if (calmMotion() || !e.animate) e.classList.add("off");
         else {
-          const side = Math.random() < 0.5 ? -1 : 1;
+          const side2 = Math.random() < 0.5 ? -1 : 1;
           e.animate([
             { transform: "none" },
-            { transform: `translate(${(side * this._W * 0.08).toFixed(1)}px, ${(-this._H * 0.12).toFixed(1)}px)`, offset: 0.3 },
-            { transform: `translate(${(side * this._W * 0.5).toFixed(1)}px, ${(-this._H * 0.8).toFixed(1)}px)` }
+            { transform: `translate(${(side2 * this._W * 0.08).toFixed(1)}px, ${(-this._H * 0.12).toFixed(1)}px)`, offset: 0.3 },
+            { transform: `translate(${(side2 * this._W * 0.5).toFixed(1)}px, ${(-this._H * 0.8).toFixed(1)}px)` }
           ], { duration: 2400, easing: "ease-in", fill: "forwards" });
         }
         setTimeout(() => {
@@ -30962,14 +31181,14 @@
       const gap = w / 2 + pW * 0.3;
       const sideAt = (x) => x - gap >= hayR + pW * 0.15 - 0.01 ? -1 : x + gap <= xR + 0.01 ? 1 : 0;
       let cx = this._a2Free(lo, hi, w, clamp(this._groundSpot(rnd(0.2, 0.8), w, 1).x, lo, hi), "pool");
-      let side = sideAt(cx);
-      if (!side) {
+      let side2 = sideAt(cx);
+      if (!side2) {
         const left = clamp(xR - gap, lo, hi);
         const right = clamp(hayR + pW * 0.15 + gap, lo, hi);
         cx = [left, right, this._a2Free(lo, left, w, left, "pool"), this._a2Free(right, hi, w, right, "pool")].find((x) => sideAt(x) && !this._a2Hit(x, w, "pool")) ?? left;
-        side = sideAt(cx) || 1;
+        side2 = sideAt(cx) || 1;
       }
-      return { cx, w, side, sx: clamp(cx + side * gap, pW * 0.45, xR) };
+      return { cx, w, side: side2, sx: clamp(cx + side2 * gap, pW * 0.45, xR) };
     }
     // Höhe der Wasserfläche (y in der Szene)
     _a2PoolWaterY(S = this._a2PoolS) {
@@ -31430,13 +31649,13 @@
       const y = this._a2PoolWaterY(S);
       const k = big ? 1.7 : 1;
       for (let i = 0; i < n; i++) {
-        const side = i % 2 ? 1 : -1;
+        const side2 = i % 2 ? 1 : -1;
         const s = document.createElement("span");
         s.className = "splash a2plsp";
         s.innerHTML = DROP_SVG;
-        s.style.left = `${clamp(this._x + side * rnd(0.15, 0.5) * pW, S.cx - S.w / 2, S.cx + S.w / 2).toFixed(1)}px`;
+        s.style.left = `${clamp(this._x + side2 * rnd(0.15, 0.5) * pW, S.cx - S.w / 2, S.cx + S.w / 2).toFixed(1)}px`;
         s.style.top = `${(y - pH * 0.04).toFixed(1)}px`;
-        s.style.setProperty("--dx", `${(side * rnd(0.1, 0.42) * pW * k).toFixed(1)}px`);
+        s.style.setProperty("--dx", `${(side2 * rnd(0.1, 0.42) * pW * k).toFixed(1)}px`);
         s.style.setProperty("--dy", `${(-rnd(0.22, 0.55) * pH * k).toFixed(1)}px`);
         this._a2Fx(S, s, 800);
       }
@@ -31459,13 +31678,13 @@
       if (!S || calmMotion()) return;
       const { pW, pH, gy } = this._g;
       for (let i = 0; i < 6; i++) {
-        const side = i % 2 ? 1 : -1;
+        const side2 = i % 2 ? 1 : -1;
         const s = document.createElement("span");
         s.className = "splash a2plsp";
         s.innerHTML = DROP_SVG;
-        s.style.left = `${(this._x + side * rnd(0.2, 0.4) * pW).toFixed(1)}px`;
+        s.style.left = `${(this._x + side2 * rnd(0.2, 0.4) * pW).toFixed(1)}px`;
         s.style.top = `${(gy - pH * rnd(0.3, 0.6)).toFixed(1)}px`;
-        s.style.setProperty("--dx", `${(side * rnd(0.3, 0.6) * pW).toFixed(1)}px`);
+        s.style.setProperty("--dx", `${(side2 * rnd(0.3, 0.6) * pW).toFixed(1)}px`);
         s.style.setProperty("--dy", `${(-rnd(0.08, 0.25) * pH).toFixed(1)}px`);
         this._a2Fx(S, s, 800);
       }

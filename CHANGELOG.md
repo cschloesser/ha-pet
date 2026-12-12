@@ -2,6 +2,30 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.52.0 (2026-12-12)
+
+Ein bisschen schüchtern: Der Pika kommt gelegentlich ganz nah an den Kartenrand und schaut heraus. Am Format von Tagesplan und Zustand ändert sich nichts, jedes Gerät würfelt den Moment selbst.
+
+**Neu**
+
+- **Ein bisschen schüchtern** (6,4 Sekunden, ein kleiner Moment wie Kopf schief oder Gähnen): Er hoppelt in die Mitte der Karte, mit `depth` dabei von der hinteren Spur nach vorn. Mit zwei Hopsern kommt er über den vorderen Wiesenstreifen bis an den Kartenrand und füllt dann fast die Höhe der Karte; dabei dreht er sich ein Stück zum Betrachter (dieselbe Figur, Kontur, Gesicht, Ohren und Füße wandern mit). Er drückt die Pfötchen aneinander, legt den Kopf schief, ein Ohr zuckt, die Bäckchen werden rot, er schnuppert und blinzelt. Mit zwei Hopsern geht es zurück auf die Wiese.
+- **Wann:** nur, wenn es trocken ist (kein Regen, kein Sturm), kein Freund zu Besuch ist und er sich wohlfühlt (glücklich ab 50, satt ab 30, Sauberkeit ab 40). Gewicht 0,25, halb so viel wie Kopf schief bei trockenem Wetter. Nach einem Auftritt traut er sich frühestens 90 Sekunden später wieder.
+- **Vor wem er steht:** In der Nahaufnahme steht er vor allem am Boden, auch vor den Haushaltsgeräten und dem Saugroboter auf dem vorderen Wiesenstreifen; die Ebene wechselt im Sprung. Statusleiste, Knöpfe, Sprechblasen und Wetter bleiben darüber. Unter der Leiste bleibt Platz, mit Festtagshut entsprechend mehr.
+- **Streicheln:** In der Nahaufnahme lächelt er im Bild (Herzchen an der Nase, rote Bäckchen), ohne herauszuspringen; die Augen folgen dem Finger. Antippbar ist die große Figur, daneben bleibt die Wiese erreichbar.
+- **Zubehör:** Schal, Festtagshüte und die Sonnenbrille drehen sich mit; die Brille sitzt dabei hochgeschoben auf der Stirn.
+- **Abbruch:** Beginnt es zu regnen oder zu stürmen, beginnt eine Beschäftigung aus dem Tagesplan, wird ein Häufchen fällig, wartet frischer Kaffee oder ist Schlafenszeit, steht er sofort wieder in normaler Größe auf der Wiese (ohne Übergang). `_shyEnd` räumt alles zurück, auch wenn die Karte unsichtbar wird.
+- **Bewegung reduzieren:** Er hoppelt nicht nach vorn, sondern zeigt die Geste 2,4 Sekunden lang an Ort und Stelle, auf der Spur, auf der er gerade steht.
+
+**Technik**
+
+- `src/grafik/schuechtern.js`: `shyPose(t)` rechnet die Pose aus der Zeit, `shyDrawing` setzt sie je Bild an den Teilen des normalen Pikas (keine zweite Grafik). Die Frontkontur hat dieselben Stützpunkte wie `BODY`, ein Test hält das fest.
+- Das Atmen ruht in der Nahaufnahme, auch beim zufriedenen Pika (`.calm`).
+- `_nosePos` und die Herzchen messen in der Nahaufnahme die echte Nase. `buehneUeberstand` zählt dort nur den sichtbaren Teil der Figur.
+- Vorschau: „Ganz nah“ → „Ein bisschen schüchtern“ (weckt ihn bei Bedarf und sorgt für trockenes Wetter); Entwurfsblatt `dev/pika-blick-entwurf.html`.
+- Tests: `test/schuechtern.test.mjs` (7), 774 Tests; Rauchtest ohne Fund.
+
+**Nicht geprüft:** Safari, das iPad und die echten Tablets. Dort ansehen: abends im Dunkeln mit Schal und Mütze (Filter auf Zubehör, das jetzt verschoben und vergrößert wird) und ob die Nahaufnahme flüssig läuft (je Bild werden rund 15 Teile der Grafik neu gesetzt).
+
 ## 0.51.0 (2026-12-12)
 
 Der Bau von innen: Bei Regen und im Dunkeln geht der Pika für eine große Beschäftigung in seinen Bau, und die ganze Karte zeigt so lange den Raum darin, in dem er Suppe kocht, an der Werkbank bastelt, im Bett liest oder fernsieht. Am Format von Tagesplan und Zustand ändert sich nichts. Trotzdem nach dem Update alle Geräte neu laden: Eine Karte bis 0.50.1 kennt die drei neuen Namen im Verlauf nicht (siehe unten).

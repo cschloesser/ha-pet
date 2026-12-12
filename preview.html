@@ -435,6 +435,9 @@
 </div>
 <!-- ==================== Ende Chronik ==================== -->
 
+<div class="bar" id="nahaufnahme"><b>Ganz nah</b>
+  <button data-cute="shy" title="Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Ein bisschen schüchtern</button>
+</div>
 <div class="wrap">
   <div class="slot" style="width:600px;height:248px"><pika-pet-card id="a"></pika-pet-card></div>
   <div class="slot" style="width:380px;height:184px"><pika-pet-card id="b"></pika-pet-card></div>
@@ -1365,10 +1368,15 @@
 
   // ==================== Süßes ====================
   const cuteGo = (c, act) => { c._next = act; c._nextAt = Date.now(); c._interrupt(); }; // _nextAt: Berührungen verfallen sonst
-  document.querySelectorAll('[data-cute]').forEach((b) =>
+  document.querySelectorAll('[data-cute]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.cute === 'shy') {
+      // Nachts bleibt er sonst im Bau, bei Regen braucht er eine Pfote für den Schirm.
+      if (cards.some((c) => c._sleepTime())) document.querySelector('[data-sun="180,28,0"]').click();
+      if (cards.some((c) => c._wx.wet || c._wx.storm)) document.querySelector('[data-wx="partlycloudy"]').click();
+    }
     // Das Blumengeschenk steht im Tagesplan: nur links hinlegen, rechts erscheint es über den Helfer
-    b.addEventListener('click', () => (b.dataset.cute === 'gift' ? cards.slice(0, 1) : cards).forEach((c) => cuteGo(c, b.dataset.cute)))
-  );
+    (b.dataset.cute === 'gift' ? cards.slice(0, 1) : cards).forEach((c) => cuteGo(c, b.dataset.cute));
+  }));
   // Streicheln ohne genaues Zielen: Zone bzw. Combo-Zahl direkt vorgeben
   document.querySelectorAll('[data-pet]').forEach((b) => b.addEventListener('click', () => cards.forEach((c) => {
     const v = b.dataset.pet;

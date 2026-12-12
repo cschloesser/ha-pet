@@ -8,9 +8,10 @@ import { FLGIFT } from '../logik/tagesplan.js';
 import { RITUAL, RITUAL_STORY } from '../logik/interaktion.js';
 import { ICON_HEART } from '../grafik/szene.js';
 import { BFLY_COLORS, BFLY_SVG, GIFT_SVG } from '../grafik/momente.js';
+import { shyDrawing, shyPose } from '../grafik/schuechtern.js';
 
 export class Momente {
-  _cuteActs({ s, g, wx, elev, hasFlowers }) {
+  _cuteActs({ s, g, wx, elev, hasFlowers, clean }) {
     const d = new Date(this._dbgDate ?? Date.now());
     const h = d.getHours();
     const south = (this._hass?.config?.latitude ?? 50) < 0;
@@ -22,6 +23,8 @@ export class Momente {
     const gift = hasFlowers && !wx.wet && g > 60 && !this._giftEl && this._haNow() - (this._plan?.fl?.t || 0) > FLGIFT.gap;
     return [
       [dry ? 0.5 : 0.25, 'curious'],
+      [!wx.wet && !wx.storm && !this._fr && g >= 50 && s >= 30 && clean >= 40
+        && Date.now() >= (this._shyAgain || 0) ? 0.25 : 0, 'shy'],
       [sleepyH ? 0.35 : 0.12, 'yawn'],
       [0.06 + (this._pollenSeason ? 0.14 : 0) + (wx.cold ? 0.08 : 0), 'sneeze'],
       [wx.wet ? 0 : 0.22, 'earClean'], // bei Regen hält eine Pfote das Blatt
@@ -32,6 +35,65 @@ export class Momente {
       [dry && g > 85 && s > 40 && !this._fr && !calmMotion() ? 0.08 : 0, 'zoomies'], // Bewegung reduzieren: nie
       [gift ? 0.15 : 0, 'gift'],
     ];
+  }
+
+  // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
+  // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
+  async _shy() {
+    const calm = calmMotion();
+    if (!calm) await this._walkTo(this._W / 2, 1.4, true);
+    const p = this._el.pika;
+    const S = { view: shyDrawing(p, this._el.anchor), foot: null, raf: null };
+    this._shyState = S;
+    this._shyAgain = Date.now() + 90000;
+    p.classList.add('shy');
+    try {
+      if (calm) {
+        S.view.draw({ ...shyPose(2950), near: 0, twitch: 0 }, this._H, this._Hs, this._g.pH, this._dir);
+        await this._wait(2400);
+        return;
+      }
+      const draw = (t) => {
+        const pose = shyPose(t);
+        const foot = 0.1 * pose.near;
+        if (S.foot !== foot) {
+          S.foot = foot;
+          this._pikaZ();
+        }
+        S.view.draw(pose, this._H, this._Hs, this._g.pH, this._dir);
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        draw(0);
+        const start = performance.now();
+        const frame = (now) => {
+          if (this._shyState !== S) return;
+          try {
+            draw(now - start);
+            S.raf = requestAnimationFrame(frame);
+          } catch (e) {
+            this._err('Schüchterner Blick', e);
+            this._interrupt();
+          }
+        };
+        S.raf = requestAnimationFrame(frame);
+      } else draw(2950);
+      await this._wait(6400);
+    } finally {
+      if (this._shyState === S) this._shyEnd();
+    }
+  }
+
+  // Auch synchron aus _stop, bevor das finally zum Zug kommt.
+  _shyEnd() {
+    const S = this._shyState;
+    if (!S) return;
+    this._shyState = null;
+    if (S.raf != null) cancelAnimationFrame(S.raf);
+    S.view.clear();
+    // Beim Abbruch die Ausgangspose setzen, solange die Übergänge an Kopf und Ohren noch ruhen.
+    if (S.foot !== 0) void this._el.pika.offsetWidth;
+    this._el.pika.classList.remove('shy', 'shy-red', 'shy-blink');
+    this._pikaZ();
   }
 
   // Kopf schief, manchmal mit Fragezeichen, manchmal erst links, dann rechts
