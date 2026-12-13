@@ -8,7 +8,7 @@ import { FLGIFT } from '../logik/tagesplan.js';
 import { RITUAL, RITUAL_STORY } from '../logik/interaktion.js';
 import { ICON_HEART } from '../grafik/szene.js';
 import { BFLY_COLORS, BFLY_SVG, GIFT_SVG } from '../grafik/momente.js';
-import { shyDrawing, shyPose } from '../grafik/schuechtern.js';
+import { shyDrawing, nahPose, nahStill, nahMass, nahRand, NAH, NAH_MS, NAH_RUHIG } from '../grafik/schuechtern.js';
 
 export class Momente {
   _cuteActs({ s, g, wx, elev, hasFlowers, clean }) {
@@ -40,27 +40,48 @@ export class Momente {
   // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
   // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
   async _shy() {
+    if (!calmMotion()) await this._walkTo(this._W / 2, 1.4, true);
+    await this._nah('B');
+  }
+
+  // Trägt er einen Festtagshut? Dann bleibt die Nahaufnahme etwas kleiner (Platz unter der Leiste).
+  _nahHut() {
+    const c = this._el.pika.classList;
+    return c.contains('fest-witch') || c.contains('fest-party') || c.contains('fest-xmas');
+  }
+
+  // Nahaufnahme mit der Bewegung k (A, B oder C, siehe src/grafik/schuechtern.js), dort, wo er gerade steht. Steht er
+  // nah am Kartenrand, rückt er dabei ins Bild. szene(ruhig): was währenddessen geschieht (Sprechblase, Schatz): Sie
+  // wartet selbst, zusammen NAH_MS[k] bzw. mit reduzierter Bewegung (ruhig) NAH_RUHIG; ohne sie läuft nur die Bewegung.
+  // Der Zustand heißt weiter _shyState: An ihm hängen Ebene (_pikaZ), Nase (_nosePos, Herzchen), Blick und Streicheln.
+  // Jede Nahaufnahme schiebt die nächste zufällige (shy) um 90 Sekunden hinaus.
+  async _nah(k, szene) {
     const calm = calmMotion();
-    if (!calm) await this._walkTo(this._W / 2, 1.4, true);
     const p = this._el.pika;
-    const S = { view: shyDrawing(p, this._el.anchor), foot: null, raf: null };
+    const S = { k, view: shyDrawing(p, this._el.anchor, k), foot: null, raf: null, sx: 0 };
     this._shyState = S;
     this._shyAgain = Date.now() + 90000;
     p.classList.add('shy');
+    if (k !== 'B') p.classList.add(`nah-${k.toLowerCase()}`);
     try {
       if (calm) {
-        S.view.draw({ ...shyPose(2950), near: 0, twitch: 0 }, this._H, this._Hs, this._g.pH, this._dir);
-        await this._wait(2400);
+        S.view.draw(nahStill(k), this._H, this._Hs, this._g.pH, this._dir);
+        await (szene ? szene(true) : this._wait(NAH_RUHIG));
         return;
       }
+      // Die Maße in jedem Bild frisch: Ändert die Karte währenddessen ihre Größe (_layout bricht die Nahaufnahme nicht
+      // ab), passt die Figur im nächsten Bild wieder
       const draw = (t) => {
-        const pose = shyPose(t);
-        const foot = 0.1 * pose.near;
+        const { pH } = this._g;
+        S.sx = nahRand(k, this._x, this._dir, this._W, this._H, this._Hs, pH, this._nahHut());
+        const pose = nahPose(k, t);
+        // Fußpunkt für die Ebene: so weit vor der Bodenlinie steht er gerade
+        const foot = NAH[k].bot * pose.near;
         if (S.foot !== foot) {
           S.foot = foot;
           this._pikaZ();
         }
-        S.view.draw(pose, this._H, this._Hs, this._g.pH, this._dir);
+        S.view.draw(pose, this._H, this._Hs, pH, this._dir, S.sx);
       };
       if (typeof requestAnimationFrame === 'function') {
         draw(0);
@@ -71,13 +92,13 @@ export class Momente {
             draw(now - start);
             S.raf = requestAnimationFrame(frame);
           } catch (e) {
-            this._err('Schüchterner Blick', e);
+            this._err('Nahaufnahme', e);
             this._interrupt();
           }
         };
         S.raf = requestAnimationFrame(frame);
-      } else draw(2950);
-      await this._wait(6400);
+      } else draw(k === 'A' ? 2350 : 2950);
+      await (szene ? szene(false) : this._wait(NAH_MS[k]));
     } finally {
       if (this._shyState === S) this._shyEnd();
     }
@@ -92,8 +113,77 @@ export class Momente {
     S.view.clear();
     // Beim Abbruch die Ausgangspose setzen, solange die Übergänge an Kopf und Ohren noch ruhen.
     if (S.foot !== 0) void this._el.pika.offsetWidth;
-    this._el.pika.classList.remove('shy', 'shy-red', 'shy-blink');
+    this._el.pika.classList.remove('shy', 'shy-red', 'shy-blink', 'nah-a', 'nah-c');
     this._pikaZ();
+  }
+
+  // Wiedersehen am Kartenrand (aus _greet, wenn die Karte hier mindestens NAH_PAUSE nicht zu sehen war): Er kommt aus
+  // dem Bau, hoppelt in die Mitte und schaut über den Rand (C): Pfötchen zuerst, dann lugt er hoch und freut sich.
+  // Mit reduzierter Bewegung dreht er sich an Ort und Stelle zum Betrachter.
+  async _wieder() {
+    if (this._inside) await this._comeOut();
+    if (!calmMotion()) await this._walkTo(this._W / 2, 1.6, true);
+    const satz = () => this._say(pick(['Da bist du ja!', 'Da bist du wieder!', 'Huhu, du!', 'Schön, dich zu sehen!']), 1900, true);
+    // Hat es auf dem Weg zu regnen begonnen (er hält jetzt das Blatt): nur der Satz, ohne Nahaufnahme
+    if (this._wx?.wet || this._wx?.storm) {
+      satz();
+      this._hearts(1);
+      return this._wait(1600);
+    }
+    await this._nah('C', async (ruhig) => {
+      if (ruhig) {
+        satz();
+        this._hearts(2);
+        return this._wait(NAH_RUHIG);
+      }
+      // bis er über den Rand lugt
+      await this._wait(2900);
+      satz();
+      this._blush(2600);
+      await this._wait(450);
+      this._hearts(2);
+      await this._wait(NAH_MS.C - 3350);
+    });
+  }
+
+  // Schatz oder Werkstück zeigen: ein Hüpfer näher (A), und das Bild el (liegt in der Szene, mit eigener Ebene)
+  // wächst vor seiner Nase mit. Am Ende sitzt es wieder, wo es war; von dort geht es weiter wie bisher (an seinen
+  // Platz fliegen, zurück auf die Werkbank). gross: so groß wird das Bild. Mit reduzierter Bewegung: nichts davon.
+  async _nahZeig(el, gross = 2.3) {
+    if (calmMotion() || !el) return;
+    const { pH, gy } = this._g;
+    await this._nah('A', async () => {
+      const S = this._shyState;
+      const M1 = nahMass('A', 1, this._H, this._Hs, pH, this._nahHut());
+      let lauf = null;
+      await this._wait(200);
+      if (typeof el.animate === 'function' && typeof el.getBoundingClientRect === 'function' && typeof getComputedStyle === 'function') {
+        // Ziel: vor seiner Nase (Szene-Pixel). Gemessen wird am Bildschirm, die Szene kann verkleinert dargestellt sein.
+        const sc = this._el.scene.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const f = sc.width ? this._W / sc.width : 1;
+        const halb = (r.width * f * gross) / 2 + 4;
+        const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * 0.6), halb, this._W - halb);
+        // (etwas unter Nasenhöhe: so bleibt es frei von der Sprechblase über dem Kopf)
+        const zy = gy + M1.dy - M1.height * 0.54;
+        const dx = zx - ((r.left + r.width / 2 - sc.left) * f);
+        const dy = zy - ((r.top + r.height / 2 - sc.top) * f);
+        // Von dort, wo es jetzt steht (das Bild des Schatzes hält seine Lage über eine Animation): dessen Verschiebung
+        // und Größe bleiben, obendrauf kommen Weg und Wachsen
+        const cur = getComputedStyle(el).transform;
+        const m = typeof DOMMatrixReadOnly === 'function' && cur && cur !== 'none' ? new DOMMatrixReadOnly(cur) : { a: 1, d: 1, e: 0, f: 0 };
+        lauf = el.animate([
+          { transform: cur === 'none' || !cur ? 'none' : cur },
+          { transform: `translate(${(m.e + dx).toFixed(1)}px, ${(m.f + dy).toFixed(1)}px) scale(${(m.a * gross).toFixed(2)}, ${(m.d * gross).toFixed(2)})` },
+        ], { duration: 850, easing: 'cubic-bezier(.3, 0, .3, 1)', fill: 'both' });
+      }
+      await this._wait(1500);
+      this._say(pick(['schau mal!', 'guck mal!', 'siehst du?']), 1700, true);
+      await this._wait(2700);
+      // … und mit ihm zurück
+      lauf?.reverse();
+      await this._wait(NAH_MS.A - 4400);
+    });
   }
 
   // Kopf schief, manchmal mit Fragezeichen, manchmal erst links, dann rechts

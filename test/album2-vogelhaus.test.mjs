@@ -17,7 +17,7 @@ class El {
       add: (...k) => k.forEach((x) => this.cls.add(x)), remove: (...k) => k.forEach((x) => this.cls.delete(x)),
       contains: (k) => this.cls.has(k), toggle: (k, on) => ((on ?? !this.cls.has(k)) ? this.cls.add(k) : this.cls.delete(k)),
     };
-    this.style = { setProperty() {} };
+    this.style = { setProperty() {}, removeProperty() {} };
     this.dataset = {};
     this.kinder = [];
     this.weg = false;
@@ -43,6 +43,13 @@ class El {
     return this.unter;
   }
 
+  // (seit 0.54 dreht die Nahaufnahme nach dem Auspacken an den Teilen des Pikas: src/grafik/schuechtern.js)
+  querySelectorAll() {
+    return [];
+  }
+
+  setAttribute() {}
+
   addEventListener(k, f) {
     this.hoerer[k] = f;
   }
@@ -59,7 +66,7 @@ class El {
   }
 
   animate() {
-    return { cancel() {}, finish() {} };
+    return { cancel() {}, finish() {}, reverse() {} };
   }
 
   getBoundingClientRect() {
@@ -83,7 +90,7 @@ const karte = (lv = 1, extra = {}) => {
   Object.assign(c, {
     _cfg: { gifts: true }, _W: 600, _H: 248, _x: 200, _dir: 1, _wx: {}, _wind: 0,
     _g: { gy: 210, pW: 119, pH: 99, hayR: 220, fMin: 0.4, fMax: 0.72, rock: { l: 440, w: 150, ku: 1.5, cx: 515 }, hole: { l: 60, r: 120, cx: 90 } },
-    _el: { pika: new El(), fx: new El(), gifts: new El(), birds: new El(), scene: new El() },
+    _el: { pika: new El(), anchor: new El(), fx: new El(), gifts: new El(), birds: new El(), scene: new El() },
     _plan: { gift: { u: 255, v: 255, w, z: 4, o: 4, i: 32 } },
     _say: (t) => ruf.push(['sagt', t]), _wait: async () => {}, _walkTo: async (x) => ruf.push(['geht', Math.round(x)]), _face: (d) => (c._dir = d),
     _sparkle: leer, _cls: leer, _mimik: leer, _happy: () => ruf.push(['freut']), _jump: leer, _peep: (x, y, t) => ruf.push(['piep', t]),

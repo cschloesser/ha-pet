@@ -60,6 +60,13 @@ class El {
     return this.unter;
   }
 
+  // (seit 0.54 dreht die Nahaufnahme nach dem Auspacken an den Teilen des Pikas: src/grafik/schuechtern.js)
+  querySelectorAll() {
+    return [];
+  }
+
+  setAttribute() {}
+
   addEventListener(k, f) {
     this.hoerer[k] = f;
   }
@@ -76,7 +83,7 @@ class El {
   }
 
   animate(kf, opt) {
-    const a = { kf, opt, cancel() {}, finish() {} };
+    const a = { kf, opt, cancel() {}, finish() {}, reverse() {} };
     this.anim.push(a);
     return a;
   }
@@ -121,7 +128,7 @@ const karte = (lv = 1, extra = {}, abbruch = 0) => {
   Object.assign(c, {
     _cfg: { gifts: true, depth: true }, _W: 600, _H: 248, _x: 200, _dir: 1, _wx: {}, _wind: 0, _lane: 0,
     _g: { gy: 210, pW: 119, pH: 99, hayR: 160, xR: 546, home: 90, fMin: 0.4, fMax: 0.72, rock: { l: 440, w: 150, ku: 1.5, cx: 515 }, hole: { l: 60, r: 120, cx: 90, top: 150 } },
-    _el: { pika: new El(), fx: new El(), gifts: new El(), birds: new El(), scene: new El() },
+    _el: { pika: new El(), anchor: new El(), fx: new El(), gifts: new El(), birds: new El(), scene: new El() },
     _plan: { gift: { u: 255, v: 255, w, z: 4, o: 4, i: 32 + t2 } },
     _say: (t) => ruf.push(['sagt', t]),
     _wait: async () => {

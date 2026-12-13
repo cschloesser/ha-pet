@@ -12,10 +12,12 @@ import { rnd, pick, hasKey } from '../logik/hilfen.js';
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { ACT_WALK } from '../logik/beschaeftigungen.js';
 import { ROOM_GY } from '../logik/stube.js';
+import { werkBild, WERK_BOX } from '../grafik/stube.js';
 
 // Haltungen des Pikas, die zu dieser Station gehören: _cleanup nimmt sie ihm (über _roomTidy) wieder ab.
 // cr-au: Er schüttelt die getroffene Pfote; cr-bind: Die Pfoten wickeln den Faden.
-export const CRAFT_CLS = ['crafting', 'cr-au', 'cr-bind'];
+// werkweg: Er hält das fertige Werkstück in der Nahaufnahme hoch, auf der Bank fehlt es solange.
+export const CRAFT_CLS = ['crafting', 'cr-au', 'cr-bind', 'werkweg'];
 // Zustände am Raum (_roomMark): welches Werkstück (ohne: das Vogelhäuschen) und wie weit es ist
 const CRAFT_MARKS = ['w-boot', 'w-stern', 'w-s1', 'w-s2', 'w-dach'];
 
@@ -193,6 +195,30 @@ export class StubeBasteln {
     await this._at(bis);
   }
 
+  // Das fertige Werkstück herzeigen: Ein Bild davon hebt sich von der Werkbank, wächst vor seiner Nase mit der
+  // Nahaufnahme (_nahZeig) und sitzt am Ende wieder auf der Bank. Mit reduzierter Bewegung: nichts davon.
+  async _werkZeig(k) {
+    if (calmMotion() || !this._roomPk || !this._roomG) return;
+    const p = this._el.pika;
+    const G = this._roomG;
+    const [bx, by, bw, bh] = WERK_BOX;
+    const el = document.createElement('div');
+    el.className = 'werkz';
+    el.innerHTML = werkBild(k);
+    // (die Werkbank steht bei 186 Einheiten, mit dem Raum um ROOM_GY − 218 nach unten gerückt: wie DY in der Grafik)
+    const px = (u) => `${this._roomPx(u).toFixed(1)}px`;
+    el.style.cssText = `left:${px(G.bench + G.benchW * 0.56 + bx)};top:${(this._Hs - this._H + this._roomPx(186 + Math.round(ROOM_GY - 218) + by)).toFixed(1)}px;`
+      + `width:${px(bw)};height:${px(bh)}`;
+    this._fxEl().appendChild(el);
+    p.classList.add('werkweg');
+    try {
+      await this._nahZeig(el, 2.1);
+    } finally {
+      el.remove();
+      p.classList.remove('werkweg');
+    }
+  }
+
   async _craft() {
     const S = this._slotFor('craft');
     const p = this._el.pika;
@@ -241,6 +267,8 @@ export class StubeBasteln {
       this._sparkle(x + this._roomPx(13), y, 4);
     }
     await this._wait(1900);
+    // … er zeigt es her (seit 0.54): ein Hüpfer näher, das Werkstück vor der Nase
+    await this._werkZeig(k);
     // … und noch ein Blick auf das fertige Stück
     p.classList.add('look-f');
     await this._wait(1100);

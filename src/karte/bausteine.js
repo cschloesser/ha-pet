@@ -127,8 +127,9 @@ export class Bausteine {
   _pikaZ(lane = this._lane) {
     const p = this._el.pika;
     const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-    // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne
-    p.style.zIndex = this._roomPk ? 'var(--z-stp)' : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
+    // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne; in der Nahaufnahme
+    // (er zeigt sein Werkstück) vor beiden, wie draußen vor allem am Boden
+    p.style.zIndex = this._roomPk ? (this._shyState ? 'var(--z-stn)' : 'var(--z-stp)') : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
       : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(this._shyState?.foot ?? -hinten, 'pika'));
   }
 

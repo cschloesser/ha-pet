@@ -2,6 +2,48 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.54.0 (2026-12-13)
+
+Nahaufnahme mit Anlass: Seit 0.52 kommt der Pika ab und zu von selbst an den Kartenrand („Ein bisschen schüchtern“). Jetzt kommt er auch nach vorn, wenn es einen Grund gibt: Du warst länger weg, er hat einen Schatz ausgepackt, er hat im Raum etwas fertig gebastelt. Am Format von Tagesplan und Zustand ändert sich nichts.
+
+**Neu**
+
+- **Wiedersehen am Kartenrand:** War der Pika auf diesem Gerät mindestens 30 Minuten nicht zu sehen (Bildschirm aus, App zu, andere Ansicht) und wird die Karte wieder sichtbar, winkt er nicht von der Wiese. Er kommt aus dem Bau, hoppelt in die Mitte und an den Rand, duckt sich weg, legt die Pfötchen auf den Kartenrand, lugt hoch und schnuppert: „Da bist du ja!“, rote Bäckchen, Herzchen, dann zurück auf die Wiese (6,4 Sekunden). Nur, wenn er wach ist, es trocken ist, kein Freund zu Besuch ist und nichts Großes läuft; sonst grüßt er wie bisher. Steht er auf dem Stein, hüpft er vorher herunter; saß er im Bau (auch nach einer Beschäftigung im Raum), kommt er heraus. Beginnt es währenddessen zu regnen, steht er sofort wieder normal da; beginnt es schon auf dem Weg in die Mitte, bleibt es bei seinem Satz. Das große Wiedersehen nach drei Stunden bleibt und geht vor.
+- **Schatz zeigen:** Nach dem Auspacken eines Schatzes (neu, neuer Trick oder golden, aus beiden Alben) hüpft er einmal näher, hebt die Nase und spitzt die Ohren; der Schatz wächst vor seiner Nase mit: „schau mal!“ (5,4 Sekunden). Danach kommt der Schatz wie bisher an seinen Platz. Leckerli frisst er wie bisher.
+- **Werkstück zeigen:** Ist im Raum das Vogelhäuschen, das Boot oder der Strohstern fertig, hebt er es von der Werkbank, kommt damit einen Hüpfer näher und hält es hoch; danach steht es wieder auf der Bank. Das Basteln dauert dadurch 5,4 Sekunden länger.
+- **Zwei neue Bewegungen** neben „Ein bisschen schüchtern“ (B): A „Ein Hüpfer näher“ (er bleibt seitlich sitzen, etwa doppelt so groß) und C „Über den Rand“ (ganz zum Betrachter gedreht, die größte der drei). Beide waren seit 0.52 Entwürfe in `dev/pika-blick-entwurf.html`. Steht er nah am Kartenrand, rückt er für die Nahaufnahme ins Bild.
+- **Streicheln, Blick, Herzchen:** wie bei „Ein bisschen schüchtern“. In jeder Nahaufnahme lächelt er im Bild, ohne herauszuspringen, die Augen folgen dem Finger, Herzchen steigen an der echten Nase auf. Jede Nahaufnahme schiebt die nächste zufällige um 90 Sekunden hinaus.
+- **Bewegung reduzieren:** Beim Wiedersehen dreht er sich 2,4 Sekunden lang an Ort und Stelle zum Betrachter und sagt seinen Satz (sitzt er im Bau, kommt er dafür erst heraus). Schatz und Werkstück zeigt er dann nicht eigens her (das Auspacken und das Basteln selbst bleiben).
+
+**Geändert**
+
+- **Ein Gruß, den niemand sah, gilt neu:** Beim Laden hält sich die Karte zunächst für sichtbar, auch wenn sie unter dem Bildrand liegt (Handy) oder der Bildschirm aus ist. Bis 0.53 war die Begrüßung damit verbraucht: Wer erst nach 30 Sekunden zur Karte rollte, bekam keine mehr. Jetzt zählt das erste Hinsehen, bei dem die Karte 1,5 Sekunden zu sehen bleibt, mit Winken, Wiedersehen am Rand oder großem Wiedersehen. Die Sperre von fünf Minuten nach einem gesehenen Gruß bleibt, auch wenn die Karte dazwischen kurz aufblitzt.
+
+**Sehen alle Geräte dasselbe?**
+
+- Wiedersehen: nein, mit Absicht. Er begrüßt den, der zurückkommt; jedes Gerät zählt seine eigene Pause. Dafür merkt sich die Karte im Speicher des Browsers (ein Zeitstempel je Gerät und Pika, nicht im Helfer), wann der Pika dort zuletzt zu sehen war: So kennt auch eine frisch geladene Seite ihre Pause (die App auf dem Handy lädt oft neu), und wer eben auf einer anderen Ansicht desselben Geräts war, bekommt kein zweites Wiedersehen (er winkt wie immer). Geschrieben wird der Zeitstempel nur, wenn die Karte wirklich 1,5 Sekunden lang zu sehen war. Das große Wiedersehen gibt es weiter nur, wenn die Seite drei Stunden geladen blieb, sonst käme es auf dem Handy bei fast jedem Öffnen.
+- Schatz: ja, auf jedem Gerät, auf dem gerade jemand zusieht (wie das Auspacken selbst).
+- Werkstück: ja, zur selben Zeit auf jedem Gerät, das zusieht (es hängt am Ende des Bastelns, und das kommt aus der Uhr).
+
+**Warum so**
+
+- Gemessen am Verlauf vom 3. bis 13.12. (Tagesplan, Bildschirm-Schalter der beiden Tablets, Wetter): Im Eingang geht der Bildschirm 20- bis 50-mal am Tag an, in der Küche 10- bis 40-mal. Ohne Schwelle wäre das für eine Nahaufnahme viel zu oft; ab 30 Minuten Dunkelzeit bleiben etwa drei Wiedersehen am Tag je Tablet (36 und 31 in elf Tagen, an den beiden Regentagen keins), ab 60 Minuten knapp eins. Das große Wiedersehen ab drei Stunden kam ein- bzw. zweimal vor, weil er beim ersten Blick morgens meist noch schläft.
+- Schätze waren in den elf Tagen 11 von 24 Päckchen, weil Album 2 noch offen war. Jetzt fehlt nur noch ein Trick; danach bringen nur goldene Päckchen Schätze (eins je sieben gute Tage, 13 goldene Stufen sind offen): etwa einmal pro Woche.
+- In der Roadmap stand als dritter Anlass „ein Moment der Nähe im Raum“. Gebaut ist das Werkstück: Es kommt aus der Uhr, also sehen es alle Geräte, und seit es den Raum gibt, wurde er dort ein einziges Mal gestreichelt.
+
+**Technik**
+
+- `src/grafik/schuechtern.js`: Tabelle `NAH` (Maße der drei Bewegungen), `nahPose(k, t)`, `nahStill`, `nahMass` (Höhe und Versatz), `nahRand` (ins Bild rücken); `shyDrawing(pika, anchor, k)` zeichnet alle drei. B rechnet dasselbe wie in 0.53.0: `test/nah-b.json` hält 36 Bilder von vor dem Umbau fest.
+- `src/karte/momente.js`: `_nah(k, szene)` ist die eine Nahaufnahme (Zustand weiter `_shyState`, daran hängen Ebene, Nase, Blick, Streicheln); `_shy`, `_wieder` und `_nahZeig(el)` (Schatz, Werkstück) benutzen sie. `_shyEnd` räumt wie bisher alles zurück, auch aus `_stop`.
+- `src/logik/nahaufnahme.js`: die Regel (`NAH_PAUSE`, `wiederFaellig`, `seenGap`). `_showReq` rechnet die Pause (`_seenPause`: Zeitstempel im `localStorage` unter `pika-pet-seen:<Name>`, sonst was die Karte selbst weiß), `_greet` entscheidet. `_seenMark` schreibt mit jedem Takt, solange die Karte zu sehen ist, und wenn sie verschwindet oder abgehängt wird (`_seenFort`), aber nur, wenn sie wirklich zu sehen war (`_sicht`: 1,5 s nach dem Hinsehen noch sichtbar, `_sichtArm`).
+- Im Raum steht er in der Nahaufnahme vor der vorderen Schicht: neue Ebene `--z-stn` zwischen `--z-stv` und den Sprechblasen. Das Werkstück in der Pfote ist ein eigenes Bild (`werkBild` in `src/grafik/stube.js`, dieselbe Grafik wie auf der Bank, ganz fertig) in der Ebene der Effekte des Raums; solange ist der Platz auf der Werkbank leer (`.pika.werkweg`, hängt allein an der Klasse).
+- Vorschau: „Ganz nah“ → „Wiedersehen (über den Rand)“. Schatz und Werkstück zeigen sich über die vorhandenen Knöpfe (ein Päckchen mit Schatz verschenken, „Basteln (im Bau)“). Entwurfsblatt mit den Zahlen: `dev/nah-entwurf.html`.
+- Tests: `test/nahaufnahme.test.mjs` (19); angepasst sind die Attrappen von vier Album-2-Tests und des Bastel-Tests (die Nahaufnahme dreht an mehr Teilen des Pikas), dessen Erwartung an Dauer und letzten Satz und die Liste der Ebenen in `test/stube.test.mjs`. 808 Tests in 46 Dateien, Rauchtest ohne Fund. In der Vorschau (Chrome ohne Fenster) angesehen: Wiedersehen auf 372, 500 und 760 × 248, 372 × 504 und 380 × 184; Schatz aus Album 2 (Laterne) auf 372 und 500, bei Regen mit Mütze auf 372, ein goldener aus Album 1 (Windrad) auf 760 und 372 samt Flug an seinen Platz; Werkstück bei Tag auf 372 und 500, am Abend auf 372 und 760. Dazu der echte Auslöser: Zeitstempel 40 Minuten zurück, Karte erst unter dem Bildrand, dann ins Bild gerollt → Wiedersehen; mit 10 Minuten keins.
+- Aus dem unabhängigen Review vor dem Commit: Der Zeitstempel wurde auch geschrieben, wenn die Karte seit dem Laden nie im Bild war (unter dem Bildrand: Das Wiedersehen wäre dort nie gekommen), jetzt schreibt nur, wer wirklich zu sehen war. Die Höhe des Pikas stand für die ganze Nahaufnahme fest, jetzt rechnet jedes Bild mit den Maßen der Karte (wie bis 0.53; sonst wäre er nach einer Größenänderung bis zum Ende falsch groß). Regen bricht das Wiedersehen ab. Das Bild von Schatz und Werkstück sitzt etwas tiefer, frei von der Sprechblase. Aus der Nachprüfung dieser Korrekturen: Ein kurzes Aufblitzen der Karte hob die Fünf-Minuten-Sperre auf (er hätte bei jedem schnellen Vorbeirollen wieder gewinkt) und verbrauchte das große Wiedersehen; jetzt nimmt `_seenFort` genau den Gruß zurück, den das ungesehene Hinsehen angemeldet hat (`_showVor`), und nichts sonst.
+- Bekannt: Die Begrüßung lässt sich vom Beginn einer Beschäftigung nicht abbrechen. Mit dem Wiedersehen dauert sie 7 bis 9 statt 3 Sekunden; beginnt in der Zeit eine kleine Beschäftigung, in die man nicht einsteigen kann (Seilspringen, Jonglieren), fällt sie auf diesem Gerät aus. In den Tests sind die Fälle „auf dem Stein“ und „im Raum“ nur an `_greet` selbst geprüft; im echten Ablauf steht er dann schon wieder draußen.
+
+**Nicht geprüft:** die echten Tablets und das iPhone (Safari). Dort ansehen: ob C „Über den Rand“ flüssig läuft (die größte Figur, je Bild werden rund 15 Teile neu gesetzt), ob im Eingang ein Haushaltsgerät in der Mitte des vorderen Wiesenstreifens beim Wiedersehen stört (er verdeckt sie gut drei Sekunden), und abends im Raum: In der Nahaufnahme steht er vor dem Dämmerlicht und ist etwas heller als der Raum.
+
 ## 0.53.0 (2026-12-13)
 
 Erinnerungen im Raum: Der Bau von innen zeigt jetzt, was der Pika gesammelt und heute erlebt hat. Am Format von Tagesplan und Zustand ändert sich nichts, gespeichert wird nichts Neues; alle Geräte zeigen dasselbe (einzige Ausnahme: die Laterne, siehe Schatzbrett).

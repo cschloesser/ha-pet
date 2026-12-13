@@ -1,0 +1,2708 @@
+[
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 0,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 700,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.01746197600749416px, -5.31356350024901px) scale(1.0055596883060083)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.8242656781745868",
+    "transform": "translateY(5.413355809959488px) scale(0.91357421875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(-2.3046875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(2.3046875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0.1829182999943038px, -5.724446704816254px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 1200,
+  "faceX": 84.65022993521534,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.3134269744291891px, 4.9194872076330505px) scale(1.5144346885500684)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4810117073783263",
+    "transform": "translateY(6.031246273270105px) scale(0.85498046875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.72018394817226"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.139908025913866px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.349770064784665px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.349770064784665px, 0.82177734375px) rotate(-3.8671875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.279816051827732px, 0.82177734375px) rotate(3.8671875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.6364673894800426px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-4.993118727132354px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.349770064784665px, -4.279816051827732px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.713302675304622px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.349770064784664px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.349770064784665px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(7.585940962697597px, -33.09929401497121px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 1900,
+  "faceX": 75.0458192071431,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-6.58906326620929px, 37.70049739266423px) scale(2.5125622597228654)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.026556392201798704",
+    "transform": "translateY(6.11140071824847px) scale(0.7562040543550902)"
+   },
+   "pika > .body > path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76.03665536571448"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-5.9816723171427615px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-14.954180792856903px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-14.954180792856903px, 1.3815103586544888px) rotate(-6.501225217197595deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-11.963344634285523px, 1.3815103586544888px) rotate(6.501225217197595deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-12.960290020475984px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-13.957235406666443px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-14.954180792856903px, -11.963344634285523px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(1.9938907723809205px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.16734825302880618"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-17.849682322866784px, 14.326517469711938px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-12.058679262847024px, 14.326517469711938px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.1520657802200107px, -74.08390384989443px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 2600,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.2834312376221004px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(1.4560000000000004deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.245040448457588px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.79206471753214px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 2950,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(2.032128000000001deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 3300,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(-0.1509738900664952px) scale(0.9818831331920206)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 4000,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -0.30454874483597094px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.820853679508252px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 5.713365887213204px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 4800,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-7.320529044707145px, 45.80378929435278px) scale(2.572618412318785)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.009635202532319418",
+    "transform": "translateY(3.9231214878553717px) scale(0.8397581254724112)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0.9080372889896697px) rotate(-4.273116654069034deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0.9080372889896697px) rotate(4.273116654069034deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.06506447187928677"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-18.57057448559671px, 15.349355281207131px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-11.429425514403293px, 15.349355281207131px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(1.200032930596377px, -70.41900184965472px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 5600,
+  "faceX": 84.50669879857786,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.3663624031364154px, 1.6268623495735124px) scale(1.4850908000406058)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4414699551704195",
+    "transform": "translateY(7.7532536825161715px) scale(0.8171875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.60535903886228"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.197320480568859px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.493301201422146px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.493301201422146px, 1.0359375px) rotate(-4.875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.394640961137718px, 1.0359375px) rotate(4.875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.760861041232527px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-5.127081121327337px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.493301201422146px, -4.394640961137718px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.7324401601896195px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.493301201422145px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.4933012014221463px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(6.7098779448694845px, -34.223288136627424px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": 6400,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 248,
+  "pH": 99.2,
+  "dir": 1,
+  "hut": false,
+  "t": "clear",
+  "bild": {
+   "pika > .body > path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 0,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 700,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-0.01746197600749416px, -5.31356350024901px) scale(1.0055596883060083)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.8242656781745868",
+    "transform": "translateY(5.413355809959488px) scale(0.91357421875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(-2.3046875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(2.3046875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.1829182999943038px, -5.724446704816254px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 1200,
+  "faceX": 84.65022993521534,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-0.3134269744291891px, 4.9194872076330505px) scale(1.5144346885500684)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4810117073783263",
+    "transform": "translateY(6.031246273270105px) scale(0.85498046875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.72018394817226"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.139908025913866px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.349770064784665px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.349770064784665px, 0.82177734375px) rotate(-3.8671875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.279816051827732px, 0.82177734375px) rotate(3.8671875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.6364673894800426px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-4.993118727132354px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.349770064784665px, -4.279816051827732px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.713302675304622px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.349770064784664px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.349770064784665px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-7.585940962697597px, -33.09929401497121px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 1900,
+  "faceX": 75.0458192071431,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(6.58906326620929px, 37.70049739266423px) scale(2.5125622597228654)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.026556392201798704",
+    "transform": "translateY(6.11140071824847px) scale(0.7562040543550902)"
+   },
+   "pika > .body > path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76.03665536571448"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-5.9816723171427615px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-14.954180792856903px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-14.954180792856903px, 1.3815103586544888px) rotate(-6.501225217197595deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-11.963344634285523px, 1.3815103586544888px) rotate(6.501225217197595deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-12.960290020475984px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-13.957235406666443px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-14.954180792856903px, -11.963344634285523px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(1.9938907723809205px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.16734825302880618"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-17.849682322866784px, 14.326517469711938px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-12.058679262847024px, 14.326517469711938px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.1520657802200107px, -74.08390384989443px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 2600,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.2834312376221004px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(1.4560000000000004deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.245040448457588px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.79206471753214px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 2950,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(2.032128000000001deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 3300,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(-0.1509738900664952px) scale(0.9818831331920206)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": [
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 4000,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(7.605333333333334px, 56.98095238095239px) scale(2.5952380952380953)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -0.30454874483597094px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.820853679508252px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 5.713365887213204px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.251809523809527px, -60.913523809523824px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 4800,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(7.320529044707145px, 45.80378929435278px) scale(2.572618412318785)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.009635202532319418",
+    "transform": "translateY(3.9231214878553717px) scale(0.8397581254724112)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0.9080372889896697px) rotate(-4.273116654069034deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0.9080372889896697px) rotate(4.273116654069034deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.06506447187928677"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-18.57057448559671px, 15.349355281207131px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-11.429425514403293px, 15.349355281207131px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.200032930596377px, -70.41900184965472px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 5600,
+  "faceX": 84.50669879857786,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-0.3663624031364154px, 1.6268623495735124px) scale(1.4850908000406058)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4414699551704195",
+    "transform": "translateY(7.7532536825161715px) scale(0.8171875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.60535903886228"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.197320480568859px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.493301201422146px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.493301201422146px, 1.0359375px) rotate(-4.875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.394640961137718px, 1.0359375px) rotate(4.875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.760861041232527px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-5.127081121327337px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.493301201422146px, -4.394640961137718px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.7324401601896195px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.493301201422145px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.4933012014221463px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-6.7098779448694845px, -34.223288136627424px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": 6400,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 248,
+  "Hs": 504,
+  "pH": 99.2,
+  "dir": -1,
+  "hut": false,
+  "t": "clear",
+  "bild": {
+   "pika > .body > path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "klassen": []
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 0,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 700,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.014813558730660458px, -4.499430960415177px) scale(1.00439796239132)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.8242656781745868",
+    "transform": "translateY(4.589191906588275px) scale(0.91357421875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.44345237849480706px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(-2.3046875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0.48974609375px) rotate(2.3046875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0.1256422109919256px, -4.774655446863983px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 1200,
+  "faceX": 84.65022993521534,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.49834906826055675px, 3.80171482111513px) scale(1.4069408730321435)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4810117073783263",
+    "transform": "translateY(5.497299245654439px) scale(0.85498046875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.71 90.00 C14.36 87.64 12.07 60.64 25.71 48.29 C37.00 36.64 52.86 31.36 62.72 28.00 C71.36 20.64 94.36 19.00 103.43 33.93 C110.86 46.93 110.57 66.00 102.57 78.36 C98.57 85.71 93.86 90.36 85.86 91.36 C67.50 94.00 46.00 94.00 30.71 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.72018394817226"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.139908025913866px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.3039584312480179px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.349770064784665px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.349770064784665px, 0.82177734375px) rotate(-3.8671875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.279816051827732px, 0.82177734375px) rotate(3.8671875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.6364673894800426px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-4.993118727132354px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.349770064784665px, -4.279816051827732px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.713302675304622px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.209862038870799px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.349770064784664px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.349770064784665px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(4.430738529676309px, -21.664645013236413px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 1900,
+  "faceX": 75.0458192071431,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-3.5656154527270125px, 28.77719377486405px) scale(2.196504474109132)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.026556392201798704",
+    "transform": "translateY(5.919610266065487px) scale(0.7562040543550902)"
+   },
+   "pika > .body > path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M31.99 90.00 C15.00 87.00 13.99 60.00 26.99 47.01 C37.00 36.00 49.02 32.00 55.04 28.00 C63.04 20.00 86.04 19.00 97.03 32.01 C107.02 45.01 108.01 66.00 100.01 79.00 C96.01 86.99 90.02 91.00 82.02 92.00 C63.02 94.00 46.00 94.00 31.99 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76.03665536571448"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-5.9816723171427615px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.27533605092422353px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-14.954180792856903px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-14.954180792856903px, 1.3815103586544888px) rotate(-6.501225217197595deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-11.963344634285523px, 1.3815103586544888px) rotate(6.501225217197595deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-12.960290020475984px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-13.957235406666443px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-14.954180792856903px, -11.963344634285523px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(1.9938907723809205px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-8.972508475714143px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.16734825302880618"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-17.849682322866784px, 14.326517469711938px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-12.058679262847024px, 14.326517469711938px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-1.0051197204203959px, -46.10005621488543px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 2600,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-4.200000000000001px, 44.75px) scale(2.261904761904762)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.39755459507406893px) rotate(-8.304555066966532deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.2834312376221004px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(1.4560000000000004deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.245040448457588px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.79206471753214px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.9000000000000004px, -34.22px)"
+   },
+   "klassen": [
+    "fest-xmas",
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 2950,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-4.200000000000001px, 44.75px) scale(2.261904761904762)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.1682444991736062px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(2.032128000000001deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.9000000000000004px, -34.22px)"
+   },
+   "klassen": [
+    "fest-xmas",
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 3300,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-4.200000000000001px, 44.75px) scale(2.261904761904762)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.14019361358102003px) rotate(-11deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -1.7px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(-0.1509738900664952px) scale(0.9818831331920206)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 4.4px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.9000000000000004px, -34.22px)"
+   },
+   "klassen": [
+    "fest-xmas",
+    "shy-red"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 4000,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-4.200000000000001px, 44.75px) scale(2.261904761904762)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.4452112109805218px) rotate(-1.9706095254092237deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, -0.30454874483597094px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "1"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-12.4px, 5.820853679508252px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-17.6px, 5.713365887213204px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.9000000000000004px, -34.22px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 4800,
+  "faceX": 75,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(-4.021908879803348px, 35.38401955622319px) scale(2.244011579893964)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.009635202532319418",
+    "transform": "translateY(3.808462213257341px) scale(0.8397581254724112)"
+   },
+   "pika > .body > path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M32.00 90.00 C15.00 87.00 14.00 60.00 27.00 47.00 C37.00 36.00 49.00 32.00 55.00 28.00 C63.00 20.00 86.00 19.00 97.00 32.00 C107.00 45.00 108.00 66.00 100.00 79.00 C96.00 87.00 90.00 91.00 82.00 92.00 C63.00 94.00 46.00 94.00 32.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "76"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-6px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.07844705155034085px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-15px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-15px, 0.9080372889896697px) rotate(-4.273116654069034deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-12px, 0.9080372889896697px) rotate(4.273116654069034deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-13px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-14px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-15px, -12px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(2px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-9px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0.06506447187928677"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-18.57057448559671px, 15.349355281207131px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-11.429425514403293px, 15.349355281207131px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(-0.947362973139402px, -42.46622511354108px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 5600,
+  "faceX": 84.50669879857786,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0.5173562593637274px, 1.0539443807908455px) scale(1.3837285433157032)"
+   },
+   "pika > .shadow style": {
+    "opacity": "0.4414699551704195",
+    "transform": "translateY(7.046179720074979px) scale(0.8171875)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.73 90.00 C14.37 87.63 12.10 60.63 25.73 48.27 C37.00 36.63 52.80 31.37 62.61 28.00 C71.24 20.63 94.24 19.00 103.34 33.90 C110.80 46.90 110.54 66.00 102.54 78.37 C98.54 85.73 93.80 90.37 85.80 91.37 C67.44 94.00 46.00 94.00 30.73 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "83.60535903886228"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(-2.197320480568859px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(-0.44062997811809285px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(-5.493301201422146px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(-5.493301201422146px, 1.0359375px) rotate(-4.875deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(-4.394640961137718px, 1.0359375px) rotate(4.875deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(-4.760861041232527px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(-5.127081121327337px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(-5.493301201422146px, -4.394640961137718px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0.7324401601896195px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(-3.295980720853288px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-9.493301201422145px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(-1.4933012014221463px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(3.8022759085913025px, -22.959787859905862px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": 6400,
+  "faceX": 90,
+  "bild": {
+   "pika > .clipw style": {
+    "transform": "translate(0px, 0px) scale(1)"
+   },
+   "pika > .shadow style": {
+    "opacity": "1",
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .body > path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30.00 90.00 C14.00 88.00 11.00 61.00 25.00 49.00 C37.00 37.00 55.00 31.00 67.00 28.00 C76.00 21.00 99.00 19.00 107.00 35.00 C113.00 48.00 112.00 66.00 104.00 78.00 C100.00 85.00 96.00 90.00 88.00 91.00 C70.00 94.00 46.00 94.00 30.00 90.00 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "pika > .body ellipse style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .all > .hd:not(.fear)0 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .all > .hd:not(.fear)1 style": {
+    "transform": "translateY(0.10417942129569253px) rotate(0deg)"
+   },
+   "pika > .face style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .nose style": {
+    "transform": "translateY(0px) scale(1)"
+   },
+   "pika > .ear-l style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .ear-r style": {
+    "transform": "translate(0px, 0px) rotate(0deg)"
+   },
+   "pika > .scarf style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .hats style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .shades style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse0 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse1 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .feet ellipse2 style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "pika > .paws style": {
+    "opacity": "0"
+   },
+   "pika > .paws > ellipse0 style": {
+    "transform": "translate(-4px, 16px) rotate(-22deg)"
+   },
+   "pika > .paws > ellipse1 style": {
+    "transform": "translate(4px, 16px) rotate(22deg)"
+   },
+   "anchor style": {
+    "transform": "translate(0px, 0px)"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ },
+ {
+  "H": 210,
+  "Hs": 210,
+  "pH": 84,
+  "dir": 1,
+  "hut": true,
+  "t": "clear",
+  "bild": {
+   "pika > .body > path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #bodyclip path attr": {
+    "d": "M30 90 C14 88 11 61 25 49 C37 37 55 31 67 28 C76 21 99 19 107 35 C113 48 112 66 104 78 C100 85 96 90 88 91 C70 94 46 94 30 90 Z"
+   },
+   "pika > #fur attr": {
+    "cx": "88"
+   },
+   "klassen": [
+    "fest-xmas"
+   ]
+  }
+ }
+]

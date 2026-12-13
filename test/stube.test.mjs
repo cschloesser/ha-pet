@@ -642,8 +642,9 @@ test('Speicher: der längste denkbare Tagesplan bleibt mit den neuen Namen im Ve
 
 test('Stil: die Ebenen des Raums liegen zwischen Wetter und Sprechblasen, in aufsteigender Reihenfolge', () => {
   const z = Object.fromEntries([...T.STYLES.matchAll(/--z-([a-z]+):\s*(\d+);/g)].map((m) => [m[1], Number(m[2])]));
-  assert.deepEqual(Object.keys(z), ['wx', 'st', 'stp', 'stv', 'talk', 'ui', 'fx', 'tag']);
-  const reihe = ['wx', 'st', 'stp', 'stv', 'talk', 'ui', 'fx', 'tag'].map((k) => z[k]);
+  // (stn seit 0.54: der Pika in der Nahaufnahme im Raum, vor der vorderen Schicht)
+  assert.deepEqual(Object.keys(z), ['wx', 'st', 'stp', 'stv', 'stn', 'talk', 'ui', 'fx', 'tag']);
+  const reihe = ['wx', 'st', 'stp', 'stv', 'stn', 'talk', 'ui', 'fx', 'tag'].map((k) => z[k]);
   for (let i = 1; i < reihe.length; i++) assert.ok(reihe[i] > reihe[i - 1], `--z-${Object.keys(z)[i]}`);
   // jede Variable genau einmal gesetzt, alle über der Bühne
   for (const k of Object.keys(z)) assert.equal([...T.STYLES.matchAll(new RegExp(`--z-${k}:`, 'g'))].length, 1, k);

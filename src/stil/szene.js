@@ -27,10 +27,11 @@ const STYLE = `
     --z-st: ${BUEHNE_MAX + 2};    /* Bau von innen: der Raum hinter dem Pika (src/stil/stube.js) */
     --z-stp: ${BUEHNE_MAX + 3};   /* … der Pika im Raum */
     --z-stv: ${BUEHNE_MAX + 4};   /* … und was vor ihm liegt (Bettdecke, Werkzeug, Lampenschein) */
-    --z-talk: ${BUEHNE_MAX + 5};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
-    --z-ui: ${BUEHNE_MAX + 6};    /* Statusleiste und Knöpfe */
-    --z-fx: ${BUEHNE_MAX + 7};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
-    --z-tag: ${BUEHNE_MAX + 8};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
+    --z-stn: ${BUEHNE_MAX + 5};   /* … der Pika in der Nahaufnahme im Raum: vor allem (seit 0.54, _pikaZ) */
+    --z-talk: ${BUEHNE_MAX + 6};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
+    --z-ui: ${BUEHNE_MAX + 7};    /* Statusleiste und Knöpfe */
+    --z-fx: ${BUEHNE_MAX + 8};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
+    --z-tag: ${BUEHNE_MAX + 9};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
   }
   /* --h0 bis --h3, --m1, --mcap, --mound, --mound-s (Hügel, Wiese, Halme, Berge, Kuppe) und --lb, --ls, --lbp (Licht auf dem Land) setzt
      _light am Element: nach Jahreszeit, Sonnenhöhe, Wetter und Schneedecke (landColors). Oben stehen nur die
@@ -572,6 +573,9 @@ const STYLE = `
   .pika.shy.shy.shy .br { animation: none; }
   .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
   .pika.shy .hd { transform-origin: 76px 49px; }
+  /* A „Ein Hüpfer näher“ bleibt seitlich, C „Über den Rand“ dreht sich ganz: Der Kopf neigt sich um seine Mitte dort */
+  .pika.shy.nah-a .hd { transform-origin: 91px 49px; }
+  .pika.shy.nah-c .hd { transform-origin: 60px 49px; }
   .pika.shy .paws { display: inline; pointer-events: none; }
   .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
   .shy-blink .eye { transform: scaleY(.12); }

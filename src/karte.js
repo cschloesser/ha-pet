@@ -404,7 +404,9 @@ class PikaPetCard extends HTMLElement {
     // Beim Wegsehen angehaltene Effekte (Seifenblasen …) laufen weiter, auch wenn dazwischen abgehängt wurde
     if (!this._away0) this._fxAnims(false);
     this._el.scene.classList.toggle('paused', this._away0);
+    this._ioDa = false; // noch hat der Browser nicht gemeldet, ob die Karte im Bild liegt (siehe _sichtArm)
     this._io = new IntersectionObserver((es) => {
+      this._ioDa = true;
       this._offscreen = !es[es.length - 1].isIntersecting;
       this._visSync();
     });
@@ -450,6 +452,9 @@ class PikaPetCard extends HTMLElement {
       this._updateSky();
     }
     this._showReq();
+    // Schon beim Einhängen nicht zu sehen (Bildschirm aus, Tab im Hintergrund): Diese Begrüßung sieht niemand, und das
+    // Verschwinden meldet _visSync dann nicht mehr (es ist kein Wechsel). Das nächste Hinsehen zählt neu (_seenFort).
+    if (this._away0) this._seenFort();
     this._start();
     // Wie beim Sichtbarwerden (_visSync → _tick) gleich den Stand zeigen: Häufchen, die während der Trennung fällig
     // wurden, liegen da, statt erst mit dem nächsten Takt (bis 20 s später) zu erscheinen
@@ -469,6 +474,9 @@ class PikaPetCard extends HTMLElement {
     if (!this._attached) return;
     this._attached = false;
     this._detachAt = Date.now();
+    // War sie bis eben zu sehen (Ansicht gewechselt, Dashboard verlassen): Das ist der letzte Blick auf den Pika
+    if (this._away0 === false) this._seenFort();
+    clearTimeout(this._sichtT);
     // Ab hier kommt kein hass mehr (zwischengespeicherte Ansicht, weggeräumtes Panel): Ungesendetes aus dem Tagesplan
     // noch hinaus, danach schreibt diese Karte ihn nicht, bis sie wieder eingehängt ist
     this._guard('Tagesplan', () => this._planPark());

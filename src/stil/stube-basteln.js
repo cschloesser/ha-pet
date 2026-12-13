@@ -22,6 +22,14 @@ const STYLE_STUBE_BASTELN = `
     display: inline; transform-box: fill-box; transform-origin: 50% 100%; animation: stb-neu .32s ease-out;
   }
   .raum.w-s2 .st-bis2, .raum.w-dach .st-dach0 { display: none; }
+  /* Er zeigt das fertige Werkstück her (seit 0.54, _werkZeig): Solange hält er ein eigenes Bild davon vor der Nase
+     (.werkz in der Ebene der Effekte, ganz fertig gezeichnet), und der Platz auf der Werkbank ist leer. Das hängt wie
+     Schal und Decke allein an einer Klasse des Pikas: Ein Abbruch braucht kein Aufräumen am Raum. */
+  .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
+  .werkz { position: absolute; pointer-events: none; }
+  .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .werkz .st-ab1, .werkz .st-ab2, .werkz .st-dach1 { display: inline; animation: none; }
+  .werkz .st-bis2, .werkz .st-dach0 { display: none; }
   @keyframes stb-neu { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 
   /* Werkzeug: Was er nicht in der Pfote hat, liegt bzw. steht auf der Bank */

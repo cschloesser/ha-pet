@@ -9,6 +9,7 @@ import {
 } from '../logik/beschaeftigungen.js';
 import { MINI_W, miniProg, miniOk, miniChain } from '../logik/beschaeftigungen-klein.js';
 import { ROOM_SET, roomWeights } from '../logik/stube.js';
+import { NAH_GROSS, seenGap, wiederFaellig } from '../logik/nahaufnahme.js';
 
 export class Beschaeftigungen {
   // Die Beschäftigungen selbst stehen in beschaeftigungen-gross.js und beschaeftigungen-klein.js, _slotNow wählt aus
@@ -103,21 +104,32 @@ export class Beschaeftigungen {
   // blinzelt er nur. Ist er mitten in einer Beschäftigung, ruft er nur kurz „Hallo!“ und macht weiter.
   _showReq() {
     if (!this._el) return;
+    this._sichtArm();
     const now = Date.now();
     if (now - (this._showAt || 0) < ACT_SHOW_COOL) {
       // Er ist wieder zu sehen: Die Abwesenheit endet auch ohne Gruß, sonst zählte sie beim nächsten Mal mit
       this._goneAt = null;
+      this._showVor = null;
       return;
     }
+    // Stand vor diesem Gruß: Sieht ihn niemand (_seenFort), gilt er wieder
+    this._showVor = { at: this._showAt || 0, gone: this._goneAt ?? null };
     this._showAt = now;
     // Über 3 Stunden nicht zu sehen (Tab im Hintergrund, Bildschirm aus): großes Wiedersehen
-    this._reunion = !!this._goneAt && now - this._goneAt > 3 * 36e5;
+    const fort = this._goneAt ? now - this._goneAt : 0;
+    this._reunion = fort > NAH_GROSS;
+    // Ab einer halben Stunde: Wiedersehen am Kartenrand (_wieder, seit 0.54). Eine frisch geladene oder neu
+    // eingehängte Karte kennt ihre Pause nicht (_goneAt lebt nur, solange sie geladen bleibt und nur fürs Wegsehen; die
+    // App auf dem Handy lädt oft neu): Dafür steht je Gerät im Speicher des Browsers, wann der Pika dort zuletzt zu
+    // sehen war. Fürs große Wiedersehen zählt das nicht (siehe NAH_GROSS).
+    this._wiederFort = this._seenPause(now, fort);
     this._goneAt = null;
     // Verreist: Es ist niemand da, der grüßen oder verschlafen blinzeln könnte (sonst riefe er „Hallöchen!“ mit Herz
     // über dem Schild an der Tür). Gesehen ist die Karte trotzdem, darum erst hier: Bliebe _goneAt stehen, gäbe es
     // nach der Rückkehr zum „Da bin ich wieder!“ beim nächsten Hinschauen noch ein großes Wiedersehen.
     if (this._urlaubFern()) {
       this._reunion = this._greetDue = false;
+      this._wiederFort = 0;
       return;
     }
     // Es zählt, ob jetzt Schlafenszeit ist: _asleep ist nach einer Pause veraltet (Bildschirm nachts aus, morgens an).
@@ -133,6 +145,7 @@ export class Beschaeftigungen {
       this._greetDue = false;
       const big = this._reunion;
       this._reunion = false;
+      this._wiederFort = 0;
       // (in der halben Sekunde verreist: dann grüßt auch keiner mehr)
       setTimeout(() => this._action && !this._asleep && !this._fort && (this._say(pick(ACT_GREET), 1500), this._hearts(big ? 3 : 1)), 500);
     }
@@ -150,12 +163,79 @@ export class Beschaeftigungen {
     }, 700);
   }
 
+  // Wann war der Pika auf diesem Gerät zuletzt zu sehen? Steht im Speicher des Browsers (ein Zeitstempel je Gerät
+  // und Pika, nicht im Helfer): _seenMark schreibt ihn, solange die Karte zu sehen ist (mit jedem Takt) und wenn sie
+  // verschwindet (Bildschirm aus, App im Hintergrund, Ansicht gewechselt). Zwei Karten auf einem Gerät teilen ihn:
+  // Wer eben auf der einen Ansicht war, bekommt auf der anderen kein zweites Wiedersehen.
+  //
+  // Geschrieben wird nur, wenn die Karte wirklich zu sehen war (_sicht): Beim Einhängen gilt sie erst einmal als
+  // sichtbar, auch wenn sie unter dem Bildrand liegt oder der Bildschirm aus ist; das erfährt sie erst einen Augenblick
+  // später. _sicht gilt darum erst, wenn sie nach dem Hinsehen (_showReq) 1,5 s lang zu sehen blieb (und der Browser
+  // wenigstens einmal gemeldet hat, ob sie im Bild liegt: _ioDa). Verschwindet sie vorher (_seenFort), hat niemand die
+  // Begrüßung gesehen: Der Stempel bleibt, wie er war, und ein Gruß, den dieses Hinsehen angemeldet hat, ist
+  // zurückgenommen (_showVor: Sperre und Abwesenheit stehen wieder wie davor). Das nächste Hinsehen zählt dann neu,
+  // mit Gruß und, nach langer Pause, mit Wiedersehen. (Bis 0.53 verfiel der Gruß einfach.) Fiel das Hinsehen in die
+  // Fünf-Minuten-Sperre, gab es nichts zurückzunehmen: Die Sperre bleibt.
+  _sichtArm(ms = 1500) {
+    clearTimeout(this._sichtT);
+    this._sichtT = setTimeout(() => {
+      if (!this._attached || this._away()) return;
+      if (this._ioDa === false) return this._sichtArm(500);
+      this._sicht = true;
+      this._showVor = null;
+      this._seenMark();
+    }, ms);
+  }
+
+  // Die Karte verschwindet (Bildschirm aus, Tab im Hintergrund, aus dem Bild gerollt, abgehängt)
+  _seenFort() {
+    clearTimeout(this._sichtT);
+    if (this._sicht) this._seenMark();
+    else if (this._showVor) {
+      this._showAt = this._showVor.at;
+      if (this._showVor.gone != null) this._goneAt = this._showVor.gone;
+      this._greetDue = this._reunion = false;
+      this._wiederFort = 0;
+    }
+    this._showVor = null;
+    this._sicht = false;
+  }
+
+  _seenKey() {
+    return `pika-pet-seen:${this._cfg?.name || 'Pika'}`;
+  }
+
+  // Pause (ms) bis jetzt. fort: was diese Karte selbst weiß (seit sie verschwand). Gibt es den Zeitstempel, gilt er;
+  // ohne ihn (erstes Mal, gesperrter Speicher) gilt fort.
+  _seenPause(now, fort = 0) {
+    try {
+      const roh = localStorage.getItem(this._seenKey());
+      return roh == null ? fort : seenGap(roh, now);
+    } catch (e) {
+      return fort;
+    }
+  }
+
+  _seenMark() {
+    if (!this._sicht) return;
+    try {
+      localStorage.setItem(this._seenKey(), String(Date.now()));
+    } catch (e) { /* gesperrter Speicher */ }
+  }
+
   // Winkt mit einer Pfote. Eine Beschäftigung startet er danach nicht: die kommen nur aus dem Tagesplan.
   async _greet() {
     const p = this._el.pika;
+    const fort = this._wiederFort || 0;
+    this._wiederFort = 0;
     if (this._reunion) {
       this._reunion = false;
       return this._reunite();
+    }
+    // Nach einer halben Stunde Pause kommt er an den Kartenrand, wenn nichts dagegen spricht (sonst winkt er)
+    const wx = this._wx || {};
+    if (wiederFaellig(fort, { nass: wx.wet, sturm: wx.storm || wx.shelter, freund: !!this._fr, raum: this._roomOn, oben: this._lift > 0 })) {
+      return this._wieder();
     }
     if (this._inside) {
       this._pose('peek', 400);

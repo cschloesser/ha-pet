@@ -19,7 +19,7 @@ class El {
       add: (...k) => k.forEach((x) => this.cls.add(x)), remove: (...k) => k.forEach((x) => this.cls.delete(x)),
       contains: (k) => this.cls.has(k), toggle: (k, on) => ((on ?? !this.cls.has(k)) ? this.cls.add(k) : this.cls.delete(k)),
     };
-    this.style = { setProperty() {} };
+    this.style = { setProperty() {}, removeProperty() {} };
     this.dataset = {};
     this.kinder = [];
     this.weg = false;
@@ -42,6 +42,13 @@ class El {
     return this.unter;
   }
 
+  // (seit 0.54 dreht die Nahaufnahme nach dem Auspacken an den Teilen des Pikas: src/grafik/schuechtern.js)
+  querySelectorAll() {
+    return [];
+  }
+
+  setAttribute() {}
+
   addEventListener() {}
 
   appendChild(k) {
@@ -57,7 +64,7 @@ class El {
   }
 
   animate() {
-    return { cancel() {}, finish() {} };
+    return { cancel() {}, finish() {}, reverse() {} };
   }
 
   getBoundingClientRect() {
@@ -80,7 +87,7 @@ const karte = (lv = 1, cls = ['dusk'], extra = {}) => {
     _cfg: { gifts: true, depth: true }, _W: 600, _H: 248, _x: 300, _dir: 1, _lane: 0, _lift: 0, _wx: {}, _wind: 0, _dbgSleep: false,
     _g: { gy: 210, pW: 119, pH: 99, hayL: 182, hayR: 222, hay: 202, stash: true, home: 96, xR: 546, fMin: 0.43, fMax: 0.72,
       rock: { l: 441, w: 150, ku: 1.5, cx: 516 }, hole: { l: 70, r: 121, cx: 96, top: 161 } },
-    _el: { pika: new El(), fx: new El(), gifts: new El(), birds: new El(), scene },
+    _el: { pika: new El(), anchor: new El(), fx: new El(), gifts: new El(), birds: new El(), scene },
     _plan: { gift: { u: 255, v: 255, w, z: 4, o: 4, i: 33 } },
     _say: (t) => ruf.push(['sagt', t]), _wait: async () => {}, _face: (d) => (c._dir = d),
     _walkTo: async (x, v, steady, lane = 0) => {

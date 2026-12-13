@@ -502,6 +502,8 @@ export class Album2 {
     this._say(lv === 2 ? `neuer Trick: ${it.trick}!` : lv === 3 ? `${it.gilt.replace('%', it.name)}!` : it.say, 1800);
     if (lv === 3) for (let i = 0; i < 3; i++) setTimeout(() => this._g && this._sparkle(B.x, gy - this._H * 0.25, 2), 300 + i * 400);
     await this._wait(1900);
+    // Mit dem Schatz einen Hüpfer näher (seit 0.54), dann kommt er an seinen Platz
+    await this._nahZeig(ie);
     await this._a2Stow(t, ie, lv);
   }
 

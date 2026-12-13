@@ -243,6 +243,8 @@ export class Wetter {
     // oder baut auf der grünen Wiese am Schnee-Pika weiter)
     else if ((fx.wet !== wasWet || fx.snowcover !== wasSnow) && !this._asleep
       && WX_STOP.includes(this._action) && !this._actOk(this._action)) this._interrupt();
+    // … ebenso das Wiedersehen am Kartenrand (Begrüßung): Mit dem Blatt in der Pfote steht er wieder normal da
+    else if (fx.wet && !wasWet && this._action === 'greet' && this._shyState) this._interrupt();
   }
 
   // Regen und Schnee je als eigener Satz von Teilchen. Ändert sich die Stärke, blendet der neue Satz ein und der alte

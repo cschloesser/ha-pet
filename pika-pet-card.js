@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.53.0";
+  var VERSION = "0.54.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -2791,10 +2791,11 @@
     --z-st: ${BUEHNE_MAX + 2};    /* Bau von innen: der Raum hinter dem Pika (src/stil/stube.js) */
     --z-stp: ${BUEHNE_MAX + 3};   /* … der Pika im Raum */
     --z-stv: ${BUEHNE_MAX + 4};   /* … und was vor ihm liegt (Bettdecke, Werkzeug, Lampenschein) */
-    --z-talk: ${BUEHNE_MAX + 5};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
-    --z-ui: ${BUEHNE_MAX + 6};    /* Statusleiste und Knöpfe */
-    --z-fx: ${BUEHNE_MAX + 7};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
-    --z-tag: ${BUEHNE_MAX + 8};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
+    --z-stn: ${BUEHNE_MAX + 5};   /* … der Pika in der Nahaufnahme im Raum: vor allem (seit 0.54, _pikaZ) */
+    --z-talk: ${BUEHNE_MAX + 6};  /* Sprech- und Denkblasen, zzz, Zeichen über dem Kopf; Tippflächen der Flugzeuge */
+    --z-ui: ${BUEHNE_MAX + 7};    /* Statusleiste und Knöpfe */
+    --z-fx: ${BUEHNE_MAX + 8};    /* Kurzlebiges: Herzchen, Funken, Noten, Staub, Geschenk */
+    --z-tag: ${BUEHNE_MAX + 9};   /* Fähnchen von Flugzeugen und Geräten: die gefragte Auskunft liegt über allem */
   }
   /* --h0 bis --h3, --m1, --mcap, --mound, --mound-s (Hügel, Wiese, Halme, Berge, Kuppe) und --lb, --ls, --lbp (Licht auf dem Land) setzt
      _light am Element: nach Jahreszeit, Sonnenhöhe, Wetter und Schneedecke (landColors). Oben stehen nur die
@@ -3336,6 +3337,9 @@
   .pika.shy.shy.shy .br { animation: none; }
   .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
   .pika.shy .hd { transform-origin: 76px 49px; }
+  /* A „Ein Hüpfer näher“ bleibt seitlich, C „Über den Rand“ dreht sich ganz: Der Kopf neigt sich um seine Mitte dort */
+  .pika.shy.nah-a .hd { transform-origin: 91px 49px; }
+  .pika.shy.nah-c .hd { transform-origin: 60px 49px; }
   .pika.shy .paws { display: inline; pointer-events: none; }
   .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
   .shy-blink .eye { transform: scaleY(.12); }
@@ -7219,6 +7223,14 @@
     display: inline; transform-box: fill-box; transform-origin: 50% 100%; animation: stb-neu .32s ease-out;
   }
   .raum.w-s2 .st-bis2, .raum.w-dach .st-dach0 { display: none; }
+  /* Er zeigt das fertige Werkstück her (seit 0.54, _werkZeig): Solange hält er ein eigenes Bild davon vor der Nase
+     (.werkz in der Ebene der Effekte, ganz fertig gezeichnet), und der Platz auf der Werkbank ist leer. Das hängt wie
+     Schal und Decke allein an einer Klasse des Pikas: Ein Abbruch braucht kein Aufräumen am Raum. */
+  .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
+  .werkz { position: absolute; pointer-events: none; }
+  .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .werkz .st-ab1, .werkz .st-ab2, .werkz .st-dach1 { display: inline; animation: none; }
+  .werkz .st-bis2, .werkz .st-dach0 { display: none; }
   @keyframes stb-neu { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
 
   /* Werkzeug: Was er nicht in der Pfote hat, liegt bzw. steht auf der Bank */
@@ -8152,38 +8164,39 @@
   <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
   var halm = (d, c = "#f6d77a", b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
+  var WERK = {
+    haus: `<rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
+    <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
+      <path d="M11 -4.2 v.1" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M11 -4.2 v.1" stroke="#b8834f" stroke-width="1.6" stroke-linecap="round"/></g>
+    <path class="st-bis2" d="M-3 -18 L11 -30" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+    <path class="st-ab2" d="M-3 -18 L11 -30" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
+    <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+    <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>`,
+    boot: `<path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g class="st-ab1">${halm("M11 -17 V-39", "#b8834f", 1.8)}</g>
+    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`,
+    stern: `<rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
+    ${halm("M-1 -18 H23")}${halm("M11 -30 V-6")}
+    <g class="st-ab1">${halm("M2.5 -26.5 L19.5 -9.5")}${halm("M19.5 -26.5 L2.5 -9.5")}</g>
+    <g class="st-ab2"><circle cx="11" cy="-18" r="6.2" fill="none" stroke="#d9534f" stroke-width="1.4"/>
+      <circle cx="11" cy="-18" r="3.2" fill="#d9534f" stroke="${O}" stroke-width="1"/></g>
+    <path class="st-dach1" d="M11 -30 q-4.5 -6.5 0 -7.5 q4.5 1 0 7.5" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/>`
+  };
+  var WERK_BOX = [-6, -43, 34, 45];
+  var werkBild = (k) => `<svg viewBox="${WERK_BOX.join(" ")}" aria-hidden="true"><g>${WERK[k] || WERK.haus}</g></svg>`;
   var bank = (x, w) => `<g transform="translate(${r1(x)} 0)">
   <path d="M7 192 V214 M${w - 7} 192 V214" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/>
   <path d="M7 192 V214 M${w - 7} 192 V214" stroke="#b8834f" stroke-width="4" stroke-linecap="round"/>
   <rect x="5" y="203" width="${w - 10}" height="4" fill="#a9763f" stroke="${O}" stroke-width="1"/>
   <rect x="0" y="186" width="${w}" height="8" rx="2" fill="#d2a46c" stroke="${O}" stroke-width="1.4"/>
   <g class="st-werk" transform="translate(${r1(w * 0.56)} 186)">
-    <g class="st-w-haus">
-      <rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
-      <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
-        <path d="M11 -4.2 v.1" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M11 -4.2 v.1" stroke="#b8834f" stroke-width="1.6" stroke-linecap="round"/></g>
-      <path class="st-bis2" d="M-3 -18 L11 -30" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
-      <path class="st-ab2" d="M-3 -18 L11 -30" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
-      <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
-      <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
-    </g>
-    <g class="st-w-boot">
-      <path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
-      <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
-      <g class="st-ab1">${halm("M11 -17 V-39", "#b8834f", 1.8)}</g>
-      <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
-      <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>
-    </g>
-    <g class="st-w-stern">
-      <rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
-      ${halm("M-1 -18 H23")}${halm("M11 -30 V-6")}
-      <g class="st-ab1">${halm("M2.5 -26.5 L19.5 -9.5")}${halm("M19.5 -26.5 L2.5 -9.5")}</g>
-      <g class="st-ab2"><circle cx="11" cy="-18" r="6.2" fill="none" stroke="#d9534f" stroke-width="1.4"/>
-        <circle cx="11" cy="-18" r="3.2" fill="#d9534f" stroke="${O}" stroke-width="1"/></g>
-      <path class="st-dach1" d="M11 -30 q-4.5 -6.5 0 -7.5 q4.5 1 0 7.5" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/>
-    </g>
+    <g class="st-w-haus">${WERK.haus}</g>
+    <g class="st-w-boot">${WERK.boot}</g>
+    <g class="st-w-stern">${WERK.stern}</g>
   </g>
   <g class="st-leimst" transform="translate(${r1(Math.min(w * 0.56 + 28, w - 9))} 186)">
     <rect x="0" y="-9" width="7" height="9" rx="1.8" fill="#fffaf0" stroke="${O}" stroke-width="1"/>
@@ -10305,6 +10318,7 @@
       if (away) {
         this._hidAt = document.hidden || this._screenDark() ? Date.now() : null;
         this._goneAt ??= Date.now();
+        this._seenFort();
         this._flush();
         this._stop();
         this._jumpOn = null;
@@ -10549,6 +10563,7 @@
         if (this._greetDue) {
           this._greetDue = false;
           this._reunion = false;
+          this._wiederFort = 0;
           if (Date.now() - this._showAt < 3e4) setTimeout(() => this._action === S.act && this._say(pick(ACT_GREET), 1500), 900);
         }
         return this._runSlot(S);
@@ -10661,6 +10676,7 @@
     }
     _tickCore() {
       this._renderStats();
+      this._seenMark();
       if (this._plan) this._hayFromPlan();
       if (this._roomOn) this._roomMemSync();
       if (this._fort) this._urlaubSchlaf();
@@ -12811,6 +12827,15 @@
     }
   };
 
+  // src/logik/nahaufnahme.js
+  var NAH_PAUSE = 30 * 6e4;
+  var NAH_GROSS = 3 * 36e5;
+  var seenGap = (roh, now2) => {
+    const t = Number(roh);
+    return roh != null && roh !== "" && Number.isFinite(t) && t > 0 && t <= now2 ? now2 - t : 0;
+  };
+  var wiederFaellig = (pause2, lage = {}) => pause2 >= NAH_PAUSE && !lage.nass && !lage.sturm && !lage.freund && !lage.raum && !lage.oben;
+
   // src/karte/beschaeftigungen.js
   var Beschaeftigungen = class {
     // Die Beschäftigungen selbst stehen in beschaeftigungen-gross.js und beschaeftigungen-klein.js, _slotNow wählt aus
@@ -12890,16 +12915,22 @@
     // blinzelt er nur. Ist er mitten in einer Beschäftigung, ruft er nur kurz „Hallo!“ und macht weiter.
     _showReq() {
       if (!this._el) return;
+      this._sichtArm();
       const now2 = Date.now();
       if (now2 - (this._showAt || 0) < ACT_SHOW_COOL) {
         this._goneAt = null;
+        this._showVor = null;
         return;
       }
+      this._showVor = { at: this._showAt || 0, gone: this._goneAt ?? null };
       this._showAt = now2;
-      this._reunion = !!this._goneAt && now2 - this._goneAt > 3 * 36e5;
+      const fort = this._goneAt ? now2 - this._goneAt : 0;
+      this._reunion = fort > NAH_GROSS;
+      this._wiederFort = this._seenPause(now2, fort);
       this._goneAt = null;
       if (this._urlaubFern()) {
         this._reunion = this._greetDue = false;
+        this._wiederFort = 0;
         return;
       }
       if (this._g ? this._sleepTime() : this._asleep) return this._asleep ? this._sleepyHello() : void 0;
@@ -12930,6 +12961,7 @@
         this._greetDue = false;
         const big = this._reunion;
         this._reunion = false;
+        this._wiederFort = 0;
         setTimeout(() => this._action && !this._asleep && !this._fort && (this._say(pick(ACT_GREET), 1500), this._hearts(big ? 3 : 1)), 500);
       }
     }
@@ -12943,12 +12975,74 @@
         this._peekT = setTimeout(() => p.classList.remove("peek"), 2200);
       }, 700);
     }
+    // Wann war der Pika auf diesem Gerät zuletzt zu sehen? Steht im Speicher des Browsers (ein Zeitstempel je Gerät
+    // und Pika, nicht im Helfer): _seenMark schreibt ihn, solange die Karte zu sehen ist (mit jedem Takt) und wenn sie
+    // verschwindet (Bildschirm aus, App im Hintergrund, Ansicht gewechselt). Zwei Karten auf einem Gerät teilen ihn:
+    // Wer eben auf der einen Ansicht war, bekommt auf der anderen kein zweites Wiedersehen.
+    //
+    // Geschrieben wird nur, wenn die Karte wirklich zu sehen war (_sicht): Beim Einhängen gilt sie erst einmal als
+    // sichtbar, auch wenn sie unter dem Bildrand liegt oder der Bildschirm aus ist; das erfährt sie erst einen Augenblick
+    // später. _sicht gilt darum erst, wenn sie nach dem Hinsehen (_showReq) 1,5 s lang zu sehen blieb (und der Browser
+    // wenigstens einmal gemeldet hat, ob sie im Bild liegt: _ioDa). Verschwindet sie vorher (_seenFort), hat niemand die
+    // Begrüßung gesehen: Der Stempel bleibt, wie er war, und ein Gruß, den dieses Hinsehen angemeldet hat, ist
+    // zurückgenommen (_showVor: Sperre und Abwesenheit stehen wieder wie davor). Das nächste Hinsehen zählt dann neu,
+    // mit Gruß und, nach langer Pause, mit Wiedersehen. (Bis 0.53 verfiel der Gruß einfach.) Fiel das Hinsehen in die
+    // Fünf-Minuten-Sperre, gab es nichts zurückzunehmen: Die Sperre bleibt.
+    _sichtArm(ms = 1500) {
+      clearTimeout(this._sichtT);
+      this._sichtT = setTimeout(() => {
+        if (!this._attached || this._away()) return;
+        if (this._ioDa === false) return this._sichtArm(500);
+        this._sicht = true;
+        this._showVor = null;
+        this._seenMark();
+      }, ms);
+    }
+    // Die Karte verschwindet (Bildschirm aus, Tab im Hintergrund, aus dem Bild gerollt, abgehängt)
+    _seenFort() {
+      clearTimeout(this._sichtT);
+      if (this._sicht) this._seenMark();
+      else if (this._showVor) {
+        this._showAt = this._showVor.at;
+        if (this._showVor.gone != null) this._goneAt = this._showVor.gone;
+        this._greetDue = this._reunion = false;
+        this._wiederFort = 0;
+      }
+      this._showVor = null;
+      this._sicht = false;
+    }
+    _seenKey() {
+      return `pika-pet-seen:${this._cfg?.name || "Pika"}`;
+    }
+    // Pause (ms) bis jetzt. fort: was diese Karte selbst weiß (seit sie verschwand). Gibt es den Zeitstempel, gilt er;
+    // ohne ihn (erstes Mal, gesperrter Speicher) gilt fort.
+    _seenPause(now2, fort = 0) {
+      try {
+        const roh = localStorage.getItem(this._seenKey());
+        return roh == null ? fort : seenGap(roh, now2);
+      } catch (e) {
+        return fort;
+      }
+    }
+    _seenMark() {
+      if (!this._sicht) return;
+      try {
+        localStorage.setItem(this._seenKey(), String(Date.now()));
+      } catch (e) {
+      }
+    }
     // Winkt mit einer Pfote. Eine Beschäftigung startet er danach nicht: die kommen nur aus dem Tagesplan.
     async _greet() {
       const p = this._el.pika;
+      const fort = this._wiederFort || 0;
+      this._wiederFort = 0;
       if (this._reunion) {
         this._reunion = false;
         return this._reunite();
+      }
+      const wx = this._wx || {};
+      if (wiederFaellig(fort, { nass: wx.wet, sturm: wx.storm || wx.shelter, freund: !!this._fr, raum: this._roomOn, oben: this._lift > 0 })) {
+        return this._wieder();
       }
       if (this._inside) {
         this._pose("peek", 400);
@@ -14021,7 +14115,7 @@
     _pikaZ(lane = this._lane) {
       const p = this._el.pika;
       const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-      p.style.zIndex = this._roomPk ? "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
+      p.style.zIndex = this._roomPk ? this._shyState ? "var(--z-stn)" : "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
     }
     // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
     // alles in der Luft, das zum Pika gehört (Drachen, Ballon, Funkeln am Himmel). Auf normalen Karten H · f.
@@ -16035,21 +16129,6 @@
     const u = clamp((t - start) / ms, 0, 1);
     return 4 * u * (1 - u);
   };
-  function shyPose(t) {
-    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
-    return {
-      near: pulse(650, 2100, 4700, 6120),
-      turn: pulse(700, 1940, 4880, 6100),
-      air: arc(t, 650, 640) + arc(t, 1420, 670) + arc(t, 4700, 630) + arc(t, 5480, 640),
-      hands: pulse(1700, 2470, 4420, 4870),
-      lean: pulse(2180, 2800, 3540, 4170),
-      twitch: 14 * pulse(2570, 2720, 2760, 3010),
-      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
-      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
-      bob: 0.45 * Math.sin(t / 500)
-    };
-  }
-  var side = BODY.match(/[\d.]+/g).map(Number);
   var front = [
     32,
     90,
@@ -16090,11 +16169,173 @@
     32,
     90
   ];
-  var contour = (turn) => {
-    let i = 0;
-    return BODY.replace(/[\d.]+/g, () => mix(side[i], front[i++], turn).toFixed(2));
+  var frontC = [
+    38,
+    91,
+    29,
+    88,
+    28,
+    66,
+    32,
+    49,
+    34,
+    35,
+    39,
+    28,
+    47,
+    25,
+    55,
+    21,
+    65,
+    21,
+    73,
+    25,
+    83,
+    29,
+    88,
+    43,
+    89,
+    61,
+    90,
+    78,
+    88,
+    88,
+    82,
+    91,
+    71,
+    94,
+    49,
+    94,
+    38,
+    91
+  ];
+  var NAH = {
+    A: {
+      ms: 5400,
+      h: 158,
+      cut: 94.5,
+      bot: 17 / 210,
+      center: 64,
+      face: 91,
+      tilt: -7,
+      look: -2,
+      front: null,
+      ears: [0, 0],
+      feet: [0, 0, 0],
+      belly: 0,
+      scarf: 0,
+      hats: 0,
+      shades: [0, 0],
+      paw: null,
+      lim: 0.87
+    },
+    B: {
+      ms: 6400,
+      h: 218,
+      cut: 82,
+      bot: 0.1,
+      center: 68,
+      face: 76,
+      tilt: -11,
+      look: 0,
+      front,
+      ears: [-15, -12],
+      feet: [2, -9, -9],
+      belly: -6,
+      scarf: -13,
+      hats: -14,
+      shades: [-15, -12],
+      paw: { y: 6, auf: 11, zu: 4.4, grad: 22, neigt: 1 },
+      lim: 0.74
+    },
+    C: {
+      ms: 6400,
+      h: 286,
+      cut: 70,
+      bot: 0.1,
+      center: 60,
+      face: 60,
+      tilt: 4,
+      look: 0,
+      front: frontC,
+      ears: [-29, -27],
+      feet: [10, -18, -19],
+      belly: -22,
+      scarf: -27,
+      hats: -29,
+      shades: [-31, -12],
+      paw: { y: 6.75, auf: 15, zu: 15, grad: 8, neigt: 0 },
+      lim: 0.62
+    }
   };
-  function shyDrawing(pika, anchor) {
+  var NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms };
+  var NAH_RUHIG = 2400;
+  function shyPose(t) {
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    return {
+      near: pulse(650, 2100, 4700, 6120),
+      turn: pulse(700, 1940, 4880, 6100),
+      air: arc(t, 650, 640) + arc(t, 1420, 670) + arc(t, 4700, 630) + arc(t, 5480, 640),
+      hands: pulse(1700, 2470, 4420, 4870),
+      lean: pulse(2180, 2800, 3540, 4170),
+      twitch: 14 * pulse(2570, 2720, 2760, 3010),
+      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
+      bob: 0.45 * Math.sin(t / 500)
+    };
+  }
+  var geste = (t) => {
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    return {
+      lean: pulse(2180, 2800, 3540, 4170),
+      twitch: 14 * pulse(2570, 2720, 2760, 3010),
+      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
+      bob: 0.45 * Math.sin(t / 500)
+    };
+  };
+  function nahPose(k, t) {
+    if (k === "B") return shyPose(t);
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    if (k === "A") {
+      return { ...geste(t + 600), near: pulse(200, 1050, 4400, 5230), turn: 0, air: arc(t, 200, 850) + arc(t, 4400, 830), hands: 0 };
+    }
+    return {
+      ...geste(t),
+      near: pulse(650, 2100, 4700, 6120),
+      turn: pulse(700, 1940, 4880, 6100),
+      air: arc(t, 650, 640) + arc(t, 4700, 630) + arc(t, 5480, 640),
+      hands: pulse(1920, 2160, 4550, 4980),
+      lift: 158 * pulse(1320, 1890, 2130, 2860) - 5 * arc(t, 2850, 320)
+    };
+  }
+  var nahStill = (k) => ({ ...nahPose(k, k === "A" ? 2350 : 2950), near: 0, twitch: 0, lift: 0 });
+  function nahMass(k, near, H, Hs, pH, hat = false) {
+    const v = NAH[k];
+    const voll = H * v.h / 210;
+    const ziel = Math.min(voll, (Hs - 39) / (hat ? v.lim + 0.16 : v.lim));
+    const height = mix(pH, ziel, near);
+    return {
+      height,
+      kurz: ziel / voll,
+      dx: (H * 11 / 210 + (60 - v.center) / 100 * height) * near,
+      dy: (H * v.bot + (94.5 - v.cut) / 100 * height) * near
+    };
+  }
+  function nahRand(k, x, dir, W, H, Hs, pH, hat = false) {
+    const M = nahMass(k, 1, H, Hs, pH, hat);
+    const m = Math.min(W / 2, M.height * 0.48);
+    const cx = x + dir * M.dx;
+    return clamp(cx, m, W - m) - cx;
+  }
+  var side = BODY.match(/[\d.]+/g).map(Number);
+  var contourOf = (ziel, turn) => {
+    let i = 0;
+    return BODY.replace(/[\d.]+/g, () => mix(side[i], ziel[i++], turn).toFixed(2));
+  };
+  var contour = (turn) => contourOf(front, turn);
+  function shyDrawing(pika, anchor, k = "B") {
+    const v = NAH[k];
     const $ = (sel) => pika.querySelector(sel);
     const clip = $(".clipw"), shadow = $(".shadow");
     const body2 = $(".body > path"), mask = $("#bodyclip path"), fur = $("#fur"), belly = $(".body ellipse");
@@ -16105,47 +16346,56 @@
     const paws = $(".paws"), tips = [...paws.querySelectorAll("ellipse")];
     const translate = (x, y = 0) => `translate(${x}px, ${y}px)`;
     let lastTurn;
-    function draw(pose, H, Hs, pH, dir) {
+    function draw(pose, H, Hs, pH, dir, sx = 0) {
       const { near, turn, air, hands, lean, twitch, sniff, blink, bob } = pose;
       const c = pika.classList;
       const hat = c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
-      const height = mix(pH, Math.min(H * 218 / 210, (Hs - 39) / (hat ? 0.9 : 0.74)), near);
+      const M = nahMass(k, near, H, Hs, pH, hat);
+      const { height } = M;
       const scale = height / pH;
       const jump = H * (16 / 210) * air;
-      const dx = dir * (H * 11 / 210 - height * 0.08) * near;
-      const dy = (H * 0.1 + height * 0.125) * near - jump;
+      const duck = (pose.lift || 0) * (H / 210) * M.kurz;
+      const dx = dir * M.dx + sx * near;
+      const dy = M.dy - jump + duck;
+      const drehX = (v.face - 91) * turn;
       clip.style.transform = `${translate(dx, dy)} scale(${scale})`;
-      shadow.style.opacity = String((1 - 0.6 * air) * (1 - near));
+      shadow.style.opacity = String((1 - 0.6 * air) * (v.paw ? 1 - near : 1));
       shadow.style.transform = `translateY(${jump / scale}px) scale(${1 - 0.3 * air})`;
-      anchor.style.transform = translate(dx + dir * (height * (0.3 - 0.15 * turn) - 0.3 * pH), dy - (height - pH) * 0.745);
+      anchor.style.transform = translate(dx + dir * (height * (0.3 + drehX / 100) - 0.3 * pH), dy - (height - pH) * 0.745);
       if (turn !== lastTurn) {
         lastTurn = turn;
-        const d = contour(turn);
-        body2.setAttribute("d", d);
-        mask.setAttribute("d", d);
-        fur.setAttribute("cx", mix(88, 76, turn));
-        belly.style.transform = translate(-6 * turn);
+        if (v.front) {
+          const d = contourOf(v.front, turn);
+          body2.setAttribute("d", d);
+          mask.setAttribute("d", d);
+          fur.setAttribute("cx", mix(88, v.face, turn));
+        }
+        belly.style.transform = translate(v.belly * turn);
         feet.forEach((foot, j) => {
-          foot.style.transform = translate([2, -9, -9][j] * turn);
+          foot.style.transform = translate(v.feet[j] * turn);
         });
-        scarf.style.transform = translate(-13 * turn);
-        hats.style.transform = translate(-14 * turn);
-        shades.style.transform = translate(-15 * turn, -12 * turn);
+        scarf.style.transform = translate(v.scarf * turn);
+        hats.style.transform = translate(v.hats * turn);
+        shades.style.transform = translate(v.shades[0] * turn, v.shades[1] * turn);
       }
-      for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${-11 * lean}deg)`;
-      face2.style.transform = translate(-15 * turn, -1.7 * lean);
-      ears[0].style.transform = `${translate(-15 * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
-      ears[1].style.transform = `${translate(-12 * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
+      for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${v.tilt * lean}deg)`;
+      face2.style.transform = translate(drehX + v.look * lean, -1.7 * lean);
+      ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
+      ears[1].style.transform = `${translate(v.ears[1] * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
       nose.style.transform = `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
-      c.toggle("shy-red", lean > 0.55);
+      c.toggle("shy-red", k === "B" && lean > 0.55);
       c.toggle("shy-blink", blink > 0.5);
-      paws.style.opacity = String(hands);
-      tips.forEach((paw, j) => {
-        const sign = j ? 1 : -1;
-        const x = -15 * turn + sign * (mix(11, 4.4, hands) - 7);
-        const y = 6 - lean + 10 * (1 - hands) - j * lean * 0.6;
-        paw.style.transform = `${translate(x, y)} rotate(${sign * 22}deg)`;
-      });
+      const P = v.paw;
+      paws.style.opacity = String(P ? hands : 0);
+      if (P) {
+        const hoch = duck / (height / 100);
+        tips.forEach((paw, j) => {
+          const sign = j ? 1 : -1;
+          const x = drehX + sign * (mix(P.auf, P.zu, hands) - 7);
+          const y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * 0.6;
+          paw.style.transform = `${translate(x, y)} rotate(${sign * P.grad}deg)`;
+        });
+      }
     }
     function clear() {
       body2.setAttribute("d", BODY);
@@ -16156,8 +16406,8 @@
       }
       for (const el of [paws, shadow]) el.style.removeProperty("opacity");
     }
-    return { draw, clear, nose, get faceX() {
-      return 90 - 15 * lastTurn;
+    return { draw, clear, nose, k, get faceX() {
+      return 90 + (v.face - 91) * (lastTurn || 0);
     } };
   }
 
@@ -16192,27 +16442,43 @@
     // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
     // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
     async _shy() {
+      if (!calmMotion()) await this._walkTo(this._W / 2, 1.4, true);
+      await this._nah("B");
+    }
+    // Trägt er einen Festtagshut? Dann bleibt die Nahaufnahme etwas kleiner (Platz unter der Leiste).
+    _nahHut() {
+      const c = this._el.pika.classList;
+      return c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
+    }
+    // Nahaufnahme mit der Bewegung k (A, B oder C, siehe src/grafik/schuechtern.js), dort, wo er gerade steht. Steht er
+    // nah am Kartenrand, rückt er dabei ins Bild. szene(ruhig): was währenddessen geschieht (Sprechblase, Schatz): Sie
+    // wartet selbst, zusammen NAH_MS[k] bzw. mit reduzierter Bewegung (ruhig) NAH_RUHIG; ohne sie läuft nur die Bewegung.
+    // Der Zustand heißt weiter _shyState: An ihm hängen Ebene (_pikaZ), Nase (_nosePos, Herzchen), Blick und Streicheln.
+    // Jede Nahaufnahme schiebt die nächste zufällige (shy) um 90 Sekunden hinaus.
+    async _nah(k, szene) {
       const calm = calmMotion();
-      if (!calm) await this._walkTo(this._W / 2, 1.4, true);
       const p = this._el.pika;
-      const S = { view: shyDrawing(p, this._el.anchor), foot: null, raf: null };
+      const S = { k, view: shyDrawing(p, this._el.anchor, k), foot: null, raf: null, sx: 0 };
       this._shyState = S;
       this._shyAgain = Date.now() + 9e4;
       p.classList.add("shy");
+      if (k !== "B") p.classList.add(`nah-${k.toLowerCase()}`);
       try {
         if (calm) {
-          S.view.draw({ ...shyPose(2950), near: 0, twitch: 0 }, this._H, this._Hs, this._g.pH, this._dir);
-          await this._wait(2400);
+          S.view.draw(nahStill(k), this._H, this._Hs, this._g.pH, this._dir);
+          await (szene ? szene(true) : this._wait(NAH_RUHIG));
           return;
         }
         const draw = (t) => {
-          const pose = shyPose(t);
-          const foot = 0.1 * pose.near;
+          const { pH } = this._g;
+          S.sx = nahRand(k, this._x, this._dir, this._W, this._H, this._Hs, pH, this._nahHut());
+          const pose = nahPose(k, t);
+          const foot = NAH[k].bot * pose.near;
           if (S.foot !== foot) {
             S.foot = foot;
             this._pikaZ();
           }
-          S.view.draw(pose, this._H, this._Hs, this._g.pH, this._dir);
+          S.view.draw(pose, this._H, this._Hs, pH, this._dir, S.sx);
         };
         if (typeof requestAnimationFrame === "function") {
           draw(0);
@@ -16223,13 +16489,13 @@
               draw(now2 - start);
               S.raf = requestAnimationFrame(frame);
             } catch (e) {
-              this._err("Schüchterner Blick", e);
+              this._err("Nahaufnahme", e);
               this._interrupt();
             }
           };
           S.raf = requestAnimationFrame(frame);
-        } else draw(2950);
-        await this._wait(6400);
+        } else draw(k === "A" ? 2350 : 2950);
+        await (szene ? szene(false) : this._wait(NAH_MS[k]));
       } finally {
         if (this._shyState === S) this._shyEnd();
       }
@@ -16242,8 +16508,68 @@
       if (S.raf != null) cancelAnimationFrame(S.raf);
       S.view.clear();
       if (S.foot !== 0) void this._el.pika.offsetWidth;
-      this._el.pika.classList.remove("shy", "shy-red", "shy-blink");
+      this._el.pika.classList.remove("shy", "shy-red", "shy-blink", "nah-a", "nah-c");
       this._pikaZ();
+    }
+    // Wiedersehen am Kartenrand (aus _greet, wenn die Karte hier mindestens NAH_PAUSE nicht zu sehen war): Er kommt aus
+    // dem Bau, hoppelt in die Mitte und schaut über den Rand (C): Pfötchen zuerst, dann lugt er hoch und freut sich.
+    // Mit reduzierter Bewegung dreht er sich an Ort und Stelle zum Betrachter.
+    async _wieder() {
+      if (this._inside) await this._comeOut();
+      if (!calmMotion()) await this._walkTo(this._W / 2, 1.6, true);
+      const satz2 = () => this._say(pick(["Da bist du ja!", "Da bist du wieder!", "Huhu, du!", "Schön, dich zu sehen!"]), 1900, true);
+      if (this._wx?.wet || this._wx?.storm) {
+        satz2();
+        this._hearts(1);
+        return this._wait(1600);
+      }
+      await this._nah("C", async (ruhig) => {
+        if (ruhig) {
+          satz2();
+          this._hearts(2);
+          return this._wait(NAH_RUHIG);
+        }
+        await this._wait(2900);
+        satz2();
+        this._blush(2600);
+        await this._wait(450);
+        this._hearts(2);
+        await this._wait(NAH_MS.C - 3350);
+      });
+    }
+    // Schatz oder Werkstück zeigen: ein Hüpfer näher (A), und das Bild el (liegt in der Szene, mit eigener Ebene)
+    // wächst vor seiner Nase mit. Am Ende sitzt es wieder, wo es war; von dort geht es weiter wie bisher (an seinen
+    // Platz fliegen, zurück auf die Werkbank). gross: so groß wird das Bild. Mit reduzierter Bewegung: nichts davon.
+    async _nahZeig(el, gross2 = 2.3) {
+      if (calmMotion() || !el) return;
+      const { pH, gy } = this._g;
+      await this._nah("A", async () => {
+        const S = this._shyState;
+        const M1 = nahMass("A", 1, this._H, this._Hs, pH, this._nahHut());
+        let lauf = null;
+        await this._wait(200);
+        if (typeof el.animate === "function" && typeof el.getBoundingClientRect === "function" && typeof getComputedStyle === "function") {
+          const sc = this._el.scene.getBoundingClientRect();
+          const r = el.getBoundingClientRect();
+          const f3 = sc.width ? this._W / sc.width : 1;
+          const halb = r.width * f3 * gross2 / 2 + 4;
+          const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * 0.6), halb, this._W - halb);
+          const zy = gy + M1.dy - M1.height * 0.54;
+          const dx = zx - (r.left + r.width / 2 - sc.left) * f3;
+          const dy = zy - (r.top + r.height / 2 - sc.top) * f3;
+          const cur = getComputedStyle(el).transform;
+          const m = typeof DOMMatrixReadOnly === "function" && cur && cur !== "none" ? new DOMMatrixReadOnly(cur) : { a: 1, d: 1, e: 0, f: 0 };
+          lauf = el.animate([
+            { transform: cur === "none" || !cur ? "none" : cur },
+            { transform: `translate(${(m.e + dx).toFixed(1)}px, ${(m.f + dy).toFixed(1)}px) scale(${(m.a * gross2).toFixed(2)}, ${(m.d * gross2).toFixed(2)})` }
+          ], { duration: 850, easing: "cubic-bezier(.3, 0, .3, 1)", fill: "both" });
+        }
+        await this._wait(1500);
+        this._say(pick(["schau mal!", "guck mal!", "siehst du?"]), 1700, true);
+        await this._wait(2700);
+        lauf?.reverse();
+        await this._wait(NAH_MS.A - 4400);
+      });
     }
     // Kopf schief, manchmal mit Fragezeichen, manchmal erst links, dann rechts
     async _curious() {
@@ -20752,6 +21078,7 @@
       this._cloudWind();
       if (fx.shelter && !wasShelter && !this._asleep && this._action !== "eatFood" && !(this._action === "tv" && this._inside) && !this._roomOn) this._interrupt();
       else if ((fx.wet !== wasWet || fx.snowcover !== wasSnow) && !this._asleep && WX_STOP.includes(this._action) && !this._actOk(this._action)) this._interrupt();
+      else if (fx.wet && !wasWet && this._action === "greet" && this._shyState) this._interrupt();
     }
     // Regen und Schnee je als eigener Satz von Teilchen. Ändert sich die Stärke, blendet der neue Satz ein und der alte
     // aus, statt hart umzuschalten. Die Teilchen stehen fest (seeded, nach ihrer Nummer): Von Regen auf Starkregen
@@ -22856,6 +23183,7 @@
           this._say(lv === 2 ? `neuer Trick: ${GIFT_TRICK[B.item]}!` : lv === 3 ? `${GIFT_GILT[B.item].replace("%", nm)}!` : it.key === "plush" ? `ein ${nm}!` : it.say, 1800);
           if (lv === 3) for (let i = 0; i < 3; i++) setTimeout(() => this._g && this._sparkle(B.x, gy - this._H * 0.25, 2), 300 + i * 400);
           await this._wait(1900);
+          await this._nahZeig(ie);
           await this._giftStow(B.item, ie, lv);
         }
         const all = lv === 3 && (a2 ? a2AllGold(this._plan?.gift) : giftAllGold(this._plan?.gift));
@@ -27462,6 +27790,7 @@
       this._say(lv === 2 ? `neuer Trick: ${it.trick}!` : lv === 3 ? `${it.gilt.replace("%", it.name)}!` : it.say, 1800);
       if (lv === 3) for (let i = 0; i < 3; i++) setTimeout(() => this._g && this._sparkle(B.x, gy - this._H * 0.25, 2), 300 + i * 400);
       await this._wait(1900);
+      await this._nahZeig(ie);
       await this._a2Stow(t, ie, lv);
     }
     // An seinen Platz: Steht der Schatz in der Szene (Element aus _a2El), fliegt das Bild dorthin und er ploppt auf,
@@ -31971,7 +32300,7 @@
   };
 
   // src/karte/stube-basteln.js
-  var CRAFT_CLS = ["crafting", "cr-au", "cr-bind"];
+  var CRAFT_CLS = ["crafting", "cr-au", "cr-bind", "werkweg"];
   var CRAFT_MARKS = ["w-boot", "w-stern", "w-s1", "w-s2", "w-dach"];
   var CRAFT_WERK = {
     haus: {
@@ -32148,6 +32477,27 @@
       }
       await this._at(bis);
     }
+    // Das fertige Werkstück herzeigen: Ein Bild davon hebt sich von der Werkbank, wächst vor seiner Nase mit der
+    // Nahaufnahme (_nahZeig) und sitzt am Ende wieder auf der Bank. Mit reduzierter Bewegung: nichts davon.
+    async _werkZeig(k) {
+      if (calmMotion() || !this._roomPk || !this._roomG) return;
+      const p = this._el.pika;
+      const G = this._roomG;
+      const [bx, by, bw, bh] = WERK_BOX;
+      const el = document.createElement("div");
+      el.className = "werkz";
+      el.innerHTML = werkBild(k);
+      const px = (u) => `${this._roomPx(u).toFixed(1)}px`;
+      el.style.cssText = `left:${px(G.bench + G.benchW * 0.56 + bx)};top:${(this._Hs - this._H + this._roomPx(186 + Math.round(ROOM_GY - 218) + by)).toFixed(1)}px;width:${px(bw)};height:${px(bh)}`;
+      this._fxEl().appendChild(el);
+      p.classList.add("werkweg");
+      try {
+        await this._nahZeig(el, 2.1);
+      } finally {
+        el.remove();
+        p.classList.remove("werkweg");
+      }
+    }
     async _craft() {
       const S = this._slotFor("craft");
       const p = this._el.pika;
@@ -32188,6 +32538,7 @@
         this._sparkle(x + this._roomPx(13), y, 4);
       }
       await this._wait(1900);
+      await this._werkZeig(k);
       p.classList.add("look-f");
       await this._wait(1100);
       p.classList.remove("look-f");
@@ -32911,7 +33262,9 @@
       this._away0 = this._away();
       if (!this._away0) this._fxAnims(false);
       this._el.scene.classList.toggle("paused", this._away0);
+      this._ioDa = false;
       this._io = new IntersectionObserver((es) => {
+        this._ioDa = true;
         this._offscreen = !es[es.length - 1].isIntersecting;
         this._visSync();
       });
@@ -32941,6 +33294,7 @@
         this._updateSky();
       }
       this._showReq();
+      if (this._away0) this._seenFort();
       this._start();
       if (this._g && this._detachAt && this._stats) this._renderStats();
       this._startCritters();
@@ -32957,6 +33311,8 @@
       if (!this._attached) return;
       this._attached = false;
       this._detachAt = Date.now();
+      if (this._away0 === false) this._seenFort();
+      clearTimeout(this._sichtT);
       this._guard("Tagesplan", () => this._planPark());
       this._sentPark();
       if (!this._synced) {

@@ -10,6 +10,8 @@ import vm from 'node:vm';
 
 const src = fs.readFileSync(new URL('../pika-pet-card.js', import.meta.url), 'utf8');
 const quell = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+// So lange dauert die Nahaufnahme, in der er das fertige Werkstück herzeigt (seit 0.54, Bewegung A)
+const NAH_A = 5400;
 
 // ---------- die Welt der Karte ----------
 let T = null;
@@ -66,7 +68,7 @@ class Kl {
 class Att {
   constructor() {
     this.classList = new Kl();
-    this.style = { setProperty(k, v) { this[k] = v; } };
+    this.style = { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } };
     this.children = [];
     this.parentElement = null;
     this.offsetLeft = 0;
@@ -392,12 +394,14 @@ test('Basteln: läuft von Anfang bis Ende durch – jedes Werkstück, breit und 
       const saetze = c.log.filter((e) => e.startsWith('„'));
       assert.match(saetze[0], { haus: /Vogelhäuschen/, boot: /Boot/, stern: /Strohstern/ }[werk], msg);
       const schluss = { haus: ['Dach drauf!', 'Einzugsfertig!', 'Für die Meisen!'], boot: ['Ahoi!', 'Schiff ahoi!', 'Leinen los!'], stern: ['Fürs Fenster!', 'Ein Stern!', 'Frohes Fest!'] }[werk];
-      assert.ok(schluss.some((s) => saetze.at(-1) === `„${s}“`), `${saetze.at(-1)} ${msg}`);
-      assert.equal(saetze.at(-1), `„${schluss[Math.floor(S.r(3) * schluss.length)]}“`, `Schlusssatz aus r(3) ${msg}`);
+      // (seit 0.54 zeigt er das fertige Stück danach her: Der letzte Satz gehört zur Nahaufnahme, der Schlusssatz steht davor)
+      assert.ok(['schau mal!', 'guck mal!', 'siehst du?'].some((s) => saetze.at(-1) === `„${s}“`), `${saetze.at(-1)} ${msg}`);
+      assert.ok(schluss.some((s) => saetze.at(-2) === `„${s}“`), `${saetze.at(-2)} ${msg}`);
+      assert.equal(saetze.at(-2), `„${schluss[Math.floor(S.r(3) * schluss.length)]}“`, `Schlusssatz aus r(3) ${msg}`);
       for (const s of { haus: ['Tür ist drin!', 'halbes Dach!'], boot: ['Mast steht!', 'Segel gesetzt!'], stern: ['acht Zacken!', 'schön fest!'] }[werk]) assert.ok(saetze.includes(`„${s}“`), `${s} ${msg}`);
       assert.ok(saetze.includes('„au!“') === (werk !== 'stern'), msg);
-      // Dauer: der Hauptteil bis zum Ende des Fensters, danach ein kurzer Ausklang
-      assert.ok(jetzt >= S.end + 2000 && jetzt <= S.end + 4000, `Ende ${jetzt - S.end} ms nach dem Hauptteil ${msg}`);
+      // Dauer: der Hauptteil bis zum Ende des Fensters, danach ein kurzer Ausklang und die Nahaufnahme mit dem Werkstück
+      assert.ok(jetzt >= S.end + 2000 + NAH_A && jetzt <= S.end + 4000 + NAH_A, `Ende ${jetzt - S.end} ms nach dem Hauptteil ${msg}`);
       // Er bleibt im Raum stehen (hinaus führt _step), das fertige Stück bleibt auf der Bank
       assert.deepEqual([c._roomOn, c._roomPk, pika.classList.contains('inroom')], [true, true, true], msg);
       c._cleanup();
@@ -536,7 +540,7 @@ test('Basteln: frisch geladen mitten im Fenster steht er gleich an der Werkbank,
       const saetze = c.log.filter((e) => e.startsWith('„'));
       assert.doesNotMatch(saetze.join(' '), /Vogelhäuschen!|ein Boot!|Strohstern!/, msg);
       assert.ok(c.log.includes('Mimik proud') && zustaende(c._el.raum).includes('w-dach'), msg);
-      assert.ok(jetzt >= S.end + 2000 && jetzt <= S.end + 4000, `Ende ${jetzt - S.end} ms nach dem Hauptteil ${msg}`);
+      assert.ok(jetzt >= S.end + 2000 + NAH_A && jetzt <= S.end + 4000 + NAH_A, `Ende ${jetzt - S.end} ms nach dem Hauptteil ${msg}`);
       c._cleanup();
       klingeln();
     }
@@ -572,7 +576,7 @@ test('Basteln: nach einer Unterbrechung macht er dort weiter, wo die Zeit steht;
   assert.deepEqual(erst, ['w-s1', 'w-s2']);
   assert.doesNotMatch(d.log.slice(log0).join(' '), /Vogelhäuschen!/);
   assert.deepEqual(zustaende(d._el.raum), ['w-dach', 'w-s1', 'w-s2']);
-  assert.ok(jetzt >= S.end + 2000 && jetzt <= S.end + 4000);
+  assert.ok(jetzt >= S.end + 2000 + NAH_A && jetzt <= S.end + 4000 + NAH_A);
   d._cleanup();
   // Gleich danach noch einmal, ein Boot (er bleibt im Raum, die Ansicht war nicht zu): Das fertige Häuschen ist weg
   const S2 = fenster(K_BOOT);

@@ -438,6 +438,8 @@
 
 <div class="bar" id="nahaufnahme"><b>Ganz nah</b>
   <button data-cute="shy" title="Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Ein bisschen schüchtern</button>
+  <button data-cute="wieder" title="Wie nach einer halben Stunde Pause. Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Wiedersehen (über den Rand)</button>
+  <span>Schatz zeigen: ein Päckchen mit Schatz verschenken (Leisten „Päckchen“ und „Album 2“) · Werkstück zeigen: „Basteln (im Bau)“ bis zum Ende</span>
 </div>
 <div class="wrap">
   <div class="slot" style="width:600px;height:248px"><pika-pet-card id="a"></pika-pet-card></div>
@@ -1381,7 +1383,7 @@
   // ==================== Süßes ====================
   const cuteGo = (c, act) => { c._next = act; c._nextAt = Date.now(); c._interrupt(); }; // _nextAt: Berührungen verfallen sonst
   document.querySelectorAll('[data-cute]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.cute === 'shy') {
+    if (b.dataset.cute === 'shy' || b.dataset.cute === 'wieder') {
       // Nachts bleibt er sonst im Bau, bei Regen braucht er eine Pfote für den Schirm.
       if (cards.some((c) => c._sleepTime())) document.querySelector('[data-sun="180,28,0"]').click();
       if (cards.some((c) => c._wx.wet || c._wx.storm)) document.querySelector('[data-wx="partlycloudy"]').click();

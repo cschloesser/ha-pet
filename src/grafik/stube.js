@@ -85,38 +85,42 @@ const ofen = (x) => `<g transform="translate(${r1(x)} 0)">
 // haben links oben bei −2/−18 etwas, auf das er klopft (Dachkante, Bug, Zacke): Dorthin zielt das Werkzeug (hammer).
 const halm = (d, c = '#f6d77a', b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
+// Die drei Werkstücke (Ursprung: links unten auf der Werkbank). Auf der Bank zeigt der Stil eins und davon so viel, wie
+// fertig ist; werkBild zeichnet eins fertig und für sich (er hält es in der Nahaufnahme hoch, seit 0.54).
+const WERK = {
+  haus: `<rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
+    <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
+      <path d="M11 -4.2 v.1" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M11 -4.2 v.1" stroke="#b8834f" stroke-width="1.6" stroke-linecap="round"/></g>
+    <path class="st-bis2" d="M-3 -18 L11 -30" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+    <path class="st-ab2" d="M-3 -18 L11 -30" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
+    <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+    <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>`,
+  boot: `<path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g class="st-ab1">${halm('M11 -17 V-39', '#b8834f', 1.8)}</g>
+    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`,
+  stern: `<rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
+    ${halm('M-1 -18 H23')}${halm('M11 -30 V-6')}
+    <g class="st-ab1">${halm('M2.5 -26.5 L19.5 -9.5')}${halm('M19.5 -26.5 L2.5 -9.5')}</g>
+    <g class="st-ab2"><circle cx="11" cy="-18" r="6.2" fill="none" stroke="#d9534f" stroke-width="1.4"/>
+      <circle cx="11" cy="-18" r="3.2" fill="#d9534f" stroke="${O}" stroke-width="1"/></g>
+    <path class="st-dach1" d="M11 -30 q-4.5 -6.5 0 -7.5 q4.5 1 0 7.5" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/>`,
+};
+// Maße des Bilds in Einheiten des Raums: Ausschnitt um den Ursprung des Werkstücks (x, y, Breite, Höhe)
+const WERK_BOX = [-6, -43, 34, 45];
+const werkBild = (k) => `<svg viewBox="${WERK_BOX.join(' ')}" aria-hidden="true"><g>${WERK[k] || WERK.haus}</g></svg>`;
 const bank = (x, w) => `<g transform="translate(${r1(x)} 0)">
   <path d="M7 192 V214 M${w - 7} 192 V214" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/>
   <path d="M7 192 V214 M${w - 7} 192 V214" stroke="#b8834f" stroke-width="4" stroke-linecap="round"/>
   <rect x="5" y="203" width="${w - 10}" height="4" fill="#a9763f" stroke="${O}" stroke-width="1"/>
   <rect x="0" y="186" width="${w}" height="8" rx="2" fill="#d2a46c" stroke="${O}" stroke-width="1.4"/>
   <g class="st-werk" transform="translate(${r1(w * 0.56)} 186)">
-    <g class="st-w-haus">
-      <rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
-      <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
-        <path d="M11 -4.2 v.1" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M11 -4.2 v.1" stroke="#b8834f" stroke-width="1.6" stroke-linecap="round"/></g>
-      <path class="st-bis2" d="M-3 -18 L11 -30" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
-      <path class="st-ab2" d="M-3 -18 L11 -30" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
-      <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
-      <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>
-    </g>
-    <g class="st-w-boot">
-      <path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
-      <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
-      <g class="st-ab1">${halm('M11 -17 V-39', '#b8834f', 1.8)}</g>
-      <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
-      <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>
-    </g>
-    <g class="st-w-stern">
-      <rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
-      ${halm('M-1 -18 H23')}${halm('M11 -30 V-6')}
-      <g class="st-ab1">${halm('M2.5 -26.5 L19.5 -9.5')}${halm('M19.5 -26.5 L2.5 -9.5')}</g>
-      <g class="st-ab2"><circle cx="11" cy="-18" r="6.2" fill="none" stroke="#d9534f" stroke-width="1.4"/>
-        <circle cx="11" cy="-18" r="3.2" fill="#d9534f" stroke="${O}" stroke-width="1"/></g>
-      <path class="st-dach1" d="M11 -30 q-4.5 -6.5 0 -7.5 q4.5 1 0 7.5" fill="none" stroke="#d9534f" stroke-width="1.5" stroke-linecap="round"/>
-    </g>
+    <g class="st-w-haus">${WERK.haus}</g>
+    <g class="st-w-boot">${WERK.boot}</g>
+    <g class="st-w-stern">${WERK.stern}</g>
   </g>
   <g class="st-leimst" transform="translate(${r1(Math.min(w * 0.56 + 28, w - 9))} 186)">
     <rect x="0" y="-9" width="7" height="9" rx="1.8" fill="#fffaf0" stroke="${O}" stroke-width="1"/>
@@ -355,4 +359,4 @@ const roomFront = (G) => {
   </g></svg>`;
 };
 
-export { roomBack, roomFront, roomMemSvg };
+export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX };

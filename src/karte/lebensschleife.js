@@ -36,6 +36,7 @@ export class Lebensschleife {
     if (away) {
       this._hidAt = document.hidden || this._screenDark() ? Date.now() : null;
       this._goneAt ??= Date.now(); // für das Wiedersehen
+      this._seenFort();
       this._flush();
       this._stop();
       // Ein Sprung auf der Stelle stünde mit .paused in der Luft still, gezählt wird aber weiter (jumpBusy, _jumpT):
@@ -316,6 +317,7 @@ export class Lebensschleife {
       if (this._greetDue) {
         this._greetDue = false;
         this._reunion = false;
+        this._wiederFort = 0;
         if (Date.now() - this._showAt < 30000) setTimeout(() => this._action === S.act && this._say(pick(ACT_GREET), 1500), 900);
       }
       return this._runSlot(S);
@@ -438,6 +440,7 @@ export class Lebensschleife {
 
   _tickCore() {
     this._renderStats();
+    this._seenMark(); // der Pika ist auf diesem Gerät zu sehen (fürs Wiedersehen, siehe _seenPause)
     // Vorrat verfällt auch ohne neue Plan-Änderung (ändert nur etwas, wenn ein Tag um ist)
     if (this._plan) this._hayFromPlan();
     if (this._roomOn) this._roomMemSync(); // der Raum ist offen: siehe dort
