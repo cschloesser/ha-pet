@@ -125,7 +125,8 @@ export class Wiese {
   async _eatFood(food) {
     this._say('!');
     await this._wait(400);
-    await this._approach(food.xf * this._W, 1.6);
+    // (im Napf: seit 0.55 frisst er im Raum, ohne hinauszugehen)
+    await this._approach(food.napf && this._roomG ? this._roomNapfX() : food.xf * this._W, 1.6);
     if (!this._foods.includes(food)) return;
     this._removeFood(food);
     // Gefressen gilt für alle Geräte: Wer später dazukommt (oder gerade schläft, nicht zu sehen ist), zeigt es nicht mehr
@@ -156,8 +157,10 @@ export class Wiese {
     }
     this._found('feed');
     this._add('s', GAIN.feed);
-    // Im Raum (Bau von innen): Er kommt gleich heraus, statt erst zu warten, bis das Futter liegt
-    if (this._roomOn) this._interrupt();
+    // Im Raum (Bau von innen): Steht er drinnen, fällt das Futter in den Napf, und er frisst dort (seit 0.55, _foodAdd).
+    // Ist er gerade auf dem Weg hinein oder hinaus, fällt es auf die Wiese: dann gleich heraus, statt erst zu
+    // warten, bis es liegt.
+    if (this._roomOn && !this._roomPk) this._interrupt();
     const { fMin, fMax } = this._g;
     let xf = rnd(fMin, fMax);
     // nicht direkt auf den Pika fallen lassen
@@ -197,8 +200,19 @@ export class Wiese {
     el.className = drop ? 'food drop' : 'food';
     el.style.setProperty('--xf', xf.toFixed(4));
     el.innerHTML = FOOD[kind].svg;
-    this._el.foods.appendChild(el);
-    const food = { xf, kind, el, landed: !drop, t: f.t };
+    // Steht er im Raum (und ist nicht schon auf dem Weg hinaus), fällt es dort in den Napf: dasselbe Stück aus dem
+    // Tagesplan, nur an anderer Stelle gezeigt. Ein Gerät, das gerade die Wiese zeigt, lässt es dort fallen.
+    const napf = !!this._roomOn && !!this._roomPk && !!this._roomG && this._action !== 'roomLeave';
+    let platz = null;
+    if (napf) {
+      el.classList.add('napf');
+      // (der erste freie der drei Plätze: Ist ein Stück gefressen, legt sich das nächste nicht auf ein verbliebenes)
+      const belegt = this._foods.filter((o) => o.napf).map((o) => o.platz);
+      platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
+      el.style.setProperty('--nx', `${(this._roomNapfX() + [0, -0.028, 0.028][platz] * this._H).toFixed(1)}px`);
+      this._el.scene.appendChild(el);
+    } else this._el.foods.appendChild(el);
+    const food = { xf, kind, el, landed: !drop, t: f.t, napf, platz };
     this._foods.push(food);
     const land = () => {
       food.landed = true;
@@ -312,6 +326,19 @@ export class Wiese {
     f.el.style.animationDelay = '';
     f.el.classList.add('picked');
     setTimeout(() => f.el.remove(), 400);
+  }
+
+  // Die Ansicht des Raums schließt: Was im Napf lag, liegt wieder auf der Wiese, an seiner Stelle aus dem Tagesplan
+  // (gefressen ist es nicht: Er frisst es draußen, oder es bleibt liegen, bis er aufwacht)
+  _foodNapfAus() {
+    for (const f of this._foods || []) {
+      if (!f.napf) continue;
+      f.napf = false;
+      f.platz = null;
+      f.el.classList.remove('napf');
+      f.el.style.removeProperty('--nx');
+      this._el.foods.appendChild(f.el);
+    }
   }
 
   _removeFood(food) {

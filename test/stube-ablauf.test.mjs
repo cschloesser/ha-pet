@@ -1262,46 +1262,62 @@ test('Areal wechselt mitten im Raum (Editor): zu, kein Raum mehr; das Fenster l�
 
 // ---------- 5d. Füttern, Schlafenszeit, Kaffee, Urlaub ----------
 
-test('Füttern im Raum: Er geht gleich hinaus und frisst draußen; solange Futter da ist, beginnt die Beschäftigung nicht neu', async () => {
+// Bis 0.54 holte Füttern ihn aus dem Raum, und solange Futter da war, begann keine Station. Seit 0.55 steht im Raum
+// ein Napf: Steht er drinnen, fällt das Futter dort hinein, er frisst im Raum und macht weiter. Nur auf dem Weg hinein
+// (die Ansicht öffnet sich, er steht noch nicht drin) bleibt es wie bisher: gleich heraus, draußen fressen.
+test('Füttern im Raum (seit 0.55): Steht er drinnen, frisst er aus dem Napf und macht weiter; auf dem Weg hinein frisst er draußen', async () => {
   const V = await voll();
   const F = fensterVon(K0);
-  let sofort = 0;
+  let drinnen = 0;
+  let unterwegs = 0;
   for (let stopp = V.erste; stopp < V.n; stopp++) {
     const wo = `Füttern an Wartestelle ${stopp}`;
     let frisst = null;
     const c = karte();
     const eat = c._eatFood;
     c._eatFood = function (food) {
-      frisst = { on: !!this._roomOn, pk: !!this._roomPk, inside: this._inside, cooks: this.ruf.filter((a) => a === 'cook').length, t: jetzt, raum: klassen(this._el.raum).filter((k) => k !== 'cut') };
+      frisst = { on: !!this._roomOn, pk: !!this._roomPk, inside: this._inside, napf: !!food.napf, cooks: this.ruf.filter((a) => a === 'cook').length, t: jetzt, raum: klassen(this._el.raum).filter((k) => k !== 'cut') };
       return eat.call(this, food).then(() => { this.satt = jetzt; });
     };
     c.wartet = (n) => {
       if (n !== stopp) return;
       c.wartet = null;
-      c.stoppBei = { action: c._action, roomOn: !!c._roomOn, t: jetzt, cooks: c.ruf.filter((a) => a === 'cook').length, abbr: c.abbr };
+      c.stoppBei = { action: c._action, roomOn: !!c._roomOn, roomPk: !!c._roomPk, t: jetzt, cooks: c.ruf.filter((a) => a === 'cook').length, abbr: c.abbr };
+      // (auf dem Weg hinaus steht er zwar noch im Raum, das Futter fällt aber schon auf die Wiese)
+      c.stoppBei.napf = c.stoppBei.roomPk && c._action !== 'roomLeave';
       c._onFeed();
       c.stoppBei.sofort = c.abbr > c.stoppBei.abbr;
       assert.equal(c._foods.length, 1, 'das Futter fällt');
-      assert.equal(c._actOk('cook'), false, 'solange Futter fällt, geht Kochen nicht');
+      // im Napf hindert es die Station nicht, auf der Wiese schon
+      assert.equal(c._foods[0].napf, c.stoppBei.napf, `${wo}: Napf nur, wenn er im Raum steht und bleibt`);
+      assert.equal(c._actOk('cook'), c.stoppBei.napf, `${wo}: Kochen geht nur weiter, wenn es im Napf liegt`);
     };
     await bis(() => c.satt, 300000, `${wo}: gefressen`);
-    // im Raum: sofort abgebrochen (nicht erst, wenn das Futter liegt)
-    assert.equal(c.stoppBei.sofort, c.stoppBei.roomOn, `${wo}: Abbruch sofort nur im Raum`);
-    if (c.stoppBei.roomOn) sofort++;
-    // gefressen hat er draußen, bei geschlossenem Raum
-    assert.deepEqual([frisst.on, frisst.pk, frisst.inside, frisst.raum], [false, false, false, []], `${wo}: frisst draußen`);
-    // … und vom Füttern bis zum Fressen hat die Beschäftigung nicht neu begonnen
-    assert.equal(frisst.cooks, c.stoppBei.cooks, `${wo}: beginnt nicht neu, solange Futter da ist`);
     const i = c.ruf.lastIndexOf('eatFood');
     const davor = einmal(c.ruf.slice(c.ruf.lastIndexOf('cook', i) + 1, i));
-    if (c.stoppBei.roomOn) assert.deepEqual(davor, ['roomLeave', 'comeOut'], wo);
-    else assert.ok(!davor.includes('cook') && davor.every((a) => ['roomLeave', 'comeOut', 'idle', 'look', 'wander', 'burrow', 'haySnack', 'squeak'].includes(a) || T.ACT_SMALL.includes(a)), `${wo}: ${davor}`);
+    if (c.stoppBei.napf) {
+      // im Raum: kein Abbruch beim Tipp (erst, wenn es liegt), gefressen drinnen, kein Weg hinaus dazwischen
+      drinnen++;
+      assert.equal(c.stoppBei.sofort, false, `${wo}: kein Abbruch beim Tipp`);
+      assert.deepEqual([frisst.on, frisst.pk, frisst.inside, frisst.napf], [true, true, false, true], `${wo}: frisst im Raum aus dem Napf`);
+      assert.deepEqual(davor, [], `${wo}: nichts dazwischen`);
+      assert.ok(c.hinaus === 0 || c.satt >= F.end - 6000, `${wo}: nicht hinausgegangen`);
+    } else {
+      // die Ansicht öffnet sich gerade, er geht gerade hinaus oder ist noch draußen: wie bis 0.54
+      if (c.stoppBei.roomOn) unterwegs++;
+      assert.equal(c.stoppBei.sofort, c.stoppBei.roomOn && !c.stoppBei.roomPk, `${wo}: Abbruch sofort nur, während sich die Ansicht öffnet`);
+      assert.deepEqual([frisst.on, frisst.pk, frisst.inside, frisst.napf, frisst.raum], [false, false, false, false, []], `${wo}: frisst draußen`);
+      if (c.stoppBei.roomOn) assert.deepEqual(davor, ['roomLeave', 'comeOut'], wo);
+      else assert.ok(!davor.includes('cook') && davor.every((a) => ['roomLeave', 'comeOut', 'idle', 'look', 'wander', 'burrow', 'haySnack', 'squeak'].includes(a) || T.ACT_SMALL.includes(a)), `${wo}: ${davor}`);
+      nichtsVomRaum(c, wo);
+    }
+    // vom Füttern bis zum Fressen hat die Beschäftigung nicht neu begonnen
+    assert.equal(frisst.cooks, c.stoppBei.cooks, `${wo}: beginnt nicht neu, bevor er gefressen hat`);
     assert.equal(c._foods.length, 0, wo);
-    assert.equal(c._plan.fd.filter((f) => f.e).length, 1, `${wo}: im Plan als gefressen vermerkt`);
-    nichtsVomRaum(c, wo);
-    // danach: Läuft das Fenster noch, geht er wieder hinein
+    assert.equal(c._plan.fd.filter((x) => x.e).length, 1, `${wo}: im Plan als gefressen vermerkt`);
+    // danach: Läuft das Fenster noch, kocht er weiter (drinnen ohne Umweg, von draußen geht er wieder hinein)
     if (c.satt < F.end - 6000) {
-      await bis(() => c.ruf.filter((a) => a === 'cook').length > frisst.cooks, 5000, `${wo}: kocht weiter`);
+      await bis(() => c.ruf.filter((x) => x === 'cook').length > frisst.cooks, 5000, `${wo}: kocht weiter`);
       const h0 = c.hinaus;
       await bis(() => c.hinaus > h0, 300000, `${wo}: hinaus`);
       draussen(c, wo);
@@ -1309,10 +1325,11 @@ test('Füttern im Raum: Er geht gleich hinaus und frisst draußen; solange Futte
     assert.deepEqual(c.falsch, [], wo);
     assert.deepEqual(fehler(c), [], wo);
   }
-  assert.ok(sofort >= 25, `nur ${sofort} Wartestellen im Raum`);
+  assert.ok(drinnen >= 25, `nur ${drinnen} Wartestellen im Raum`);
+  assert.ok(drinnen + unterwegs >= 25);
 });
 
-test('Futter von einem anderen Gerät (aus dem Plan): Er kocht weiter, bis es liegt, geht dann hinaus und frisst', async () => {
+test('Futter von einem anderen Gerät (aus dem Plan): Er kocht weiter, bis es im Napf liegt, frisst im Raum und kocht weiter', async () => {
   const c = karte();
   await bis(() => hat(c._el.pika, 'cooking'), 60000, 'am Ofen');
   await vor(5000);
@@ -1320,10 +1337,14 @@ test('Futter von einem anderen Gerät (aus dem Plan): Er kocht weiter, bis es li
   // wie _onFeed auf einem anderen Gerät: nur der Eintrag im Plan
   c._planOp({ t: 'feed', f: { t: Math.round(c._haNow() / 1000) * 1000, x: 50, k: 0, e: false } });
   assert.equal(c._foods.length, 1);
+  assert.equal(c._foods[0].napf, true, 'es fällt in den Napf');
   assert.equal(c.abbr, abbr, 'noch kein Abbruch: es fällt erst');
   await bis(() => c.ruf.includes('eatFood'), 20000, 'frisst');
-  assert.deepEqual(c.ruf.slice(c.ruf.indexOf('cook') + 1), ['roomLeave', 'comeOut', 'eatFood']);
-  assert.deepEqual([!!c._roomOn, !!c._roomPk, c._inside], [false, false, false]);
+  // (bis 0.54: roomLeave, comeOut, eatFood)
+  assert.deepEqual(c.ruf.slice(c.ruf.indexOf('cook') + 1), ['eatFood']);
+  assert.deepEqual([!!c._roomOn, !!c._roomPk, c._inside], [true, true, false]);
+  await bis(() => c.ruf.at(-1) === 'cook', 20000, 'kocht weiter');
+  assert.equal(c._foods.length, 0);
   assert.deepEqual(c.falsch, []);
   assert.deepEqual(fehler(c), []);
 });
@@ -1422,10 +1443,16 @@ test('Im Raum bleibt er, wenn gleich wieder etwas im Raum drankommt (_roomStay),
     assert.equal(c._roomStay(), false, a);
   }
   c._next = null;
-  // Futter (auch fallendes), Schlafenszeit, frischer Kaffee: geht
-  c._foods.push({ landed: false });
-  assert.equal(c._roomStay(), false, 'Futter fällt');
+  // Futter: Fällt es in den Napf, bleibt er (seit 0.55; bis 0.54 ging er hinaus). Fällt oder liegt es auf der Wiese
+  // (es fiel, bevor er im Raum stand; ein Stück im Napf daneben ändert daran nichts), geht er: Sonst fräße er es im
+  // Raum, unsichtbar an der Stelle der Wiese (Fund aus dem Review vor 0.55.0)
+  c._foods.push({ landed: false, napf: true });
+  assert.equal(c._roomStay(), true, 'Futter fällt in den Napf');
+  c._foods.push({ landed: false, napf: false });
+  assert.equal(c._roomStay(), false, 'Futter fällt auf die Wiese');
+  assert.equal(c._actOk('cook'), false, 'solange es draußen liegt, beginnt keine Station');
   c._foods.length = 0;
+  // Schlafenszeit, frischer Kaffee: geht
   c._dbgSleep = true;
   assert.equal(c._roomStay(), false, 'Schlafenszeit');
   c._dbgSleep = null;
@@ -1977,7 +2004,8 @@ test('Fernsehen im Raum (Areal mit Raum): Kissen, Bildschirm an, am Ende aus und
     // Abbruch mittendrin (jede Karte hat ihre eigene Uhr: eine nach der anderen): Haltung, Kissen und Bild sind weg
     const d = karte({ act: 'tv' });
     await bis(() => hat(d._el.raum, 't-an'), 60000, 'Fernseher an');
-    d._foods = [{ landed: false }];
+    // (bis 0.54 brach hier Futter ab; seit 0.55 frisst er im Raum und sähe danach weiter fern: Schlafenszeit ruft ihn hinaus)
+    d._dbgSleep = true;
     d._interrupt();
     await vor(200);
     assert.ok(!hat(d._el.pika, 'tvsit') && !hat(d._el.raum, 't-tv') && !hat(d._el.raum, 't-an') && !hat(d._el.scene, 'tv-on'));
@@ -1990,4 +2018,489 @@ test('Fernsehen im Raum (Areal mit Raum): Kissen, Bildschirm an, am Ende aus und
   } finally {
     ECHT.delete('tv');
   }
+});
+
+// ---------- 5h. Abende im Raum (seit 0.55): Besuch drinnen, Napf, was ihn hinausruft ----------
+
+// Eine Karte, auf der gerade keine Station läuft (die Uhr steht nach dem Ende des Kochens im Fenster K0), bei Regen.
+// Was der Freund und der Pika im Raum tun, läuft wirklich (ECHT); die Uhr der Besuche stellt der Test selbst
+// (_friendPlan ruht, sonst käme bei Regen von selbst der nächste).
+const GAST_ECHT = ['roomVisit', 'roomIdle', 'greetFriend', 'sitWithFriend', 'squeakDuet', 'byeFriend'];
+const gastKarte = (opt = {}) => {
+  const c = karte({ ab: 200000, ...opt });
+  delete c._friendUrgent;
+  delete c._hearts;
+  c._hearts = leer;
+  c._friendPlan = leer;
+  // (die Blase des Freunds an den Kartenrand rücken braucht Maße aus dem Browser)
+  c._bubbleFit = leer;
+  return c;
+};
+const mitGast = async (fn) => {
+  for (const a of GAST_ECHT) ECHT.add(a);
+  try {
+    await fn();
+  } finally {
+    for (const a of GAST_ECHT) ECHT.delete(a);
+  }
+};
+// Besuch im Raum beginnen, ms lang (wie _friendDue bei Regen); → der Freund
+const besuch = (c, ms = 60000, kind = 'kirby') => {
+  c._friendCome(1, ms, false, kind, true);
+  return c._fr;
+};
+const imRaum = (c, wo) => {
+  assert.deepEqual([!!c._roomOn, !!c._roomPk, c._inside], [true, true, false], `${wo}: im Raum`);
+};
+
+test('Besuch im Raum von Anfang bis Ende: hinein, der Freund kommt durch die Tür an den Ofen, Begrüßung, beieinander, Abschied, hinaus', async () => {
+  await mitGast(async () => {
+    for (const [W, Hs, kind] of [[600, 248, 'kirby'], [372, 248, 'kirby'], [372, 248, 'katzumi'], [380, 184, 'pino'], [900, 248, 'rufus']]) {
+      const wo = `${kind} auf ${W} × ${Hs}`;
+      const c = gastKarte({ W, Hs });
+      await vor(3000);
+      assert.ok(!c._roomOn, `${wo}: keine Station läuft`);
+      const fu0 = c._plan.fu || 0;
+      const fr = besuch(c, 60000, kind);
+      assert.ok(fr && fr.drin && hat(fr.el, 'drin') && hat(fr.sw, 'drin'), wo);
+      assert.equal(fr.el.style.zIndex, 'var(--z-stp)', `${wo}: Ebene des Freunds`);
+      assert.equal(fr.bad0 & 6, 6, `${wo}: Regen und Dunkelheit schicken ihn nicht fort`);
+      // der Pika geht hinein, erst dann erscheint der Freund
+      await bis(() => c._roomPk, 30000, `${wo}: hinein`);
+      assert.equal(fr.arrived, false, `${wo}: der Freund wartet, bis er drinnen ist`);
+      await bis(() => fr.arrived, 10000, `${wo}: der Freund ist da`);
+      const sitz = c._roomGastX(fr);
+      assert.ok(Math.abs(fr.x - sitz) < 0.01, `${wo}: am Ofen (${fr.x} statt ${sitz})`);
+      const halb = (c._g.pW * c._frSc(fr)) / 2;
+      assert.ok(fr.x - halb >= 0 && fr.x + halb <= c._W, `${wo}: ganz im Bild`);
+      assert.ok(fr.x < c._roomSitzX(), `${wo}: links vom Platz des Pikas`);
+      await bis(() => fr.greeted, 20000, `${wo}: begrüßt`);
+      imRaum(c, wo);
+      // bis zum Abschied bleibt er im Raum, bei seinem Freund: nur was im Raum spielt
+      await bis(() => fr.leaving, 70000, `${wo}: der Besuch endet nach der Uhr`);
+      const drin = c.ruf.slice(c.ruf.indexOf('roomVisit'));
+      assert.ok(drin.every((a) => [...GAST_ECHT].includes(a)), `${wo}: ${einmal(drin)}`);
+      assert.ok(drin.includes('greetFriend') && (drin.includes('sitWithFriend') || drin.includes('squeakDuet') || drin.includes('roomIdle')), `${wo}: ${einmal(drin)}`);
+      // Abschied: Der Freund geht zur Tür des Raums, der Pika winkt ihm nach und geht dann selbst hinaus
+      await bis(() => !c._fr, 20000, `${wo}: der Freund ist gegangen`);
+      await bis(() => c.hinaus >= 1, 60000, `${wo}: hinaus`);
+      assert.ok(c.ruf.includes('byeFriend'), `${wo}: verabschiedet`);
+      draussen(c, wo);
+      assert.equal(c._plan.fu || 0, fu0, `${wo}: kein „vor der Zeit gegangen“ im Tagesplan`);
+      assert.deepEqual(c.falsch, [], wo);
+      assert.deepEqual(fehler(c), [], wo);
+    }
+  });
+});
+
+test('Besuch im Raum: an jeder Wartestelle abgebrochen macht die Schleife weiter, am Ende ist der Freund weg und der Pika draußen', async () => {
+  await mitGast(async () => {
+    // erst zählen, wie viele Wartestellen ein Besuch hat
+    const v = gastKarte();
+    await vor(3000);
+    const n0 = v.warten;
+    besuch(v, 40000);
+    await bis(() => v.hinaus >= 1, 200000, 'ungestörter Besuch');
+    const n = v.warten - n0;
+    assert.ok(n >= 12, `${n} Wartestellen`);
+    for (let stopp = 0; stopp < n; stopp += 1) {
+      const wo = `Abbruch an Wartestelle ${stopp}`;
+      const c = gastKarte();
+      await vor(3000);
+      const m0 = c.warten;
+      c.wartet = (i) => {
+        if (i !== m0 + stopp) return;
+        c.wartet = null;
+        c._interrupt();
+      };
+      besuch(c, 40000);
+      await bis(() => c.hinaus >= 1 && !c._fr, 300000, wo);
+      draussen(c, wo);
+      assert.deepEqual(c.falsch, [], wo);
+      assert.deepEqual(fehler(c), [], wo);
+    }
+  });
+});
+
+test('Mitten im Besuch: Kaffee, Päckchen, Anhalten und neue Größe schließen die Ansicht, der Freund ist ohne Eintrag im Plan weg', async () => {
+  await mitGast(async () => {
+    const start = async (opt) => {
+      const c = gastKarte(opt);
+      await vor(3000);
+      const fr = besuch(c, 120000);
+      await bis(() => fr.greeted, 60000, 'begrüßt');
+      await vor(1500);
+      imRaum(c, 'vor dem Ereignis');
+      return { c, fr, fu0: c._plan.fu || 0 };
+    };
+    // frischer Kaffee: Er geht hinaus (roomLeave), der Freund ist sofort weg
+    {
+      const { c, fr, fu0 } = await start();
+      c._coffeeDue = () => true;
+      c._interrupt();
+      await bis(() => c.hinaus >= 1, 30000, 'Kaffee: hinaus');
+      assert.equal(c._fr, null, 'Kaffee: der Freund ist weg');
+      assert.ok(!fr.el.parentElement, 'Kaffee: sein Element hängt nicht mehr');
+      assert.equal(c._plan.fu || 0, fu0, 'Kaffee: nichts im Tagesplan');
+      assert.deepEqual(c.falsch, []);
+      assert.deepEqual(fehler(c), []);
+    }
+    // ein Päckchen wartet: ebenso, und solange kommt er auch nicht wieder herein
+    {
+      const { c, fu0 } = await start();
+      c._roomGift = () => true;
+      c._interrupt();
+      await bis(() => c.hinaus >= 1, 30000, 'Päckchen: hinaus');
+      assert.equal(c._fr, null);
+      assert.equal(c._plan.fu || 0, fu0);
+      assert.equal(c._roomVisitDue(), false);
+      assert.equal(c._friendDrin({ k: 1 }), false, 'solange das Päckchen wartet, kein Besuch drinnen');
+      assert.deepEqual(fehler(c), []);
+    }
+    // die Schleife hält an (Bildschirm aus): sofort zu, niemand mehr da
+    {
+      const { c, fu0 } = await start();
+      c._stop();
+      assert.deepEqual([!!c._roomOn, !!c._roomPk, c._fr], [false, false, null]);
+      assert.equal(c._plan.fu || 0, fu0);
+      await vor(3000);
+      assert.deepEqual(fehler(c), []);
+    }
+    // die Karte ändert ihre Größe: sofort zu, der Freund ist weg (_roomShut)
+    {
+      const { c, fu0 } = await start();
+      Object.assign(c._el.scene, { clientWidth: 372, clientHeight: 248 });
+      c._layout();
+      assert.equal(c._fr, null, 'Größe: der Freund ist weg');
+      assert.equal(c._plan.fu || 0, fu0);
+      await vor(5000);
+      assert.deepEqual(c.falsch, []);
+      assert.deepEqual(fehler(c), []);
+    }
+  });
+});
+
+test('Mitten im Besuch: Schlafenszeit verabschiedet den Freund für alle Geräte, Füttern füllt den Napf, eine Station beginnt und der Freund bleibt', async () => {
+  await mitGast(async () => {
+    // Schlafenszeit: Der Freund geht (wie draußen, mit Eintrag im Plan), der Pika geht hinaus und schlafen
+    {
+      const c = gastKarte();
+      await vor(3000);
+      const fr = besuch(c, 120000);
+      await bis(() => fr.greeted, 60000, 'begrüßt');
+      const fu0 = c._plan.fu || 0;
+      // (nach der Uhr läuft gerade ein Besuch: Nur dann gilt „vor der Zeit gegangen“ für das ganze Fenster)
+      c._friendSchedule = () => ({ nextInMs: 0, stayMs: 60000, side: 1, kind: 'kirby', k: 1, at: c._visitNow() - 1000 });
+      c._dbgSleep = true;
+      c._friendCheck();
+      assert.equal(fr.leaving, true, 'Schlafenszeit: er geht');
+      assert.ok((c._plan.fu || 0) > fu0, 'Schlafenszeit: gilt für alle Geräte');
+      await bis(() => c.ruf.includes('goSleep'), 60000, 'geht schlafen');
+      assert.ok(c.ruf.lastIndexOf('roomLeave') < c.ruf.lastIndexOf('goSleep'));
+      assert.equal(c._fr, null);
+      assert.deepEqual(fehler(c), []);
+    }
+    // Regen hört auf oder es wird dunkel: Er bleibt (das war ja der Grund, hineinzugehen)
+    {
+      const c = gastKarte();
+      await vor(3000);
+      const fr = besuch(c, 120000);
+      await bis(() => fr.greeted, 60000, 'begrüßt');
+      c._wx = { wet: false, rain: 0, storm: false, shelter: false, snowcover: false };
+      c._friendCheck();
+      c._dbgElev = -10;
+      c._friendCheck();
+      assert.equal(fr.leaving, false, 'Wetter und Licht schicken ihn nicht fort');
+      imRaum(c, 'nach dem Wetterwechsel');
+    }
+    // Füttern: in den Napf, er frisst im Raum, der Freund bleibt sitzen
+    {
+      const c = gastKarte();
+      await vor(3000);
+      const fr = besuch(c, 120000);
+      await bis(() => fr.greeted, 60000, 'begrüßt');
+      await vor(1000);
+      c._onFeed();
+      assert.deepEqual(Array.from(c._foods, (f) => f.napf), [true]);
+      await bis(() => c.ruf.includes('eatFood') && !c._foods.length, 30000, 'gefressen');
+      await vor(6000);
+      imRaum(c, 'nach dem Fressen');
+      assert.equal(c._fr, fr);
+      assert.equal(fr.leaving, false);
+      assert.equal(c.hinaus, 0, 'er ist nicht hinausgegangen');
+      assert.deepEqual(c.falsch, []);
+      assert.deepEqual(fehler(c), []);
+    }
+    // eine Station beginnt (Vorschau-Knopf wie ein neues Fenster): Er kocht, der Freund bleibt an seinem Platz
+    {
+      const c = gastKarte();
+      await vor(3000);
+      const fr = besuch(c, 200000);
+      await bis(() => fr.greeted, 60000, 'begrüßt');
+      const x = fr.x;
+      c._next = 'cook';
+      c._interrupt();
+      await bis(() => hat(c._el.pika, 'cooking'), 30000, 'kocht');
+      imRaum(c, 'beim Kochen');
+      assert.equal(c.hinaus, 0);
+      assert.equal(c._fr, fr);
+      assert.ok(Math.abs(fr.x - x) < 0.01, 'der Freund bleibt sitzen');
+      // was nicht im Raum spielt, fällt solange aus
+      for (const a of ['read', 'game', 'music', 'kite', 'rope', 'puddle']) assert.equal(c._actOk(a), false, a);
+      for (const a of ['cook', 'craft', 'bedread', 'tv']) assert.equal(c._actOk(a), true, a);
+      assert.deepEqual(fehler(c), []);
+    }
+  });
+});
+
+test('Einstieg mitten in den Besuch (Bildschirm geht an): Die Ansicht steht sofort, beide sitzen schon, ohne neue Begrüßung', async () => {
+  await mitGast(async () => {
+    const c = gastKarte({ start: false });
+    await vor(3000);
+    // der Besuch läuft nach der Uhr schon 70 s
+    c._friendCome(1, 60000, false, 'kirby', { at: c._visitNow() - 70000 });
+    const fr = c._fr;
+    assert.ok(fr.seit >= 70000);
+    c._blindAt = jetzt;
+    c._blindFirst = true;
+    c._start();
+    await bis(() => fr.arrived, 5000, 'beide da');
+    imRaum(c, 'Einstieg');
+    assert.ok(hat(c._el.raum, 'cut'), 'ohne Übergang');
+    assert.equal(fr.greeted, true, 'schon begrüßt');
+    assert.ok(Math.abs(fr.x - c._roomGastX(fr)) < 0.01 && Math.abs(c._x - c._roomSitzX()) < 0.01, 'an ihren Plätzen');
+    assert.ok(!c.ruf.includes('greetFriend'));
+    assert.ok(!hat(c._el.pika, 'walking'));
+    assert.deepEqual(c.falsch, []);
+    assert.deepEqual(fehler(c), []);
+    // gesehen und nicht frisch (er stand schon länger im Bild): mit Weg und Übergang
+    const d = gastKarte();
+    await vor(8000);
+    d._friendCome(1, 60000, false, 'kirby', { at: d._visitNow() - 70000 });
+    await bis(() => d._roomPk, 30000, 'hinein');
+    assert.ok(!hat(d._el.raum, 'cut'), 'mit Übergang');
+    assert.ok(!d._fr.sofort);
+  });
+});
+
+test('Wann der Besuch drinnen stattfindet (_friendDue): bei Regen immer, im Dunkeln jedes zweite Fenster, sonst wie bisher', async () => {
+  const c = gastKarte({ start: false });
+  await vor(1000);
+  const kam = [];
+  c._friendCome = (side, stay, force, kind, drin) => kam.push(drin ? 'drin' : 'draussen');
+  const s0 = c._friendSchedule();
+  assert.ok(Number.isInteger(s0.k) && s0.at <= c._visitNow() + s0.nextInMs, 'der Plan nennt Fenster und Beginn');
+  const u = (k) => T.seedRnd('friend', k, 7);
+  const lage = (wx, elev, sleep = null) => {
+    c._wx = { wet: false, rain: 0, storm: false, shelter: false, snowcover: false, ...wx };
+    c._dbgElev = elev;
+    c._dbgSleep = sleep;
+  };
+  // hell und trocken: draußen, wie immer
+  lage({}, 30, false);
+  assert.equal(c._friendBad(), 0);
+  assert.equal(c._friendDrin(s0), false);
+  // Regen bei Tag und Regen im Dunkeln: immer drinnen
+  for (const k of [10, 11, 12, 13, 14, 15]) {
+    lage({ wet: true }, 30, false);
+    assert.equal(c._friendDrin({ k }), true, `Regen bei Tag, Fenster ${k}`);
+    lage({ wet: true }, -5, false);
+    assert.equal(c._friendDrin({ k }), true, `Regen im Dunkeln, Fenster ${k}`);
+    // dunkel und trocken: jedes zweite Fenster (aus der Uhr)
+    lage({}, -5, false);
+    assert.equal(c._friendBad(), 4);
+    assert.equal(c._friendDrin({ k }), u(k) < 0.5, `dunkel, Fenster ${k}`);
+  }
+  // Über viele Fenster etwa die Hälfte
+  lage({}, -5, false);
+  const n = Array.from({ length: 400 }, (_, k) => c._friendDrin({ k: 1000 + k })).filter(Boolean).length;
+  assert.ok(n > 160 && n < 240, `${n} von 400`);
+  // Schlafenszeit, Urlaub, anderes Areal: kein Besuch
+  lage({ wet: true }, -5, true);
+  assert.equal(c._friendDrin({ k: 10 }), false, 'Schlafenszeit');
+  lage({ wet: true }, 30, false);
+  c._urlaubOn = () => true;
+  assert.equal(c._friendDrin({ k: 10 }), false, 'Urlaub');
+  delete c._urlaubOn;
+  const f = gastKarte({ start: false, cfg: { areal: 'fels' } });
+  f._wx = { ...REGEN };
+  assert.equal(f._friendDrin({ k: 10 }), false, 'ohne Raum');
+  // _friendDue ruft entsprechend
+  lage({ wet: true }, 30, false);
+  c._friendSchedule = () => ({ ...s0, nextInMs: 0, stayMs: 120000 });
+  delete c._friendPlan;
+  c._friendDue();
+  lage({}, 30, false);
+  c._friendDue();
+  assert.deepEqual(kam, ['drin', 'draussen']);
+  clearTimeout(c._frT);
+});
+
+// ---------- Funde aus dem Review vor 0.55.0 ----------
+
+// Der erste Test zum Einstieg legte den Freund vor dem Start an. Im Betrieb entsteht er erst über einen Zeitgeber nach
+// dem ersten Schritt der Schleife, und vor dem Weg hinein kam der Gruß: Der Pika hüpfte beim Einschalten des
+// Bildschirms aus dem Bau und ging gleich wieder hinein. Hier die Reihenfolge wie in _visSync und beim Laden.
+test('Karte wird mitten im Besuch sichtbar (Reihenfolge wie im Betrieb): zuerst in den Raum, ohne Umweg über die Wiese, dann winkt er dort', async () => {
+  await mitGast(async () => {
+    for (const [frisch, name, gross] of [[false, 'Bildschirm geht an'], [true, 'frisch geladen'], [false, 'nach über drei Stunden', true]]) {
+      const c = gastKarte({ start: false });
+      // (auch der Gruß läuft hier wirklich)
+      ECHT.add('greet');
+      const sprang = [];
+      c._jump = (wie) => sprang.push(wie);
+      await vor(3000);
+      // nach der Uhr läuft seit 70 s ein Besuch (es regnet: drinnen); den Freund gibt es auf dieser Karte noch nicht
+      c._friendSchedule = () => ({ nextInMs: 0, stayMs: 60000, side: 1, kind: 'kirby', k: 11, at: c._visitNow() - 70000 });
+      assert.equal(c._fr ?? null, null);
+      // er sitzt verborgen im Bau (so lässt ihn das Anhalten zurück), der Gruß ist angemeldet, die Schleife startet
+      c._roomPkOut();
+      Object.assign(c, { _blindAt: jetzt, _blindFirst: frisch, _showAt: jetzt, _greetDue: true, _reunion: !!gross });
+      c._start();
+      await bis(() => c._fr?.arrived, 3000, `${name}: beide da`);
+      assert.equal(c.ruf[0], 'roomVisit', `${name}: ${c.ruf}`);
+      assert.ok(!c.ruf.includes('comeOut'), `${name}: nicht erst aus dem Bau`);
+      imRaum(c, name);
+      assert.ok(hat(c._el.raum, 'cut'), `${name}: ohne Übergang`);
+      assert.deepEqual([c._fr.sofort, c._fr.greeted], [true, true], name);
+      assert.ok(Math.abs(c._x - c._roomSitzX()) < 0.01, `${name}: an seinem Platz`);
+      // … und der Gruß kommt im Raum (kein Wiedersehen am Rand, keine neue Begrüßung des Freunds)
+      await bis(() => c.ruf.includes('greet'), 5000, `${name}: winkt`);
+      assert.deepEqual(c.ruf.slice(0, 2), ['roomVisit', 'greet'], name);
+      imRaum(c, `${name}, beim Gruß`);
+      // auch das große Wiedersehen bleibt im Raum an seinem Platz (kein Lauf zur Kartenmitte neben dem Freund)
+      await vor(3500);
+      assert.equal(c._reunion, false, name);
+      assert.ok(Math.abs(c._x - c._roomSitzX()) < 0.01, `${name}: bleibt beim Gruß an seinem Platz`);
+      assert.deepEqual(sprang, [], `${name}: kein Luftsprung im Raum`);
+      ECHT.delete('greet');
+      assert.ok(!c.ruf.includes('greetFriend'));
+      assert.deepEqual(c.falsch, [], name);
+      assert.deepEqual(fehler(c), [], name);
+    }
+  });
+});
+
+test('Häufchen während des Besuchs im Raum: Es wartet, bis er wieder draußen ist (kein Häufchen im Raum, kein Weg hinaus dafür)', async () => {
+  await mitGast(async () => {
+    const c = gastKarte();
+    await vor(3000);
+    // draußen bricht ein fälliges Häufchen eine Kleinigkeit ab, wie immer
+    c._action = 'idle';
+    assert.equal(c._poopWann(0), 'go');
+    const fr = besuch(c, 40000);
+    await bis(() => fr.greeted, 60000, 'begrüßt');
+    // im Raum nie „gleich“: weder in einer Aktion noch im Augenblick zwischen zweien
+    for (const a of ['roomIdle', 'sitWithFriend', null, 'idle']) {
+      c._action = a;
+      assert.equal(c._poopWann(0), 'wait', String(a));
+    }
+    c._action = 'roomIdle';
+    // eins ist fällig und wartet: Der nächste Schritt macht es nicht im Raum
+    c._layPending = leer;
+    c._poopPending = { due: c._now(), key: 'x', k: 1 };
+    c._interrupt();
+    await vor(4000);
+    assert.ok(!c.ruf.includes('poop'), `im Raum: ${einmal(c.ruf.slice(-6))}`);
+    imRaum(c, 'mit wartendem Häufchen');
+    assert.equal(c._fr, fr, 'der Freund ist noch da');
+    assert.equal(c.hinaus, 0);
+    // nach dem Besuch, wieder draußen, ist es dran
+    await bis(() => c.hinaus >= 1, 120000, 'hinaus');
+    await bis(() => c.ruf.includes('poop'), 10000, 'Häufchen draußen');
+    assert.ok(c.ruf.lastIndexOf('roomLeave') < c.ruf.indexOf('poop'));
+    assert.deepEqual(fehler(c), []);
+  });
+});
+
+test('Im Raum beginnt nichts von draußen: Ein Fenster, das draußen spielt, wartet, bis er hinausgegangen ist', async () => {
+  await mitGast(async () => {
+    const c = gastKarte();
+    await vor(3000);
+    const fr = besuch(c, 40000);
+    await bis(() => fr.greeted, 60000, 'begrüßt');
+    // (als wäre der Besuch eben vorbei und ein unterdrücktes Fenster „Lesen“ liefe noch: _slotNow meldet es)
+    c._slotNow = () => ({ id: 'bx', kind: 'big', k: 1, act: 'read', start: jetzt - 5000, end: jetzt + 60000, r: () => 0.5 });
+    c._interrupt();
+    await vor(5000);
+    assert.ok(!c.ruf.includes('read'), `im Raum: ${einmal(c.ruf.slice(-6))}`);
+    imRaum(c, 'während das Fenster draußen läuft');
+    // ist der Freund gegangen und der Pika draußen, steigt er ein
+    await bis(() => c.hinaus >= 1, 120000, 'hinaus');
+    await bis(() => c.ruf.includes('read'), 5000, 'liest draußen');
+    assert.deepEqual([!!c._roomOn, !!c._roomPk], [false, false]);
+    assert.deepEqual(fehler(c), []);
+  });
+});
+
+test('Ein Freund, der noch auf den Pika wartet: Er wartet bis kurz vor dem Ende, und fortgeschickt ist er einfach weg, ohne Abschied', async () => {
+  await mitGast(async () => {
+    // der Pika kommt nicht (die Schleife ruht): Der Freund wartet, statt alle 30 s neu zu entstehen
+    const c = gastKarte({ start: false });
+    await vor(1000);
+    const fr = besuch(c, 60000);
+    await vor(35000);
+    assert.equal(c._fr, fr, 'nach 35 s wartet derselbe Freund noch');
+    assert.equal(fr.arrived, false);
+    assert.ok(fr.x < -c._g.pW, 'unsichtbar vor der Karte');
+    await vor(8000);
+    assert.equal(c._fr, null, '20 s vor dem Ende gibt er auf');
+    assert.ok(!fr.el.parentElement);
+    // fortgeschickt, während er wartet (Schlafenszeit, ein anderes Gerät): weg, kein „tschüss“, kein Nachwinken
+    const d = gastKarte({ start: false });
+    await vor(1000);
+    const g = besuch(d, 60000);
+    await vor(2000);
+    const sagte = [];
+    d._frSay = (f, t) => sagte.push(t);
+    d._friendLeave(true);
+    assert.equal(d._fr, null);
+    assert.ok(!g.el.parentElement);
+    assert.equal(d._frBye ?? null, null, 'niemandem nachwinken, der nie da war');
+    await vor(5000);
+    assert.deepEqual(sagte, []);
+    assert.deepEqual(fehler(d), []);
+  });
+});
+
+// Fund aus dem Nach-Review: _roomAus nimmt den Freund fort und plant neu. Solange der Pika noch hinausging, stand die
+// Ansicht, der neue Freund „kam“ in den Raum und stand danach sichtbar draußen am Hügel.
+test('Er geht mit Gast hinaus (Futter liegt auf der Wiese): Der Freund ist weg und kommt erst wieder, wenn der Pika wieder drinnen ist', async () => {
+  await mitGast(async () => {
+    const c = gastKarte();
+    await vor(3000);
+    // die Uhr der Besuche wie im Betrieb: Das Fenster läuft noch zwei Minuten, _friendPlan arbeitet wirklich
+    delete c._friendPlan;
+    const ende = jetzt + 150000;
+    c._friendSchedule = () => ({ nextInMs: 0, stayMs: Math.max(0, ende - jetzt), side: 1, kind: 'kirby', k: 11, at: jetzt - 60000 });
+    c._friendPlan();
+    await bis(() => c._fr?.greeted, 60000, 'begrüßt');
+    const erster = c._fr;
+    imRaum(c, 'vor dem Futter');
+    // Futter auf der Wiese (wie eins, das fiel, bevor er im Raum stand)
+    c._roomPk = false;
+    c._foodAdd({ t: jetzt, x: 70, k: 0 }, false);
+    c._roomPk = true;
+    assert.equal(c._foodDraussen(), true);
+    c._interrupt();
+    // von jetzt an bei jedem Zeitgeber nachsehen: nie ein angekommener Freund, während die Ansicht zu ist oder schließt
+    let draussenDa = 0;
+    const schau = (ok) => () => {
+      if (c._fr?.arrived && (!c._roomOn || c._action === 'roomLeave')) draussenDa++;
+      return ok();
+    };
+    await bis(schau(() => c.hinaus >= 1 && !c._roomOn), 20000, 'hinaus');
+    assert.notEqual(c._fr, erster, 'der Freund von eben ist weg');
+    await bis(schau(() => c.ruf.includes('eatFood')), 20000, 'frisst draußen');
+    c._removeFood(c._foods[0]);
+    c._interrupt();
+    // … und dann geht es wieder hinein, der Freund kommt durch die Tür
+    await bis(schau(() => c._fr?.arrived), 60000, 'wieder zu Besuch');
+    assert.equal(draussenDa, 0, 'kein Freund draußen am Hügel');
+    imRaum(c, 'beim zweiten Besuch');
+    assert.ok(!c.ruf.slice(c.ruf.lastIndexOf('roomLeave')).includes('greetFriend') || c._roomOn, 'begrüßt wird nur im Raum');
+    assert.deepEqual(fehler(c), []);
+    c._friendSchedule = () => ({ nextInMs: 9e9, stayMs: 0, side: 1, kind: 'kirby', k: 12, at: 0 });
+    c._stop();
+  });
 });

@@ -228,9 +228,13 @@ export class Beschaeftigungen {
     const p = this._el.pika;
     const fort = this._wiederFort || 0;
     this._wiederFort = 0;
+    // Im Raum (seit 0.55 kommt der Gruß dort an, wenn die Karte mitten in einem Besuch sichtbar wird) winkt er an
+    // seinem Platz, auch nach langer Pause: kein Lauf zur Kartenmitte, kein Luftsprung neben dem Freund
+    const drin = !!this._roomOn;
+    const gross = !!this._reunion;
     if (this._reunion) {
       this._reunion = false;
-      return this._reunite();
+      if (!drin) return this._reunite();
     }
     // Nach einer halben Stunde Pause kommt er an den Kartenrand, wenn nichts dagegen spricht (sonst winkt er)
     const wx = this._wx || {};
@@ -245,10 +249,11 @@ export class Beschaeftigungen {
       return;
     }
     p.classList.add('waving');
-    this._say(pick(ACT_GREET), 1700, true);
+    this._say(drin && gross ? pick(['Da bist du ja!', 'Schön, dass du da bist!']) : pick(ACT_GREET), 1700, true);
+    if (drin && gross) this._hearts(3);
     await this._wait(rnd(1500, 2100));
     p.classList.remove('waving');
-    if (Math.random() < 0.5) this._jump('binky');
+    if (!drin && Math.random() < 0.5) this._jump('binky');
     else this._happy(1000);
     await this._wait(1000);
   }
@@ -351,10 +356,14 @@ export class Beschaeftigungen {
   // nicht wegen eines Grads Sonnenhöhe etwas anderes macht: nur Regen, Sturm, Wind und Schnee zählen.
   _actOk(act) {
     const wx = this._wx;
+    // Besuch im Raum (seit 0.55): Solange der Freund drinnen ist, bleibt der Pika bei ihm; was nicht im Raum spielt,
+    // fällt in der Zeit aus (auf allen Geräten, der Besuch kommt aus der Uhr)
+    if (this._roomGast() && !this._roomAct(act)) return false;
     if (act === 'tv' && !this._roomOk()) return true;
-    // Im Raum geht es bei jedem Wetter; nicht, solange Futter fällt oder liegt oder ein Päckchen wartet (beides holt
-    // ihn heraus, siehe _onFeed und _roomGift)
-    if (this._roomAct(act)) return this._roomOk() && !this._foods.length && !this._roomGift();
+    // Im Raum geht es bei jedem Wetter; nicht, solange ein Päckchen wartet (es holt ihn heraus, siehe _roomGift) oder
+    // Futter draußen auf der Wiese liegt (er war beim Füttern nicht im Raum: dann frisst er erst dort). Liegt es im
+    // Napf, frisst er im Raum und macht weiter (seit 0.55).
+    if (this._roomAct(act)) return this._roomOk() && !this._foodDraussen() && !this._roomGift();
     // Blumenkranz: nicht, wenn auf dem Kopf schon ein Festtagshut sitzt. Der Hut hängt an der Konfiguration dieser
     // Karte (festive, birthdays) und gehört deshalb nicht in die Auswahl: Auf einem Gerät mit Hut fällt der Kranz
     // aus, auf allen Geräten bleiben die Fenster davor und danach dieselben.

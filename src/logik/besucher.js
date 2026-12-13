@@ -42,6 +42,13 @@ const friendKind = (u) => {
 // ersten 20 Minuten, Dauer 3–6 Minuten (spread + Dauer < Fenster), Seite links/rechts – alles aus
 // seedRnd('friend', fenster, n). Bis 0.14 waren es 45-Minuten-Fenster mit 1,5–4 Minuten: kaum je zu sehen.
 const FRIEND_WIN = { win: 30 * 6e4, p: 1, spread: 20 * 6e4, stay: [3, 6] };
+// Besuch im Raum (seit 0.55, nur wo es den Raum gibt): Ein Besuch, der draußen ausfiele, weil es regnet oder dunkel
+// ist, findet im Bau statt. bad: was gegen den Besuch draußen spricht (Bits aus _friendBad: 1 Schlaf, 2 Regen, 4 nicht
+// Tag, 8 Urlaub); spricht noch etwas anderes dagegen, fällt er aus wie bisher. Bei Regen immer; im Dunkeln und trocken
+// in jedem zweiten Fenster (u: seedRnd('friend', fenster, 7), also auf allen Geräten dasselbe). Gemessen am Verlauf vom
+// 3. bis 13.12.2026: Wegen Regen fielen 70 von 266 Fenstern aus, wegen Dunkelheit 83 (jeden Abend zehn bis zwölf).
+const FRIEND_DRIN = 2 | 4;
+const friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) && (!!(bad & 2) || u < 0.5);
 // So lange vor dem Ende des Besuchs beginnen die beiden kein neues Spiel mehr (ms). Die meisten Spiele sind dann
 // vorbei, wenn Pino geht; ein längeres (Zusammensitzen, Fangen auf breiten Karten) bricht der Abschied ab.
 const FRIEND_LAST = 25000;
@@ -62,5 +69,5 @@ const FRIEND_YIELD = { friendYield: true };
 const FRIEND_CLS = ['walking', 'groom', 'eating', 'look-f', 'look-b', 'look-up', 'calling', 'crouch', 'happy', 'nuzzle', 'wiggle', 'carry', 'fdash', 'kwig', 'kroll', 'crosseye', 'lean'];
 
 export {
-  CRIT, CRIT_KINDS, CRIT_BACK, critJoin, FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
+  CRIT, CRIT_KINDS, CRIT_BACK, critJoin, FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_DRIN, friendDrin, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
 };

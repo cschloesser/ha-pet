@@ -178,6 +178,35 @@ const fensterSprossen = ([cx, cy]) => `<g transform="translate(${r1(cx)} ${cy})"
   <path d="M-17 -7 q9 -1 11 15 h-11z M17 -7 q-9 -1 -11 15 h11z" fill="#e58a7a" opacity=".9"/>
   <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
 
+// Gekippter Flügel (seit 0.55): Ist im Haus ein Fenster offen, steht auch dieses offen (der Stil zeigt ihn mit
+// .fen-auf an der Szene, statt Kreuz und Vorhängen). Er bleibt in der Fläche des Fensters: Auf schmalen Karten hängt
+// gleich links daneben der Haken, rechts das Bücherbrett.
+const fensterKipp = ([cx, cy]) => `<g class="st-kipp" transform="translate(${r1(cx)} ${cy})">
+  <ellipse cx="-7" cy="0" rx="10" ry="17" fill="#eaf5fb" fill-opacity=".5" stroke="#9a6a45" stroke-width="2.6"/>
+  <path d="M-7 -17 V17 M-17 0 H3" stroke="#9a6a45" stroke-width="1.3"/>
+  <path d="M7 -9 q5 -3 9 0 M6 0 q6 -3 11 0 M7 9 q5 -3 9 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+  <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
+// Napf (seit 0.55): vorn auf dem Boden, in der Schicht vor dem Pika. Was darin liegt, sind die Futterstücke der Karte
+// (.food.napf), sie stecken hinter dem vorderen Rand.
+const napf = (x) => `<g class="st-napf" transform="translate(${r1(x - 12)} ${205 + DY})">
+  <path d="M1 3 H23 L20 12 Q12 14 4 12 Z" fill="#c9785a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M1.5 3.2 H22.5" stroke="#e7a184" stroke-width="2" stroke-linecap="round"/>
+  <path d="M.6 3 H23.4" stroke="${O}" stroke-width="1" stroke-linecap="round" fill="none"/></g>`;
+// Bilder für die Denkblase (seit 0.55, 24 × 24): offenes Fenster, fertiges Gerät. Tonne und Garderobe haben ihre
+// eigenen Bilder (SIG_BIN, SIG_WEAR in src/grafik/signale.js).
+const DENK = {
+  fenster: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="1.5" fill="#bfe0f5" stroke="${O}" stroke-width="1.4"/>
+    <path d="M12 3 V21" stroke="${O}" stroke-width="1.2"/>
+    <path d="M12 3.6 L20.4 6 V18 L12 20.4 Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M5 9 q2.5 -1.6 5 0 M5 13 q2.5 -1.6 5 0" fill="none" stroke="#7fb3d5" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  geraet: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="2.5" width="16" height="19" rx="2" fill="#f4f1ea" stroke="${O}" stroke-width="1.4"/>
+    <path d="M4 7 H20" stroke="${O}" stroke-width="1"/><circle cx="7" cy="4.8" r=".9" fill="#7fb3d5"/>
+    <circle cx="12" cy="14" r="4.6" fill="#cfe6f4" stroke="${O}" stroke-width="1.2"/>
+    <path d="M9.6 14 l1.8 1.9 l3.2 -3.6" fill="none" stroke="#3f9a52" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+
 // Bild des Tages (seit 0.53): Rahmen an einem Nagel über dem Gläserbrett, auf jeder Karte an derselben Stelle. Der
 // Inhalt (.st-m-bild, 29 × 22 ab 2,5/2,5 im Rahmen) wechselt mit dem, was er heute erlebt hat (bildInhalt); ohne
 // Erlebnis hängt das Blumenbild, das bis 0.52 immer dort hing.
@@ -330,7 +359,7 @@ const roomBack = (G) => {
       <g class="st-m-glas"></g><g class="st-m-brett"></g><g class="st-m-pl"></g>
     </g>
   </g>
-  <g transform="translate(0 ${DY})">${fensterSprossen(fen)}</g>
+  <g transform="translate(0 ${DY})"><g class="st-sprossen">${fensterSprossen(fen)}</g>${fensterKipp(fen)}</g>
   <g clip-path="url(#st-hk)">
     <rect class="st-dunkel" x="0" y="0" width="${Wu}" height="${RU}" mask="url(#st-loch)"/>
     <circle class="st-glut" cx="${r1(G.stove + 20)}" cy="${200 + DY}" r="46" fill="url(#st-glut)"/>
@@ -348,6 +377,7 @@ const roomFront = (G) => {
     <clipPath id="st-hkv"><path d="${hoehle(G.Wu)}" transform="translate(0 ${DY})"/></clipPath>
   </defs>
   <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}<g class="st-m-plv"></g></g>
+  ${napf(G.napf)}
   <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
@@ -359,4 +389,4 @@ const roomFront = (G) => {
   </g></svg>`;
 };
 
-export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX };
+export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX, DENK };

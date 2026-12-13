@@ -245,6 +245,7 @@ export class Bausteine {
   // loud: auch dem Bildschirmleser ansagen (sparsam, siehe _announce)
   _say(text, ms = 1400, loud = false) {
     if (loud) this._announce(text);
+    this._denkAus(true); // die Denkblase der Signale im Raum weicht dem, was er sagt
     this._el.say.textContent = text;
     this._bubble(this._el.say, true);
     clearTimeout(this._sayT);

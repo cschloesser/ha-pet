@@ -13,16 +13,24 @@
 //   await this._roomGo('cook', S)  zum Platz der Station (Maße: roomGeo().spots), Blick wie dort angegeben
 //   this._roomTool('cook', …)      Werkzeug zeigen: Klassen t-cook und t-<zusatz> an beiden Schichten; null räumt weg
 //   this._roomMark('w-dach', true) Zustand am Raum selbst (Klasse an .raum), bleibt bis zum Schließen der Ansicht
+//
+// Seit 0.55 gibt es „im Raum ohne Station“: Ein Freund ist drinnen zu Besuch (_roomGast, src/karte/pino.js), oder im
+// Napf liegt Futter. Dann bleibt er im Raum (_roomStay), und _step wählt dort aus einer eigenen kleinen Liste
+// (_roomNext: begrüßen, verabschieden, beieinandersitzen, Duett, roomIdle), nie aus der von draußen. Hinein führt
+// dafür die Aktion roomVisit. Was ihn hinausruft (_roomRaus), gilt für Hinein und Bleiben gleich. Schließt die Ansicht
+// (roomLeave, _roomShut), räumt _roomAus: Der Freund ist weg, Futter aus dem Napf liegt wieder auf der Wiese.
 // Haltungen des Pikas (Klassen an .pika), die nur zu einer Station gehören, stehen in deren Liste (COOK_CLS,
 // CRAFT_CLS, BED_CLS): _cleanup nimmt sie ihm über _roomTidy wieder ab, zusammen mit dem Werkzeug.
 
+import { rnd, weighted } from '../logik/hilfen.js';
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
-import { ACT_WALK, walkSpeed } from '../logik/beschaeftigungen.js';
-import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup, roomMem } from '../logik/stube.js';
+import { ACT_WALK, walkSpeed, jumpInOk } from '../logik/beschaeftigungen.js';
+import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup, roomMem, ROOM_DENK, roomDenk } from '../logik/stube.js';
 import { hayNow, MEM_BITS } from '../logik/tagesplan.js';
 import { GIFT_TRE, giftLvs } from '../logik/paeckchen.js';
 import { A2_KEYS } from '../logik/album2.js';
-import { roomBack, roomFront, roomMemSvg } from '../grafik/stube.js';
+import { roomBack, roomFront, roomMemSvg, DENK } from '../grafik/stube.js';
+import { SIG_BIN, SIG_WEAR } from '../grafik/signale.js';
 import { COOK_CLS } from './stube-kochen.js';
 import { CRAFT_CLS } from './stube-basteln.js';
 import { BED_CLS } from './stube-bett.js';
@@ -175,6 +183,7 @@ export class Stube {
       this._roomView(true, true);
       this._roomPkIn(door(), 1);
       this._roomJump = true;
+      this._roomDenkBald();
       return;
     }
     if (!this._roomOn) {
@@ -191,6 +200,7 @@ export class Stube {
       await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
     }
     this._roomPkIn(door(), 1);
+    this._roomDenkBald();
     if (!calmMotion()) {
       this._cls('rin', ROOM_T.pk + 40, true);
       await this._wait(ROOM_T.pk);
@@ -205,6 +215,11 @@ export class Stube {
     if (S && this._roomJump) this._setX(x, true);
     else await this._walkTo(x, S ? walkSpeed(Math.abs(x - this._x), this._g.pW, S.start + ACT_WALK - this._planNow(), 0.9) : 1);
     this._face(sp.dir);
+  }
+
+  // Mitte des Napfs (px)
+  _roomNapfX() {
+    return this._roomPx(this._roomG.napf);
   }
 
   // Werkzeug der Station name zeigen (Klassen t-<name> und t-<zusatz> an beiden Schichten); null: alles weg
@@ -243,17 +258,192 @@ export class Stube {
     return !!this._gb && !this._wx.shelter && this._giftOn();
   }
 
-  // Bleibt er im Raum, weil gleich wieder etwas im Raum drankommt? Nur dann überspringt _step das Hinausgehen.
+  // Was ihn aus dem Raum ruft bzw. gar nicht erst hineinlässt, gleich was drinnen anstünde: Schlafenszeit, frischer
+  // Kaffee, ein wartendes Päckchen. (Eine Frage für „hinein“ und „bleiben“: Sonst pendelte er durch die Tür.)
+  _roomRaus() {
+    return this._sleepTime() || this._coffeeDue() || this._roomGift();
+  }
+
+  // Der Freund, der drinnen zu Besuch ist (oder auf dem Weg herein), sonst null
+  _roomGast() {
+    const fr = this._fr;
+    return fr && fr.drin ? fr : null;
+  }
+
+  // Steht noch der Abschied von einem Freund an, der eben durch die Tür des Raums gegangen ist?
+  _roomBye() {
+    const bye = this._frBye;
+    return !!bye && !!bye.drin && !bye.done && Date.now() < bye.until && !!this._roomPk;
+  }
+
+  // Liegt (oder fällt) Futter auf der Wiese? Im Napf (seit 0.55) zählt nicht: Das frisst er im Raum.
+  _foodDraussen() {
+    return this._foods.some((f) => !f.napf);
+  }
+
+  // Bleibt er im Raum, weil dort etwas ansteht? Nur dann überspringt _step das Hinausgehen. Eine Station, die gleich
+  // drankommt; seit 0.55 auch Besuch drinnen (bis der Freund gegangen und verabschiedet ist) und Futter im Napf.
+  // Futter, das draußen liegt (es fiel, bevor er im Raum stand), holt ihn weiter heraus, auch vom Besuch weg.
   _roomStay() {
-    if (this._sleepTime() || this._coffeeDue() || this._foods.length || this._roomGift()) return false;
+    if (this._roomRaus() || this._foodDraussen()) return false;
     if (this._next) return this._roomAct(this._next);
+    if (this._roomGast() || this._roomBye() || this._foods.length) return true;
     const S = this._slotNow();
     return !!S && this._roomAct(S.act);
+  }
+
+  // ---------- Besuch im Raum (seit 0.55) ----------
+
+  // Soll er für den Besuch hinein? Der Freund wartet schon (er kommt erst, wenn der Pika drinnen ist).
+  _roomVisitDue() {
+    const fr = this._roomGast();
+    return !!fr && !fr.leaving && !this._roomPk && this._roomOk() && !this._roomRaus() && !this._foodDraussen();
+  }
+
+  // Wo der Freund im Raum sitzt (px): links am Ofen; auf schmalen Karten ist das vor der Tür
+  _roomGastX(fr) {
+    const w = this._g.pW * this._frSc(fr);
+    return Math.max(w * 0.5 + 2, this._roomPx(this._roomG.stove) - w * 0.18);
+  }
+
+  // Sein eigener Platz beim Besuch: rechts vom Ofen (der Platz vom Kochen), Blick zum Ofen
+  _roomSitzX() {
+    return this._roomPx(this._roomG.spots.cook.x);
+  }
+
+  // Hinein für den Besuch (Aktion aus _step). Wird die Karte mitten im Besuch sichtbar (Bildschirm geht an, frisch
+  // geladen), steht die Ansicht sofort, und beide sitzen schon (fr.sofort, wie _jumpIn bei den Stationen).
+  async _roomVisit() {
+    const fr = this._roomGast();
+    if (!fr || fr.leaving) return;
+    if (!this._roomOn && jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst)) {
+      this._roomDraw();
+      this._roomOn = true;
+      this._roomView(true, true);
+      this._roomPkIn(this._roomSitzX(), -1);
+      fr.sofort = true;
+      this._roomDenkBald();
+      return;
+    }
+    await this._roomIn({ k: -1 });
+    await this._roomGo('cook');
+  }
+
+  // Im Raum ohne Station (Aktion aus _step): an seinen Platz, ein wenig umsehen. Kurz, damit eine Station, deren
+  // Fenster beginnt, oder der Gruß an den Freund gleich drankommt.
+  async _roomIdle() {
+    const p = this._el.pika;
+    const x = this._roomSitzX();
+    if (Math.abs(this._x - x) > 4) await this._walkTo(x, 0.9);
+    const fr = this._roomGast();
+    this._face(fr && fr.arrived && !fr.leaving && fr.x > this._x ? 1 : -1);
+    const r = Math.random();
+    if (r < 0.35) {
+      p.classList.add('look-f');
+      await this._wait(rnd(900, 1700));
+      p.classList.remove('look-f');
+    } else if (r < 0.55) {
+      this._twitch();
+      await this._wait(rnd(900, 1500));
+    } else if (r < 0.7) {
+      this._noseWiggle();
+      await this._wait(rnd(900, 1500));
+    } else await this._wait(rnd(1200, 2400));
+  }
+
+  // Was er im Raum tut, wenn keine Station läuft: Der Freund geht vor (begrüßen, verabschieden, beieinandersitzen,
+  // Duett: _friendActs), sonst sieht er sich um.
+  _roomNext(ctx) {
+    // (ein Freund, der draußen auf der Wiese zu Besuch ist, zählt hier nicht)
+    const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
+    if (acts.length && acts[0][0] >= 80) return acts[0][1];
+    return acts.length ? weighted([...acts, [4, 'roomIdle']]) : 'roomIdle';
+  }
+
+  // Die Ansicht schließt (roomLeave, _roomShut): Was nur im Raum gilt, endet. Der Freund ist ohne Abschied weg (nur
+  // hier: _friendLeave schriebe es in den Tagesplan, er ginge dann auf allen Geräten) und kommt, solange sein Fenster
+  // läuft, wieder; Futter aus dem Napf liegt wieder auf der Wiese; die Denkblase ist zu.
+  _roomAus() {
+    const fr = this._roomGast();
+    if (fr) {
+      this._friendGone(fr);
+      this._friendPlan();
+    }
+    if (this._frBye?.drin) this._frBye = null;
+    this._foodNapfAus();
+    clearTimeout(this._denkBaldT);
+    this._denkAus();
+  }
+
+  // ---------- Signale im Raum (seit 0.55) ----------
+
+  // Was im Haus ansteht und draußen als Requisit zu sehen wäre, als Bilder für die Denkblase (feste Reihenfolge):
+  // die Tonne in ihrer Farbe, ein offenes Fenster, jedes fertige Gerät, was heute an die Garderobe gehört
+  _roomDenkListe() {
+    const out = [];
+    const P = this._sigBin();
+    if (P) out.push(SIG_BIN(P.color));
+    if (this._winL?.open) out.push(DENK.fenster);
+    for (const a of this._bote?.list || []) if (a.phase === 'done') out.push(DENK.geraet);
+    for (const k of this._sigWearNow()) if (SIG_WEAR[k]) out.push(SIG_WEAR[k]);
+    return out;
+  }
+
+  // Denkblase zeigen, wenn die Ansicht offen ist und etwas ansteht: beim Hereinkommen (jetzt) und sonst höchstens
+  // einmal je Uhr-Fenster (ROOM_DENK.alle; aus dem Takt, alle 20 s). Sagt er gerade etwas oder denkt er schon (Kaffee),
+  // wartet sie auf den nächsten Takt.
+  _roomDenk(jetzt = false) {
+    if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el) return;
+    const w = Math.floor(this._haNow() / ROOM_DENK.alle);
+    if (!jetzt && w === this._denkW) return;
+    // nichts steht an: für dieses Fenster erledigt (kein Nachfragen alle paar Sekunden)
+    if (!this._roomDenkListe().length) {
+      this._denkW = w;
+      return;
+    }
+    const { think, say } = this._el;
+    // (besetzt: gleich noch einmal, nicht erst mit dem nächsten Takt)
+    if (think.classList.contains('on') || say.classList.contains('on')) {
+      clearTimeout(this._denkBaldT);
+      this._denkBaldT = setTimeout(() => this._roomDenk(jetzt), 2500);
+      return;
+    }
+    this._denkW = w;
+    const bild = roomDenk(this._roomDenkListe(), w);
+    if (!bild) return;
+    think.classList.remove('dream');
+    think.innerHTML = bild;
+    this._bubble(think, true);
+    this._denkSeit = Date.now();
+    clearTimeout(this._denkT);
+    this._denkT = setTimeout(() => this._denkAus(), ROOM_DENK.ms);
+  }
+
+  // … kurz nachdem er hereingekommen ist
+  _roomDenkBald() {
+    clearTimeout(this._denkBaldT);
+    this._denkBaldT = setTimeout(() => this._roomDenk(true), 900);
+  }
+
+  // Die Denkblase der Signale schließen (von selbst nach ROOM_DENK.ms, wenn er etwas sagt, wenn die Ansicht schließt).
+  // sagt: Er sagt gerade etwas. War sie da erst einen Augenblick offen (er begrüßt beim Hereinkommen den Freund), hat
+  // sie niemand gelesen: Sie kommt gleich noch einmal.
+  _denkAus(sagt = false) {
+    if (!this._denkT) return;
+    clearTimeout(this._denkBaldT);
+    clearTimeout(this._denkT);
+    this._denkT = null;
+    if (this._el) this._bubble(this._el.think, false);
+    if (sagt && Date.now() - (this._denkSeit || 0) < 1500) {
+      this._denkW = null;
+      this._denkBaldT = setTimeout(() => this._roomDenk(true), 2500);
+    }
   }
 
   // Hinaus (Aktion aus _step): zur Tür des Raums, dort verschwindet er, der Kreis schließt sich. Danach sitzt er
   // verborgen im Bau. Wird das abgebrochen, fängt _step es wieder an: Jeder Schritt lässt einen gültigen Stand.
   async _roomLeave() {
+    this._roomAus();
     if (this._roomPk) {
       await this._walkTo(this._roomPx(this._roomG.spots.door.x), 1.3);
       if (!calmMotion()) {
@@ -273,6 +463,7 @@ export class Stube {
   // Sofort zu, ohne Weg und ohne Übergang (die Schleife hält an, Größe oder Areal ändern sich)
   _roomShut() {
     if (!this._roomOn || !this._el) return;
+    this._roomAus();
     if (this._roomPk && this._g) this._roomPkOut();
     this._roomPk = false;
     this._el.pika.classList.remove('inroom', 'rin', 'rout');

@@ -31,6 +31,23 @@ const STYLE_STUBE = `
   .scene.stube .fx, .scene.stube .frsay { visibility: hidden; }
   .scene.stube :is(.poops, .mice, .props, .friends, .gifts, .foods, .flowers, .birds, .ff, .kites, .fest-b, .fest-f,
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
+  /* Besuch im Raum (seit 0.55): Der Freund, der drinnen zu Besuch ist (.drin), bleibt samt Sprechblase zu sehen und
+     steht wie der Pika zwischen den beiden Schichten (_frZ). Schal und Blatt trägt auch er drinnen nicht. In der Tür
+     erscheint und verschwindet er wie der Pika. */
+  .scene.stube .friend.drin, .scene.stube .frsay.drin { visibility: visible; }
+  .friend.drin .scarf, .friend.drin .brolly { display: none; }
+  .friend.rin .clipw { animation: st-rin .28s ease-out; }
+  .friend.rout .clipw { animation: st-rout .26s ease-in forwards; }
+  /* Futter im Napf (seit 0.55): Die Stücke der Karte, kleiner, an der Stelle des Napfs (--nx), zwischen den Schichten
+     des Raums: hinter dem vorderen Rand des Napfs, vor dem Boden. */
+  .food.napf {
+    left: calc(var(--nx) - var(--dw) * .3); bottom: calc(var(--gb) + var(--H) * .03); width: calc(var(--dw) * .6);
+    z-index: var(--z-stp); visibility: visible;
+  }
+  /* Offenes Fenster im Haus (seit 0.55, .fen-auf setzt _winShow): Der Flügel des runden Fensters ist gekippt */
+  .st-kipp { display: none; }
+  .scene.fen-auf .st-kipp { display: inline; }
+  .scene.fen-auf .st-sprossen { display: none; }
   /* Effekte, die in den Raum gehören (Herzchen, „tock“, Funkeln, Staub: _fxEl), liegen in einer eigenen Ebene */
   .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
 

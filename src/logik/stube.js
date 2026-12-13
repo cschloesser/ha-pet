@@ -79,6 +79,9 @@ const roomGeo = (W, H, pW) => {
     pl: [bed + ROOM_W.bed - 47, 170],
     plv: [bed + 2, 172],
     schnur: [stove + 70, bed - 6],
+    // Napf (seit 0.55, Mitte): vorn auf dem Boden, rechts neben seinem Platz am Ofen (dort sitzt er auch beim Besuch:
+    // Der Napf steht dann neben ihm, nicht unter ihm). Zum Fressen tritt er von links heran.
+    napf: cookX + pw * 0.46,
     spots: {
       // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
       // schmalen Karten ist das ein Stück rechts der Türmitte, aber noch in der Öffnung. Sonst käme er zu Fuß nicht
@@ -154,6 +157,13 @@ const roomWeights = ({ ok, drin, dunkel, wachMs, abend = true }) => {
   };
 };
 
+// Abende im Raum (seit 0.55). Signale: Ist die Ansicht offen und steht im Haus etwas an (Tonne, offenes Fenster,
+// fertiges Gerät, Garderobe), denkt er daran: eine Denkblase mit dem Bild, beim Hereinkommen und danach höchstens
+// einmal je Uhr-Fenster von alle ms (so auf allen Geräten im selben Fenster), ms lang zu sehen.
+const ROOM_DENK = { alle: 4 * 6e4, ms: 3800 };
+// Welches Signal im Uhr-Fenster w drankommt (liste: die Bilder, in fester Reihenfolge) → Bild oder null
+const roomDenk = (liste, w) => (liste.length ? liste[((w % liste.length) + liste.length) % liste.length] : null);
+
 // Suppe nach dem Monat (0–11, Südhalbkugel schon versetzt): Name und Farbe im Topf
 const ROOM_SOUP = [
   { mo: [2, 3, 4, 5, 6, 7], name: 'Löwenzahnsuppe', c: '#8fbf5a' },
@@ -163,6 +173,6 @@ const ROOM_SOUP = [
 const roomSoup = (mo) => ROOM_SOUP.find((s) => s.mo.includes(clamp(mo, 0, 11))) || ROOM_SOUP[0];
 
 export {
-  ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
+  ROOM_DENK, roomDenk, ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
   ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem,
 };

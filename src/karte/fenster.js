@@ -149,6 +149,8 @@ export class Fenster {
   // zeigen Bau und Lichter das geschlossene Fenster wie immer.
   _winShow(open, anim) {
     clearTimeout(this._winHideT);
+    // (auch das runde Fenster im Raum folgt dem Haus: src/stil/stube.js)
+    this._el?.scene.classList.toggle('fen-auf', !!open);
     if (!open && !this._el?.fen) {
       this._winShown = false;
       return;

@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.54.0";
+  var VERSION = "0.55.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1164,6 +1164,8 @@
     return "pino";
   };
   var FRIEND_WIN = { win: 30 * 6e4, p: 1, spread: 20 * 6e4, stay: [3, 6] };
+  var FRIEND_DRIN = 2 | 4;
+  var friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) && (!!(bad & 2) || u < 0.5);
   var FRIEND_LAST = 25e3;
   var FRIEND_GAME = { kirby: "rollFriend", rufus: "fetchFriend", katzumi: "pounceFriend" };
   var FRIEND_GAME_W = { first: 12, again: 4.5 };
@@ -1510,6 +1512,9 @@
       pl: [bed + ROOM_W.bed - 47, 170],
       plv: [bed + 2, 172],
       schnur: [stove + 70, bed - 6],
+      // Napf (seit 0.55, Mitte): vorn auf dem Boden, rechts neben seinem Platz am Ofen (dort sitzt er auch beim Besuch:
+      // Der Napf steht dann neben ihm, nicht unter ihm). Zum Fressen tritt er von links heran.
+      napf: cookX + pw * 0.46,
       spots: {
         // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
         // schmalen Karten ist das ein Stück rechts der Türmitte, aber noch in der Öffnung. Sonst käme er zu Fuß nicht
@@ -1550,6 +1555,8 @@
       bedread: an && dunkel && abend && wachMs >= ROOM_BED_MIN ? drin ? 3 : 1.3 : 0
     };
   };
+  var ROOM_DENK = { alle: 4 * 6e4, ms: 3800 };
+  var roomDenk = (liste, w) => liste.length ? liste[(w % liste.length + liste.length) % liste.length] : null;
   var ROOM_SOUP = [
     { mo: [2, 3, 4, 5, 6, 7], name: "Löwenzahnsuppe", c: "#8fbf5a" },
     { mo: [8, 9, 10], name: "Kürbissuppe", c: "#e89a3c" },
@@ -7145,6 +7152,23 @@
   .scene.stube .fx, .scene.stube .frsay { visibility: hidden; }
   .scene.stube :is(.poops, .mice, .props, .friends, .gifts, .foods, .flowers, .birds, .ff, .kites, .fest-b, .fest-f,
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
+  /* Besuch im Raum (seit 0.55): Der Freund, der drinnen zu Besuch ist (.drin), bleibt samt Sprechblase zu sehen und
+     steht wie der Pika zwischen den beiden Schichten (_frZ). Schal und Blatt trägt auch er drinnen nicht. In der Tür
+     erscheint und verschwindet er wie der Pika. */
+  .scene.stube .friend.drin, .scene.stube .frsay.drin { visibility: visible; }
+  .friend.drin .scarf, .friend.drin .brolly { display: none; }
+  .friend.rin .clipw { animation: st-rin .28s ease-out; }
+  .friend.rout .clipw { animation: st-rout .26s ease-in forwards; }
+  /* Futter im Napf (seit 0.55): Die Stücke der Karte, kleiner, an der Stelle des Napfs (--nx), zwischen den Schichten
+     des Raums: hinter dem vorderen Rand des Napfs, vor dem Boden. */
+  .food.napf {
+    left: calc(var(--nx) - var(--dw) * .3); bottom: calc(var(--gb) + var(--H) * .03); width: calc(var(--dw) * .6);
+    z-index: var(--z-stp); visibility: visible;
+  }
+  /* Offenes Fenster im Haus (seit 0.55, .fen-auf setzt _winShow): Der Flügel des runden Fensters ist gekippt */
+  .st-kipp { display: none; }
+  .scene.fen-auf .st-kipp { display: inline; }
+  .scene.fen-auf .st-sprossen { display: none; }
   /* Effekte, die in den Raum gehören (Herzchen, „tock“, Funkeln, Staub: _fxEl), liegen in einer eigenen Ebene */
   .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
 
@@ -8239,6 +8263,27 @@
   <path d="M0 -18 V18 M-18 0 H18" stroke="#9a6a45" stroke-width="2.6"/>
   <path d="M-17 -7 q9 -1 11 15 h-11z M17 -7 q-9 -1 -11 15 h11z" fill="#e58a7a" opacity=".9"/>
   <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
+  var fensterKipp = ([cx, cy]) => `<g class="st-kipp" transform="translate(${r1(cx)} ${cy})">
+  <ellipse cx="-7" cy="0" rx="10" ry="17" fill="#eaf5fb" fill-opacity=".5" stroke="#9a6a45" stroke-width="2.6"/>
+  <path d="M-7 -17 V17 M-17 0 H3" stroke="#9a6a45" stroke-width="1.3"/>
+  <path d="M7 -9 q5 -3 9 0 M6 0 q6 -3 11 0 M7 9 q5 -3 9 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+  <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
+  var napf = (x) => `<g class="st-napf" transform="translate(${r1(x - 12)} ${205 + DY})">
+  <path d="M1 3 H23 L20 12 Q12 14 4 12 Z" fill="#c9785a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M1.5 3.2 H22.5" stroke="#e7a184" stroke-width="2" stroke-linecap="round"/>
+  <path d="M.6 3 H23.4" stroke="${O}" stroke-width="1" stroke-linecap="round" fill="none"/></g>`;
+  var DENK = {
+    fenster: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="1.5" fill="#bfe0f5" stroke="${O}" stroke-width="1.4"/>
+    <path d="M12 3 V21" stroke="${O}" stroke-width="1.2"/>
+    <path d="M12 3.6 L20.4 6 V18 L12 20.4 Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M5 9 q2.5 -1.6 5 0 M5 13 q2.5 -1.6 5 0" fill="none" stroke="#7fb3d5" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    geraet: `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4" y="2.5" width="16" height="19" rx="2" fill="#f4f1ea" stroke="${O}" stroke-width="1.4"/>
+    <path d="M4 7 H20" stroke="${O}" stroke-width="1"/><circle cx="7" cy="4.8" r=".9" fill="#7fb3d5"/>
+    <circle cx="12" cy="14" r="4.6" fill="#cfe6f4" stroke="${O}" stroke-width="1.2"/>
+    <path d="M9.6 14 l1.8 1.9 l3.2 -3.6" fill="none" stroke="#3f9a52" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  };
   var BLUMENBILD = `<rect x="2.5" y="2.5" width="29" height="13" fill="#bfe0f5"/><circle cx="25" cy="8" r="3.4" fill="#f6c945"/>
   <path d="M2.5 24.5 V16 q14 -6 29 0 V24.5z" fill="#9fd07a"/>
   <path d="M14 22 v-7" stroke="#4f8a3a" stroke-width="1.4"/><circle cx="14" cy="13" r="3.2" fill="#f07a95"/><circle cx="14" cy="13" r="1.1" fill="#f6c945"/>`;
@@ -8365,7 +8410,7 @@
       <g class="st-m-glas"></g><g class="st-m-brett"></g><g class="st-m-pl"></g>
     </g>
   </g>
-  <g transform="translate(0 ${DY})">${fensterSprossen(fen)}</g>
+  <g transform="translate(0 ${DY})"><g class="st-sprossen">${fensterSprossen(fen)}</g>${fensterKipp(fen)}</g>
   <g clip-path="url(#st-hk)">
     <rect class="st-dunkel" x="0" y="0" width="${Wu}" height="${RU}" mask="url(#st-loch)"/>
     <circle class="st-glut" cx="${r1(G.stove + 20)}" cy="${200 + DY}" r="46" fill="url(#st-glut)"/>
@@ -8382,6 +8427,7 @@
     <clipPath id="st-hkv"><path d="${hoehle(G.Wu)}" transform="translate(0 ${DY})"/></clipPath>
   </defs>
   <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}<g class="st-m-plv"></g></g>
+  ${napf(G.napf)}
   <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
@@ -10517,7 +10563,7 @@
       this._a2Cleanup();
       this._roomTidy();
       this._mouth(null);
-      this._bubble(this._el.think, false);
+      if (!this._denkT) this._bubble(this._el.think, false);
       this._action = null;
     }
     async _step() {
@@ -10556,9 +10602,14 @@
       this._slotArm();
       this._planWaiting = !next && !food && this._planWait();
       if (this._planWaiting) return this._wait(100);
-      const fu = next || food || this._inside || this._roomOn ? null : this._friendUrgent();
+      if (!this._fr && !next && this._sinceBlind() < 1e3 && this._roomOk() && this._friendOn() && this._friendBad()) {
+        clearTimeout(this._frT);
+        this._friendDue();
+      }
+      const fu = next || food || (this._inside || this._roomOn) && !(this._roomPk && this._roomGast()) ? null : this._friendUrgent();
       if (fu) return this._run(fu);
-      const S = next || food ? null : this._slotNow();
+      const S0 = next || food ? null : this._slotNow();
+      const S = S0 && this._roomPk && !this._roomAct(S0.act) ? null : S0;
       if (S) {
         if (this._greetDue) {
           this._greetDue = false;
@@ -10568,6 +10619,7 @@
         }
         return this._runSlot(S);
       }
+      if (!next && !food && this._roomVisitDue()) return this._run("roomVisit");
       if (this._greetDue) {
         this._greetDue = false;
         if (Date.now() - this._showAt < 3e4) return this._run("greet");
@@ -10579,6 +10631,10 @@
         this._next = null;
         this._forced = !TOUCH_NEXT.has(next);
         return this._run(next);
+      }
+      if (this._roomOn && this._roomPk) {
+        if (food) return this._run("eatFood", food);
+        return this._run(this._roomNext({ wx: this._wx, s: this._get("s"), hasFlowers: false }));
       }
       if (this._poopPending) {
         if (this._canPoopLive() && this._now() - this._poopPending.due < POOP.live * 6e4) return this._run("poop");
@@ -10677,6 +10733,7 @@
     _tickCore() {
       this._renderStats();
       this._seenMark();
+      this._roomDenk();
       if (this._plan) this._hayFromPlan();
       if (this._roomOn) this._roomMemSync();
       if (this._fort) this._urlaubSchlaf();
@@ -11071,7 +11128,7 @@
     async _eatFood(food) {
       this._say("!");
       await this._wait(400);
-      await this._approach(food.xf * this._W, 1.6);
+      await this._approach(food.napf && this._roomG ? this._roomNapfX() : food.xf * this._W, 1.6);
       if (!this._foods.includes(food)) return;
       this._removeFood(food);
       if (food.t != null) {
@@ -11099,7 +11156,7 @@
       }
       this._found("feed");
       this._add("s", GAIN.feed);
-      if (this._roomOn) this._interrupt();
+      if (this._roomOn && !this._roomPk) this._interrupt();
       const { fMin, fMax } = this._g;
       let xf = rnd(fMin, fMax);
       if (Math.abs(xf * this._W - this._x) < this._g.pW * 0.6) xf = clamp(xf + 0.25 * pick([-1, 1]), fMin, fMax);
@@ -11132,8 +11189,16 @@
       el.className = drop ? "food drop" : "food";
       el.style.setProperty("--xf", xf.toFixed(4));
       el.innerHTML = FOOD[kind].svg;
-      this._el.foods.appendChild(el);
-      const food = { xf, kind, el, landed: !drop, t: f3.t };
+      const napf2 = !!this._roomOn && !!this._roomPk && !!this._roomG && this._action !== "roomLeave";
+      let platz = null;
+      if (napf2) {
+        el.classList.add("napf");
+        const belegt = this._foods.filter((o) => o.napf).map((o) => o.platz);
+        platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
+        el.style.setProperty("--nx", `${(this._roomNapfX() + [0, -0.028, 0.028][platz] * this._H).toFixed(1)}px`);
+        this._el.scene.appendChild(el);
+      } else this._el.foods.appendChild(el);
+      const food = { xf, kind, el, landed: !drop, t: f3.t, napf: napf2, platz };
       this._foods.push(food);
       const land = () => {
         food.landed = true;
@@ -11228,6 +11293,18 @@
       f3.el.style.animationDelay = "";
       f3.el.classList.add("picked");
       setTimeout(() => f3.el.remove(), 400);
+    }
+    // Die Ansicht des Raums schließt: Was im Napf lag, liegt wieder auf der Wiese, an seiner Stelle aus dem Tagesplan
+    // (gefressen ist es nicht: Er frisst es draußen, oder es bleibt liegen, bis er aufwacht)
+    _foodNapfAus() {
+      for (const f3 of this._foods || []) {
+        if (!f3.napf) continue;
+        f3.napf = false;
+        f3.platz = null;
+        f3.el.classList.remove("napf");
+        f3.el.style.removeProperty("--nx");
+        this._el.foods.appendChild(f3.el);
+      }
     }
     _removeFood(food) {
       this._foods = this._foods.filter((o) => o !== food);
@@ -11446,6 +11523,12 @@
     _canPoopLive() {
       return this._running && !this._asleep && !this._inside && !this._wx.shelter;
     }
+    // Im Raum (Bau von innen): Ein Häufchen bricht dort nichts ab und schickt ihn nicht hinaus (seit 0.55 steht er dort
+    // auch zwischen zwei Stationen, etwa beim Besuch): Es wartet, bis er wieder draußen ist.
+    _poopWann(age) {
+      const how = poopWhen(age, this._action, !!this._next);
+      return how === "go" && this._roomOn ? "wait" : how;
+    }
     // Ein zurückgehaltenes Häufchen (_poopPending) liegt jetzt einfach da, ohne Vorführung
     _layPending() {
       const p = this._poopPending;
@@ -11477,7 +11560,7 @@
           if (this._action !== "poop" && (now2 - p.due >= POOP.live * 6e4 || !this._canPoopLive())) this._layPending();
           continue;
         }
-        const how = this._pilesShown && !this._poopPending && this._canPoopLive() ? poopWhen(now2 - p.due, this._action, !!this._next) : "lay";
+        const how = this._pilesShown && !this._poopPending && this._canPoopLive() ? this._poopWann(now2 - p.due) : "lay";
         if (how !== "lay") {
           this._poopPending = { ...p, key };
           if (how === "go") {
@@ -13036,9 +13119,11 @@
       const p = this._el.pika;
       const fort = this._wiederFort || 0;
       this._wiederFort = 0;
+      const drin = !!this._roomOn;
+      const gross2 = !!this._reunion;
       if (this._reunion) {
         this._reunion = false;
-        return this._reunite();
+        if (!drin) return this._reunite();
       }
       const wx = this._wx || {};
       if (wiederFaellig(fort, { nass: wx.wet, sturm: wx.storm || wx.shelter, freund: !!this._fr, raum: this._roomOn, oben: this._lift > 0 })) {
@@ -13052,10 +13137,11 @@
         return;
       }
       p.classList.add("waving");
-      this._say(pick(ACT_GREET), 1700, true);
+      this._say(drin && gross2 ? pick(["Da bist du ja!", "Schön, dass du da bist!"]) : pick(ACT_GREET), 1700, true);
+      if (drin && gross2) this._hearts(3);
       await this._wait(rnd(1500, 2100));
       p.classList.remove("waving");
-      if (Math.random() < 0.5) this._jump("binky");
+      if (!drin && Math.random() < 0.5) this._jump("binky");
       else this._happy(1e3);
       await this._wait(1e3);
     }
@@ -13144,8 +13230,9 @@
     // nicht wegen eines Grads Sonnenhöhe etwas anderes macht: nur Regen, Sturm, Wind und Schnee zählen.
     _actOk(act) {
       const wx = this._wx;
+      if (this._roomGast() && !this._roomAct(act)) return false;
       if (act === "tv" && !this._roomOk()) return true;
-      if (this._roomAct(act)) return this._roomOk() && !this._foods.length && !this._roomGift();
+      if (this._roomAct(act)) return this._roomOk() && !this._foodDraussen() && !this._roomGift();
       const f3 = this._fest || {};
       if (act === "crown" && (f3.xmas || f3.birthday || f3.witch || f3.karneval)) return false;
       if (hasKey(MINI_W, act)) return miniOk(act, this._lage());
@@ -14214,6 +14301,7 @@
     // loud: auch dem Bildschirmleser ansagen (sparsam, siehe _announce)
     _say(text, ms = 1400, loud = false) {
       if (loud) this._announce(text);
+      this._denkAus(true);
       this._el.say.textContent = text;
       this._bubble(this._el.say, true);
       clearTimeout(this._sayT);
@@ -14466,7 +14554,7 @@
     // Darf Streicheln eine eigene Reaktion starten? Nur bei Kleinigkeiten, draußen auf der Wiese, und nicht, wenn
     // schon etwas anderes ansteht (Häufchen, Vorschau-Knopf): das bliebe sonst liegen
     _petFree() {
-      return this._running && !!this._g && !this._inside && !(this._lift > 0) && !this._asleep && !this._giftCarry && !this._pout && !this._kraulOn && (this._action == null || PET_FREE.has(this._action)) && (!this._next || TOUCH_NEXT.has(this._next));
+      return this._running && !!this._g && !this._inside && !(this._lift > 0) && !this._asleep && !this._giftCarry && !this._pout && !this._roomOn && !this._kraulOn && (this._action == null || PET_FREE.has(this._action)) && (!this._next || TOUCH_NEXT.has(this._next));
     }
     // Reaktion auf eine Berührung als nächste Aktion (mit Zeitstempel, siehe TOUCH_TTL)
     _touchNext(name) {
@@ -18792,6 +18880,13 @@
     // und hat einen eigenen Ablauf (_friendVisit: hereinhoppeln, Eigenleben, verabschieden, hinaus). Die
     // gemeinsamen Spiele sind Aktionen des Pikas (_friendActs); solange eine läuft (fr.busy), steuert sie Pino.
     // Wann er kommt, wie lange er bleibt und von welcher Seite, entscheidet allein _friendSchedule().
+    //
+    // Besuch im Raum (seit 0.55, fr.drin): Fiele der Besuch aus, weil es regnet oder dunkel ist, findet er im Bau statt
+    // (friendDrin in src/logik/besucher.js). Der Freund wartet, bis der Pika drinnen ist (Aktion roomVisit in
+    // src/karte/stube.js), kommt durch die Tür des Raums und sitzt links am Ofen. Dort bleibt er: kein Hoppeln, kein
+    // Fangen, nur begrüßen, beieinandersitzen, Duett; geht der Pika an eine Station, schaut er zu. Ein Freund im Raum
+    // gibt es nur, solange die Ansicht steht: Schließt sie (_roomAus), ist er ohne Abschied weg und kommt wieder, wenn
+    // sein Fenster noch läuft. Regen oder Dunkelheit schicken ihn nicht fort (fr.bad0).
     _hassFriend(hass) {
       this._friendCheck();
     }
@@ -18818,7 +18913,7 @@
       this._frLW = this._W;
       const fr = this._fr;
       if (!fr) return;
-      if (first || !fr.arrived || fr.leaving) {
+      if (first || !fr.arrived || fr.leaving || fr.drin) {
         this._friendGone(fr);
         this._friendPlan();
         return;
@@ -18850,6 +18945,7 @@
       if (!fr || !fr.arrived || fr.leaving) return [];
       if (!fr.greeted) return [[80, "greetFriend"]];
       if (Date.now() >= fr.until - FRIEND_LAST) return [];
+      if (fr.drin) return [[6, "sitWithFriend"], [3.5, "squeakDuet"]];
       const wet = ctx.wx.wet;
       const game = FRIEND_GAME[fr.kind];
       const gw = !game || fr.last === game ? 0 : fr.sig ? FRIEND_GAME_W.again : FRIEND_GAME_W.first;
@@ -18891,7 +18987,7 @@
         const end = at + Math.round((s0 + r(2) * (s1 - s0)) * 6e4);
         if (now2 >= end) continue;
         const start = Math.max(now2, at);
-        return { nextInMs: start - now2, stayMs: end - start, side: r(3) < 0.5 ? -1 : 1, kind: friendKind(r(4)) };
+        return { nextInMs: start - now2, stayMs: end - start, side: r(3) < 0.5 ? -1 : 1, kind: friendKind(r(4)), k, at };
       }
     }
     _friendOn() {
@@ -18921,6 +19017,7 @@
         return this._friendPlan();
       }
       if (this._g && !this._friendBad()) this._friendCome(s.side, s.stayMs);
+      else if (this._g && this._friendDrin(s)) this._friendCome(s.side, s.stayMs, false, s.kind, s);
       else this._frT = setTimeout(() => this._friendDue(), 2e4);
     }
     // Was gegen Besuch spricht (Bits): 1 Pika schläft oder geht schlafen, 2 Regen/Gewitter, 4 nicht Tag, 8 Urlaub (er ist
@@ -18930,6 +19027,14 @@
       const wx = this._wx;
       const e = this._dbgElev ?? this._elev;
       return (sleepy ? 1 : 0) | (wx.wet || wx.storm || wx.shelter ? 2 : 0) | ((e == null ? sleepy : e <= 3) ? 4 : 0) | (this._urlaubOn() || this._fort ? 8 : 0);
+    }
+    // Findet der Besuch s (aus _friendSchedule) im Raum statt? Nur wo es den Raum gibt, nur wenn allein Regen oder
+    // Dunkelheit gegen draußen sprechen, und nicht, solange etwas den Pika draußen hält (Schlafenszeit, Kaffee, ein
+    // wartendes Päckchen: _roomRaus). Dann bleibt es wie bisher: kein Besuch, in 20 s noch einmal nachsehen.
+    // Auch nicht, solange er gerade hinausgeht oder Futter auf der Wiese liegt (das frisst er erst): Sonst entstünde der
+    // Freund, den _roomAus eben fortgenommen hat, sofort neu und käme in die Ansicht, die sich schließt.
+    _friendDrin(s) {
+      return friendDrin(this._friendBad(), this._roomOk(), seedRnd("friend", s.k, 7)) && !this._roomRaus() && this._action !== "roomLeave" && !this._foodDraussen();
     }
     // Bei jedem hass-Update und alle 20 s: abgeschaltet? Plan da? Muss Pino gehen?
     _friendCheck() {
@@ -18975,8 +19080,11 @@
     }
     // ---------- Besuch ----------
     // Pino (oder wer laut Plan dran ist, kind) kommt (force: sofort, bei jedem Wetter und jeder Tageszeit, für die Vorschau)
-    _friendCome(side2, stayMs, force = false, kind = null) {
+    // drin (seit 0.55): Der Besuch findet im Raum statt; der Eintrag aus dem Besuchsplan (sein Beginn at), oder true
+    // für die Vorschau.
+    _friendCome(side2, stayMs, force = false, kind = null, drin = null) {
       if (!this._g || this._fr || !this._cfg?.friend) return;
+      if (drin && !this._roomOk()) return;
       if (side2 == null || stayMs == null || !kind) {
         const s = this._friendSchedule();
         kind ??= s.kind;
@@ -18990,6 +19098,15 @@
       fr.side = side2 < 0 ? -1 : 1;
       fr.planned = !force;
       fr.bad0 = force ? this._friendBad() : 0;
+      if (drin) {
+        fr.drin = true;
+        fr.bad0 |= FRIEND_DRIN;
+        fr.seit = drin === true ? 0 : Math.max(0, this._visitNow() - drin.at);
+        fr.t0 = Date.now();
+        fr.el.classList.add("drin");
+        fr.sw.classList.add("drin");
+        this._frZ(fr);
+      }
       this._fr = fr;
       this._friendUntil(fr, Date.now() + stayMs);
       this._friendVisit(fr);
@@ -19090,8 +19207,41 @@
         }
       }
     }
+    // Besuch im Raum: warten, bis der Pika drinnen ist und die Ansicht steht (bis 20 s vor dem Ende des Besuchs, dann
+    // lohnt es nicht mehr), in der Tür des Raums erscheinen, an seinen Platz am Ofen. Steht die Ansicht sofort (Einstieg mitten
+    // in den Besuch, fr.sofort aus _roomVisit), sitzt er schon dort, und nach 20 s Besuch ist auch schon begrüßt.
+    async _friendArriveDrin(fr) {
+      const w = (ms) => this._fw(fr, ms, fr.tok);
+      this._frSetX(fr, -this._g.pW * 3);
+      while (!(this._roomOn && this._roomPk && this._roomAuf && this._roomG) || this._action === "roomLeave") {
+        if (Date.now() > fr.until - 2e4) throw new Cancel();
+        await w(200);
+      }
+      const sitz = this._roomGastX(fr);
+      if (fr.sofort) {
+        this._frSetX(fr, sitz);
+        this._frFace(fr, 1);
+        fr.arrived = true;
+        fr.greeted = (fr.seit || 0) > 2e4;
+        return;
+      }
+      this._frSetX(fr, this._roomPx(this._roomG.spots.door.x));
+      this._frFace(fr, 1);
+      if (!calmMotion()) {
+        fr.el.classList.add("rin");
+        await w(ROOM_T.pk + 40);
+        fr.el.classList.remove("rin");
+      }
+      await this._friendWalkTo(fr, sitz, 0.9, w, true);
+      if (Math.abs(fr.x - sitz) > 0.01) this._frSetX(fr, sitz);
+      this._frFace(fr, this._x >= fr.x ? 1 : -1);
+      fr.arrived = true;
+      this._frCall(fr, pick(["iiep!", "mip!", "iiiep!"]));
+      await w(800);
+    }
     // Vom Rand herein hoppeln, piepsen
     async _friendArrive(fr) {
+      if (fr.drin) return this._friendArriveDrin(fr);
       const W = this._W;
       const fW = this._g.pW * this._frSc();
       const [lo, hi] = this._frRange();
@@ -19109,7 +19259,7 @@
     // Der Pika bemerkt ihn: aus Nebensächlichem herausholen, dann wählt _step die Begrüßung
     _frNotice() {
       if (this._asleep || this._inside || this._lift > 0) return;
-      if (["idle", "look", "wander", "groom", "binky", "sniff"].includes(this._action)) this._interrupt();
+      if (["idle", "look", "wander", "groom", "binky", "sniff", "roomIdle"].includes(this._action)) this._interrupt();
     }
     // Pino verabschiedet sich. now: gleich (Pika geht schlafen, Wetter schlägt um, Vorschau-Knopf).
     // sleep: der Pika geht schlafen und schaut ihm nicht nach.
@@ -19123,10 +19273,15 @@
         this._frUsed = Math.max(this._frUsed || 0, this._visitNow() + s.stayMs);
         if (now2) this._planOp({ t: "frgone", u: Math.ceil(this._frUsed / 1e3) * 1e3 });
       }
+      if (fr.drin && !fr.arrived) {
+        this._friendGone(fr);
+        this._friendPlan();
+        return;
+      }
       this._frTake(fr);
       if (!sleep && !this._asleep) {
-        this._frBye = { x: fr.x, until: Date.now() + 15e3, done: false };
-        if (FRIEND_ACTS.has(this._action) || ["idle", "look", "wander", "groom"].includes(this._action)) this._interrupt();
+        this._frBye = { x: fr.x, until: Date.now() + 15e3, done: false, drin: !!fr.drin };
+        if (FRIEND_ACTS.has(this._action) || ["idle", "look", "wander", "groom", "roomIdle"].includes(this._action)) this._interrupt();
       } else if (FRIEND_ACTS.has(this._action)) {
         this._interrupt();
       }
@@ -19142,6 +19297,17 @@
       this._frSay(fr, "tschüss!", 1600);
       if (!fr.hurry) this._frJump(fr, "hop1");
       await w(fr.hurry ? 900 : 1500);
+      if (fr.drin) {
+        if (!this._roomG) return;
+        const door = this._roomPx(this._roomG.spots.door.x);
+        if (this._frBye) this._frBye.x = door;
+        await this._friendWalkTo(fr, door, fr.hurry ? 1.8 : 1.1, w, true);
+        if (!calmMotion()) {
+          fr.el.classList.add("rout");
+          await w(ROOM_T.pk);
+        }
+        return;
+      }
       if (this._frBye) this._frBye.x = out < 0 ? 0 : this._W;
       await this._friendWalkTo(fr, out < 0 ? -fW : this._W + fW, fr.hurry ? 1.8 : 1.1, w, true);
     }
@@ -19149,13 +19315,15 @@
     async _friendIdle(fr, w) {
       const { pW } = this._g;
       const F = fr.el.classList;
+      const drin = !!fr.drin;
       if (fr.lift > 0) return this._frHopDown(fr, w);
-      if (this._frInKeep(fr)) return this._friendWalkTo(fr, fr.x, 1.2, w);
+      if (!drin && this._frInKeep(fr)) return this._friendWalkTo(fr, fr.x, 1.2, w);
       const toPika = () => this._x >= fr.x ? 1 : -1;
+      if (drin) this._frFace(fr, toPika());
       if (fr.want === "curious") {
         fr.want = null;
         const d = Math.abs(this._x - fr.x);
-        if (d > pW * 1.3 || d < pW * 0.6) await this._friendWalkTo(fr, this._x - toPika() * pW * rnd(0.85, 1.1), 1.2, w);
+        if (!drin && (d > pW * 1.3 || d < pW * 0.6)) await this._friendWalkTo(fr, this._x - toPika() * pW * rnd(0.85, 1.1), 1.2, w);
         this._frFace(fr, toPika());
         F.add("look-f");
         if (Math.random() < 0.5) this._frSay(fr, pick(["mip?", "♥", "oh!"]), 1e3);
@@ -19164,13 +19332,13 @@
         return;
       }
       const far = Math.abs(this._x - fr.x) > this._W * 0.35;
-      const act = this._frLaneNext != null ? "hop" : weighted([
-        [fr.greeted ? 3 : 0.5, "hop"],
+      const act = !drin && this._frLaneNext != null ? "hop" : weighted([
+        [drin ? 0 : fr.greeted ? 3 : 0.5, "hop"],
         [2, "look"],
         [fr.greeted ? 1.5 : 0.4, "groom"],
         [1, "squeak"],
-        [fr.greeted ? 0.5 : 0, "binky"],
-        [!fr.greeted || far ? 3 : 0.8, "toPika"],
+        [!drin && fr.greeted ? 0.5 : 0, "binky"],
+        [drin ? 0 : !fr.greeted || far ? 3 : 0.8, "toPika"],
         [2, "sit"]
       ]);
       if (act === "hop") {
@@ -19359,7 +19527,7 @@
     // (Rang), auf verschiedenen der auf der vorderen. Ohne depth immer BZ.pino.
     _frZ(fr, lane = fr.lane) {
       const hinten = this._cfg.depth && lane && !(fr.lift > 0) ? LANE_DY : 0;
-      fr.el.style.zIndex = String(buehneZ(-hinten, "pino"));
+      fr.el.style.zIndex = fr.drin ? "var(--z-stp)" : String(buehneZ(-hinten, "pino"));
     }
     // Wo Pino gerade wirklich steht (beim Hoppeln ist fr.x schon das Ziel). dy: wie hoch ihn die Spur gerade hebt
     // (px, beim Spurwechsel dazwischen); lift zählt nur die Höhe auf dem Stein.
@@ -19445,7 +19613,7 @@
         h.style.top = `${y}px`;
         h.style.setProperty("--dx", `${rnd(-fW * 0.3, fW * 0.3)}px`);
         h.style.animationDelay = `${i * 110}ms`;
-        this._el.fx.appendChild(h);
+        (fr.drin && this._el.fxr || this._el.fx).appendChild(h);
         setTimeout(() => h.remove(), 1700 + i * 110);
       }
     }
@@ -19494,6 +19662,12 @@
     // gap: Abstand der beiden (für die eigenen Spiele etwas mehr, damit ein kleiner Gast nicht hinter dem Pika steht)
     async _frMeet(fr, w, speed = 1, gap = this._g.pW * 0.5) {
       const { pW } = this._g;
+      if (fr.drin) {
+        await this._walkTo(fr.x + pW * (0.28 + 0.3 * this._frSc(fr)), speed);
+        this._face(-1);
+        this._frFace(fr, 1);
+        return;
+      }
       const d = fr.x >= this._x ? 1 : -1;
       const min = pW * 0.45;
       const max = Math.max(min, d > 0 ? Math.min(this._g.xR, this._frRange()[1] - gap) : this._g.xR);
@@ -19635,15 +19809,22 @@
       await this._withFriend(async (fr, w) => {
         const { pW } = this._g;
         const D = fr.x < this._W / 2 ? 1 : -1;
-        let px = fr.x - D * pW * 0.8;
-        if (px < pW * 0.45 || px > this._W - pW * 0.45) px = fr.x + D * pW * 0.8;
-        await this._walkTo(px, 0.9);
-        this._face(D);
-        this._frFace(fr, D);
+        const drin = !!fr.drin;
+        if (drin) {
+          await this._walkTo(this._roomSitzX(), 0.9);
+          this._face(-1);
+          this._frFace(fr, 1);
+        } else {
+          let px = fr.x - D * pW * 0.8;
+          if (px < pW * 0.45 || px > this._W - pW * 0.45) px = fr.x + D * pW * 0.8;
+          await this._walkTo(px, 0.9);
+          this._face(D);
+          this._frFace(fr, D);
+        }
         const P = this._el.pika.classList;
         const F = fr.el.classList;
         await w(rnd(500, 900));
-        const until = Date.now() + rnd(1e4, 17e3);
+        const until = Date.now() + (drin ? rnd(6e3, 1e4) : rnd(1e4, 17e3));
         let groomed = false;
         while (Date.now() < until) {
           const r = Math.random();
@@ -19660,7 +19841,7 @@
             await w(rnd(1500, 2500));
             P.remove("look-up");
             F.remove("look-up");
-          } else if (r < 0.7 && !groomed) {
+          } else if (r < 0.7 && !groomed && !drin) {
             groomed = true;
             await this._frGroomEach(fr, w, Math.random() < 0.5, D);
           } else if (r < 0.8) {
@@ -19816,7 +19997,8 @@
       await this._withFriend(async (fr, w) => {
         const { pW } = this._g;
         const dist = Math.abs(fr.x - this._x);
-        if (dist > this._W * 0.4 || dist < pW * 0.6) {
+        if (fr.drin) {
+        } else if (dist > this._W * 0.4 || dist < pW * 0.6) {
           const d = fr.x >= this._x ? 1 : -1;
           await this._walkTo(fr.x - d * pW * rnd(1, 1.3));
         } else if (this._cfg.depth && this._lane) {
@@ -27146,6 +27328,7 @@
     // zeigen Bau und Lichter das geschlossene Fenster wie immer.
     _winShow(open, anim) {
       clearTimeout(this._winHideT);
+      this._el?.scene.classList.toggle("fen-auf", !!open);
       if (!open && !this._el?.fen) {
         this._winShown = false;
         return;
@@ -32888,6 +33071,7 @@
         this._roomView(true, true);
         this._roomPkIn(door(), 1);
         this._roomJump = true;
+        this._roomDenkBald();
         return;
       }
       if (!this._roomOn) {
@@ -32902,6 +33086,7 @@
         await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
       }
       this._roomPkIn(door(), 1);
+      this._roomDenkBald();
       if (!calmMotion()) {
         this._cls("rin", ROOM_T.pk + 40, true);
         await this._wait(ROOM_T.pk);
@@ -32915,6 +33100,10 @@
       if (S && this._roomJump) this._setX(x, true);
       else await this._walkTo(x, S ? walkSpeed(Math.abs(x - this._x), this._g.pW, S.start + ACT_WALK - this._planNow(), 0.9) : 1);
       this._face(sp.dir);
+    }
+    // Mitte des Napfs (px)
+    _roomNapfX() {
+      return this._roomPx(this._roomG.napf);
     }
     // Werkzeug der Station name zeigen (Klassen t-<name> und t-<zusatz> an beiden Schichten); null: alles weg
     _roomTool(name, ...zusatz) {
@@ -32947,16 +33136,171 @@
     _roomGift() {
       return !!this._gb && !this._wx.shelter && this._giftOn();
     }
-    // Bleibt er im Raum, weil gleich wieder etwas im Raum drankommt? Nur dann überspringt _step das Hinausgehen.
+    // Was ihn aus dem Raum ruft bzw. gar nicht erst hineinlässt, gleich was drinnen anstünde: Schlafenszeit, frischer
+    // Kaffee, ein wartendes Päckchen. (Eine Frage für „hinein“ und „bleiben“: Sonst pendelte er durch die Tür.)
+    _roomRaus() {
+      return this._sleepTime() || this._coffeeDue() || this._roomGift();
+    }
+    // Der Freund, der drinnen zu Besuch ist (oder auf dem Weg herein), sonst null
+    _roomGast() {
+      const fr = this._fr;
+      return fr && fr.drin ? fr : null;
+    }
+    // Steht noch der Abschied von einem Freund an, der eben durch die Tür des Raums gegangen ist?
+    _roomBye() {
+      const bye = this._frBye;
+      return !!bye && !!bye.drin && !bye.done && Date.now() < bye.until && !!this._roomPk;
+    }
+    // Liegt (oder fällt) Futter auf der Wiese? Im Napf (seit 0.55) zählt nicht: Das frisst er im Raum.
+    _foodDraussen() {
+      return this._foods.some((f3) => !f3.napf);
+    }
+    // Bleibt er im Raum, weil dort etwas ansteht? Nur dann überspringt _step das Hinausgehen. Eine Station, die gleich
+    // drankommt; seit 0.55 auch Besuch drinnen (bis der Freund gegangen und verabschiedet ist) und Futter im Napf.
+    // Futter, das draußen liegt (es fiel, bevor er im Raum stand), holt ihn weiter heraus, auch vom Besuch weg.
     _roomStay() {
-      if (this._sleepTime() || this._coffeeDue() || this._foods.length || this._roomGift()) return false;
+      if (this._roomRaus() || this._foodDraussen()) return false;
       if (this._next) return this._roomAct(this._next);
+      if (this._roomGast() || this._roomBye() || this._foods.length) return true;
       const S = this._slotNow();
       return !!S && this._roomAct(S.act);
+    }
+    // ---------- Besuch im Raum (seit 0.55) ----------
+    // Soll er für den Besuch hinein? Der Freund wartet schon (er kommt erst, wenn der Pika drinnen ist).
+    _roomVisitDue() {
+      const fr = this._roomGast();
+      return !!fr && !fr.leaving && !this._roomPk && this._roomOk() && !this._roomRaus() && !this._foodDraussen();
+    }
+    // Wo der Freund im Raum sitzt (px): links am Ofen; auf schmalen Karten ist das vor der Tür
+    _roomGastX(fr) {
+      const w = this._g.pW * this._frSc(fr);
+      return Math.max(w * 0.5 + 2, this._roomPx(this._roomG.stove) - w * 0.18);
+    }
+    // Sein eigener Platz beim Besuch: rechts vom Ofen (der Platz vom Kochen), Blick zum Ofen
+    _roomSitzX() {
+      return this._roomPx(this._roomG.spots.cook.x);
+    }
+    // Hinein für den Besuch (Aktion aus _step). Wird die Karte mitten im Besuch sichtbar (Bildschirm geht an, frisch
+    // geladen), steht die Ansicht sofort, und beide sitzen schon (fr.sofort, wie _jumpIn bei den Stationen).
+    async _roomVisit() {
+      const fr = this._roomGast();
+      if (!fr || fr.leaving) return;
+      if (!this._roomOn && jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst)) {
+        this._roomDraw();
+        this._roomOn = true;
+        this._roomView(true, true);
+        this._roomPkIn(this._roomSitzX(), -1);
+        fr.sofort = true;
+        this._roomDenkBald();
+        return;
+      }
+      await this._roomIn({ k: -1 });
+      await this._roomGo("cook");
+    }
+    // Im Raum ohne Station (Aktion aus _step): an seinen Platz, ein wenig umsehen. Kurz, damit eine Station, deren
+    // Fenster beginnt, oder der Gruß an den Freund gleich drankommt.
+    async _roomIdle() {
+      const p = this._el.pika;
+      const x = this._roomSitzX();
+      if (Math.abs(this._x - x) > 4) await this._walkTo(x, 0.9);
+      const fr = this._roomGast();
+      this._face(fr && fr.arrived && !fr.leaving && fr.x > this._x ? 1 : -1);
+      const r = Math.random();
+      if (r < 0.35) {
+        p.classList.add("look-f");
+        await this._wait(rnd(900, 1700));
+        p.classList.remove("look-f");
+      } else if (r < 0.55) {
+        this._twitch();
+        await this._wait(rnd(900, 1500));
+      } else if (r < 0.7) {
+        this._noseWiggle();
+        await this._wait(rnd(900, 1500));
+      } else await this._wait(rnd(1200, 2400));
+    }
+    // Was er im Raum tut, wenn keine Station läuft: Der Freund geht vor (begrüßen, verabschieden, beieinandersitzen,
+    // Duett: _friendActs), sonst sieht er sich um.
+    _roomNext(ctx) {
+      const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
+      if (acts.length && acts[0][0] >= 80) return acts[0][1];
+      return acts.length ? weighted([...acts, [4, "roomIdle"]]) : "roomIdle";
+    }
+    // Die Ansicht schließt (roomLeave, _roomShut): Was nur im Raum gilt, endet. Der Freund ist ohne Abschied weg (nur
+    // hier: _friendLeave schriebe es in den Tagesplan, er ginge dann auf allen Geräten) und kommt, solange sein Fenster
+    // läuft, wieder; Futter aus dem Napf liegt wieder auf der Wiese; die Denkblase ist zu.
+    _roomAus() {
+      const fr = this._roomGast();
+      if (fr) {
+        this._friendGone(fr);
+        this._friendPlan();
+      }
+      if (this._frBye?.drin) this._frBye = null;
+      this._foodNapfAus();
+      clearTimeout(this._denkBaldT);
+      this._denkAus();
+    }
+    // ---------- Signale im Raum (seit 0.55) ----------
+    // Was im Haus ansteht und draußen als Requisit zu sehen wäre, als Bilder für die Denkblase (feste Reihenfolge):
+    // die Tonne in ihrer Farbe, ein offenes Fenster, jedes fertige Gerät, was heute an die Garderobe gehört
+    _roomDenkListe() {
+      const out = [];
+      const P = this._sigBin();
+      if (P) out.push(SIG_BIN(P.color));
+      if (this._winL?.open) out.push(DENK.fenster);
+      for (const a of this._bote?.list || []) if (a.phase === "done") out.push(DENK.geraet);
+      for (const k of this._sigWearNow()) if (SIG_WEAR[k]) out.push(SIG_WEAR[k]);
+      return out;
+    }
+    // Denkblase zeigen, wenn die Ansicht offen ist und etwas ansteht: beim Hereinkommen (jetzt) und sonst höchstens
+    // einmal je Uhr-Fenster (ROOM_DENK.alle; aus dem Takt, alle 20 s). Sagt er gerade etwas oder denkt er schon (Kaffee),
+    // wartet sie auf den nächsten Takt.
+    _roomDenk(jetzt = false) {
+      if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el) return;
+      const w = Math.floor(this._haNow() / ROOM_DENK.alle);
+      if (!jetzt && w === this._denkW) return;
+      if (!this._roomDenkListe().length) {
+        this._denkW = w;
+        return;
+      }
+      const { think, say } = this._el;
+      if (think.classList.contains("on") || say.classList.contains("on")) {
+        clearTimeout(this._denkBaldT);
+        this._denkBaldT = setTimeout(() => this._roomDenk(jetzt), 2500);
+        return;
+      }
+      this._denkW = w;
+      const bild = roomDenk(this._roomDenkListe(), w);
+      if (!bild) return;
+      think.classList.remove("dream");
+      think.innerHTML = bild;
+      this._bubble(think, true);
+      this._denkSeit = Date.now();
+      clearTimeout(this._denkT);
+      this._denkT = setTimeout(() => this._denkAus(), ROOM_DENK.ms);
+    }
+    // … kurz nachdem er hereingekommen ist
+    _roomDenkBald() {
+      clearTimeout(this._denkBaldT);
+      this._denkBaldT = setTimeout(() => this._roomDenk(true), 900);
+    }
+    // Die Denkblase der Signale schließen (von selbst nach ROOM_DENK.ms, wenn er etwas sagt, wenn die Ansicht schließt).
+    // sagt: Er sagt gerade etwas. War sie da erst einen Augenblick offen (er begrüßt beim Hereinkommen den Freund), hat
+    // sie niemand gelesen: Sie kommt gleich noch einmal.
+    _denkAus(sagt = false) {
+      if (!this._denkT) return;
+      clearTimeout(this._denkBaldT);
+      clearTimeout(this._denkT);
+      this._denkT = null;
+      if (this._el) this._bubble(this._el.think, false);
+      if (sagt && Date.now() - (this._denkSeit || 0) < 1500) {
+        this._denkW = null;
+        this._denkBaldT = setTimeout(() => this._roomDenk(true), 2500);
+      }
     }
     // Hinaus (Aktion aus _step): zur Tür des Raums, dort verschwindet er, der Kreis schließt sich. Danach sitzt er
     // verborgen im Bau. Wird das abgebrochen, fängt _step es wieder an: Jeder Schritt lässt einen gültigen Stand.
     async _roomLeave() {
+      this._roomAus();
       if (this._roomPk) {
         await this._walkTo(this._roomPx(this._roomG.spots.door.x), 1.3);
         if (!calmMotion()) {
@@ -32973,6 +33317,7 @@
     // Sofort zu, ohne Weg und ohne Übergang (die Schleife hält an, Größe oder Areal ändern sich)
     _roomShut() {
       if (!this._roomOn || !this._el) return;
+      this._roomAus();
       if (this._roomPk && this._g) this._roomPkOut();
       this._roomPk = false;
       this._el.pika.classList.remove("inroom", "rin", "rout");

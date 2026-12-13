@@ -82,6 +82,9 @@ export class Interaktion {
   // schon etwas anderes ansteht (Häufchen, Vorschau-Knopf): das bliebe sonst liegen
   _petFree() {
     return this._running && !!this._g && !this._inside && !(this._lift > 0) && !this._asleep && !this._giftCarry && !this._pout
+      // Im Raum (Bau von innen): Herzchen ja, eigene Reaktion nein. Sie liefe über _next, und alles, was nicht im Raum
+      // spielt, schickt ihn hinaus (_roomStay); seit 0.55 steht er dort auch zwischen zwei Stationen.
+      && !this._roomOn
       && !this._kraulOn // der Finger liegt noch: ein zweiter Finger oder Klick bricht das Kraulen nicht ab
       && (this._action == null || PET_FREE.has(this._action)) && (!this._next || TOUCH_NEXT.has(this._next));
   }

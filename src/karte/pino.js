@@ -7,8 +7,10 @@ import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
 import { buehneZ } from '../logik/buehne.js';
 import {
   FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
+  FRIEND_DRIN, friendDrin,
 } from '../logik/besucher.js';
 import { HOP_MS, hopRound, jumpBusy, chaseFar } from '../logik/beschaeftigungen.js';
+import { ROOM_T } from '../logik/stube.js';
 import { PURZEL_ROLL } from '../logik/beschaeftigungen-klein.js';
 import { MEM_BITS, pikaDay } from '../logik/tagesplan.js';
 import { ICON_HEART } from '../grafik/szene.js';
@@ -22,6 +24,13 @@ export class Pino {
   // und hat einen eigenen Ablauf (_friendVisit: hereinhoppeln, Eigenleben, verabschieden, hinaus). Die
   // gemeinsamen Spiele sind Aktionen des Pikas (_friendActs); solange eine läuft (fr.busy), steuert sie Pino.
   // Wann er kommt, wie lange er bleibt und von welcher Seite, entscheidet allein _friendSchedule().
+  //
+  // Besuch im Raum (seit 0.55, fr.drin): Fiele der Besuch aus, weil es regnet oder dunkel ist, findet er im Bau statt
+  // (friendDrin in src/logik/besucher.js). Der Freund wartet, bis der Pika drinnen ist (Aktion roomVisit in
+  // src/karte/stube.js), kommt durch die Tür des Raums und sitzt links am Ofen. Dort bleibt er: kein Hoppeln, kein
+  // Fangen, nur begrüßen, beieinandersitzen, Duett; geht der Pika an eine Station, schaut er zu. Ein Freund im Raum
+  // gibt es nur, solange die Ansicht steht: Schließt sie (_roomAus), ist er ohne Abschied weg und kommt wieder, wenn
+  // sein Fenster noch läuft. Regen oder Dunkelheit schicken ihn nicht fort (fr.bad0).
 
   _hassFriend(hass) {
     this._friendCheck();
@@ -54,7 +63,8 @@ export class Pino {
     const fr = this._fr;
     if (!fr) return;
     // Beim Herein- und Hinaushoppeln (oder neuem Areal) verschwindet er lieber und kommt später wieder
-    if (first || !fr.arrived || fr.leaving) {
+    // (ebenso ein Freund im Raum: Die Ansicht schließt bei jeder Größenänderung, _roomShut)
+    if (first || !fr.arrived || fr.leaving || fr.drin) {
       this._friendGone(fr);
       this._friendPlan();
       return;
@@ -94,6 +104,8 @@ export class Pino {
     // _friendUntil), ein eben begonnenes Spiel risse sonst gleich wieder ab. Die meisten sind in der Zeit vorbei;
     // ein längeres (Zusammensitzen, Fangen auf breiten Karten) bricht der Abschied trotzdem ab.
     if (Date.now() >= fr.until - FRIEND_LAST) return [];
+    // Im Raum (seit 0.55) ist für Fangen, Stein und die eigenen Spiele kein Platz
+    if (fr.drin) return [[6, 'sitWithFriend'], [3.5, 'squeakDuet']];
     // Zusammen zählen sie etwas mehr als alles andere, und die Spiele dauern länger: so verbringt
     // der Pika die meiste Zeit mit Pino, macht aber auch mal Eigenes
     const wet = ctx.wx.wet;
@@ -144,7 +156,7 @@ export class Pino {
       const end = at + Math.round((s0 + r(2) * (s1 - s0)) * 6e4);
       if (now >= end) continue;
       const start = Math.max(now, at);
-      return { nextInMs: start - now, stayMs: end - start, side: r(3) < 0.5 ? -1 : 1, kind: friendKind(r(4)) };
+      return { nextInMs: start - now, stayMs: end - start, side: r(3) < 0.5 ? -1 : 1, kind: friendKind(r(4)), k, at };
     }
   }
 
@@ -178,6 +190,8 @@ export class Pino {
       return this._friendPlan();
     }
     if (this._g && !this._friendBad()) this._friendCome(s.side, s.stayMs);
+    // Regen oder Dunkelheit: Der Besuch findet im Raum statt (seit 0.55)
+    else if (this._g && this._friendDrin(s)) this._friendCome(s.side, s.stayMs, false, s.kind, s);
     // Passt es gerade nicht (Pika wacht auf, kurzer Niesel, Tab war weg), in 20 s noch einmal: solange das
     // Fenster läuft, kommt er dann eben mitten darin
     else this._frT = setTimeout(() => this._friendDue(), 20000);
@@ -191,6 +205,16 @@ export class Pino {
     const e = this._dbgElev ?? this._elev;
     return (sleepy ? 1 : 0) | (wx.wet || wx.storm || wx.shelter ? 2 : 0) | ((e == null ? sleepy : e <= 3) ? 4 : 0)
       | (this._urlaubOn() || this._fort ? 8 : 0);
+  }
+
+  // Findet der Besuch s (aus _friendSchedule) im Raum statt? Nur wo es den Raum gibt, nur wenn allein Regen oder
+  // Dunkelheit gegen draußen sprechen, und nicht, solange etwas den Pika draußen hält (Schlafenszeit, Kaffee, ein
+  // wartendes Päckchen: _roomRaus). Dann bleibt es wie bisher: kein Besuch, in 20 s noch einmal nachsehen.
+  // Auch nicht, solange er gerade hinausgeht oder Futter auf der Wiese liegt (das frisst er erst): Sonst entstünde der
+  // Freund, den _roomAus eben fortgenommen hat, sofort neu und käme in die Ansicht, die sich schließt.
+  _friendDrin(s) {
+    return friendDrin(this._friendBad(), this._roomOk(), seedRnd('friend', s.k, 7)) && !this._roomRaus()
+      && this._action !== 'roomLeave' && !this._foodDraussen();
   }
 
   // Bei jedem hass-Update und alle 20 s: abgeschaltet? Plan da? Muss Pino gehen?
@@ -245,8 +269,11 @@ export class Pino {
   // ---------- Besuch ----------
 
   // Pino (oder wer laut Plan dran ist, kind) kommt (force: sofort, bei jedem Wetter und jeder Tageszeit, für die Vorschau)
-  _friendCome(side, stayMs, force = false, kind = null) {
+  // drin (seit 0.55): Der Besuch findet im Raum statt; der Eintrag aus dem Besuchsplan (sein Beginn at), oder true
+  // für die Vorschau.
+  _friendCome(side, stayMs, force = false, kind = null, drin = null) {
     if (!this._g || this._fr || !this._cfg?.friend) return;
+    if (drin && !this._roomOk()) return;
     if (side == null || stayMs == null || !kind) {
       const s = this._friendSchedule();
       kind ??= s.kind;
@@ -260,6 +287,16 @@ export class Pino {
     fr.side = side < 0 ? -1 : 1;
     fr.planned = !force; // aus dem Besuchsplan: Das Ende folgt einer Uhrkorrektur (_clockMoved)
     fr.bad0 = force ? this._friendBad() : 0;
+    if (drin) {
+      fr.drin = true;
+      fr.bad0 |= FRIEND_DRIN; // Regen und Dunkelheit sind der Grund, nicht das Ende des Besuchs
+      // seit wann der Besuch nach der Uhr schon läuft (für den Einstieg mitten hinein, _roomVisit)
+      fr.seit = drin === true ? 0 : Math.max(0, this._visitNow() - drin.at);
+      fr.t0 = Date.now();
+      fr.el.classList.add('drin');
+      fr.sw.classList.add('drin');
+      this._frZ(fr);
+    }
     this._fr = fr;
     // Der Besuch endet nach der Uhr (fr.until kommt aus dem Besuchsplan, also aus der Uhr von HA): Pino geht dann
     // auf allen Geräten im selben Augenblick, auch mitten in einem Spiel oder einem eigenen Schritt. Bisher wartete
@@ -357,8 +394,45 @@ export class Pino {
     }
   }
 
+  // Besuch im Raum: warten, bis der Pika drinnen ist und die Ansicht steht (bis 20 s vor dem Ende des Besuchs, dann
+  // lohnt es nicht mehr), in der Tür des Raums erscheinen, an seinen Platz am Ofen. Steht die Ansicht sofort (Einstieg mitten
+  // in den Besuch, fr.sofort aus _roomVisit), sitzt er schon dort, und nach 20 s Besuch ist auch schon begrüßt.
+  async _friendArriveDrin(fr) {
+    const w = (ms) => this._fw(fr, ms, fr.tok);
+    this._frSetX(fr, -this._g.pW * 3);
+    // (bis kurz vor dem Ende des Besuchs: Steckt der Pika noch in etwas, das draußen läuft, wartet er so lange)
+    // (geht der Pika gerade hinaus, steht die Ansicht noch einen Augenblick: Dann kommt er nicht mehr herein)
+    while (!(this._roomOn && this._roomPk && this._roomAuf && this._roomG) || this._action === 'roomLeave') {
+      if (Date.now() > fr.until - 20000) throw new Cancel();
+      await w(200);
+    }
+    const sitz = this._roomGastX(fr);
+    if (fr.sofort) {
+      this._frSetX(fr, sitz);
+      this._frFace(fr, 1);
+      fr.arrived = true;
+      fr.greeted = (fr.seit || 0) > 20000;
+      return;
+    }
+    this._frSetX(fr, this._roomPx(this._roomG.spots.door.x));
+    this._frFace(fr, 1);
+    if (!calmMotion()) {
+      fr.el.classList.add('rin');
+      await w(ROOM_T.pk + 40);
+      fr.el.classList.remove('rin');
+    }
+    await this._friendWalkTo(fr, sitz, 0.9, w, true);
+    // (für ein paar Pixel hoppelt er nicht: auf schmalen Karten liegt sein Platz gleich an der Tür, dort rückt er hin)
+    if (Math.abs(fr.x - sitz) > 0.01) this._frSetX(fr, sitz);
+    this._frFace(fr, this._x >= fr.x ? 1 : -1);
+    fr.arrived = true;
+    this._frCall(fr, pick(['iiep!', 'mip!', 'iiiep!']));
+    await w(800);
+  }
+
   // Vom Rand herein hoppeln, piepsen
   async _friendArrive(fr) {
+    if (fr.drin) return this._friendArriveDrin(fr);
     const W = this._W;
     const fW = this._g.pW * this._frSc();
     const [lo, hi] = this._frRange();
@@ -377,7 +451,7 @@ export class Pino {
   // Der Pika bemerkt ihn: aus Nebensächlichem herausholen, dann wählt _step die Begrüßung
   _frNotice() {
     if (this._asleep || this._inside || this._lift > 0) return;
-    if (['idle', 'look', 'wander', 'groom', 'binky', 'sniff'].includes(this._action)) this._interrupt();
+    if (['idle', 'look', 'wander', 'groom', 'binky', 'sniff', 'roomIdle'].includes(this._action)) this._interrupt();
   }
 
   // Pino verabschiedet sich. now: gleich (Pika geht schlafen, Wetter schlägt um, Vorschau-Knopf).
@@ -394,10 +468,17 @@ export class Pino {
       // Vor der Zeit gegangen: gilt für alle Geräte (_friendFromPlan)
       if (now) this._planOp({ t: 'frgone', u: Math.ceil(this._frUsed / 1000) * 1000 });
     }
+    // Ein Freund für drinnen, der noch auf den Pika wartet (er steht unsichtbar vor der Karte): einfach weg, ohne
+    // „tschüss“ und ohne dass der Pika einem nachwinkt, der nie da war
+    if (fr.drin && !fr.arrived) {
+      this._friendGone(fr);
+      this._friendPlan();
+      return;
+    }
     this._frTake(fr);
     if (!sleep && !this._asleep) {
-      this._frBye = { x: fr.x, until: Date.now() + 15000, done: false };
-      if (FRIEND_ACTS.has(this._action) || ['idle', 'look', 'wander', 'groom'].includes(this._action)) this._interrupt();
+      this._frBye = { x: fr.x, until: Date.now() + 15000, done: false, drin: !!fr.drin };
+      if (FRIEND_ACTS.has(this._action) || ['idle', 'look', 'wander', 'groom', 'roomIdle'].includes(this._action)) this._interrupt();
     } else if (FRIEND_ACTS.has(this._action)) {
       this._interrupt();
     }
@@ -414,6 +495,18 @@ export class Pino {
     this._frSay(fr, 'tschüss!', 1600);
     if (!fr.hurry) this._frJump(fr, 'hop1');
     await w(fr.hurry ? 900 : 1500);
+    // Im Raum: zur Tür des Raums und darin verschwinden
+    if (fr.drin) {
+      if (!this._roomG) return;
+      const door = this._roomPx(this._roomG.spots.door.x);
+      if (this._frBye) this._frBye.x = door;
+      await this._friendWalkTo(fr, door, fr.hurry ? 1.8 : 1.1, w, true);
+      if (!calmMotion()) {
+        fr.el.classList.add('rout');
+        await w(ROOM_T.pk);
+      }
+      return;
+    }
     if (this._frBye) this._frBye.x = out < 0 ? 0 : this._W;
     await this._friendWalkTo(fr, out < 0 ? -fW : this._W + fW, fr.hurry ? 1.8 : 1.1, w, true);
   }
@@ -422,15 +515,18 @@ export class Pino {
   async _friendIdle(fr, w) {
     const { pW } = this._g;
     const F = fr.el.classList;
+    // Im Raum (seit 0.55) bleibt er an seinem Platz am Ofen: schauen, putzen, piepsen, sitzen, dem Pika zugewandt
+    const drin = !!fr.drin;
     if (fr.lift > 0) return this._frHopDown(fr, w);
     // ein Schatz aus Album 2 braucht den Platz (_frKeep): erst beiseite
-    if (this._frInKeep(fr)) return this._friendWalkTo(fr, fr.x, 1.2, w);
+    if (!drin && this._frInKeep(fr)) return this._friendWalkTo(fr, fr.x, 1.2, w);
     const toPika = () => (this._x >= fr.x ? 1 : -1);
+    if (drin) this._frFace(fr, toPika());
     if (fr.want === 'curious') {
       // der Pika wird gestreichelt: neugierig näher und zuschauen
       fr.want = null;
       const d = Math.abs(this._x - fr.x);
-      if (d > pW * 1.3 || d < pW * 0.6) await this._friendWalkTo(fr, this._x - toPika() * pW * rnd(0.85, 1.1), 1.2, w);
+      if (!drin && (d > pW * 1.3 || d < pW * 0.6)) await this._friendWalkTo(fr, this._x - toPika() * pW * rnd(0.85, 1.1), 1.2, w);
       this._frFace(fr, toPika());
       F.add('look-f');
       if (Math.random() < 0.5) this._frSay(fr, pick(['mip?', '♥', 'oh!']), 1000);
@@ -440,13 +536,13 @@ export class Pino {
     }
     const far = Math.abs(this._x - fr.x) > this._W * 0.35;
     // Vorschau: _frLaneNext (0/1) macht den nächsten Schritt zu einem Hoppeln auf diese Spur
-    const act = this._frLaneNext != null ? 'hop' : weighted([
-      [fr.greeted ? 3 : 0.5, 'hop'],
+    const act = !drin && this._frLaneNext != null ? 'hop' : weighted([
+      [drin ? 0 : fr.greeted ? 3 : 0.5, 'hop'],
       [2, 'look'],
       [fr.greeted ? 1.5 : 0.4, 'groom'],
       [1, 'squeak'],
-      [fr.greeted ? 0.5 : 0, 'binky'],
-      [!fr.greeted || far ? 3 : 0.8, 'toPika'],
+      [!drin && fr.greeted ? 0.5 : 0, 'binky'],
+      [drin ? 0 : !fr.greeted || far ? 3 : 0.8, 'toPika'],
       [2, 'sit'],
     ]);
     if (act === 'hop') {
@@ -666,7 +762,8 @@ export class Pino {
   // (Rang), auf verschiedenen der auf der vorderen. Ohne depth immer BZ.pino.
   _frZ(fr, lane = fr.lane) {
     const hinten = this._cfg.depth && lane && !(fr.lift > 0) ? LANE_DY : 0;
-    fr.el.style.zIndex = String(buehneZ(-hinten, 'pino'));
+    // Im Raum (seit 0.55) steht er wie der Pika zwischen dessen beiden Schichten
+    fr.el.style.zIndex = fr.drin ? 'var(--z-stp)' : String(buehneZ(-hinten, 'pino'));
   }
 
   // Wo Pino gerade wirklich steht (beim Hoppeln ist fr.x schon das Ziel). dy: wie hoch ihn die Spur gerade hebt
@@ -763,7 +860,7 @@ export class Pino {
       h.style.top = `${y}px`;
       h.style.setProperty('--dx', `${rnd(-fW * 0.3, fW * 0.3)}px`);
       h.style.animationDelay = `${i * 110}ms`;
-      this._el.fx.appendChild(h);
+      ((fr.drin && this._el.fxr) || this._el.fx).appendChild(h);
       setTimeout(() => h.remove(), 1700 + i * 110);
     }
   }
@@ -819,6 +916,13 @@ export class Pino {
   // gap: Abstand der beiden (für die eigenen Spiele etwas mehr, damit ein kleiner Gast nicht hinter dem Pika steht)
   async _frMeet(fr, w, speed = 1, gap = this._g.pW * 0.5) {
     const { pW } = this._g;
+    // Im Raum (seit 0.55) bleibt der Freund an seinem Platz links am Ofen, der Pika kommt von rechts heran
+    if (fr.drin) {
+      await this._walkTo(fr.x + pW * (0.28 + 0.3 * this._frSc(fr)), speed);
+      this._face(-1);
+      this._frFace(fr, 1);
+      return;
+    }
     const d = fr.x >= this._x ? 1 : -1; // Pino liegt in Richtung d
     const min = pW * 0.45;
     // Der Pika kommt nur bis xR (_walkTo klemmt dort), und Pino soll auch beim Stupsen nicht hinter den Knöpfen stehen
@@ -981,15 +1085,23 @@ export class Pino {
     await this._withFriend(async (fr, w) => {
       const { pW } = this._g;
       const D = fr.x < this._W / 2 ? 1 : -1; // beide schauen zur Mitte
-      let px = fr.x - D * pW * 0.8;
-      if (px < pW * 0.45 || px > this._W - pW * 0.45) px = fr.x + D * pW * 0.8;
-      await this._walkTo(px, 0.9);
-      this._face(D);
-      this._frFace(fr, D);
+      // Im Raum (seit 0.55): jeder an seinem Platz am Ofen, einander zugewandt, kürzer (eine Station soll beginnen können)
+      const drin = !!fr.drin;
+      if (drin) {
+        await this._walkTo(this._roomSitzX(), 0.9);
+        this._face(-1);
+        this._frFace(fr, 1);
+      } else {
+        let px = fr.x - D * pW * 0.8;
+        if (px < pW * 0.45 || px > this._W - pW * 0.45) px = fr.x + D * pW * 0.8;
+        await this._walkTo(px, 0.9);
+        this._face(D);
+        this._frFace(fr, D);
+      }
       const P = this._el.pika.classList;
       const F = fr.el.classList;
       await w(rnd(500, 900));
-      const until = Date.now() + rnd(10000, 17000);
+      const until = Date.now() + (drin ? rnd(6000, 10000) : rnd(10000, 17000));
       let groomed = false;
       while (Date.now() < until) {
         const r = Math.random();
@@ -1006,7 +1118,7 @@ export class Pino {
           await w(rnd(1500, 2500));
           P.remove('look-up');
           F.remove('look-up');
-        } else if (r < 0.7 && !groomed) {
+        } else if (r < 0.7 && !groomed && !drin) {
           groomed = true;
           await this._frGroomEach(fr, w, Math.random() < 0.5, D);
         } else if (r < 0.8) {
@@ -1170,7 +1282,9 @@ export class Pino {
     await this._withFriend(async (fr, w) => {
       const { pW } = this._g;
       const dist = Math.abs(fr.x - this._x);
-      if (dist > this._W * 0.4 || dist < pW * 0.6) {
+      if (fr.drin) {
+        // Im Raum (seit 0.55) bleibt jeder, wo er ist
+      } else if (dist > this._W * 0.4 || dist < pW * 0.6) {
         const d = fr.x >= this._x ? 1 : -1;
         await this._walkTo(fr.x - d * pW * rnd(1, 1.3));
       } else if (this._cfg.depth && this._lane) {

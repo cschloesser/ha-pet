@@ -249,7 +249,8 @@ export class Lebensschleife {
     // Bau von innen: Haltungen und Werkzeug weg. Die Ansicht bleibt, hinaus führt _step (roomLeave)
     this._roomTidy();
     this._mouth(null);
-    this._bubble(this._el.think, false);
+    // (die Denkblase der Signale im Raum hat ihre eigene Frist: _roomDenk, _denkAus)
+    if (!this._denkT) this._bubble(this._el.think, false);
     this._action = null;
   }
 
@@ -309,10 +310,23 @@ export class Lebensschleife {
     // _planFresh bzw. _planReady die Schleife sofort.
     this._planWaiting = !next && !food && this._planWait();
     if (this._planWaiting) return this._wait(100);
-    const fu = next || food || this._inside || this._roomOn ? null : this._friendUrgent();
+    // Eben erst zu sehen (Bildschirm an, App vorn, frisch geladen): Läuft nach der Uhr gerade ein Besuch, soll der
+    // Freund schon da sein, bevor über Gruß und Weg entschieden wird. Sonst entstünde er erst einen Augenblick später
+    // (_friendPlan stellt nur einen Zeitgeber): Der Pika käme bei einem Besuch im Raum erst aus dem Bau und ginge
+    // gleich wieder hinein, statt dass die Ansicht sofort mit beiden steht (_roomVisit).
+    // (nur wo ein Besuch drinnen möglich ist; draußen kommt der Freund wie bisher nach dem Gruß gehoppelt)
+    if (!this._fr && !next && this._sinceBlind() < 1000 && this._roomOk() && this._friendOn() && this._friendBad()) {
+      clearTimeout(this._frT);
+      this._friendDue();
+    }
+    // (im Bau und im Raum drängt der Freund nicht; außer er ist selbst drinnen zu Besuch: seit 0.55)
+    const fu = next || food || ((this._inside || this._roomOn) && !(this._roomPk && this._roomGast())) ? null : this._friendUrgent();
     if (fu) return this._run(fu);
     // Beschäftigung aus dem Tagesplan: läuft gerade eine, macht er mit (Futter und Vorschau-Knöpfe gehen vor)
-    const S = next || food ? null : this._slotNow();
+    // (steht er im Raum, etwa noch für den Abschied oder am Napf, beginnt dort nichts von draußen: Es wartet, bis er
+    // hinausgegangen ist, und er steigt dann ein, wenn sein Fenster noch läuft)
+    const S0 = next || food ? null : this._slotNow();
+    const S = S0 && this._roomPk && !this._roomAct(S0.act) ? null : S0;
     if (S) {
       if (this._greetDue) {
         this._greetDue = false;
@@ -322,6 +336,9 @@ export class Lebensschleife {
       }
       return this._runSlot(S);
     }
+    // Besuch im Raum (seit 0.55): Der Freund wartet, bis der Pika drinnen ist (Futter, das draußen liegt, frisst er
+    // erst). Vor dem Gruß: Wird die Karte mitten im Besuch sichtbar, steht die Ansicht sofort, und er winkt im Raum.
+    if (!next && !food && this._roomVisitDue()) return this._run('roomVisit');
     if (this._greetDue) {
       this._greetDue = false;
       if (Date.now() - this._showAt < 30000) return this._run('greet');
@@ -334,6 +351,13 @@ export class Lebensschleife {
       this._next = null;
       this._forced = !TOUCH_NEXT.has(next); // Vorschau: auch ohne passendes Wetter
       return this._run(next);
+    }
+    // Im Raum ohne Station (seit 0.55: Besuch drinnen, Futter im Napf): erst fressen, dann eine eigene kleine Auswahl,
+    // nichts von draußen (auch kein Häufchen: Es wartet, bis er wieder draußen ist). Hinaus führt wie immer der Anfang
+    // von _step (roomLeave), sobald _roomStay nicht mehr gilt.
+    if (this._roomOn && this._roomPk) {
+      if (food) return this._run('eatFood', food);
+      return this._run(this._roomNext({ wx: this._wx, s: this._get('s'), hasFlowers: false }));
     }
     // Ein Häufchen wurde fällig, während er beschäftigt war, und hat gewartet (_renderPiles): jetzt ist Zeit dafür.
     // Nur solange es frisch ist: Ein älteres liegt auf den anderen Geräten längst da, hier dann auch.
@@ -441,6 +465,7 @@ export class Lebensschleife {
   _tickCore() {
     this._renderStats();
     this._seenMark(); // der Pika ist auf diesem Gerät zu sehen (fürs Wiedersehen, siehe _seenPause)
+    this._roomDenk(); // Signale im Raum: höchstens einmal je Uhr-Fenster eine Denkblase
     // Vorrat verfällt auch ohne neue Plan-Änderung (ändert nur etwas, wenn ein Tag um ist)
     if (this._plan) this._hayFromPlan();
     if (this._roomOn) this._roomMemSync(); // der Raum ist offen: siehe dort

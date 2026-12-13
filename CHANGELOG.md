@@ -2,6 +2,72 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.55.0 (2026-12-13)
+
+Abende im Raum: Bei Regen und im Dunkeln kommt der Freund jetzt in den Bau zu Besuch, was im Haus ansteht, sieht man auch im Raum, und wer füttert, holt den Pika nicht mehr heraus. Am Format von Tagesplan und Zustand ändert sich nichts. Nach dem Update alle Geräte neu laden (siehe „Ältere Karten“).
+
+**Neu**
+
+- **Besuch im Raum:** Ein Besuch, der bisher ausfiel, weil es regnet oder dunkel ist, findet im Bau statt (nur im Areal Erdhügel). Der Pika geht hinein, der Freund kommt durch die Tür des Raums und setzt sich links an den Ofen, der Pika sitzt rechts davon. Sie begrüßen sich wie draußen (Name, Nasenstupsen), sitzen beieinander und quieken im Duett. Beginnt eine Beschäftigung im Raum, geht der Pika an seine Station, und der Freund schaut von seinem Platz aus zu. Am Ende des Besuchs geht der Freund durch die Tür, der Pika verabschiedet ihn und geht danach selbst hinaus, wenn nichts weiter ansteht.
+- **Wann:** Besuchsfenster wie bisher (alle 30 Minuten eins, 3 bis 6 Minuten). Beginnt der Besuch bei Regen: immer drinnen. Beginnt er im Dunkeln und trocken: in jedem zweiten Fenster drinnen (aus der Uhr gewürfelt, auf allen Geräten dasselbe), sonst fällt er aus wie bisher. Bei Tag und trocken kommt der Freund wie immer auf die Wiese. Kein Besuch drinnen zur Schlafenszeit, im Urlaub, bei frischem Kaffee und solange ein Päckchen wartet.
+- **Was drinnen nicht geht:** Fangen, der Stein, zusammen knabbern und die eigenen Spiele (Stöckchen, Jagd, Kullern) brauchen Platz und bleiben draußen. Solange der Freund drinnen ist, fallen Beschäftigungen aus, die nicht im Raum spielen (Lesen auf der Wiese, Gameboy, Musik, die kleinen Beschäftigungen); Kochen, Basteln, Lesen im Bett und Fernsehen laufen.
+- **Napf:** Im Raum steht vorn ein Napf, rechts neben seinem Platz am Ofen. Wird gefüttert, während er im Raum steht, fällt das Futter in den Napf (bis zu drei Stücke), er geht hin, frisst und macht weiter, wo die Zeit steht. Dasselbe gilt für Futter von einem anderen Gerät. Nur während sich die Ansicht gerade öffnet oder er schon hinausgeht, fällt es wie bisher auf die Wiese.
+- **Signale im Raum:** Steht die Ansicht offen und steht im Haus etwas an, denkt er daran: eine Denkblase mit Bild, kurz nach dem Hereinkommen und danach höchstens alle vier Minuten (3,8 Sekunden lang, reihum): die Tonne in ihrer Farbe (ab 14 Uhr am Vortag der Abholung, bis jemand sie draußen antippt), ein offenes Fenster, ein fertiges Gerät, was heute an die Garderobe gehört (6 bis 10 Uhr). Sagt er gerade etwas, wartet die Denkblase ein paar Sekunden.
+- **Gekipptes Fenster:** Ist im Haus ein Fenster offen, ist der Flügel des runden Fensters im Raum gekippt (statt Kreuz und Vorhängen), solange es offen ist.
+- **Einstieg mitten in den Besuch:** Geht der Bildschirm an, kommt die App nach vorn oder wird die Karte geladen, während der Besuch läuft, steht die Ansicht sofort (ohne Übergang, ohne Umweg über die Wiese), der Pika sitzt an seinem Platz, der Freund einen Augenblick später an seinem; nach 20 Sekunden Besuch ohne neue Begrüßung. Wartet die Karte nach längerem Verborgensein erst auf den frischen Stand aus Home Assistant, geht er wie bei den Stationen zu Fuß hinein (auch ohne Umweg über die Wiese), und der Freund kommt durch die Tür. Der Gruß an den Betrachter kommt dann im Raum: Er winkt an seinem Platz, auch nach langer Pause (kein Lauf zur Kartenmitte, kein Wiedersehen am Kartenrand).
+- **Wartet der Pika noch draußen** (eine Beschäftigung läuft, Futter liegt auf der Wiese), wartet der Freund unsichtbar, bis 20 Sekunden vor dem Ende des Besuchs. Wird er in dieser Zeit fortgeschickt, ist er einfach weg, ohne „tschüss“.
+
+**Geändert**
+
+- **Füttern holt ihn nicht mehr aus dem Raum.** Bis 0.54 ging er beim Tipp auf den Futterknopf zur Tür und fraß draußen, und solange Futter lag, begann keine Station.
+- **Streicheln im Raum** startet keine eigene Reaktion mehr (Herzchen und Bäckchen wie bisher): Sie hätte ihn zwischen zwei Stationen aus dem Raum geschickt.
+- **Der Freund drängt jetzt auch im Raum,** wenn er selbst drinnen zu Besuch ist: Begrüßung und Abschied gehen dort einer Station vor, wie draußen.
+
+**Was den Besuch drinnen beendet**
+
+- **Nach der Uhr:** wie draußen, auf allen Geräten im selben Augenblick.
+- **Schlafenszeit:** Der Freund geht vor der Zeit (das steht wie bisher im Tagesplan und gilt für alle Geräte), der Pika geht hinaus und schlafen.
+- **Frischer Kaffee, ein Päckchen, Futter, das auf der Wiese liegt, eine Vorschau-Aktion von draußen:** Der Pika geht hinaus; der Freund ist dann ohne Abschied weg. Im Tagesplan steht davon nichts, er kommt wieder, sobald der Pika draußen fertig ist und wieder hineingeht, solange sein Fenster noch läuft und mindestens 45 Sekunden bleiben.
+- **Karte nicht mehr zu sehen, neue Größe, anderes Areal:** Die Ansicht schließt sofort, der Freund ist weg; Futter aus dem Napf liegt wieder auf der Wiese (gefressen ist es nicht).
+- **Nicht:** ein fälliges Häufchen (es wartet, bis er wieder draußen ist; ist es dann älter als ein paar Minuten, liegt es einfach da) und eine Beschäftigung von draußen, deren Fenster noch läuft (sie beginnt erst, wenn er hinausgegangen ist). Eine Beschäftigung draußen, die beim Beginn des Besuchs schon läuft, bringt er erst zu Ende; der Freund wartet so lange.
+- **Regen hört auf, es wird hell oder dunkel:** Sie bleiben drinnen, bis der Besuch endet. Umgekehrt: Was draußen beginnt, bleibt draußen, und beginnt es dabei zu regnen, geht der Freund wie bisher.
+
+**Sehen alle Geräte dasselbe?**
+
+- **Besuch:** meistens. Fenster, Freund und die Hälfte der dunklen Fenster kommen aus der Uhr, Regen und Sonnenstand aus Home Assistant. Ausnahmen: Ein Gerät, auf dem ein Päckchen wartet, zeigt die Wiese. Und ob drinnen oder draußen, entscheidet jedes Gerät in dem Augenblick, in dem es den Besuch beginnt: Hört der Regen mitten im Fenster auf und kommt danach ein zweites Gerät dazu, zeigt es den Freund bei Tag auf der Wiese, während er auf dem ersten noch drinnen sitzt; setzt der Regen wieder ein, schickt das zweite ihn wie bisher über den Tagesplan fort, auch aus dem Raum.
+- **Napf:** ja, wo die Ansicht offen ist; ein Gerät, das gerade die Wiese zeigt, lässt dasselbe Stück dort fallen. Gefressen ist es für alle.
+- **Signale:** ja. Die Zustände kommen aus Home Assistant, das Bild der Denkblase aus der Uhr (im selben Vier-Minuten-Fenster dasselbe); der genaue Augenblick hängt am Takt des Geräts.
+
+**Ältere Karten**
+
+- Ein Gerät mit einer Karte bis 0.54 zeigt bei Regen und im Dunkeln keinen Freund. Hört der Regen mitten im Fenster auf, lässt es ihn für den Rest draußen kommen; beginnt es wieder zu regnen, schickt es ihn fort, und das gilt dann über den Tagesplan für alle Geräte, auch für die, auf denen er drinnen saß. Darum nach dem Update alle Geräte neu laden (die Version steht im Fuß des Tagebuchs).
+
+**Warum so**
+
+- Gemessen am Verlauf vom 3. bis 13.12. (Tagesplan, Wetter, Sonnenstand): Von 266 Besuchsfenstern in der Wachzeit kamen 113 zustande; 70 fielen wegen Regen aus (an den beiden Regentagen alle 24 bis 25), 83 wegen Dunkelheit (jeden Abend zehn bis zwölf: Heller als 3° ist es im Dezember nur von etwa 9:00 bis 15:50 Uhr). Die Roadmap sprach nur von Regen; an sechs der elf Tage fiel wegen Regen kein einziger Besuch aus.
+- Der Raum war bisher wenig zu sehen: geschätzt 18 bis 21 von 760 wachen Minuten an trockenen Tagen, 82 an Regentagen. Mit dem Besuch drinnen werden es an trockenen Tagen 30 bis 58 Minuten (3 bis 8 Besuche am Abend), an Regentagen gut 180.
+- Signale: Am stärksten verdeckt der Raum die Tonne am Vorabend (bisher 46 von 420 Minuten, mit Besuch im Raum 102), danach die Garderobe am dunklen Morgen und offene Fenster. Feste Plätze an der Wand gibt es auf dem Handy nicht (zwischen den Möbeln sind 30 Einheiten frei), darum die Denkblase.
+- Füttern: 76 Mahlzeiten in elf Tagen, 44 davon bei Regen oder im Dunkeln. Bisher träfe eine davon ihn im Raum, mit Besuch im Raum sechs.
+
+**Abweichungen vom Entwurfsblatt** (`dev/abend-entwurf.html`)
+
+- Der Napf steht rechts neben seinem Platz am Ofen, nicht zwischen Ofen und Werkbank: Dort säße er beim Besuch darauf.
+- Die Denkblase zeigt nur fertige Geräte, keine laufenden (eine Waschmaschine läuft zwei Stunden: Daran muss er nicht alle vier Minuten denken), und sie kommt alle vier statt „alle paar“ Minuten.
+- Auf dem Handy sitzt der Freund vor der Tür des Raums: Sein Platz links am Ofen liegt dort.
+
+**Technik**
+
+- Neuer Zustand „im Raum ohne Station“ (`src/karte/stube.js`): `_roomStay` hält ihn im Raum, solange ein Freund drinnen ist (`_roomGast`), dessen Abschied ansteht oder Futter im Napf liegt; `_roomRaus` (Schlafenszeit, Kaffee, Päckchen) gilt für „hinein“ (`_roomVisitDue`, Aktion `roomVisit`) und „bleiben“ gleich. `_step` wählt im Raum aus einer eigenen Liste (`_roomNext`: begrüßen, verabschieden, beieinandersitzen, Duett, `roomIdle`), nie aus der von draußen. Schließt die Ansicht (`roomLeave`, `_roomShut`), räumt `_roomAus`: Freund weg (lokal, ohne `frgone`), Futter zurück auf die Wiese, Denkblase zu.
+- `src/logik/besucher.js`: `friendDrin(bad, raum, u)`; `_friendSchedule` nennt Fenster und Beginn, `_friendDue` entscheidet über `_friendDrin`, `_friendCome(…, drin)` setzt `fr.drin` und `fr.bad0` (Regen und Dunkelheit schicken ihn nicht fort). Drinnen: `_friendArriveDrin`, eigener Zweig in `_friendIdle`, `_friendExit`, `_frMeet`, `_sitWithFriend`, `_squeakDuet`, `_frZ` (`--z-stp`), Herzchen in der Effekt-Ebene des Raums.
+- Napf: `roomGeo().napf`, Grafik `napf` in der vorderen Schicht; `_foodAdd` zeigt das Stück als `.food.napf` zwischen den Schichten, `_eatFood` geht zum Napf, `_foodNapfAus` legt es beim Schließen zurück. `_actOk` sperrt Stationen nur noch, wenn Futter draußen liegt.
+- Signale: `ROOM_DENK`, `roomDenk`, `_roomDenkListe`, `_roomDenk`, `_denkAus` (die Denkblase hat ihre eigene Frist, `_cleanup` lässt sie stehen, `_say` schließt sie); `_winShow` setzt `.fen-auf` an die Szene, die Raumgrafik hat den gekippten Flügel (`.st-kipp`).
+- Vorschau: Zeile Freund-Pika → „Pino im Raum“, „Kirby im Raum“, „Katzumi im Raum“. Füttern im Raum über den Futterknopf, Signale über die Zeile Haus-Signale. Entwurfsblatt mit den Zahlen: `dev/abend-entwurf.html`.
+- Tests: `test/abend.test.mjs` (12: Regeln, Maße, Grafik, Stil, Bausteine) und sechs neue in `test/stube-ablauf.test.mjs`, Abschnitt 5h (sie brauchen dessen Testwelt mit der echten Lebensschleife: Besuch von Anfang bis Ende auf fünf Kartengrößen, Abbruch an jeder Wartestelle, Kaffee, Päckchen, Anhalten, neue Größe, Schlafenszeit, Füttern, Station mitten im Besuch, Einstieg mitten hinein, die Entscheidung in `_friendDue`). Dazu fünf nach dem Review: Sichtbarwerden mitten im Besuch in der Reihenfolge des Betriebs (Bildschirm an, frisch geladen, nach über drei Stunden), Häufchen während des Besuchs, ein Fenster von draußen, der wartende Freund, Hinausgehen mit Gast. Geändert, weil sich das Verhalten ändert: die beiden Tests zum Füttern im Raum (bis 0.54: hinaus und draußen fressen), „Futter fällt“ in `_roomStay`, und der Abbruch im Fernseh-Test (dort brach Futter ab, jetzt die Schlafenszeit). 831 Tests in 47 Dateien, Rauchtest ohne Fund.
+- In der Vorschau (Chrome ohne Fenster) angesehen: Besuch im Raum mit Kirby, Pino und Katzumi auf 372, 500 und 760 × 248; Füttern während des Besuchs; Denkblase und gekipptes Fenster; alles zugleich mit Schal am Haken auf 372; Denkblase beim Lesen im Bett auf 372 × 248 und 380 × 184; Sichtbarwerden mitten im Besuch (mit und ohne Gruß) auf 372, 500 und 760 × 248.
+- Ein unabhängiger Review des Diffs fand in zwei Durchgängen sechs Fehler, die vor dem Ausrollen behoben sind: Häufchen im Raum; beim Einschalten des Bildschirms mitten im Besuch kam er erst aus dem Bau und ging wieder hinein; Futter, das beim Öffnen der Ansicht auf die Wiese fiel, fraß er unsichtbar im Raum; eine Beschäftigung von draußen konnte im Raum beginnen; ein Freund, der noch wartete, lief beim Fortschicken über die Wiese; ging der Pika mit Gast hinaus, entstand der Freund sofort neu und stand draußen am Hügel. Die Korrektur zum letzten Punkt hat der Reviewer nicht mehr gesehen (ein Test belegt sie, auch in der Gegenprobe ohne die Korrektur).
+
+**Nicht geprüft:** die echten Tablets und das iPhone (Safari). Nicht gesehen, nur getestet: der Abschied des Freunds durch die Tür, das wartende Häufchen und das Futter auf der Wiese beim Hineingehen. Dort ansehen: ob 3 bis 8 Besuche am Abend zu viel sind, ob der Freund auf dem Handy vor der Tür gut sitzt, und ob die Denkblase alle vier Minuten stört oder untergeht.
+
 ## 0.54.0 (2026-12-13)
 
 Nahaufnahme mit Anlass: Seit 0.52 kommt der Pika ab und zu von selbst an den Kartenrand („Ein bisschen schüchtern“). Jetzt kommt er auch nach vorn, wenn es einen Grund gibt: Du warst länger weg, er hat einen Schatz ausgepackt, er hat im Raum etwas fertig gebastelt. Am Format von Tagesplan und Zustand ändert sich nichts.

@@ -188,6 +188,13 @@ export class Haeufchen {
     return this._running && !this._asleep && !this._inside && !this._wx.shelter;
   }
 
+  // Im Raum (Bau von innen): Ein Häufchen bricht dort nichts ab und schickt ihn nicht hinaus (seit 0.55 steht er dort
+  // auch zwischen zwei Stationen, etwa beim Besuch): Es wartet, bis er wieder draußen ist.
+  _poopWann(age) {
+    const how = poopWhen(age, this._action, !!this._next);
+    return how === 'go' && this._roomOn ? 'wait' : how;
+  }
+
   // Ein zurückgehaltenes Häufchen (_poopPending) liegt jetzt einfach da, ohne Vorführung
   _layPending() {
     const p = this._poopPending;
@@ -226,7 +233,7 @@ export class Haeufchen {
       // Gerade fällig und man schaut zu: Er macht es vor den Augen. Eine Kleinigkeit bricht er dafür ab; eine
       // Beschäftigung (auch Fressen, Kaffee, Auspacken, ein Spiel mit Pino) bringt er erst zu Ende, das Häufchen
       // kommt danach (_step). Bisher brach es Malen, Musik und Seilspringen ab.
-      const how = this._pilesShown && !this._poopPending && this._canPoopLive() ? poopWhen(now - p.due, this._action, !!this._next) : 'lay';
+      const how = this._pilesShown && !this._poopPending && this._canPoopLive() ? this._poopWann(now - p.due) : 'lay';
       if (how !== 'lay') {
         this._poopPending = { ...p, key };
         if (how === 'go') {
