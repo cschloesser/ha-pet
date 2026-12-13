@@ -3,7 +3,7 @@
 // des Raums, die Plätze der Stationen und die Regeln, wann er hineingeht. Grafik: src/grafik/stube.js, Stil:
 // src/stil/stube.js, Ablauf (hinein, heraus, Übergang): src/karte/stube.js, je Station ein Teil src/karte/stube-*.js.
 
-import { clamp } from './hilfen.js';
+import { clamp, seedRnd } from './hilfen.js';
 
 // Die Beschäftigungen im Raum (Schlüssel im Tagesplan wie die anderen großen; kurz, der Plan-Helfer ist knapp).
 const ROOM_ACTS = ['cook', 'craft', 'bedread'];
@@ -51,6 +51,9 @@ const roomGeo = (W, H, pW) => {
   const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
   // Lesen im Bett: mit dem Rücken am Kopfende (rechts), Blick nach links
   const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+  const haken = g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null;
+  const tuerFrei = stove + 6 - (doorL + ROOM_W.door + 5); // Außenkante des Türrahmens bis zur Manschette des Ofenrohrs
+  const brettN = Math.floor((benchX - 10 - (stove + 72) - 4) / ROOM_SHELF_W);
   return {
     key: `${Wu}:${Math.round(pw)}`,
     Wu, pw, ph, top, free,
@@ -62,9 +65,19 @@ const roomGeo = (W, H, pW) => {
     fenster: [benchX + bench * 0.6, 108],
     // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
     tv: [doorL + ROOM_W.door / 2, 131],
-    // Haken und Bild nur, wo zwischen den Möbeln Platz ist (schmale Karten: ohne)
-    haken: g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null,
-    bild: g[2] >= 150 ? stove + ROOM_W.stove + 26 : null,
+    // Leiste mit zwei Haken neben der Tür, wo zwischen Tür und Ofen Platz ist. Sonst ein einzelner Haken (peg): neben
+    // der Tür, wenn zwischen Türrahmen und Ofenrohr noch 16 Einheiten frei sind, sonst oben links vom Fenster (y: um so
+    // viel höher als die Leiste; dort hängt er über dem Kopf des Pikas, wenn der am Ofen steht).
+    haken,
+    peg: haken != null ? null : tuerFrei >= 16 ? { x: doorL + ROOM_W.door + 5 + tuerFrei / 2, y: 0 }
+      : { x: (stove + 64 + benchX + bench * 0.6 - 22.5) / 2, y: -58 },
+    // Bild des Tages (Rahmen 34 × 27, linke obere Ecke): über dem Gläserbrett, auf jeder Karte an derselben Stelle
+    bild: [stove + 25, 71],
+    // Schatzbrett zwischen Ofen und Werkbank (linkes Ende, Zahl der Plätze): nur, wo mindestens drei Schätze Platz haben
+    brett: { x: stove + 72, n: brettN >= 3 ? Math.min(brettN, ROOM_SHELF.length) : 0 },
+    // Plüsch-Pino (21 × 21, linke obere Ecke): auf dem Kissen (pl) und, solange der Pika im Bett sitzt, am Fußende (plv)
+    pl: [bed + ROOM_W.bed - 47, 170],
+    plv: [bed + 2, 172],
     schnur: [stove + 70, bed - 6],
     spots: {
       // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
@@ -79,6 +92,42 @@ const roomGeo = (W, H, pW) => {
     },
   };
 };
+
+// ---------- Erinnerungen im Raum (seit 0.53) ----------
+// Der Raum zeigt, was der Pika gesammelt und heute erlebt hat. Nichts davon wird neu gespeichert: Alles folgt aus dem
+// Tagesplan (Erlebnisse des Tages cute.m, Blütenvorrat hay.c, Stufen der Schätze) und aus dem Wetter. So zeigen alle
+// Geräte dasselbe, und ältere Karten stört es nicht.
+
+// Bild des Tages: ein Erlebnis von heute (Schlüssel wie MEM_BITS, Bilder wie die Träume: DREAM). Besuch, Vogel,
+// Schmetterling, Flugzeug und Musik haben Vorrang, und zwar jeden Tag in anderer Reihenfolge: fest gewürfelt aus dem
+// Pika-Tag d, also auf allen Geräten gleich. Streicheln und Kaffee gibt es fast täglich, sie sind nur das Bild, solange
+// sonst nichts war. (Mit einer festen Reihenfolge hätte nach dem Verlauf vom 3. bis 13.12.2026 fast jeden Abend Kirby
+// an der Wand gehangen, weil die Freunde täglich kommen.) → Schlüssel oder null (dann hängt das Blumenbild).
+const ROOM_PIC = { selten: ['kirby', 'rufus', 'katzumi', 'pino', 'bird', 'bfly', 'plane', 'note'], alltag: ['heart', 'coffee'] };
+const roomPic = (d, mem) => [
+  ...ROOM_PIC.selten.map((k, i) => [seedRnd('bild', d, i), k]).sort((a, b) => a[0] - b[0]).map((e) => e[1]),
+  ...ROOM_PIC.alltag,
+].find((k) => mem.includes(k)) || null;
+// Blütenvorrat in den drei Gläsern über dem Ofen: je Glas bis ROOM_JAR Blüten als Schichten, die älteste zuunterst im
+// ersten Glas. farben: die Farben des Vorrats, älteste zuerst (höchstens zwölf, HAY_MAX).
+const ROOM_JAR = 4;
+const roomJars = (farben) => [0, 1, 2].map((k) => farben.slice(k * ROOM_JAR, (k + 1) * ROOM_JAR));
+// Schatzbrett: was er trägt oder aus dem Bau holt, [Album, Nummer] in der Reihenfolge der Plätze: Fernrohr,
+// Sonnenbrille, Kamera, Radio, Laterne, Picknickkorb. Was draußen steht (Windrad, Vogelhäuschen, Gießkanne …), bleibt
+// draußen. ROOM_SHELF_W: Breite eines Platzes. lv1, lv2: Stufen der Schätze, wie sie ausgepackt sind (giftLvs,
+// giftLvs2); slots: Plätze auf dieser Karte (roomGeo.brett.n). Golden (Stufe 3) glänzt.
+const ROOM_SHELF = [[1, 4], [1, 3], [2, 3], [2, 4], [2, 1], [2, 6]];
+const ROOM_SHELF_W = 23;
+const roomShelf = (lv1, lv2, slots) => (slots < 3 ? [] : ROOM_SHELF.map(([a, t]) => ({ a, t, lv: (a === 1 ? lv1 : lv2)?.[t] || 0 }))
+  .filter((e) => e.lv > 0).slice(0, slots).map(({ a, t, lv }) => ({ a, t, gold: lv >= 3 })));
+// Alles zusammen. d: Pika-Tag, mem: Erlebnisse von heute (Schlüssel aus MEM_BITS), farben: Blütenvorrat.
+// → pic: Motiv des Bilds oder null, jars: Farben je Glas, plush: Stufe des Plüsch-Pinos (0: nicht da), shelf: Schatzbrett
+const roomMem = ({ d, mem, farben, lv1, lv2, slots }) => ({
+  pic: roomPic(d, mem),
+  jars: roomJars(farben.slice(0, 3 * ROOM_JAR)),
+  plush: lv1?.[2] || 0,
+  shelf: roomShelf(lv1, lv2, slots),
+});
 
 // Zeiten des Übergangs (ms): der Kreis öffnet sich von der Tür aus und schließt sich wieder; mit „Bewegung
 // reduzieren“ blendet die Ansicht nur über (fade). pk: der Pika erscheint in der Tür des Raums bzw. verschwindet.
@@ -115,5 +164,5 @@ const roomSoup = (mo) => ROOM_SOUP.find((s) => s.mo.includes(clamp(mo, 0, 11))) 
 
 export {
   ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
-  ROOM_SOUP, roomSoup,
+  ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem,
 };

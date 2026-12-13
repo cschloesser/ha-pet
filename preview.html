@@ -98,6 +98,7 @@
   <button data-hob="cook">Kochen (im Bau)</button>
   <button data-hob="craft">Basteln (im Bau)</button>
   <button data-hob="bedread">Lesen im Bett</button>
+  <button id="room-pic" title="Erinnerungen im Raum (0.53): das Bild im Rahmen der Reihe nach, zuletzt wieder aus dem Tagesplan">Bild des Tages weiter</button>
 </div>
 <div class="bar"><b>Flieger</b>
   <button data-fl="anflug">Anflug Frankfurt</button>
@@ -890,6 +891,17 @@
       c._interrupt();
     }))
   );
+  // Erinnerungen im Raum: das Bild des Tages der Reihe nach (Blumenbild, die zehn Motive, dann wieder aus dem Tagesplan)
+  const ROOM_PICS = [null, 'kirby', 'rufus', 'katzumi', 'pino', 'bird', 'bfly', 'plane', 'note', 'heart', 'coffee'];
+  let roomPicI = -1;
+  document.getElementById('room-pic').addEventListener('click', () => {
+    roomPicI = roomPicI + 1 > ROOM_PICS.length ? 0 : roomPicI + 1;
+    cards.forEach((c) => {
+      if (roomPicI === ROOM_PICS.length) delete c._dbgRoomPic;
+      else c._dbgRoomPic = ROOM_PICS[roomPicI];
+      c._roomMemSync();
+    });
+  });
   document.getElementById('hungry').addEventListener('click', () => {
     const now = Math.round(Date.now() / 1000);
     hass.callService('input_text', 'set_value', { entity_id: 'input_text.pika_status', value: `20.0,${now},20.0,${now}` });

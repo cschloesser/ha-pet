@@ -2,6 +2,36 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.53.0 (2026-12-13)
+
+Erinnerungen im Raum: Der Bau von innen zeigt jetzt, was der Pika gesammelt und heute erlebt hat. Am Format von Tagesplan und Zustand ändert sich nichts, gespeichert wird nichts Neues; alle Geräte zeigen dasselbe (einzige Ausnahme: die Laterne, siehe Schatzbrett).
+
+**Neu**
+
+- **Bild des Tages:** Im Rahmen hängt ein Erlebnis von heute aus dem Tagesplan, gezeichnet wie in seinen Träumen: Besuch von Kirby, Rufus, Katzumi oder Pino, Vogel, Schmetterling, Flugzeug oder Musik. Welches gewinnt, ist jeden Tag anders gewürfelt (aus dem Datum, auf allen Geräten gleich). Viel Streicheln und Kaffee sind nur das Bild, solange sonst nichts war; morgens davor hängt das Blumenbild. Der Rahmen hängt jetzt auf jeder Karte über dem Gläserbrett (bis 0.52 nur auf breiten Karten zwischen Ofen und Werkbank, immer mit demselben Bild).
+- **Haken:** Am Haken hängt, was er drinnen ablegt: der Schal bei Kälte (unter 3 °C), sein Blattschirm bei Regen, sonst nichts (bis 0.52 hingen dort immer Schal und Schirm). Auf schmalen Karten gibt es jetzt einen einzelnen Haken: neben der Tür, wo Platz ist, sonst oben links vom Fenster; hängt beides, sieht man dort den Schal.
+- **Blütenvorrat:** Die drei Gläser über dem Ofen zeigen den Vorrat aus dem Tagesplan: jede Blüte als Schicht in ihrer Farbe, bis zu vier je Glas (bis 0.52 drei feste Farben).
+- **Plüsch-Pino:** Ist er ausgepackt, liegt er auf dem Kissen; liest der Pika im Bett, lehnt er am Fußende auf der Decke. Golden mit Lichtstern.
+- **Schatzbrett** (breite Karten, ab etwa 550 px bei 248 px Höhe): ein Brett zwischen Ofen und Werkbank mit dem, was er trägt oder aus dem Bau holt, sobald es ausgepackt ist: Fernrohr, Sonnenbrille, Kamera, Radio, Laterne, Picknickkorb (drei bis sechs, je nach Breite). Goldene stehen auf einem goldenen Untersetzer und haben einen Lichtstern. Brennt die Laterne gerade draußen neben der Tür, fehlt sie solange auf dem Brett; das weiß nur das Gerät, auf dem sie steht.
+- **Wie draußen:** Mit `gifts: false` gibt es auch im Raum keinen Schatz, und ein Schatz, der auf diesem Gerät noch am Ballon hängt oder im Päckchen liegt, steht dort noch nicht.
+
+**Warum so**
+
+- Geprüft am Verlauf des Tagesplans vom 3. bis 13.12.: Mit einer festen Rangfolge hätte fast jeden Abend Kirby an der Wand gehangen, weil die Freunde täglich kommen. Mit dem täglich gewürfelten Vorrang wären es abends sechs verschiedene Bilder an elf Tagen gewesen, mit ein bis vier Wechseln am Tag. Der Blütenvorrat lag in der Zeit fast immer bei 10 bis 12 von 12: Die Gläser sind meist voll, es wandern vor allem die Farben.
+- Gold ist gezeichnet (Untersetzer, Lichtstern), nicht gefiltert: Ein CSS-Filter auf Gruppen im SVG wirkt in Safari womöglich nicht, und der Raum wird mit Flamme und Dampf ständig neu gemalt.
+
+**Technik**
+
+- Regeln und Maße in `src/logik/stube.js`: `roomPic`, `roomJars`, `roomShelf`, `roomMem`; `roomGeo` liefert `bild` (jetzt immer), `peg` (einzelner Haken), `brett` (Platz und Zahl), `pl`/`plv` (Plüsch-Pino).
+- Grafik in `src/grafik/stube.js`: Der Raum hat leere Plätze (`.st-m-bild`, `-glas`, `-brett`, `-pl`, vorn `-plv`), `roomMemSvg` liefert ihren Inhalt (Bilder aus `DREAM`, `GIFT_ITEMS`, `A2_ITEMS`).
+- `_roomMemSync` (`src/karte/stube.js`) füllt die Plätze beim Öffnen der Ansicht und, solange sie offen ist, mit jedem neuen Stand des Tagesplans und mit jedem Takt; nur, wenn sich etwas geändert hat. Der Raum selbst wird weiter nur bei neuer Größe gezeichnet.
+- Haken und Plüsch-Pino hängen allein am Stil: `.pika.cold`/`.pika.wet` (dieselben Klassen geben ihm draußen Schal und Blatt) und `.pika.inbed`. Ein Abbruch braucht darum kein Aufräumen.
+- Vorschau: Knopf „Bild des Tages weiter“ (Hobby). `dev/raum-entwurf.html` zeigt den Raum auf drei Kartenbreiten mit wählbarem Stand.
+- Tests: `test/stube-erinnerungen.test.mjs` (10), zwei neue in `test/stube-ablauf.test.mjs`; 789 Tests in 45 Dateien. Rauchtest ohne Fund. In der Vorschau angesehen: Kochen und Lesen im Bett am Abend auf drei Kartenbreiten, Haken bei Kälte, Regen und beidem.
+- Aus dem unabhängigen Review vor dem Commit: Schätze im Raum mit denselben Schranken wie draußen (`gifts: false`, Päckchen noch nicht ausgepackt); Nachfüllen mit jedem Takt (die Laterne geht aus, die Jahreszeit wechselt die Farben, ohne dass sich der Plan ändert); der Lichtstern des goldenen Plüsch-Pinos sitzt am Fußende links (rechts lag er auf der Pfote am Buch); Sonnenbrille, Fernrohr und Kamera stehen auf dem Brett auf, statt darüber zu schweben; die Wurzel, die hinter dem Bild von der Decke hinge, entfällt; jedes eingesetzte Bild trägt seine Größe auch im Stil (die Regel `.st svg` der Statusleiste träfe es sonst).
+
+**Nicht geprüft:** die echten Tablets und das iPhone (Safari). Die Breiten der beiden Tablets kenne ich nicht genau: Ob in der Küche das Schatzbrett zu sehen ist und im Eingang der Haken neben der Tür hängt, zeigt sich dort.
+
 ## 0.52.1 (2026-12-13)
 
 Feinschliff am Bau von innen: zwei Kleinigkeiten, die seit 0.51.0 bekannt waren. Am Format von Tagesplan und Zustand ändert sich nichts.

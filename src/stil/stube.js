@@ -43,6 +43,19 @@ const STYLE_STUBE = `
   @keyframes st-rin { from { opacity: 0; transform: scale(.8); } }
   @keyframes st-rout { to { opacity: 0; transform: scale(.8); } }
 
+  /* Erinnerungen im Raum (seit 0.53). Am Haken hängt, was er drinnen ablegt: der Schal, wenn es kalt ist, das Blatt,
+     wenn es regnet. Dieselben Klassen geben ihm draußen Schal und Blatt, im Raum trägt er beides nicht (.inroom oben).
+     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raum folgt im DOM auf den
+     Pika, wie die Sprech-Ebene.) */
+  .st-schal, .st-blatt { display: none; }
+  .pika.cold ~ .raum .st-schal, .pika.wet ~ .raum .st-blatt { display: inline; }
+  .pika.cold.wet ~ .raum .st-hk1 .st-blatt { display: none; }
+  /* Plüsch-Pino: auf dem Kissen; sitzt der Pika im Bett (er verdeckte ihn dort), lehnt er am Fußende auf der Decke,
+     in der Schicht vor dem Pika. Wie die Decke (.st-bettv) hängt das allein an den Klassen des Pikas. */
+  .st-m-plv { visibility: hidden; }
+  .pika.inbed:not(.bedhop) ~ .raumv .st-m-plv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raum .st-m-pl { visibility: hidden; }
+
   /* Licht: Bei tiefer Sonne und im Dunkeln wird der Raum dunkler, die Lampe am Bett heller; die Glut im Ofen leuchtet immer */
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
   .sun-low .st-dunkel { opacity: .16; }

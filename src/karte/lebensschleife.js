@@ -440,6 +440,7 @@ export class Lebensschleife {
     this._renderStats();
     // Vorrat verfällt auch ohne neue Plan-Änderung (ändert nur etwas, wenn ein Tag um ist)
     if (this._plan) this._hayFromPlan();
+    if (this._roomOn) this._roomMemSync(); // der Raum ist offen: siehe dort
     // Frischer Kaffee hält ihn kurz wach (er trinkt aus und schläft dann weiter). Ein Päckchen packt er noch fertig
     // aus (sonst verschwände der Inhalt ohne Vorführung), danach geht er von selbst schlafen (_step).
     // Verreist gibt es nichts zu wecken oder zu betten: _step wählte doch wieder nur das Warten (urlFort), der Takt

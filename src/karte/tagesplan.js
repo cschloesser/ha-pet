@@ -258,6 +258,7 @@ export class Tagesplan {
     this._plan = P;
     this._hayFromPlan();
     this._giftFromPlan();
+    if (this._roomOn) this._roomMemSync(); // der Raum ist offen: Bild, Gläser und Schätze folgen dem neuen Stand
     this._flowerFromPlan();
     this._foodFromPlan();
     this._friendFromPlan();

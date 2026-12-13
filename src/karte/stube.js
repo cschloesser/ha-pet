@@ -18,8 +18,11 @@
 
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { ACT_WALK, walkSpeed } from '../logik/beschaeftigungen.js';
-import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup } from '../logik/stube.js';
-import { roomBack, roomFront } from '../grafik/stube.js';
+import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup, roomMem } from '../logik/stube.js';
+import { hayNow, MEM_BITS } from '../logik/tagesplan.js';
+import { GIFT_TRE, giftLvs } from '../logik/paeckchen.js';
+import { A2_KEYS } from '../logik/album2.js';
+import { roomBack, roomFront, roomMemSvg } from '../grafik/stube.js';
 import { COOK_CLS } from './stube-kochen.js';
 import { CRAFT_CLS } from './stube-basteln.js';
 import { BED_CLS } from './stube-bett.js';
@@ -52,7 +55,9 @@ export class Stube {
       this._roomG = G;
       raum.innerHTML = roomBack(G);
       raumv.innerHTML = roomFront(G);
+      this._roomMemKey = null; // neu gezeichnet: Die Plätze der Erinnerungen sind wieder leer
     }
+    this._roomMemSync();
     const { hole } = this._g;
     const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
     for (const el of [raum, raumv]) {
@@ -61,6 +66,50 @@ export class Stube {
     }
     raum.style.setProperty('--suppe', roomSoup(mo).c);
     return G;
+  }
+
+  // Erinnerungen im Raum (seit 0.53): Bild des Tages, Blütenvorrat in den Gläsern, Schatzbrett, Plüsch-Pino. Alles
+  // folgt aus dem Tagesplan (roomMem), darum zeigen alle Geräte dasselbe. Der Raum selbst wird nur bei neuer Größe
+  // gezeichnet; hier wird nur gefüllt, was sich geändert hat (eigener Schlüssel): beim Öffnen der Ansicht und, solange
+  // sie offen ist, mit jedem neuen Stand des Tagesplans und mit jedem Takt (_tickCore: Die Laterne draußen geht aus,
+  // die Jahreszeit wechselt die Farben, der Vorrat verfällt, ohne dass sich der Plan ändert).
+  // (Schal und Blatt am Haken hängen allein am Stil.)
+  _roomMemSync() {
+    const G = this._roomG;
+    const P = this._plan;
+    if (!G || !P || !this._el) return;
+    const c = this._cuteToday();
+    const pal = this._flowerPal();
+    // (Vorrat wie in _hayFromPlan: Im Urlaub verfällt nichts)
+    const hay = hayNow(P.hay, P.ur && P.ur.d == null ? Math.min(this._haNow(), P.ur.t) : this._haNow());
+    // Schätze mit denselben Schranken wie draußen (_giftScene, _a2Lvs): ohne Päckchen (gifts: false) keine, und was
+    // hier noch am Ballon hängt oder im Päckchen liegt (woanders schon ausgepackt), steht noch nicht im Raum
+    const an = this._giftOn();
+    const B = this._gb;
+    const hide = this._giftHide ?? (B && !B.stowed && B.alb !== 2 && B.item < GIFT_TRE && P.gift && B.z === P.gift.z ? B.item : null);
+    const lv1 = an ? giftLvs(P.gift, hide) : [];
+    const lv2 = an ? [...this._a2Lvs()] : [];
+    // Brennt die Laterne gerade draußen neben der Tür, steht sie nicht zugleich auf dem Brett. Das weiß nur dieses
+    // Gerät (die Laterne steht in keinem Plan): Solange kann das Brett hier eins weniger zeigen als auf den anderen.
+    if (this._a2LanternStand) lv2[A2_KEYS.indexOf('lantern')] = 0;
+    const M = roomMem({
+      d: c.d,
+      mem: MEM_BITS.filter((k, i) => c.m & (1 << i)),
+      farben: [...hay.c].map((z) => pal[Number(z) % pal.length]),
+      lv1,
+      lv2,
+      slots: G.brett.n,
+    });
+    if (this._dbgRoomPic !== undefined) M.pic = this._dbgRoomPic; // Vorschau: genau dieses Motiv (null: das Blumenbild)
+    const key = `${G.key}|${JSON.stringify(M)}`;
+    if (key === this._roomMemKey) return;
+    this._roomMemKey = key;
+    const S = roomMemSvg(G, M);
+    const { raum, raumv } = this._el;
+    for (const [el, platz] of [[raum, 'bild'], [raum, 'glas'], [raum, 'brett'], [raum, 'pl'], [raumv, 'plv']]) {
+      const g = el.querySelector(`.st-m-${platz}`);
+      if (g) g.innerHTML = S[platz];
+    }
   }
 
   // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)

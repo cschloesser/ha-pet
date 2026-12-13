@@ -921,6 +921,117 @@ test('Herzchen und Schriftzüge des Pikas: im Raum in .fxr, draußen in .fx', as
   assert.equal(c._fxEl(), c._el.fx, 'wieder draußen');
 });
 
+// 0.53: Erinnerungen im Raum. Der Raum wird nur bei neuer Größe gezeichnet; gefüllt wird beim Öffnen und mit jedem
+// neuen Stand, und nur, wenn sich etwas geändert hat.
+test('Erinnerungen im Raum: _roomMemSync füllt die Plätze aus dem Tagesplan, nur bei Änderung, und nach neuem Zeichnen wieder', async () => {
+  const c = karte();
+  await bis(() => hat(c._el.pika, 'cooking'), 60000, 'am Ofen');
+  const platz = (p) => (p === 'plv' ? c._el.raumv : c._el.raum).querySelector(`.st-m-${p}`);
+  const stand = () => ['bild', 'glas', 'brett', 'pl', 'plv'].map((p) => platz(p).gesetzt || 0);
+  assert.ok(stand().every((n) => n >= 1), `beim Öffnen gefüllt: ${stand()}`);
+  // Ein Stand mit Blüten, Erlebnissen und Schätzen
+  const d = T.pikaDay(c._haNow());
+  const bit = (k) => 1 << T.MEM_BITS.indexOf(k);
+  c._plan = {
+    ...c._plan,
+    hay: { n: 6, t: c._haNow(), c: '012340', m: 0 },
+    cute: { d, n: 3, m: bit('coffee') | bit('bird') | bit('lz') },
+    gift: { u: 0b00011100, v: (1 << 2) | (1 << 10), z: 4, o: 4, i: 0, w: (1 << 3) | (1 << 4) | (1 << 11) | (1 << 19) },
+  };
+  const vor = stand();
+  c._roomMemSync();
+  assert.deepEqual(stand(), vor.map((n) => n + 1), 'neuer Stand: jeder Platz einmal gesetzt');
+  assert.ok(platz('bild').html.includes(T.DREAM.bird.match(/fill="#[0-9a-f]+"/)[0]), 'Bild: der Vogel (Kaffee nur ohne Besseres)');
+  assert.equal(platz('glas').html.split('<rect').length - 1, 6, 'sechs Blüten in den Gläsern');
+  const pal = c._flowerPal();
+  assert.ok(platz('glas').html.includes(`fill="${pal[0]}"`) && platz('glas').html.includes(`fill="${pal[4 % pal.length]}"`));
+  assert.ok(platz('pl').html.includes('<svg x=') && platz('pl').html.includes('#fff7d6'), 'goldener Plüsch-Pino auf dem Kissen');
+  assert.ok(platz('plv').html.includes('st-dunkel'));
+  // Brett: je nach Breite der Karte; hier (600 breit) vier Plätze: Fernrohr, Sonnenbrille, Kamera (golden), Radio
+  assert.equal(c._roomG.brett.n, 4);
+  assert.equal(platz('brett').html.split('<svg x=').length - 1, 4);
+  assert.equal(platz('brett').html.split('fill="#f2c230"').length - 1, 1, 'die Kamera ist golden');
+  // Gleicher Stand: nichts wird neu gesetzt
+  const nach = stand();
+  c._roomMemSync();
+  c._roomMemSync();
+  assert.deepEqual(stand(), nach);
+  // Ein Erlebnis von gestern zählt nicht: Es hängt wieder das Blumenbild
+  c._plan = { ...c._plan, cute: { d: d - 1, n: 3, m: bit('bird') } };
+  c._roomMemSync();
+  assert.ok(platz('bild').html.includes('#9fd07a'), 'Blumenbild');
+  // Vorschau: genau dieses Motiv
+  c._dbgRoomPic = 'kirby';
+  c._roomMemSync();
+  assert.ok(platz('bild').html.includes('#d9a55a'));
+  delete c._dbgRoomPic;
+  // Neu gezeichnet (andere Größe): Die Plätze sind leer und werden wieder gefüllt
+  const key = c._roomMemKey;
+  c._roomG = null;
+  c._roomDraw();
+  assert.ok(c._roomMemKey && platz('glas').gesetzt > nach[1], 'nach dem Zeichnen wieder gefüllt');
+  assert.equal(c._roomMemKey.split('|')[0], key.split('|')[0]);
+  assert.deepEqual(fehler(c), []);
+});
+
+test('Erinnerungen im Raum: ohne Plan, ohne Raum und ohne Päckchen geschieht nichts Falsches', () => {
+  const c = karte({ start: false });
+  c._roomG = null;
+  c._roomMemSync(); // noch nie gezeichnet
+  assert.equal(c._roomMemKey ?? null, null);
+  c._roomDraw();
+  // ohne Plan: nichts geschieht, der Stand bleibt
+  const plan0 = c._plan;
+  const key0 = c._roomMemKey;
+  c._plan = null;
+  c._roomMemSync();
+  assert.equal(c._roomMemKey, key0);
+  c._plan = plan0;
+  const leer = { ...c._plan, gift: null, cute: null, hay: { n: 3, t: c._haNow(), c: '', m: 0 } };
+  c._plan = leer;
+  c._roomMemSync();
+  assert.equal(c._el.raum.querySelector('.st-m-glas').html, '', 'drei Bündel, keine Blüte: leere Gläser');
+  assert.equal(c._el.raum.querySelector('.st-m-brett').html, '');
+  assert.equal(c._el.raum.querySelector('.st-m-pl').html, '');
+  assert.ok(c._el.raum.querySelector('.st-m-bild').html.includes('#9fd07a'));
+  // Die Laterne brennt draußen neben der Tür: Dann steht sie nicht zugleich auf dem Brett
+  c._plan = { ...leer, gift: { u: 0, v: 0, z: 2, o: 2, i: 0, w: (1 << 1) | (1 << 3) | (1 << 4) } };
+  c._roomMemSync();
+  const brett = () => c._el.raum.querySelector('.st-m-brett').html.split('<svg x=').length - 1;
+  assert.equal(brett(), 3, 'Kamera, Radio, Laterne');
+  c._a2LanternStand = { until: Date.now() + 60000 };
+  c._roomMemSync();
+  assert.equal(brett(), 2, 'die Laterne steht draußen');
+  c._a2LanternStand = null;
+  c._roomMemSync();
+  assert.equal(brett(), 3);
+  // Dieselben Schranken wie draußen. Ein Schatz, der hier noch am Ballon hängt oder im Päckchen liegt (woanders schon
+  // ausgepackt), steht noch nicht im Raum: der Plüsch-Pino (Album 1) und die Kamera (Album 2)
+  c._plan = { ...leer, gift: { u: 1 << 2, v: 0, z: 3, o: 3, i: 2, w: (1 << 1) | (1 << 3) | (1 << 4) } };
+  c._roomMemSync();
+  assert.ok(c._el.raum.querySelector('.st-m-pl').html.includes('<svg x='), 'Plüsch-Pino ausgepackt');
+  c._gb = { item: 2, alb: 1, z: 3, stowed: false };
+  c._roomMemSync();
+  assert.equal(c._el.raum.querySelector('.st-m-pl').html, '', 'liegt hier noch im Päckchen');
+  c._gb = { item: 3, alb: 2, z: 3, stowed: false };
+  c._roomMemSync();
+  assert.equal(brett(), 2, 'die Kamera liegt hier noch im Päckchen');
+  c._gb = null;
+  // Ohne Päckchen (gifts: false) gibt es im Raum wie draußen keinen Schatz
+  c._roomMemSync();
+  assert.equal(brett(), 3);
+  const cfg = c._cfg;
+  c._cfg = { ...cfg, gifts: false };
+  c._roomMemSync();
+  assert.equal(brett(), 0);
+  assert.equal(c._el.raum.querySelector('.st-m-pl').html, '');
+  c._cfg = cfg;
+  // Mit dem Takt wird nachgefüllt, solange die Ansicht offen ist (die Laterne geht aus, ohne dass sich der Plan ändert)
+  assert.match(quell('karte/lebensschleife.js'), /if \(this\._plan\) this\._hayFromPlan\(\);\n\s+if \(this\._roomOn\) this\._roomMemSync\(\);/);
+  // Der Stand des Tagesplans ruft das Füllen, solange die Ansicht offen ist
+  assert.match(quell('karte/tagesplan.js'), /this\._giftFromPlan\(\);\n\s+if \(this\._roomOn\) this\._roomMemSync\(\);/);
+});
+
 // Eine Karte ohne Raum wählt selbst keine Station. Steht aber eine im Plan (ein anderes Gerät hat den Raum), zeigt sie
 // in dem Fenster ersatzweise Fernsehen (wie bis 0.50 bei Regen), statt nichts zu zeigen, und lässt die Station stehen.
 test('Karte ohne Raum (anderes Areal): Fenster mit einer Station zeigt Fernsehen, im Plan bleibt die Station', async () => {

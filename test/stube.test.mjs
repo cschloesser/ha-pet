@@ -57,7 +57,6 @@ const masse = (W, Hs) => {
 const DY = Math.round(ROOM_GY - 218);
 const FENSTER_R = 23.5; // Rahmen des runden Fensters
 const HAKEN_W = 40;
-const BILD_W = 34;
 
 test('Maße: Tür, Ofen, Werkbank, Bett stehen in dieser Reihenfolge nebeneinander in der Höhle, auf jeder Kartengröße', () => {
   for (const [W, Hs] of GROESSEN) {
@@ -162,25 +161,24 @@ test('Maße: die Pfote liegt beim Kochen rechts vom Topf, beim Basteln über dem
   }
 });
 
-test('Maße: Haken und Bild gibt es nur, wo zwischen den Möbeln Platz ist, und dann stoßen sie nirgends an', () => {
+// (Seit 0.53 hängt das Bild auf jeder Karte über dem Gläserbrett, und wo die Leiste keinen Platz hat, gibt es einen
+// einzelnen Haken: Maße und Abstände dazu stehen in stube-erinnerungen.test.mjs.)
+test('Maße: Die Leiste mit zwei Haken gibt es nur, wo zwischen Tür und Ofen Platz ist, sonst einen einzelnen Haken', () => {
   const hat = {};
   for (const [W, Hs] of [...GROESSEN, [1500, 500], [300, 100], [2000, 248]]) {
     const { G } = masse(W, Hs);
     const wo = `${W} × ${Hs}`;
     const tuerR = G.door + ROOM_W.door / 2;
-    hat[`${W}x${Hs}`] = [G.haken != null, G.bild != null];
+    hat[`${W}x${Hs}`] = [G.haken != null, G.peg != null];
     if (G.haken != null) {
       assert.ok(G.haken >= tuerR + 2 - 1e-9 && G.haken + HAKEN_W <= G.stove - 2 + 1e-9, `${wo}: Haken ${G.haken} zwischen Tür ${tuerR} und Ofen ${G.stove}`);
     } else assert.ok(G.stove - tuerR < HAKEN_W + 4, `${wo}: kein Haken, obwohl ${G.stove - tuerR} Einheiten frei sind`);
-    if (G.bild != null) {
-      // rechts vom Brett über dem Ofen (ragt 6 über ihn hinaus), links vom Fensterrahmen
-      assert.ok(G.bild >= G.stove + ROOM_W.stove + 6 + 2 && G.bild + BILD_W <= G.fenster[0] - FENSTER_R - 2, `${wo}: Bild ${G.bild}`);
-    } else assert.ok(G.bench - (G.stove + ROOM_W.stove) < 150, `${wo}: kein Bild trotz Platz`);
+    assert.equal(G.peg != null, G.haken == null, `${wo}: entweder die Leiste oder der einzelne Haken`);
   }
-  assert.deepEqual(hat['372x248'], [false, false], 'schmalste Karte: ohne');
-  assert.deepEqual(hat['380x184'], [false, false]);
+  assert.deepEqual(hat['372x248'], [false, true], 'schmalste Karte: ein Haken');
+  assert.deepEqual(hat['380x184'], [false, true]);
   assert.deepEqual(hat['600x248'], [true, false]);
-  assert.deepEqual(hat['900x248'], [true, true]);
+  assert.deepEqual(hat['900x248'], [true, false]);
 });
 
 test('Maße: Suppe für jeden Monat, Zeiten des Übergangs, Längen der drei Beschäftigungen', () => {
@@ -328,9 +326,11 @@ test('Grafik: was Stil und Ablauf ansprechen, ist gezeichnet – Fenster als Loc
       const [x, y] = ur(cls);
       assert.ok(Math.abs(x - hand[0]) < 0.06 && Math.abs(y - hand[1]) < 0.06, `${wo}: ${cls} um ${x}/${y}, Pfote ${hand}`);
     }
-    // Haken und Bild nur mit Platz (die Maße sagen es, die Grafik folgt)
+    // Die Leiste mit zwei Haken nur mit Platz, sonst der einzelne Haken (die Maße sagen es, die Grafik folgt); der
+    // Rahmen des Bilds hängt überall
     assert.equal(h.includes('width="40" height="6"'), G.haken != null, `${wo}: Brett mit den Haken`);
-    assert.equal(h.includes('stroke="#8a5a3b"'), G.bild != null, `${wo}: Bild`);
+    assert.equal(h.includes('class="st-hk1"'), G.haken == null, `${wo}: einzelner Haken`);
+    assert.ok(h.includes('stroke="#8a5a3b"'), `${wo}: Rahmen`);
   }
 });
 

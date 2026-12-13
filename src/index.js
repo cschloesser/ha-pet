@@ -87,7 +87,7 @@ import {
   MINI_W, MINI_ACTS, MINI_PROG, MINI_REST, miniProg, miniOk, miniBase, miniSwap, miniChain, BOAT_T, boatPuffs, bezAt,
   boatPos, GLIDER_STEP, gliderThrows, groundSpot,
 } from './logik/beschaeftigungen-klein.js';
-import { GIFT, giftLv, giftTre, giftMile, giftAllGold, giftKind, giftCode } from './logik/paeckchen.js';
+import { GIFT, giftLv, giftLvs, giftTre, giftMile, giftAllGold, giftKind, giftCode } from './logik/paeckchen.js';
 import { A2_KEYS, A2_N, A2_FULL, giftLv2, giftLvs2, a2Begun, a2AllGold, giftPickTre } from './logik/album2.js';
 import { coffeeBrews, coffeeLabel, coffeeQueue, COFFEE_NEXT_GAP } from './logik/kaffee.js';
 import { SIG, sigTime, binKind, binPlan, binDone, wardrobePick, vacMode, vacRuns } from './logik/signale.js';
@@ -111,8 +111,9 @@ import { STYLE_STUBE } from './stil/stube.js';
 import { STYLE_STUBE_BASTELN } from './stil/stube-basteln.js';
 import { STYLE_STUBE_BETT } from './stil/stube-bett.js';
 import { STYLE_STUBE_TV } from './stil/stube-tv.js';
-import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup } from './logik/stube.js';
-import { roomBack, roomFront } from './grafik/stube.js';
+import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem } from './logik/stube.js';
+import { roomBack, roomFront, roomMemSvg } from './grafik/stube.js';
+import { DREAM } from './grafik/momente.js';
 
 // Das Stylesheet der Karte in der Reihenfolge von _build (src/karte/aufbau.js), für die Tests der Bühne
 const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_STUBE_BASTELN, STYLE_STUBE_BETT].join('');
@@ -169,6 +170,7 @@ if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'funct
     AREALE, randStil, LOOKOUT_SVG, LOOKOUT_RAND,
     FRIENDS, FRIEND_KEYS, friendKind, FRIEND_SVG, KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, MEM_BITS,
     ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup,
+    ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem, roomMemSvg, DREAM, giftLvs,
     roomBack, roomFront, ACT_BIG, ACT_CLS, ACT_RECENT,
   });
 }

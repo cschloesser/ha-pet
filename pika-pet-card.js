@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.52.1";
+  var VERSION = "0.53.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1475,6 +1475,9 @@
     const cookX = pot + 26 + pw * ROOM_PAW.vorn;
     const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
     const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+    const haken2 = g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null;
+    const tuerFrei = stove + 6 - (doorL + ROOM_W.door + 5);
+    const brettN = Math.floor((benchX - 10 - (stove + 72) - 4) / ROOM_SHELF_W);
     return {
       key: `${Wu}:${Math.round(pw)}`,
       Wu,
@@ -1494,9 +1497,18 @@
       fenster: [benchX + bench * 0.6, 108],
       // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
       tv: [doorL + ROOM_W.door / 2, 131],
-      // Haken und Bild nur, wo zwischen den Möbeln Platz ist (schmale Karten: ohne)
-      haken: g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null,
-      bild: g[2] >= 150 ? stove + ROOM_W.stove + 26 : null,
+      // Leiste mit zwei Haken neben der Tür, wo zwischen Tür und Ofen Platz ist. Sonst ein einzelner Haken (peg): neben
+      // der Tür, wenn zwischen Türrahmen und Ofenrohr noch 16 Einheiten frei sind, sonst oben links vom Fenster (y: um so
+      // viel höher als die Leiste; dort hängt er über dem Kopf des Pikas, wenn der am Ofen steht).
+      haken: haken2,
+      peg: haken2 != null ? null : tuerFrei >= 16 ? { x: doorL + ROOM_W.door + 5 + tuerFrei / 2, y: 0 } : { x: (stove + 64 + benchX + bench * 0.6 - 22.5) / 2, y: -58 },
+      // Bild des Tages (Rahmen 34 × 27, linke obere Ecke): über dem Gläserbrett, auf jeder Karte an derselben Stelle
+      bild: [stove + 25, 71],
+      // Schatzbrett zwischen Ofen und Werkbank (linkes Ende, Zahl der Plätze): nur, wo mindestens drei Schätze Platz haben
+      brett: { x: stove + 72, n: brettN >= 3 ? Math.min(brettN, ROOM_SHELF.length) : 0 },
+      // Plüsch-Pino (21 × 21, linke obere Ecke): auf dem Kissen (pl) und, solange der Pika im Bett sitzt, am Fußende (plv)
+      pl: [bed + ROOM_W.bed - 47, 170],
+      plv: [bed + 2, 172],
       schnur: [stove + 70, bed - 6],
       spots: {
         // An der Tür steht er so weit rechts, wie _walkTo ihn links gehen lässt (0,45 Pika-Breiten vom Rand): Auf
@@ -1511,6 +1523,22 @@
       }
     };
   };
+  var ROOM_PIC = { selten: ["kirby", "rufus", "katzumi", "pino", "bird", "bfly", "plane", "note"], alltag: ["heart", "coffee"] };
+  var roomPic = (d, mem) => [
+    ...ROOM_PIC.selten.map((k, i) => [seedRnd("bild", d, i), k]).sort((a, b) => a[0] - b[0]).map((e) => e[1]),
+    ...ROOM_PIC.alltag
+  ].find((k) => mem.includes(k)) || null;
+  var ROOM_JAR = 4;
+  var roomJars = (farben) => [0, 1, 2].map((k) => farben.slice(k * ROOM_JAR, (k + 1) * ROOM_JAR));
+  var ROOM_SHELF = [[1, 4], [1, 3], [2, 3], [2, 4], [2, 1], [2, 6]];
+  var ROOM_SHELF_W = 23;
+  var roomShelf = (lv1, lv2, slots) => slots < 3 ? [] : ROOM_SHELF.map(([a, t]) => ({ a, t, lv: (a === 1 ? lv1 : lv2)?.[t] || 0 })).filter((e) => e.lv > 0).slice(0, slots).map(({ a, t, lv }) => ({ a, t, gold: lv >= 3 }));
+  var roomMem = ({ d, mem, farben, lv1, lv2, slots }) => ({
+    pic: roomPic(d, mem),
+    jars: roomJars(farben.slice(0, 3 * ROOM_JAR)),
+    plush: lv1?.[2] || 0,
+    shelf: roomShelf(lv1, lv2, slots)
+  });
   var ROOM_T = { open: 950, close: 700, fade: 450, pk: 280 };
   var ROOM_BED_MIN = 20 * 6e4;
   var ROOM_OUT_MIN = 4 * 6e4;
@@ -7125,6 +7153,19 @@
   @keyframes st-rin { from { opacity: 0; transform: scale(.8); } }
   @keyframes st-rout { to { opacity: 0; transform: scale(.8); } }
 
+  /* Erinnerungen im Raum (seit 0.53). Am Haken hängt, was er drinnen ablegt: der Schal, wenn es kalt ist, das Blatt,
+     wenn es regnet. Dieselben Klassen geben ihm draußen Schal und Blatt, im Raum trägt er beides nicht (.inroom oben).
+     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raum folgt im DOM auf den
+     Pika, wie die Sprech-Ebene.) */
+  .st-schal, .st-blatt { display: none; }
+  .pika.cold ~ .raum .st-schal, .pika.wet ~ .raum .st-blatt { display: inline; }
+  .pika.cold.wet ~ .raum .st-hk1 .st-blatt { display: none; }
+  /* Plüsch-Pino: auf dem Kissen; sitzt der Pika im Bett (er verdeckte ihn dort), lehnt er am Fußende auf der Decke,
+     in der Schicht vor dem Pika. Wie die Decke (.st-bettv) hängt das allein an den Klassen des Pikas. */
+  .st-m-plv { visibility: hidden; }
+  .pika.inbed:not(.bedhop) ~ .raumv .st-m-plv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raum .st-m-pl { visibility: hidden; }
+
   /* Licht: Bei tiefer Sonne und im Dunkeln wird der Raum dunkler, die Lampe am Bett heller; die Glut im Ofen leuchtet immer */
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
   .sun-low .st-dunkel { opacity: .16; }
@@ -7276,6 +7317,786 @@
   }
 `;
 
+  // src/grafik/momente.js
+  var COFFEE_THINK = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 8 q-1.4 -2 0 -4 q1.4 -2 0 -4 M12.5 8 q-1.4 -2 0 -4 q1.4 -2 0 -4" fill="none" stroke="#b9a48c" stroke-width="1.3" stroke-linecap="round" transform="translate(0 2)"/>
+    <path d="M17.4 12.4 q4.2 0 4.2 3.4 q0 3.4 -4.4 3.2" fill="none" stroke="#6b4428" stroke-width="1.8"/>
+    <path d="M3 11 H18 Q18 21.5 10.5 21.5 Q3 21.5 3 11Z" fill="#f6f1ea" stroke="#6b4428" stroke-width="1.2"/>
+    <ellipse cx="10.5" cy="11" rx="7.5" ry="1.6" fill="#b07a4c"/></svg>`;
+  var EMOTE = {
+    q: "?",
+    ex: "!",
+    drop: `<svg viewBox="0 0 10 14"><path d="M5 .5 C7 4.2 9.5 6.8 9.5 9.4 A4.5 4.5 0 0 1 .5 9.4 C.5 6.8 3 4.2 5 .5Z" fill="#a8dcff" stroke="#4f86b8" stroke-width="1"/>
+      <path d="M3.2 9 q0 1.8 1.6 2.4" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`,
+    spark: `<svg viewBox="0 0 24 24" fill="#fff6b0" stroke="#e0a032" stroke-width=".8" stroke-linejoin="round">
+      <path d="M8 2 Q9 7 14 8 Q9 9 8 14 Q7 9 2 8 Q7 7 8 2Z"/><path d="M18 10 Q18.6 13.4 22 14 Q18.6 14.6 18 18 Q17.4 14.6 14 14 Q17.4 13.4 18 10Z"/>
+      <path d="M7 16 Q7.4 18.6 10 19 Q7.4 19.4 7 22 Q6.6 19.4 4 19 Q6.6 18.6 7 16Z"/></svg>`,
+    grump: `<svg viewBox="0 0 28 18"><path d="M7 16 Q1 16 1.5 11 Q2 7 6.5 7.5 Q7.5 2 13 2.5 Q18.5 2 20 6.5 Q26.5 6 26.5 11.5 Q26.5 16 21 16Z"
+      fill="#c9ced8" stroke="#6f7686" stroke-width="1.2"/><path d="M9.5 10.5 l2.4 1.4 M18.5 10.5 l-2.4 1.4 M11.5 13.6 q2.5 -1.4 5 0" stroke="#5c6272" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`
+  };
+  var BFLY_COLORS = [["#ffb347", "#e07b1a"], ["#8fc4ff", "#4f86c6"], ["#f6a5c8", "#d4669a"], ["#fff2a0", "#d9b640"], ["#c7b2ff", "#8a6fd9"]];
+  var BFLY_SVG = ([c, d]) => `<svg viewBox="0 0 20 16" aria-hidden="true">
+    <g class="bwl"><path d="M10 7.5 C6.5 .5 .8 .6 1 5 C1.2 7.6 4.4 8.6 7 8.4 C3.2 9.6 2.6 14.6 6.4 14.4 C8.6 14.2 9.8 11.4 10 9Z" fill="${c}" stroke="${d}" stroke-width=".8"/>
+      <circle cx="4.6" cy="4.8" r="1.3" fill="${d}" opacity=".6"/></g>
+    <g class="bwr"><path d="M10 7.5 C13.5 .5 19.2 .6 19 5 C18.8 7.6 15.6 8.6 13 8.4 C16.8 9.6 17.4 14.6 13.6 14.4 C11.4 14.2 10.2 11.4 10 9Z" fill="${c}" stroke="${d}" stroke-width=".8"/>
+      <circle cx="15.4" cy="4.8" r="1.3" fill="${d}" opacity=".6"/></g>
+    <ellipse cx="10" cy="8.6" rx="1" ry="4" fill="#4a3628"/>
+    <path d="M9.6 4.8 Q8.6 2.4 7.4 1.8 M10.4 4.8 Q11.4 2.4 12.6 1.8" stroke="#4a3628" stroke-width=".55" fill="none" stroke-linecap="round"/></svg>`;
+  var GIFT_SVG = (c) => `<svg viewBox="0 0 34 16" aria-hidden="true">
+    <path d="M2 13 Q13 11.6 24 8.6" stroke="#4f8a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="9" cy="10.4" rx="3.6" ry="1.5" fill="#6bab4c" transform="rotate(-24 9 10.4)"/>
+    <g fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width=".5">
+      ${[0, 72, 144, 216, 288].map((a) => {
+    const r = a * Math.PI / 180;
+    return `<circle cx="${(27 + Math.sin(r) * 3.6).toFixed(2)}" cy="${(7.6 - Math.cos(r) * 3.6).toFixed(2)}" r="3.2"/>`;
+  }).join("")}
+    </g>
+    <circle cx="27" cy="7.6" r="1.7" fill="#e0a032"/>
+    <g fill="#f2789f" stroke="#b8406a" stroke-width=".5" stroke-linejoin="round" transform="translate(15 11) scale(1.45) translate(-15 -11)">
+      <path d="M15 11 L10.8 7.6 L11.4 12.6Z"/><path d="M15 11 L19.4 8.4 L18.6 13.2Z"/>
+      <path d="M15 11 L13.2 15.4 M15 11 L16.6 15.2" fill="none" stroke-linecap="round"/>
+      <circle cx="15" cy="11" r="1.2"/></g></svg>`;
+  var tuft = (cx, cy, rx, ry, n, t, spitz) => {
+    const P = (a, k) => `${(cx + (rx + k) * Math.cos(a)).toFixed(1)} ${(cy + (ry + k) * Math.sin(a)).toFixed(1)}`;
+    const st = 2 * Math.PI / n;
+    let d = `M${P(-Math.PI / 2, 0)}`;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * st;
+      d += spitz ? ` Q${P(a + st * 0.2, t * 0.9)} ${P(a + st * 0.62, t)} Q${P(a + st * 0.9, t * 0.2)} ${P(a + st, 0)}` : ` Q${P(a + st * 0.5, t * 2)} ${P(a + st, 0)}`;
+    }
+    return `${d}Z`;
+  };
+  var eyes = (xl, xr, y, r, mehr = "") => [xl, xr].map((x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1a12" ${mehr || 'stroke="none"'}/>`).join("");
+  var FRIEND_FACE = {
+    kirby: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
+      <circle cx="6.3" cy="6.6" r="3.1" fill="#e4bf85"/><circle cx="17.7" cy="6.6" r="3.1" fill="#e4bf85"/>
+      <circle cx="6.4" cy="6.8" r="1.5" fill="#f2dcb4" stroke="none"/><circle cx="17.6" cy="6.8" r="1.5" fill="#f2dcb4" stroke="none"/>
+      <path d="${tuft(12, 13.4, 8.5, 7.5, 13, 1.4, true)}" fill="#d9a55a"/>
+      <path d="M9.6 7.6 q.5 1 .1 1.9 M12 7.2 q.4 1 0 2 M14.4 7.6 q.3 1 -.2 1.9" fill="none" stroke="#93602b" stroke-width=".6" stroke-linecap="round"/>
+      <ellipse cx="12" cy="15.9" rx="3.7" ry="2.7" fill="#e9d3ad" stroke="#b8925e" stroke-width=".4"/>
+      <path d="M10.5 14.6 q1.5 -.8 3 0 q-.3 1.4 -1.5 1.7 q-1.2 -.3 -1.5 -1.7z" fill="#3b2218" stroke="none"/>
+      ${eyes(8.3, 15.7, 12.4, 1.25)}</g>`,
+    rufus: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
+      <path d="${tuft(12, 12.4, 7.4, 7, 11, 0.9, false)}" fill="#fbf4e4"/>
+      <path d="M5.6 7.4 Q1.6 8.4 2 14 Q2.4 17.4 4.6 17 Q6.6 16.4 6.4 12.4Z" fill="#f1e5cd"/>
+      <path d="M4.9 10 Q3.2 11.4 3.4 14 Q3.7 15.8 4.6 15.6 Q5.6 15 5.4 12.6Z" fill="#2b1c15" stroke="none"/>
+      <path d="M18.4 7.4 Q22.4 8.4 22 14 Q21.6 17.4 19.4 17 Q17.4 16.4 17.6 12.4Z" fill="#f1e5cd"/>
+      <path d="M19.1 10 Q20.8 11.4 20.6 14 Q20.3 15.8 19.4 15.6 Q18.4 15 18.6 12.6Z" fill="#2b1c15" stroke="none"/>
+      <path d="M7.7 9.7 q.5 -1.3 1.2 -.4 q.6 -1.1 1.3 .1 M13.8 9.4 q.7 -1.2 1.3 -.1 q.7 -.9 1.2 .4" fill="none" stroke="#c4a27a" stroke-width=".7" stroke-linecap="round"/>
+      ${eyes(9, 15, 11.7, 1.2)}
+      <ellipse cx="12" cy="15.4" rx="4.3" ry="3.1" fill="#fffaf0" stroke="#cfb994" stroke-width=".5"/>
+      <path d="M10.2 13.9 q1.8 -1 3.6 0 q-.2 1.5 -1.8 1.7 q-1.6 -.2 -1.8 -1.7z" fill="#b38f74" stroke="#8f6e57" stroke-width=".3"/>
+      <path d="M10.6 16.8 q.7 .7 1.4 0 q.7 .7 1.4 0" fill="none" stroke="#8f6e57" stroke-width=".5" stroke-linecap="round"/></g>`,
+    katzumi: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
+      <path d="M3.9 11 L5.4 3.4 Q6 2.4 6.9 3.2 L11.2 8Z" fill="#f6c08a"/><path d="M5.6 9 L6.3 5 L8.9 8Z" fill="#f2a6b4" stroke="none"/>
+      <path d="M20.1 11 L18.6 3.4 Q18 2.4 17.1 3.2 L12.8 8Z" fill="#f6c08a"/><path d="M18.4 9 L17.7 5 L15.1 8Z" fill="#f2a6b4" stroke="none"/>
+      <ellipse cx="12" cy="14" rx="9.2" ry="7.2" fill="#ffd9a6"/>
+      <path d="M11.1 7 Q12 6.7 12.9 7 L12.3 11 Q12 11.5 11.7 11Z M8 8.4 Q9.3 7.7 10.5 7.9 L10.4 8.9 Q9.2 8.8 8.2 9.3Z M13.5 7.9 Q14.7 7.7 16 8.4 L15.8 9.3 Q14.8 8.8 13.6 8.9Z"
+        fill="#a9592b" stroke="none"/>
+      ${eyes(8, 16, 13.4, 1.3, 'stroke="#c9d46c" stroke-width=".7"')}
+      <path d="M11.3 15.2 q.7 -.4 1.4 0 q-.2 .7 -.7 .9 q-.5 -.2 -.7 -.9z" fill="#e9919c" stroke="none"/>
+      <path d="M10.8 17 q.6 .6 1.2 0 q.6 .6 1.2 0" fill="none" stroke-width=".5" stroke-linecap="round"/>
+      <path d="M4.6 14.4 l-2.4 -.6 M4.6 15.8 l-2.4 .5 M19.4 14.4 l2.4 -.6 M19.4 15.8 l2.4 .5" fill="none" stroke="#3a2a22" stroke-width=".5" stroke-linecap="round"/></g>`
+  };
+  var face = (k) => `<svg viewBox="0 0 24 24">${FRIEND_FACE[k]}</svg>`;
+  var SUN_FACE = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g class="wrays" stroke-width="7" stroke-linecap="round">
+      ${Array.from({ length: 12 }, (_, i) => {
+    const a = i * Math.PI / 6;
+    const p = (r) => `${(50 + Math.sin(a) * r).toFixed(1)} ${(50 - Math.cos(a) * r).toFixed(1)}`;
+    return `<path d="M${p(64)} L${p(i % 2 ? 76 : 84)}"/>`;
+  }).join("")}
+    </g>
+    <g fill="none" stroke="#b46a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M25 42 l13 6 l-13 6"/><path d="M75 42 l-13 6 l13 6"/><path d="M37 66 q13 11 26 0"/>
+    </g>
+    <ellipse cx="22" cy="63" rx="7" ry="4.5" fill="#ff9a6a" opacity=".55"/><ellipse cx="78" cy="63" rx="7" ry="4.5" fill="#ff9a6a" opacity=".55"/>
+  </svg>`;
+  var MOON_FACE = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke-linecap="round">
+      <path d="M26 44 q9 8 18 0 M56 44 q9 8 18 0" stroke="#fffbe6" stroke-opacity=".8" stroke-width="10"/>
+      <path d="M26 44 q9 8 18 0 M56 44 q9 8 18 0" stroke="#5f5a80" stroke-width="5"/>
+    </g>
+    <ellipse class="wyawn" cx="50" cy="68" rx="11" ry="13.5" fill="#fffbe6" opacity=".8"/>
+    <ellipse class="wyawn" cx="50" cy="68.5" rx="8" ry="10.5" fill="#5f5a80"/>
+  </svg><b class="wz">z</b><b class="wz">z</b>`;
+  var DREAM = {
+    lz: FOOD.lz.svg,
+    klee: FOOD.klee.svg,
+    coffee: COFFEE_THINK,
+    heart: ICON_HEART,
+    pino: `<svg viewBox="0 0 24 24" stroke="#5a4030" stroke-width="1">
+      <circle cx="6.6" cy="6.4" r="4" fill="#f2b36e"/><circle cx="17.4" cy="6.4" r="4" fill="#f2b36e"/>
+      <circle cx="6.6" cy="6.8" r="2.1" fill="#f0a184" stroke="none"/><circle cx="17.4" cy="6.8" r="2.1" fill="#f0a184" stroke="none"/>
+      <ellipse cx="12" cy="13.2" rx="9" ry="7.4" fill="#f2b36e"/>
+      <ellipse cx="12" cy="8.8" rx="2.2" ry="1.4" fill="#fbf0e2" stroke="none"/>
+      <circle cx="8.4" cy="12.4" r="1.3" fill="#2a1a12" stroke="none"/><circle cx="15.6" cy="12.4" r="1.3" fill="#2a1a12" stroke="none"/>
+      <ellipse cx="12" cy="15.8" rx="3" ry="2.2" fill="#fbe7cb" stroke="none"/>
+      <path d="M11 14.6 h2 l-1 1z" fill="#7a4438" stroke="none"/>
+      <path d="M5.2 19 Q12 23.4 18.8 19 L12 23.6Z" fill="#3fb6a8"/></svg>`,
+    plane: `<svg viewBox="0 0 24 24" stroke="#5a6a7a" stroke-width=".8" stroke-linejoin="round">
+      <path d="M2.6 13.6 L20.4 10.6 Q23 10.4 22 12.4 L5 15.6Z" fill="#eef3f8"/>
+      <path d="M10.4 12.4 L13.4 5.8 H15.4 L14.4 11.8Z" fill="#dfe7ef"/><path d="M11 14.6 L14.6 19.4 H16.6 L14.8 14Z" fill="#dfe7ef"/>
+      <path d="M3.2 13.4 L1.8 8.6 H3.6 L6.4 13Z" fill="#d9473b"/></svg>`,
+    bird: `<svg viewBox="0 0 24 24" stroke="#5a4030" stroke-width=".9">
+      <circle cx="11.5" cy="13" r="7.6" fill="#8a6a50"/><circle cx="13.4" cy="15" r="4.8" fill="#e8743b" stroke="none"/>
+      <path d="M6 14.6 Q8.6 12 11.4 15.4" fill="#6f523d"/><circle cx="14.6" cy="10.4" r="1.1" fill="#2a1a12" stroke="none"/>
+      <path d="M18.6 10.4 L22 11.6 L18.8 12.8Z" fill="#f2b53c"/></svg>`,
+    note: `<svg viewBox="0 0 24 24"><path d="M9 18 V6.2 L19 4 V15.6" stroke="#5a4030" stroke-width="1.7" fill="none" stroke-linejoin="round"/>
+      <ellipse cx="6.8" cy="18" rx="2.8" ry="2.1" fill="#5a4030"/><ellipse cx="16.8" cy="15.8" rx="2.8" ry="2.1" fill="#5a4030"/></svg>`,
+    bfly: BFLY_SVG(BFLY_COLORS[0]),
+    kirby: face("kirby"),
+    rufus: face("rufus"),
+    katzumi: face("katzumi")
+  };
+
+  // src/grafik/album2/sled.js
+  var HOLZ2 = "#9a6a3c";
+  var HOLZ_HELL2 = "#c98e4e";
+  var KUFE = "#e8584e";
+  var KUFE_HINTEN = "#b8443c";
+  var SEIL = "#d8b98a";
+  var ICON4 = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19.4 13.4 Q15.4 6.2 8.6 8.4" stroke="${OUT}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path d="M19.4 13.4 Q15.4 6.2 8.6 8.4" stroke="${SEIL}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M5.6 14 V19.6 M11.4 14 V19.6 M17 14 V19.6" stroke="${OUT}" stroke-width="2.4"/>
+      <path d="M5.6 14 V19.6 M11.4 14 V19.6 M17 14 V19.6" stroke="${HOLZ2}" stroke-width="1.2"/>
+      <path d="M1.8 19.6 H18.2 Q22.6 19.6 22.3 15.6 Q22 12.8 19.4 13.4" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M1.8 19.6 H18.2 Q22.6 19.6 22.3 15.6 Q22 12.8 19.4 13.4" stroke="${KUFE}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <rect x="2.4" y="11.4" width="16.6" height="3" rx=".9" fill="${HOLZ_HELL2}" stroke="${OUT}" stroke-width=".8"/>
+      <path d="M8.2 11.7 V14.1 M13.6 11.7 V14.1" stroke="#a87442" stroke-width=".6"/>
+      <path d="M3.8 12.3 H17.6" stroke="#e0b47c" stroke-width=".7" stroke-linecap="round"/></svg>`;
+  var SLED_SVG = `<svg viewBox="0 0 48 22" aria-hidden="true">
+      <path d="M1.6 18.4 H35.6 Q43 18.4 42.7 11.4 Q42.5 7.6 38.8 8.2" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M1.6 18.4 H35.6 Q43 18.4 42.7 11.4 Q42.5 7.6 38.8 8.2" stroke="${KUFE_HINTEN}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M8 13 V19.6 M20 13 V19.6 M32 13 V19.6" stroke="${OUT}" stroke-width="2.8"/>
+      <path d="M8 13 V19.6 M20 13 V19.6 M32 13 V19.6" stroke="${HOLZ2}" stroke-width="1.5"/>
+      <path d="M3 19.6 H37 Q44.6 19.6 44.3 12.6 Q44.1 8.6 40.2 9.4" stroke="${OUT}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M3 19.6 H37 Q44.6 19.6 44.3 12.6 Q44.1 8.6 40.2 9.4" stroke="${KUFE}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M5 19.1 H35" stroke="#ff9a8f" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
+      <rect x="4" y="10.4" width="33" height="3.6" rx="1.2" fill="${HOLZ_HELL2}" stroke="${OUT}" stroke-width=".9"/>
+      <path d="M15 10.8 V13.6 M26 10.8 V13.6" stroke="#a87442" stroke-width=".7"/>
+      <path d="M6 11.5 H35" stroke="#e0b47c" stroke-width=".8" stroke-linecap="round"/></svg>`;
+  var SLED_W = 0.8;
+  var SLED_HOOK = [40.4 / 48, 9.4 / 22];
+  var SLED_SEAT = (20.6 - 10.6) / 22;
+  var SLED_SINK = (22 - 20.6) / 22;
+  var ROPE_MOUTH = `<svg viewBox="0 0 24 24"><path d="M3 9 Q10 15 19 11.6" stroke="${OUT}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <path d="M3 9 Q10 15 19 11.6" stroke="${SEIL}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+  var DRIFT_TOP = 30;
+  var DRIFT_K = 1.6;
+  var DRIFT_U0 = -45;
+  var driftY = (u, u0) => {
+    if (u >= DRIFT_TOP) return 13;
+    if (u <= u0) return 46;
+    const t = (DRIFT_TOP - u) / (DRIFT_TOP - u0);
+    return 46 - 33 * (1 - t) ** DRIFT_K;
+  };
+  var DRIFT_SVG = (u0) => {
+    const pts = [];
+    for (let i = 0; i <= 16; i++) {
+      const u = u0 + (DRIFT_TOP - u0) * i / 16;
+      pts.push(`${u.toFixed(2)} ${driftY(u, u0).toFixed(2)}`);
+    }
+    const top = `M${pts.join(" L")}`;
+    const x0 = (u0 - 2).toFixed(2);
+    return `<svg viewBox="${x0} 11 ${(40 - u0).toFixed(2)} 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M${x0} 47 L${pts.join(" L")} Q35 13.2 36.4 17.6 Q37.8 25 34.6 32 Q32.4 39 37 47Z" fill="#f4f8fb"/>
+      <path d="M${(u0 + 4).toFixed(2)} 47 Q${((u0 + 30) / 2).toFixed(2)} 41.8 31 37.5 Q33 42 37 47Z" fill="#dfe8f1" opacity=".85"/>
+      <path d="${top} Q35 13.2 36.4 17.6" stroke="#c3d1df" stroke-width=".7" fill="none" stroke-linejoin="round"/>
+      <path d="M${(u0 * 0.35 + 30 * 0.65).toFixed(2)} ${(driftY(u0 * 0.35 + 30 * 0.65, u0) + 1.6).toFixed(2)} Q22 16.6 28.4 14.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
+  };
+  var FUNKE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.4 10.6 23 12 Q13.4 13.4 12 23 Q10.6 13.4 1 12 Q10.6 10.6 12 1Z"/></svg>';
+  var A2_SLED = {
+    key: "sled",
+    name: "Schlitten",
+    say: "ein Schlitten!",
+    built: true,
+    mo: [10, 11, 0, 1, 2],
+    icon: ICON4,
+    trick: "Bauchrutscher",
+    gilt: "ein goldener %",
+    use: "Für Tage, an denen Schnee liegt.",
+    gold: "eine Spur aus Schneefunken",
+    find: { t: "Schlitten", h: "Tipp den Schlitten an, wenn er ihn bei Schnee herausholt. Er wackelt, und Schnee stiebt auf." },
+    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen
+    // auch ohne Schnee (_forced); von selbst rodelt er nur, wenn Schnee liegt.
+    dbg: [["Rodeln", "a2SledPlay", 1], ["Bauchrutscher", "a2SledBelly", 2], ["Schneefunken (golden)", "a2SledPlay", 3]]
+  };
+
+  // src/grafik/besucher.js
+  var FRIEND_SVG = [
+    ['id="fur"', 'id="fur2"'],
+    ["url(#fur)", "url(#fur2)"],
+    ['id="bodyclip"', 'id="bodyclip2"'],
+    ["url(#bodyclip)", "url(#bodyclip2)"],
+    ["#d0ad8d", "#f2b36e"],
+    ["#b08a68", "#dc8640"],
+    ["#8a664b", "#a9592a"],
+    // Fellverlauf
+    ["#f0e2cf", "#fbe7cb"],
+    // Bauch
+    ["#efe3d3", "#f8e4cc"],
+    ["#e3a990", "#f0a184"],
+    // Ohrenrand, Ohr innen
+    ["#d6b796", "#efb47c"]
+    // Rückansicht
+  ].reduce((svg, [a, b]) => svg.split(a).join(b), PIKA_SVG).replace(
+    '<g clip-path="url(#bodyclip2)">',
+    '$&<ellipse class="blaze" cx="89.5" cy="32.5" rx="4.8" ry="3.2" fill="#fbf0e2" opacity=".92"/>'
+  ).replace('<g class="scarf">', `<g class="bandana">
+        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="${OUT}" stroke-width="5.4" fill="none" stroke-linecap="round"/>
+        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="#22b5a6" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M79.5 65.2 L95.5 65.6 L86.6 76.4Z" fill="#22b5a6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
+        <g fill="#f4fbf8"><circle cx="84.4" cy="67.6" r="1"/><circle cx="90.4" cy="67.8" r="1"/><circle cx="87" cy="71.6" r=".9"/>
+          <circle cx="75" cy="64.6" r=".8"/><circle cx="100" cy="64.2" r=".8"/></g>
+      </g>
+      $&`);
+  var BIRDS = [
+    { name: "Rotkehlchen", body: "#a08b70", head: "#a08b70", wing: "#85705a", breast: "#f2843a", face: "#f2843a", beak: "#3a2f28" },
+    { name: "Blaumeise", body: "#f2d14f", head: "#fbfbf7", wing: "#5b97d8", breast: "#f6dc6a", cap: "#4f8fd6", stripe: "#2c3a5a", beak: "#3a2f28" },
+    { name: "Spatz", body: "#b38d66", head: "#a8805a", wing: "#86603f", breast: "#ebe0cf", cap: "#8e9196", bib: "#3a302a", beak: "#4a3a2c" }
+  ];
+  var BOUT = "#4a3a2c";
+  var BIRD_SVG = (v) => `
+  <svg viewBox="0 0 30 26" aria-hidden="true">
+    <path d="M7.5 15.5 L.6 11.6 Q-.2 15.4 1.6 18.6Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".8" stroke-linejoin="round"/>
+    <g class="legs" stroke="#c98a4b" stroke-width="1" stroke-linecap="round" fill="none">
+      <path d="M12.5 22.5 V25.4 M11 25.6 H14 M16.5 22.5 V25.4 M15 25.6 H18"/>
+    </g>
+    <ellipse cx="14" cy="16.2" rx="10" ry="7.9" fill="${v.body}" stroke="${BOUT}" stroke-width="1"/>
+    <ellipse cx="17.6" cy="18" rx="6" ry="4.8" fill="${v.breast}"/>
+    <path class="wf" d="M6.6 13.8 Q13 10 18.6 14.6 Q14 20.4 7.4 17.2Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
+    <path class="wu" d="M9 14 Q4.6 1.6 16.4 3.2 Q17.4 9 15.4 14Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
+    <g class="bh">
+      <circle cx="20.5" cy="9.6" r="6.3" fill="${v.head}" stroke="${BOUT}" stroke-width="1"/>
+      ${v.face ? `<ellipse cx="22.2" cy="12.4" rx="4.3" ry="3.3" fill="${v.face}"/>` : ""}
+      ${v.cap ? `<path d="M14.5 7.7 A6.3 6.3 0 0 1 26.5 7.7Z" fill="${v.cap}"/>` : ""}
+      ${v.stripe ? `<path d="M15.2 10.6 Q20 9.6 26.6 9.4" stroke="${v.stripe}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` : ""}
+      ${v.bib ? `<ellipse cx="23.6" cy="14" rx="1.9" ry="1.4" fill="${v.bib}"/>` : ""}
+      <circle cx="23" cy="8.7" r="1.35" fill="#1f1a17"/><circle cx="23.4" cy="8.2" r=".45" fill="#fff"/>
+      <circle cx="22.4" cy="11.8" r="1.3" fill="#f28fb1" opacity=".45"/>
+      <path d="M26.3 9.2 L29.6 10.5 L26.3 11.8Z" fill="${v.beak}" stroke="${v.beak}" stroke-width=".4" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+  var MOUSE_SVG = `
+  <svg viewBox="0 0 32 18" aria-hidden="true">
+    <path class="mtail" d="M5.5 14.5 Q-1 16 -3.5 11.5 Q-5.5 7 -1.5 5.5" stroke="#c99a98" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <circle cx="16.8" cy="5" r="3" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
+    <circle cx="16.8" cy="5" r="1.8" fill="#f2b8bd"/>
+    <ellipse cx="12.6" cy="12" rx="8.8" ry="5.8" fill="#a8998c" stroke="#5f544b" stroke-width=".9"/>
+    <ellipse cx="14" cy="14.6" rx="5.6" ry="2.8" fill="#e9ded2"/>
+    <g class="mhead">
+      <path d="M16 7.8 Q22 4.6 28.4 10.4 Q27.4 12.8 23 12.8 Q17.6 12.8 16 10Z" fill="#a8998c" stroke="#5f544b" stroke-width=".9" stroke-linejoin="round"/>
+      <g class="mear"><circle cx="20.4" cy="4.4" r="3.4" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
+      <circle cx="20.4" cy="4.4" r="2.1" fill="#f2b8bd"/></g>
+      <circle cx="23.4" cy="8.6" r="1.05" fill="#1f1a17"/><circle cx="23.7" cy="8.25" r=".35" fill="#fff"/>
+      <circle class="mnose" cx="28.3" cy="10.3" r="1" fill="#e98a96"/>
+      <path class="whisk" d="M27 11 L31.2 9.6 M27 11.3 L31.4 11.6 M26.8 11.6 L30.6 13.2" stroke="#5f544b" stroke-width=".35" fill="none"/>
+    </g>
+    <g fill="#f2b8bd"><ellipse cx="8.6" cy="17.4" rx="2" ry=".9"/><ellipse cx="18" cy="17.4" rx="2" ry=".9"/></g>
+  </svg>`;
+  var FOUT = "#35581f";
+  var FROG_SVG = `
+  <svg viewBox="0 0 30 22" aria-hidden="true">
+    <g class="fxl" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="${FOUT}" stroke-width="4"/>
+      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="#62a441" stroke-width="2.4"/>
+      <path d="M-3.6 23.4 L-7 23 M-3.6 23.4 L-6.4 25.4" stroke="${FOUT}" stroke-width="1.5"/>
+    </g>
+    <path d="M5 19.5 Q3.4 14 9 11 Q15 7.2 21.5 7.6 Q27.8 8.2 28.2 12.4 Q28.3 15 24.8 16.6 Q22 20.5 14 20.7 Q6 20.9 5 19.5Z"
+      fill="#74b64d" stroke="${FOUT}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M11.6 20.2 Q19.6 20.6 24.4 16.4 Q26.8 15.4 27.7 13.5 Q24 15.5 19 16.6 Q13.8 17.7 11.6 20.2Z" fill="#e6efb2"/>
+    <ellipse class="fsac" cx="25" cy="16.9" rx="4.2" ry="3.5" fill="#f4f6cf" stroke="${FOUT}" stroke-width=".7"/>
+    <g fill="#5a9a3b"><circle cx="11" cy="13.2" r="1.05"/><circle cx="14.8" cy="10.7" r=".8"/><circle cx="8.3" cy="15.8" r=".7"/></g>
+    <circle cx="21.2" cy="7.3" r="3.1" fill="#74b64d" stroke="${FOUT}" stroke-width=".9"/>
+    <circle cx="21.7" cy="7.1" r="2" fill="#fdf6c9"/>
+    <ellipse cx="22.2" cy="7.2" rx="1" ry="1.35" fill="#1f1a17"/><circle cx="22.6" cy="6.6" r=".4" fill="#fff"/>
+    <circle class="flid" cx="21.7" cy="7.1" r="2.15" fill="#74b64d"/>
+    <path class="ftng" d="M27.4 13.2 Q32 12.6 36.4 8.4" stroke="#f07a95" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M27.8 13.1 Q23.6 14.9 19.6 13.3" stroke="${FOUT}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+    <circle cx="27" cy="10.7" r=".4" fill="${FOUT}"/>
+    <circle cx="19.8" cy="12.3" r="1.3" fill="#f28fb1" opacity=".5"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="${FOUT}" stroke-width="2.7"/>
+      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="#74b64d" stroke-width="1.3"/>
+    </g>
+    <g class="fhl">
+      <path d="M4.6 19.6 Q3 13.6 9.4 13 Q14.4 12.8 14 17.6 Q13.6 20.4 10 20.6Z" fill="#62a441" stroke="${FOUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M6 20.2 Q11 19.5 16.8 20.7 Q17.8 21.2 17 21.8 H6.4 Q5.2 21.3 6 20.2Z" fill="#74b64d" stroke="${FOUT}" stroke-width=".8" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+  var SNAILS = [["#d99a5b", "#8a5a2c"], ["#f0d27a", "#a8792c"], ["#e9a7a0", "#a85f5a"]];
+  var SNAIL_SVG = ([shell, line]) => `
+  <svg viewBox="0 0 30 20" aria-hidden="true">
+    <g class="sbody">
+      <g class="sfeel" stroke="#7a5a3a" stroke-width=".9" stroke-linecap="round">
+        <path d="M25 10.4 L23.8 5.2 M27.3 10.4 L28.6 5.8"/>
+        <circle cx="23.7" cy="4.5" r="1.1" fill="#1f1a17" stroke="none"/><circle cx="28.8" cy="5.1" r="1.1" fill="#1f1a17" stroke="none"/>
+        <circle cx="24" cy="4.2" r=".35" fill="#fff" stroke="none"/><circle cx="29.1" cy="4.8" r=".35" fill="#fff" stroke="none"/>
+      </g>
+      <path d="M1.6 19.3 Q4 17.3 10 17.4 L19 17.4 Q22.2 17.2 22.8 13.6 Q23.4 9.8 26.1 9.8 Q28.9 10 28.6 13.8 Q28.2 19.5 22 19.7 H3 Q1 19.8 1.6 19.3Z"
+        fill="#ecd6ac" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M26.3 14.7 q1 .8 1.8 -.1" stroke="#7a5a3a" stroke-width=".6" fill="none" stroke-linecap="round"/>
+      <circle cx="25" cy="15.6" r="1" fill="#f28fb1" opacity=".5"/>
+    </g>
+    <g class="sshell">
+      <circle cx="12.6" cy="10" r="8" fill="${shell}" stroke="#6b4a2f" stroke-width="1"/>
+      <path d="M18.2 10 A5.6 5.6 0 0 0 7 10 A4.3 4.3 0 0 0 15.6 10 A3 3 0 0 0 9.6 10 A1.9 1.9 0 0 0 13.4 10" stroke="${line}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M6.9 6.4 Q9 3.6 12.4 3.2" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>
+    </g>
+  </svg>`;
+
+  // src/grafik/album2/camera.js
+  var BODY2 = "#6fb6c8";
+  var BODY_DUNKEL = "#4f93a6";
+  var BAND = "#f6efe0";
+  var LINSE = "#3a3f47";
+  var GLAS2 = "#8fd0f0";
+  var GLAS_HELL = "#e6f7ff";
+  var BLITZ = "#fff6d8";
+  var KNOPF2 = "#e8584e";
+  var BEIN = "#6b6f78";
+  var ICON5 = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="7.4" y="1.6" width="6.4" height="7" rx=".5" fill="#fbfaf6" stroke="${OUT}" stroke-width=".6"/>
+      <rect x="8.2" y="2.4" width="4.8" height="4" fill="#a8daf5"/>
+      <path d="M8.2 5.6 Q10.6 4.6 13 5.4 V6.4 H8.2Z" fill="#7cc35a"/>
+      <rect x="2.4" y="7" width="19.2" height="13.4" rx="2.6" fill="${BODY2}" stroke="${OUT}" stroke-width=".9"/>
+      <path d="M2.85 10.6 V9.4 Q2.85 7.45 4.8 7.45 H19.2 Q21.15 7.45 21.15 9.4 V10.6Z" fill="${BODY_DUNKEL}"/>
+      <rect x="2.85" y="16.2" width="18.3" height="1.4" fill="${BAND}"/>
+      <rect x="16.6" y="5.6" width="3" height="1.6" rx=".6" fill="${KNOPF2}" stroke="${OUT}" stroke-width=".6"/>
+      <rect x="4.3" y="8.3" width="4.6" height="2.1" rx=".6" fill="${BLITZ}" stroke="${OUT}" stroke-width=".6"/>
+      <rect x="15.4" y="8.3" width="3.6" height="2.1" rx=".6" fill="#2f3440"/>
+      <circle cx="12" cy="14" r="4.6" fill="${LINSE}" stroke="${OUT}" stroke-width=".9"/>
+      <circle cx="12" cy="14" r="3" fill="${GLAS2}"/>
+      <circle cx="10.9" cy="12.9" r="1" fill="${GLAS_HELL}"/></svg>`;
+  var CAMERA_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true">
+      <g class="a2cmleg">
+        <path d="M18 23 L19.6 39.2" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M18 23 L19.6 39.2" stroke="#55595f" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M18 23 L9.4 39.4 M18 23 L27.2 39.4" stroke="${OUT}" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M18 23 L9.4 39.4 M18 23 L27.2 39.4" stroke="${BEIN}" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="15.4" y="21.2" width="5.2" height="2.8" rx=".8" fill="#55595f" stroke="${OUT}" stroke-width=".8"/>
+      </g>
+      <g class="a2cmh">
+        <rect x="6.6" y="3.6" width="5" height="4" rx=".8" fill="${BODY_DUNKEL}" stroke="${OUT}" stroke-width=".9"/>
+        <rect x="5.6" y="4.4" width="1.4" height="2.4" rx=".4" fill="#2f3440"/>
+        <rect class="a2cmb" x="18.6" y="5.4" width="3" height="1.9" rx=".5" fill="${KNOPF2}" stroke="${OUT}" stroke-width=".7"/>
+        <rect class="a2cmfw" x="23.4" y="3.4" width="6" height="4" rx=".8" fill="${BLITZ}" stroke="${OUT}" stroke-width=".9"/>
+        <path d="M24.6 4.8 H28.2" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".9"/>
+        <rect x="29.6" y="9.4" width="5.4" height="10" rx="1" fill="${LINSE}" stroke="${OUT}" stroke-width="1"/>
+        <path d="M32.2 9.6 V19.2" stroke="#59606c" stroke-width="1"/>
+        <ellipse cx="35.2" cy="14.4" rx="1.3" ry="4.1" fill="${GLAS2}" stroke="${OUT}" stroke-width=".7"/>
+        <ellipse cx="35.5" cy="12.8" rx=".45" ry="1.3" fill="${GLAS_HELL}"/>
+        <rect x="6" y="7" width="24" height="14.6" rx="2.8" fill="${BODY2}" stroke="${OUT}" stroke-width="1.1"/>
+        <path d="M6.55 10.8 V9.8 Q6.55 7.55 8.8 7.55 H27.2 Q29.45 7.55 29.45 9.8 V10.8Z" fill="${BODY_DUNKEL}"/>
+        <path d="M12.6 7.1 H22.6" stroke="#2f3440" stroke-width="1" stroke-linecap="round"/>
+        <rect x="6.55" y="16.2" width="22.9" height="1.8" fill="${BAND}"/>
+        <circle cx="11.4" cy="13.4" r="2.1" fill="${BODY_DUNKEL}" stroke="${OUT}" stroke-width=".6"/>
+        <path d="M11.4 11.9 V12.9" stroke="${BAND}" stroke-width=".6" stroke-linecap="round"/>
+        <circle class="a2cmt" cx="27.2" cy="12.6" r="1.1" stroke="${OUT}" stroke-width=".5"/>
+      </g></svg>`;
+  var CAM = { slot: [17.6, 7], flash: [26.4, 5.4], pivot: [18, 22], back: 6, tip: 36.5 };
+  var CAM_W = 0.56;
+  var CAMERA_MOUTH = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-1 -2.6) scale(1.5)">
+      <path d="M1.4 9.8 Q4.6 2.6 10.6 8.2" stroke="${OUT}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <path d="M1.4 9.8 Q4.6 2.6 10.6 8.2" stroke="#3a3f47" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <rect x="15.6" y="5.6" width="3.6" height="2.4" rx=".5" fill="${BLITZ}" stroke="${OUT}" stroke-width=".6"/>
+      <rect x="19.8" y="9" width="3" height="5.6" rx=".7" fill="${LINSE}" stroke="${OUT}" stroke-width=".7"/>
+      <ellipse cx="22.9" cy="11.8" rx=".7" ry="2.3" fill="${GLAS2}"/>
+      <rect x="6.6" y="7.6" width="13.4" height="9" rx="1.8" fill="${BODY2}" stroke="${OUT}" stroke-width=".9"/>
+      <path d="M7.05 10 V9.4 Q7.05 8.05 8.4 8.05 H18.2 Q19.55 8.05 19.55 9.4 V10Z" fill="${BODY_DUNKEL}"/>
+      <rect x="7.05" y="13.4" width="12.5" height="1.2" fill="${BAND}"/></g></svg>`;
+  var HIMMEL = { tag: "#a8daf5", grau: "#c9d3dc", abend: "#f6c39a", nacht: "#2d3866" };
+  var wolke = (x, y, s, f3 = "#fff") => `<path transform="translate(${x} ${y}) scale(${s})" d="M-2.6 .9 a1.3 1.3 0 0 1 .6 -2.3 a1.9 1.9 0 0 1 3.5 -.4 a1.4 1.4 0 0 1 1.6 2.7Z" fill="${f3}"/>`;
+  var sky = (S) => {
+    const bg = S.night ? HIMMEL.nacht : S.dusk ? HIMMEL.abend : S.cover >= 70 ? HIMMEL.grau : HIMMEL.tag;
+    let h = `<rect width="16" height="16" fill="${bg}"/>`;
+    if (S.night) {
+      h += '<g fill="#fff"><circle cx="2.8" cy="2.6" r=".32"/><circle cx="6.4" cy="4.6" r=".26"/><circle cx="8.6" cy="1.8" r=".3"/><circle cx="14.2" cy="7" r=".26"/></g>';
+      h += `<circle cx="11.8" cy="3.8" r="2" fill="#f6e7a8"/><circle cx="12.8" cy="3.1" r="1.7" fill="${bg}"/>`;
+    } else {
+      if (S.cover < 70) {
+        h += '<path d="M12.4 .6 V1.2 M12.4 6 V6.6 M9.4 3.6 H10 M14.8 3.6 H15.4 M10.3 1.5 l.4 .4 M14.1 5.3 l.4 .4 M14.5 1.5 l-.4 .4 M10.7 5.3 l-.4 .4" stroke="#f0a02c" stroke-width=".45" stroke-linecap="round"/>';
+        h += `<circle cx="12.4" cy="3.6" r="1.9" fill="${S.dusk ? "#f7a55a" : "#ffd75a"}" stroke="#f0a02c" stroke-width=".4"/>`;
+      }
+      if (S.cover >= 30) h += wolke(4.6, 4.4, 1.1, S.cover >= 70 ? "#eef1f4" : "#fff");
+      if (S.cover >= 70) h += wolke(11, 6.4, 0.9, "#e2e7ec");
+      if (S.bow) {
+        h += '<g fill="none" stroke-width=".8" opacity=".85">' + ["#ef6b5b", "#f6c945", "#7cc35a", "#6aa8e8"].map((c, i) => `<path d="M${(1 + i * 0.8).toFixed(1)} 14 A${(7 - i * 0.8).toFixed(1)} ${(7 - i * 0.8).toFixed(1)} 0 0 1 ${(15 - i * 0.8).toFixed(1)} 14" stroke="${c}"/>`).join("") + "</g>";
+      }
+    }
+    return h;
+  };
+  var boden = (S, y) => {
+    const g = S.snowcover ? ["#f2f5fa", "#dfe6ef"] : S.night ? ["#3f6a3a", "#355a31"] : ["#86c962", "#6bab4c"];
+    return `<path d="M0 ${y} Q4 ${y - 2} 8.4 ${y - 0.8} T16 ${y - 1.2} V16 H0Z" fill="${g[1]}"/><path d="M0 ${y + 1.4} Q6 ${y} 16 ${y + 1} V16 H0Z" fill="${g[0]}"/>`;
+  };
+  var wetter = (S) => {
+    let h = "";
+    if (S.rain) h += '<g stroke="#5b8fc9" stroke-width=".4" stroke-linecap="round"><path d="M3 3 l-.5 1.4 M7.4 5.4 l-.5 1.4 M11.6 2.6 l-.5 1.4 M14 8 l-.5 1.4 M5 9.4 l-.5 1.4"/></g>';
+    if (S.snow) h += '<g fill="#fff"><circle cx="2.6" cy="3.6" r=".42"/><circle cx="7" cy="6.2" r=".36"/><circle cx="11.2" cy="2.4" r=".4"/><circle cx="14.2" cy="8.6" r=".36"/><circle cx="4.4" cy="10" r=".4"/><circle cx="9.8" cy="9.4" r=".34"/></g>';
+    if (S.fog) h += '<rect width="16" height="16" fill="#fff" opacity=".38"/>';
+    return h;
+  };
+  var FIG = {
+    pika: { fur: "#c09a76", ear: "#efe3d3", ein: "#e3a990", bel: "#f0e2cf", nose: "#7a4438" },
+    pino: { fur: "#e09a5a", ear: "#f8e4cc", ein: "#f0a184", bel: "#fbe7cb", nose: "#7a4438", scarf: "#22b5a6" }
+  };
+  var augen = (y, dx = 1.25, r = 0.42) => `<circle cx="${-dx}" cy="${y}" r="${r}" fill="#2a1a12"/><circle cx="${dx}" cy="${y}" r="${r}" fill="#2a1a12"/>`;
+  var backen = (y, dx = 2.2) => `<circle cx="${-dx}" cy="${y}" r=".6" fill="#f2998c" opacity=".6"/><circle cx="${dx}" cy="${y}" r=".6" fill="#f2998c" opacity=".6"/>`;
+  var pikaFig = (c) => `
+        <circle cx="-2.4" cy="-6.3" r="1.6" fill="${c.ear}" stroke="${OUT}" stroke-width=".4"/><circle cx="-2.4" cy="-6.3" r=".8" fill="${c.ein}"/>
+        <circle cx="2.4" cy="-6.3" r="1.6" fill="${c.ear}" stroke="${OUT}" stroke-width=".4"/><circle cx="2.4" cy="-6.3" r=".8" fill="${c.ein}"/>
+        <ellipse cy="-3.4" rx="3.8" ry="3.4" fill="${c.fur}" stroke="${OUT}" stroke-width=".45"/>
+        <ellipse cy="-1.6" rx="2.3" ry="1.4" fill="${c.bel}"/>
+        ${c.scarf ? `<path d="M-2.8 -1.3 Q0 .2 2.8 -1.3" stroke="${c.scarf}" stroke-width=".9" fill="none" stroke-linecap="round"/>` : ""}
+        ${augen(-4.3)}${backen(-3.2)}
+        <ellipse cy="-3.3" rx=".45" ry=".32" fill="${c.nose}"/>
+        <path d="M-.6 -2.8 q.6 .5 1.2 0" stroke="${OUT}" stroke-width=".3" fill="none" stroke-linecap="round"/>`;
+  var FIGS = {
+    pika: pikaFig(FIG.pika),
+    pino: pikaFig(FIG.pino),
+    kirby: `
+        <circle cx="-2.9" cy="-6.6" r="1.3" fill="#e4bf85" stroke="${OUT}" stroke-width=".4"/><circle cx="2.9" cy="-6.6" r="1.3" fill="#e4bf85" stroke="${OUT}" stroke-width=".4"/>
+        <circle cx="-2.9" cy="-6.6" r=".6" fill="#f2dcb4"/><circle cx="2.9" cy="-6.6" r=".6" fill="#f2dcb4"/>
+        <circle cy="-3.8" r="3.9" fill="#e2b673" stroke="${OUT}" stroke-width=".45" stroke-dasharray=".9 .35"/>
+        <ellipse cy="-2.8" rx="1.7" ry="1.2" fill="#e4cda7"/>
+        ${augen(-4.7, 1.35)}<circle cy="-3.3" r=".5" fill="#3b2218"/>`,
+    rufus: `
+        <ellipse cy="-3.4" rx="3.4" ry="3.2" fill="#fffaf0" stroke="${OUT}" stroke-width=".45"/>
+        <ellipse cx="-3.3" cy="-4" rx="1" ry="2" transform="rotate(18 -3.3 -4)" fill="#c9ad84" stroke="${OUT}" stroke-width=".35"/>
+        <ellipse cx="3.3" cy="-4" rx="1" ry="2" transform="rotate(-18 3.3 -4)" fill="#c9ad84" stroke="${OUT}" stroke-width=".35"/>
+        <ellipse cy="-2.4" rx="1.6" ry="1.1" fill="#f1e5cd"/>
+        ${augen(-4.4, 1.2)}<ellipse cy="-2.9" rx=".7" ry=".5" fill="#b38f74"/>`,
+    katzumi: `
+        <path d="M-3.4 -4.2 L-2.8 -8 L-.9 -6 Z M3.4 -4.2 L2.8 -8 L.9 -6 Z" fill="#f6c08a" stroke="${OUT}" stroke-width=".4" stroke-linejoin="round"/>
+        <path d="M-2.6 -5.4 L-2.5 -7 L-1.5 -6Z M2.6 -5.4 L2.5 -7 L1.5 -6Z" fill="#f2a6b4"/>
+        <ellipse cy="-3.4" rx="3.6" ry="3.2" fill="#f6c08a" stroke="${OUT}" stroke-width=".45"/>
+        <path d="M0 -6.5 V-5.4 M-1 -6.3 L-.8 -5.5 M1 -6.3 L.8 -5.5" stroke="#a9592b" stroke-width=".4" stroke-linecap="round"/>
+        ${augen(-4, 1.3, 0.45)}<path d="M-.4 -3 h.8 l-.4 .45Z" fill="#e9919c"/>
+        <path d="M-1.2 -2.6 L-3.6 -3 M-1.2 -2.2 L-3.6 -1.8 M1.2 -2.6 L3.6 -3 M1.2 -2.2 L3.6 -1.8" stroke="${OUT}" stroke-width=".2" opacity=".6"/>`
+  };
+  var fig = (k, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${FIGS[k] || FIGS.pika}</g>`;
+  var inner = (svg, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${svg.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "")}</g>`;
+  var GLITZER = `<g class="a2cmgl" fill="#fff6c8" stroke="#e8b52a" stroke-width=".2">
+          ${[[3.2, 3.4, 1], [13, 6, 0.8], [9.6, 12.6, 0.9], [6, 8, 0.6]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -1.7 L.4 -.4 L1.7 0 L.4 .4 L0 1.7 L-.4 .4 L-1.7 0 L-.4 -.4Z"/></g>`).join("")}
+        </g>`;
+  var PHOTO_PIC = (M) => {
+    const S = M.S || {};
+    if (M.k === "flower") {
+      return `${sky(S)}${boden(S, 12.4)}${wetter(S)}<circle cx="13" cy="12.6" r=".7" fill="${M.color2 || "#f6c945"}"/><path d="M13 13.3 V14.6" stroke="#4f8a3a" stroke-width=".4"/>` + inner(FLOWER_SVG(M.color || "#f28fb1"), 3.6, 2.6, 0.4);
+    }
+    if (M.k === "bird") {
+      return `${sky(S)}${boden(S, 13.6)}<path d="M-1 11.6 Q6 10.2 17 11.2" stroke="#8a5c30" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M12.6 10.8 q1.2 -1.6 2.8 -1.4" stroke="#8a5c30" stroke-width=".6" fill="none"/><ellipse cx="15" cy="9.2" rx="1" ry=".55" fill="#6bab4c"/>` + (M.bird ? inner(BIRD_SVG(M.bird), 3.2, 2.6, 0.32) : '<g stroke="#4a3a2c" stroke-width=".35" stroke-linecap="round" opacity=".7"><path d="M9 5.6 q1.6 -1 3.4 -.6 M8.6 7.4 q1.8 -.7 3.6 -.2"/></g>') + wetter(S);
+    }
+    if (M.k === "self") {
+      const W = M.who || [];
+      const one = !W.length;
+      let h = `${sky(S)}${boden(S, 11.4)}`;
+      h += fig("pika", one ? 8 : 5.4, 15.3, 1);
+      if (!one) h += fig(W[0].k, 11, 15.3, W[0].s);
+      h += `<path transform="translate(${one ? 3.6 : 8.2} ${one ? 4 : 4.4}) scale(.9)" d="M0 1.6 C-2.2 0 -1.6 -1.6 0 -.7 C1.6 -1.6 2.2 0 0 1.6Z" fill="#f2607a"/>`;
+      return h + wetter(S);
+    }
+    return `${sky(S)}${boden(S, 12.8)}${wetter(S)}`;
+  };
+  var PHOTO_SVG = (M, gold = false) => `<svg viewBox="0 0 20 24" aria-hidden="true">
+      <g class="a2cmpw" fill="#ecdcc6" stroke="${OUT}" stroke-width=".7">
+        <ellipse cx="-.4" cy="17.6" rx="2" ry="2.5"/><ellipse cx="20.4" cy="17.6" rx="2" ry="2.5"/>
+      </g>
+      <rect x=".35" y=".35" width="19.3" height="23.3" rx="1" fill="${gold ? "#f2c94c" : "#fbfaf6"}" stroke="${gold ? "#a8781e" : "#4a3a2c"}" stroke-width=".7"/>
+      ${gold ? '<rect x="1.1" y="1.1" width="17.8" height="21.8" rx=".6" fill="none" stroke="#fff1b8" stroke-width=".4"/>' : ""}
+      <rect x="2" y="2" width="16" height="16" fill="#3a3f47"/>
+      <g transform="translate(2 2)"><g class="a2cmpic">${PHOTO_PIC(M)}${gold ? GLITZER : ""}</g></g>
+      <rect x="2" y="2" width="16" height="16" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".3"/>
+      <path d="M4.4 21 q1.6 -.9 3.2 0 t3.2 0 t3 -.2" stroke="${gold ? "#a8781e" : "#b9b0a0"}" stroke-width=".5" fill="none" stroke-linecap="round"/>
+      ${gold ? '<path transform="translate(16 21) scale(.5)" d="M0 1.6 C-2.2 0 -1.6 -1.6 0 -.7 C1.6 -1.6 2.2 0 0 1.6Z" fill="#e8584e"/>' : ""}</svg>`;
+  var PHOTO_SLOT = 0.25;
+  var PHOTO_HELD = 0.27;
+  var A2_CAMERA = {
+    key: "camera",
+    name: "Kamera",
+    say: "eine Kamera!",
+    built: true,
+    mo: null,
+    icon: ICON5,
+    trick: "Selfie",
+    gilt: "eine goldene %",
+    use: "Klick, Blitz, und ein Sofortbild kommt heraus.",
+    gold: "goldener Rahmen, das Bild glitzert",
+    find: { t: "Kamera", h: "Tipp meine Kamera an, wenn sie auf dem Stativ steht. Dann blitzt sie." },
+    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen auch
+    // nachts und bei Regen (_forced); das Selfie nimmt den Freund mit, wenn er gerade da ist.
+    dbg: [["Foto", "a2CameraPlay", 1], ["Selfie", "a2CameraSelfie", 2], ["Foto (golden)", "a2CameraPlay", 3], ["Selfie (golden)", "a2CameraSelfie", 3]]
+  };
+
+  // src/grafik/album2/tramp.js
+  var POLSTER = "#4f9fd8";
+  var POLSTER_HELL = "#9bd0f3";
+  var POLSTER_DUNKEL = "#3577b0";
+  var TUCH = "#353a46";
+  var TUCH_RAND = "#23262e";
+  var STAHL = "#8b95a1";
+  var ICON6 = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 4.6 Q12 1.8 16 4.6 M9.6 7.2 Q12 5.6 14.4 7.2" stroke="${POLSTER}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M7.4 13 V19.6 M16.6 13 V19.6" stroke="${OUT}" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M7.4 13 V19.6 M16.6 13 V19.6" stroke="#6f7883" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M3.6 13.4 L2.8 21 M12 15.4 V21.4 M20.4 13.4 L21.2 21" stroke="${OUT}" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M3.6 13.4 L2.8 21 M12 15.4 V21.4 M20.4 13.4 L21.2 21" stroke="${STAHL}" stroke-width="1.1" stroke-linecap="round"/>
+      <ellipse cx="12" cy="12" rx="10.4" ry="3.5" fill="none" stroke="${OUT}" stroke-width="2.9"/>
+      <ellipse cx="12" cy="12" rx="10.4" ry="3.5" fill="none" stroke="${POLSTER}" stroke-width="1.9"/>
+      <ellipse cx="12" cy="12" rx="8.3" ry="2.3" fill="${TUCH}"/>
+      <path d="M4 13.3 Q12 16.6 20 13.3" stroke="${POLSTER_HELL}" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
+  var TRAMP_VB = [64, 23];
+  var TRAMP_FOOT = 21.4;
+  var TRAMP_MAT = 9;
+  var trampMat = (dip = 0) => `M7 9 A25 3 0 0 1 57 9 A25 ${(3 + Math.max(0, dip)).toFixed(2)} 0 0 1 7 9Z`;
+  var TRAMP_BACK = `<svg viewBox="0 0 64 23" aria-hidden="true">
+      <ellipse cx="32" cy="21.3" rx="29" ry="1.5" fill="#000" opacity=".14"/>
+      <path d="M20 6 V21 M44 6 V21" stroke="${OUT}" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M20 6 V21 M44 6 V21" stroke="#6f7883" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="32" cy="9" rx="29" ry="4.4" fill="none" stroke="${OUT}" stroke-width="3.7"/>
+      <ellipse cx="32" cy="9" rx="29" ry="4.4" fill="none" stroke="${POLSTER_DUNKEL}" stroke-width="2.7"/>
+      <path d="M7.4 7.2 Q32 2.6 56.6 7.2" stroke="${POLSTER}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path class="a2trm" d="${trampMat(0)}" fill="${TUCH}" stroke="${TUCH_RAND}" stroke-width=".5"/>
+      <path d="M13 7.6 Q32 5.4 51 7.6" stroke="#4d5363" stroke-width=".6" fill="none" stroke-linecap="round"/>
+      <ellipse class="a2trs" cx="32" cy="9.4" rx="8" ry="1.3" fill="#000" opacity=".3"/></svg>`;
+  var TRAMP_FRONT = `<svg viewBox="0 0 64 23" aria-hidden="true">
+      <path d="M9.6 11.6 L8.2 21 M54.4 11.6 L55.8 21 M32 13.2 V21.2" stroke="${OUT}" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M9.6 11.6 L8.2 21 M54.4 11.6 L55.8 21 M32 13.2 V21.2" stroke="${STAHL}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M6.2 21.1 H10.2 M53.8 21.1 H57.8 M30 21.3 H34" stroke="${OUT}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M3 9 A29 4.4 0 0 0 61 9" stroke="${OUT}" stroke-width="3.7" fill="none"/>
+      <path d="M3 9 A29 4.4 0 0 0 61 9" stroke="${POLSTER}" stroke-width="2.7" fill="none"/>
+      <path d="M8 11.6 Q32 15.6 56 11.6" stroke="${POLSTER_HELL}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
+  var TRAMP_W = 1.2;
+  var A2_TRAMP = {
+    key: "tramp",
+    name: "Trampolin",
+    say: "ein Trampolin!",
+    built: true,
+    mo: null,
+    icon: ICON6,
+    trick: "Salto",
+    gilt: "ein goldenes %",
+    use: "Hüpf, hüpf, immer höher!",
+    gold: "Sternchen beim höchsten Sprung",
+    find: { t: "Trampolin", h: "Tipp mein Trampolin an, wenn es draußen steht. Das Tuch federt nach." },
+    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]
+    dbg: [["Trampolin springen", "a2TrampPlay", 1], ["Salto", "a2TrampFlip", 2], ["Sternchen (golden)", "a2TrampPlay", 3]]
+  };
+
+  // src/grafik/album2/picnic.js
+  var ROT = "#e5534b";
+  var ROT_D = "#b83d37";
+  var WEISS = "#fbf5ec";
+  var WEISS_D = "#ddd1bf";
+  var KORB = "#d9a35e";
+  var KORB_D = "#b07a3c";
+  var DECKEL = "#c48a48";
+  var HENKEL2 = "#9a6a3c";
+  var f = (n) => Number(n.toFixed(2));
+  var lerp = (a, b, t) => a + (b - a) * t;
+  var quadPt = (Q, u, v) => [lerp(lerp(Q[0][0], Q[1][0], u), lerp(Q[2][0], Q[3][0], u), v), lerp(lerp(Q[0][1], Q[1][1], u), lerp(Q[2][1], Q[3][1], u), v)];
+  var checks = (Q, nx, V, fill) => {
+    let d = "";
+    for (let j = 0; j < V.length - 1; j++) {
+      for (let i = j % 2; i < nx; i += 2) {
+        const P = [[i / nx, V[j]], [(i + 1) / nx, V[j]], [(i + 1) / nx, V[j + 1]], [i / nx, V[j + 1]]].map(([u, v]) => quadPt(Q, u, v));
+        d += `M${P.map(([x, y]) => `${f(x)} ${f(y)}`).join(" L")}Z`;
+      }
+    }
+    return `<path d="${d}" fill="${fill}"/>`;
+  };
+  var hem = (Q, nx, h, r0) => {
+    const [a, b] = [Q[2], Q[3]];
+    let r = "";
+    let w = "";
+    for (let i = 0; i < nx; i++) {
+      const x0 = f(lerp(a[0], b[0], i / nx));
+      const x1 = f(lerp(a[0], b[0], (i + 1) / nx));
+      const seg = `M${x0} ${a[1]} H${x1} V${f(a[1] + h)} H${x0}Z`;
+      if (i % 2 === r0) r += seg;
+      else w += seg;
+    }
+    return `<path d="${w}" fill="${WEISS_D}"/><path d="${r}" fill="${ROT_D}"/>`;
+  };
+  var quad = (Q) => `M${f(Q[0][0])} ${f(Q[0][1])} L${f(Q[1][0])} ${f(Q[1][1])} L${f(Q[3][0])} ${f(Q[3][1])} L${f(Q[2][0])} ${f(Q[2][1])}Z`;
+  var BLANKET_G = (Q, nx, V, h, sw) => `<path d="${quad(Q)}" fill="${WEISS}"/>
+      ${checks(Q, nx, V, ROT)}
+      ${hem(Q, nx, h, (V.length - 2) % 2)}
+      <path d="M${f(Q[2][0])} ${f(Q[2][1])} H${f(Q[3][0])} V${f(Q[3][1] + h)} H${f(Q[2][0])}Z M${quad(Q).slice(1)}" fill="none" stroke="${OUT}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  var ICON_Q = [[5, 11.6], [19, 11.6], [1.4, 20.2], [22.6, 20.2]];
+  var ICON7 = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      ${BLANKET_G(ICON_Q, 6, [0, 0.3, 0.63, 1], 1.4, 0.8)}
+      <path d="M13.4 9.4 Q16 3.4 18.6 9.4" stroke="${OUT}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+      <path d="M13.4 9.4 Q16 3.4 18.6 9.4" stroke="${HENKEL2}" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M12.2 9.6 H19.8 L19 14.6 Q16 15.2 13 14.6Z" fill="${KORB}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M12.9 11.8 H19.2 M13.2 13.4 H18.8" stroke="${KORB_D}" stroke-width=".6" stroke-dasharray="1.1 .8"/>
+      <rect x="11.8" y="8.8" width="8.4" height="1.6" rx=".7" fill="${DECKEL}" stroke="${OUT}" stroke-width=".7"/></svg>`;
+  var BLANKET_Q = [[9, 2], [91, 2], [1, 12], [99, 12]];
+  var BLANKET_SVG = `<svg viewBox="0 0 100 16" aria-hidden="true">
+      <path d="M3 13.8 Q50 15.2 97 13.8" stroke="#000" stroke-width="1.4" opacity=".12" fill="none" stroke-linecap="round"/>
+      ${BLANKET_G(BLANKET_Q, 10, [0, 0.28, 0.61, 1], 1.4, 0.5)}
+      <path d="M13 3.2 H87" stroke="#fff" stroke-width=".5" opacity=".5"/></svg>`;
+  var BLANKET_H = 16 / 100;
+  var BLANKET_SINK = 4 / 16;
+  var BASKET_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.2 12 Q6.4 3.4 12 3.4 Q17.6 3.4 17.8 12" stroke="${OUT}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      <path d="M6.2 12 Q6.4 3.4 12 3.4 Q17.6 3.4 17.8 12" stroke="${HENKEL2}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <g class="a2pkn"><path d="M6.4 12 L9.6 7.6 L13.4 12Z" fill="${WEISS}" stroke="${OUT}" stroke-width=".6" stroke-linejoin="round"/>
+        <path d="M8 9.8 L9.6 7.6 L10.8 9.2 Z M9.2 12 L11.4 10.1 L12.4 12Z" fill="${ROT}"/></g>
+      <path d="M3.6 12.4 H20.4 L18.9 22.4 Q12 23.4 5.1 22.4Z" fill="${KORB}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M4.3 15.4 H19.7 M4.9 18.4 H19.1" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2"/>
+      <path d="M5.3 16.9 H18.8 M5.6 19.9 H18.4" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2" stroke-dashoffset="1.5"/>
+      <path d="M5.6 21.4 Q12 22.3 18.4 21.4" stroke="#e8c48a" stroke-width=".6" fill="none" opacity=".7"/>
+      <g class="a2pkl">
+        <path d="M3 12.6 Q3 10.4 5.2 10.4 H18.8 Q21 10.4 21 12.6Z" fill="${DECKEL}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M5.2 11.3 H18.6" stroke="#e0b47c" stroke-width=".6" stroke-linecap="round"/>
+        <rect x="4.2" y="12.2" width="1.6" height="2.2" rx=".4" fill="${HENKEL2}" stroke="${OUT}" stroke-width=".5"/></g></svg>`;
+  var BASKET_W = 0.3;
+  var ROLL_G = (x, y, w, h) => {
+    const r = h / 2;
+    let s = "";
+    for (let i = 1; i < 6; i += 2) s += `M${f(x + r + (w - 2 * r) * i / 6)} ${f(y + 0.3)} v${f(h - 0.6)} h${f((w - 2 * r) / 6)} v${f(-(h - 0.6))}Z`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f(r)}" fill="${WEISS}" stroke="${OUT}" stroke-width=".8"/>
+      <path d="${s}" fill="${ROT}"/>
+      <circle cx="${f(x + w - r)}" cy="${f(y + r)}" r="${f(r * 0.86)}" fill="${WEISS_D}" stroke="${OUT}" stroke-width=".6"/>
+      <path d="M${f(x + w - r)} ${f(y + r)} m-.5 0 a.6 .6 0 1 1 .9 .5 a1.2 1.2 0 1 1 -1.6 -1.4" stroke="${ROT_D}" stroke-width=".6" fill="none"/>`;
+  };
+  var BUNDLE_G = `<path d="M3.6 12.4 H20.4 L18.9 22.4 Q12 23.4 5.1 22.4Z" fill="${KORB}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M4.3 15.4 H19.7 M4.9 18.4 H19.1" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2"/>
+      <path d="M5.3 16.9 H18.8 M5.6 19.9 H18.4" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2" stroke-dashoffset="1.5"/>
+      <path d="M3 12.6 Q3 10.4 5.2 10.4 H18.8 Q21 10.4 21 12.6Z" fill="${DECKEL}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
+      ${ROLL_G(2.2, 5.8, 19.6, 4.8)}
+      <path d="M6.2 12 Q6.4 1.6 12 1.6 Q17.6 1.6 17.8 12" stroke="${OUT}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      <path d="M6.2 12 Q6.4 1.6 12 1.6 Q17.6 1.6 17.8 12" stroke="${HENKEL2}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  var BUNDLE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">${BUNDLE_G}</svg>`;
+  var CARRY_S3 = BASKET_W * 0.85 * 120 / (0.68 * 24);
+  var BUNDLE_CARRY = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(${f(3 - 12 * CARRY_S3)} ${f(-0.6 - 1.6 * CARRY_S3)}) scale(${f(CARRY_S3)})">${BUNDLE_G}</g></svg>`;
+  var BUNDLE_W = 0.34;
+  var ROLL_SVG = `<svg viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="6" cy="6.4" r="5" fill="${WEISS}" stroke="${OUT}" stroke-width=".8"/>
+      <path d="M6 1.4 A5 5 0 0 1 11 6.4 H8.4 A2.4 2.4 0 0 0 6 4Z M6 11.4 A5 5 0 0 1 1 6.4 H3.6 A2.4 2.4 0 0 0 6 8.8Z" fill="${ROT}"/>
+      <path d="M6 6.4 m-.6 0 a.7 .7 0 1 1 1 .6 a1.6 1.6 0 1 1 -2.2 -1.8 a2.6 2.6 0 1 1 1.2 4.4" stroke="${ROT_D}" stroke-width=".6" fill="none"/></svg>`;
+  var CRUMB_SVG = `<svg viewBox="0 0 4 4" aria-hidden="true"><path d="M.8 2.4 L1.6 .8 L3.2 1.2 L3.2 2.8 L1.8 3.3Z" fill="#e8c48a" stroke="#b07a3c" stroke-width=".45" stroke-linejoin="round"/></svg>`;
+  var A2_PICNIC = {
+    key: "picnic",
+    name: "Picknickdecke",
+    say: "eine Picknickdecke!",
+    built: true,
+    mo: [3, 4, 5, 6, 7, 8],
+    icon: ICON7,
+    trick: "Teilen",
+    gilt: "eine goldene %",
+    use: "Für ein Picknick in der Sonne, gern zu zweit.",
+    gold: "Schmetterlinge kommen zur Decke",
+    find: { t: "Picknickkorb", h: "Mach ich Picknick, tipp den Korb auf meiner Decke an. Der Deckel hebt sich, und Krümel hüpfen heraus." },
+    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen bei
+    // jedem Wetter (_forced); ist ein Freund da, kommt er mit auf die Decke, sitzt ein Vogel oder schaut die Maus heraus,
+    // bekommt beim Teilen der das Stück.
+    dbg: [["Picknick", "a2PicnicPlay", 1], ["Teilen", "a2PicnicShare", 2], ["Schmetterlinge (golden)", "a2PicnicPlay", 3], ["Teilen (golden)", "a2PicnicShare", 3]]
+  };
+
+  // src/grafik/album2/pool.js
+  var BLAU = "#4a9ee6";
+  var BLAU_DUNKEL = "#2f7cc4";
+  var BLAU_HELL = "#8cc9f4";
+  var RAND = "#f7fbfd";
+  var RAND_SCHATTEN = "#cfe3ef";
+  var INNEN = "#a9dcf6";
+  var WASSER = "#6cc6f2";
+  var WASSER_HELL = "#dff4ff";
+  var ICON8 = `<svg viewBox="0 0 24 24" aria-hidden="true">
+      <ellipse cx="12" cy="18.6" rx="11.2" ry="3" fill="#3c5a2c" opacity=".16"/>
+      <path d="M1.4 10.4 A10.6 4.4 0 0 0 22.6 10.4 L22.2 17 A10.2 3.4 0 0 1 1.8 17Z" fill="${BLAU}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M1.7 13.9 A10.3 3.9 0 0 0 22.3 13.9" stroke="${BLAU_DUNKEL}" stroke-width=".8" fill="none"/>
+      <path d="M4.4 15.6 Q7.4 16.9 10.4 17.2" stroke="${BLAU_HELL}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".9"/>
+      <g fill="${RAND}"><circle cx="6.2" cy="12.6" r=".8"/><circle cx="12" cy="13.6" r=".8"/><circle cx="17.8" cy="12.6" r=".8"/></g>
+      <ellipse cx="12" cy="10.4" rx="9.2" ry="3.1" fill="${INNEN}"/>
+      <ellipse cx="12" cy="11.2" rx="8.2" ry="2.4" fill="${WASSER}"/>
+      <path d="M6.4 10.4 Q9 9.5 11.6 9.8" stroke="${WASSER_HELL}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+      <ellipse cx="12" cy="10.4" rx="10.4" ry="4.1" fill="none" stroke="${OUT}" stroke-width="2.7"/>
+      <ellipse cx="12" cy="10.4" rx="10.4" ry="4.1" fill="none" stroke="${RAND}" stroke-width="1.6"/></svg>`;
+  var POOL = {
+    vb: [160, 64],
+    floor: 52,
+    rim: { cx: 80, cy: 25, rx: 76, ry: 13 },
+    water: { cx: 80, cy: 29, rx: 66, ry: 9.5 }
+  };
+  var POOL_BACK_SVG = `<svg viewBox="0 0 160 64" aria-hidden="true">
+      <ellipse cx="80" cy="55" rx="80" ry="8.5" fill="#3c5a2c" opacity=".18"/>
+      <g class="a2plb">
+        <ellipse cx="80" cy="25" rx="72.5" ry="9.5" fill="${INNEN}"/>
+        <path d="M9 23 A72 9 0 0 1 151 23" stroke="#c9ebfb" stroke-width="2" fill="none" opacity=".9"/>
+        <g class="a2plwa">
+          <ellipse cx="80" cy="29" rx="66" ry="9.5" fill="${WASSER}"/>
+          <path d="M26 24.6 Q48 21.4 72 21.6" stroke="${WASSER_HELL}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/>
+          <path d="M98 22.2 Q116 22.4 130 24.6" stroke="${WASSER_HELL}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".6"/>
+          <g class="a2plrp" fill="none" stroke="#fff" stroke-width="1.1">
+            <ellipse class="a2plr1" cx="80" cy="29" rx="30" ry="4.3"/><ellipse class="a2plr2" cx="80" cy="29" rx="30" ry="4.3"/></g>
+        </g>
+        <path d="M4 25 A76 13 0 0 1 156 25" stroke="${OUT}" stroke-width="9.4" fill="none"/>
+        <path class="a2plr" d="M4 25 A76 13 0 0 1 156 25" stroke="${RAND}" stroke-width="7" fill="none"/>
+        <path d="M20 19.4 Q50 12.6 80 12.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </g></svg>`;
+  var POOL_FRONT_SVG = `<svg viewBox="0 0 160 64" aria-hidden="true">
+      <g class="a2plb">
+        <g class="a2plwa">
+          <path d="M14 29 A66 9.5 0 0 0 146 29Z" fill="${WASSER}" opacity=".55"/>
+          <g class="a2plrp" fill="none" stroke="#fff" stroke-width="1.1">
+            <path class="a2plr1" d="M50 29 A30 4.3 0 0 0 110 29"/><path class="a2plr2" d="M50 29 A30 4.3 0 0 0 110 29"/></g>
+        </g>
+        <path d="M4.6 39 A75.4 11.6 0 0 0 155.4 39 L153 52 A73 9 0 0 1 7 52Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M4 25 A76 13 0 0 0 156 25 L155.4 39 A75.4 11.6 0 0 1 4.6 39Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M8 44 Q40 55.6 80 56.4" stroke="${BLAU_HELL}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
+        <path d="M8 31.6 Q40 42.4 80 43.2" stroke="${BLAU_HELL}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
+        <path d="M5 39.4 A75.2 11.6 0 0 0 155 39.4" stroke="${BLAU_DUNKEL}" stroke-width="1.2" fill="none" opacity=".8"/>
+        <g class="a2plst" fill="${RAND}">
+          <circle cx="24" cy="42" r="2.2"/><circle cx="56" cy="47.6" r="2.2"/><circle cx="104" cy="47.6" r="2.2"/><circle cx="136" cy="42" r="2.2"/>
+          <circle cx="40" cy="53.8" r="1.8"/><circle cx="80" cy="57" r="1.8"/><circle cx="120" cy="53.8" r="1.8"/>
+        </g>
+        <path d="M4 25 A76 13 0 0 0 156 25" stroke="${OUT}" stroke-width="9.4" fill="none"/>
+        <path class="a2plr" d="M4 25 A76 13 0 0 0 156 25" stroke="${RAND}" stroke-width="7" fill="none"/>
+        <path d="M10 31.4 Q44 39.6 80 40.2" stroke="${RAND_SCHATTEN}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M30 34.4 Q52 37.2 70 37.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/>
+      </g></svg>`;
+  var POOL_DUCK_SVG = `<svg viewBox="0 0 24 20" aria-hidden="true">
+      <path d="M3 11.6 Q2.4 8 5.6 8.6 Q8 9.2 10.4 9.6 Q9.4 6.4 11 4.2 Q13.4 1.4 16.6 2.6 Q19.6 4 18.8 7.6 Q18.4 9.4 16.8 10.4
+        Q20.6 11 20.4 13.6 Q19.8 16.6 14 16.6 H7.4 Q3.4 16.4 3 11.6Z" fill="#f6c945" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M8.2 12 Q11.2 14.4 15.4 12.4" stroke="#d99a1e" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M18.4 6.2 Q21.8 6 22.4 7.4 Q21.6 8.6 18.4 8.4Z" fill="#f08a3a" stroke="${OUT}" stroke-width=".7" stroke-linejoin="round"/>
+      <circle cx="15.8" cy="5.4" r="1" fill="${OUT}"/><circle cx="16.1" cy="5.1" r=".35" fill="#fff"/>
+      <path d="M12 4.4 Q13 3.4 14.4 3.4" stroke="#fff6c8" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M5.4 10.2 Q6.4 9.6 7.6 10" stroke="#fff6c8" stroke-width=".8" fill="none" stroke-linecap="round"/>
+      <path d="M1 16.6 Q5 15.4 9 16.6 T17 16.6 T23 16.6" stroke="${WASSER_HELL}" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`;
+  var POOL_MOUTH = `<svg viewBox="0 0 24 24">
+      <path d="M4.6 11 Q4 8.6 6.6 8.4 H17.4 Q20 8.6 19.4 11 L18.6 17.4 Q18.4 19 16.6 19 H7.4 Q5.6 19 5.4 17.4Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M5 12 H19" stroke="${RAND}" stroke-width="2"/>
+      <path d="M7 15.6 H17" stroke="${BLAU_DUNKEL}" stroke-width=".8" stroke-linecap="round"/>
+      <circle cx="9" cy="17.2" r=".8" fill="${RAND}"/><circle cx="15" cy="17.2" r=".8" fill="${RAND}"/></svg>`;
+  var POOL_FARBE = BLAU;
+  var POOL_W = 1.5;
+  var A2_POOL = {
+    key: "pool",
+    name: "Planschbecken",
+    say: "ein Planschbecken!",
+    built: true,
+    mo: [5, 6, 7],
+    icon: ICON8,
+    trick: "Arschbombe",
+    gilt: "ein goldenes %",
+    use: "Für heiße Tage ab 25 Grad. Platsch!",
+    gold: "eine Gummiente schwimmt mit",
+    find: { t: "Planschbecken", h: "Steht mein Planschbecken draußen: hineintippen. Plitsch, das Wasser kräuselt sich." },
+    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]
+    dbg: [["Planschen", "a2PoolPlay", 1], ["Arschbombe", "a2PoolBomb", 2], ["Gummiente (golden)", "a2PoolPlay", 3]]
+  };
+
+  // src/grafik/album2.js
+  var A2_ITEMS = [A2_FEEDER, A2_LANTERN, A2_SLED, A2_CAMERA, A2_RADIO, A2_TRAMP, A2_PICNIC, A2_POOL];
+  var A2_INFO = A2_ITEMS.map((it) => ({ built: !!it.built, mo: it.mo || null }));
+
   // src/grafik/stube.js
   var O = OUT;
   var DY = Math.round(ROOM_GY - 218);
@@ -7296,13 +8117,20 @@
   <circle cx="14.5" cy="-5" r="2.6" fill="#f6c945" stroke="${O}" stroke-width=".9"/><circle cx="14.5" cy="4" r="2.6" fill="#f6c945" stroke="${O}" stroke-width=".9"/></g>`;
   var kissen = (x, pw) => `<g class="st-kissen"><ellipse cx="${r1(x)}" cy="216" rx="${r1(pw * 0.44)}" ry="6.5" fill="#b58ad6" stroke="${O}" stroke-width="1.3"/>
   <path d="M${r1(x - pw * 0.3)} 215 q${r1(pw * 0.3)} -4 ${r1(pw * 0.6)} 0" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+  var schal = (x) => `<g class="st-schal"><path d="M${x - 4} 136 q4 -3 8 0 l2 26 q-5 3 -9 0z" fill="#d9534f" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M${x - 3} 150 h8 M${x - 3} 156 h9" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/></g>`;
+  var blatt = (x) => `<g class="st-blatt"><path d="M${x} 134 v9" stroke="#4f8a3a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M${x} 141 q-10 9 -2 25 q12 -10 2 -25z" fill="#5fae4a" stroke="#3f7f31" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M${x - 0.4} 145 q-2 9 -1 18" stroke="#8fd16f" stroke-width=".9" fill="none"/></g>`;
   var haken = (x) => `<g transform="translate(${r1(x)} 0)">
   <rect x="0" y="126" width="40" height="6" rx="2" fill="#b8834f" stroke="${O}" stroke-width="1.2"/>
   <path d="M9 131 v5 M30 131 v5" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M5 136 q4 -3 8 0 l2 26 q-5 3 -9 0z" fill="#d9534f" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M6 150 h8 M6 156 h9" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
-  <path d="M30 136 v34 q0 5 -5 4" fill="none" stroke="#7a5a3e" stroke-width="2" stroke-linecap="round"/>
-  <path d="M30 138 l-7 22 h14z" fill="#6a9c78" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  ${schal(9)}${blatt(30)}</g>`;
+  var einzelhaken = (P) => `<g class="st-hk1" transform="translate(${r1(P.x)} ${P.y})">
+  <rect x="-7" y="126" width="14" height="6" rx="2" fill="#b8834f" stroke="${O}" stroke-width="1.2"/>
+  <path d="M0 131 v5" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
+  ${schal(0)}${blatt(0)}</g>`;
+  var GLAS_X = [23, 37, 51];
   var ofen = (x) => `<g transform="translate(${r1(x)} 0)">
   <rect x="8" y="${-DY - 2}" width="10" height="${184 + DY}" fill="#6f757b" stroke="${O}" stroke-width="1.2"/>
   <rect x="6" y="150" width="14" height="4" rx="1" fill="#5a6066" stroke="${O}" stroke-width="1"/>
@@ -7319,10 +8147,9 @@
   <g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
     <path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>
   <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
-  ${[["#f07a95", 0], ["#f6c945", 14], ["#b58ad6", 28]].map(([c, d]) => `
-  <rect x="${23 + d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
-  <rect x="${24.2 + d}" y="116" width="7.6" height="7" rx="1.5" fill="${c}"/>
-  <rect x="${22.4 + d}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
+  ${GLAS_X.map((d) => `
+  <rect x="${d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
+  <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
   var halm = (d, c = "#f6d77a", b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
   var bank = (x, w) => `<g transform="translate(${r1(x)} 0)">
@@ -7399,11 +8226,40 @@
   <path d="M0 -18 V18 M-18 0 H18" stroke="#9a6a45" stroke-width="2.6"/>
   <path d="M-17 -7 q9 -1 11 15 h-11z M17 -7 q-9 -1 -11 15 h11z" fill="#e58a7a" opacity=".9"/>
   <circle r="${FEN_R}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="1"/></g>`;
-  var bild = (x) => `<g transform="translate(${r1(x)} 104)">
-  <rect x="0" y="0" width="34" height="27" rx="1.5" fill="#fffaf0" stroke="#8a5a3b" stroke-width="3"/>
-  <rect x="2.5" y="2.5" width="29" height="13" fill="#bfe0f5"/><circle cx="25" cy="8" r="3.4" fill="#f6c945"/>
+  var BLUMENBILD = `<rect x="2.5" y="2.5" width="29" height="13" fill="#bfe0f5"/><circle cx="25" cy="8" r="3.4" fill="#f6c945"/>
   <path d="M2.5 24.5 V16 q14 -6 29 0 V24.5z" fill="#9fd07a"/>
-  <path d="M14 22 v-7" stroke="#4f8a3a" stroke-width="1.4"/><circle cx="14" cy="13" r="3.2" fill="#f07a95"/><circle cx="14" cy="13" r="1.1" fill="#f6c945"/></g>`;
+  <path d="M14 22 v-7" stroke="#4f8a3a" stroke-width="1.4"/><circle cx="14" cy="13" r="3.2" fill="#f07a95"/><circle cx="14" cy="13" r="1.1" fill="#f6c945"/>`;
+  var rahmen = ([x, y]) => `<g transform="translate(${r1(x)} ${y})">
+  <path d="M17 -5 l-6 5 M17 -5 l6 5" stroke="${O}" stroke-width=".8"/><circle cx="17" cy="-5" r="1.2" fill="${O}"/>
+  <rect x="0" y="0" width="34" height="27" rx="1.5" fill="#fffaf0" stroke="#8a5a3b" stroke-width="3"/>
+  <g class="st-m-bild">${BLUMENBILD}</g></g>`;
+  var setz = (svg, x, y, w) => svg.replace(/^\s*<svg\b/, `<svg x="${r1(x)}" y="${r1(y)}" width="${w}" height="${w}" style="width:${w}px;height:${w}px"`);
+  var glanz = (x, y) => `<path d="M${r1(x)} ${r1(y - 4)} l1.1 2.9 l2.9 1.1 l-2.9 1.1 l-1.1 2.9 l-1.1 -2.9 l-2.9 -1.1 l2.9 -1.1z" fill="#fff7d6" stroke="#e0a032" stroke-width=".6" stroke-linejoin="round"/>`;
+  var BILD_HIMMEL = ["bird", "bfly", "plane"];
+  var bildInhalt = (pic) => !pic || !DREAM[pic] ? BLUMENBILD : `<rect x="2.5" y="2.5" width="29" height="22" fill="${BILD_HIMMEL.includes(pic) ? "#bfe0f5" : "#fbefd2"}"/>${setz(DREAM[pic], 7.5, 4, 19)}`;
+  var glasInhalt = (G, jars) => jars.map((farben, k) => farben.map((c, i) => `<rect x="${r1(G.stove + GLAS_X[k] + 1.2)}" y="${r1(123.3 - 2.65 * (i + 1))}" width="7.6" height="2.65" rx="${i ? 0.3 : 1}" fill="${c}" stroke="rgba(0,0,0,.22)" stroke-width=".3"/>`).join("")).join("");
+  var BRETT_TIEF = { "1/3": 6, "1/4": 2.2, "2/3": 2.2 };
+  var brettInhalt = (G, shelf) => {
+    if (!shelf.length) return "";
+    const x0 = G.brett.x;
+    const w = shelf.length * ROOM_SHELF_W + 4;
+    return `<path d="M${r1(x0 + 6)} 103 v5 M${r1(x0 + w - 6)} 103 v5" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="${r1(x0)}" y="100" width="${w}" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
+    ${shelf.map(({ a, t, gold }, i) => {
+      const x = x0 + 3.5 + i * ROOM_SHELF_W;
+      const y = 79.6 + (BRETT_TIEF[`${a}/${t}`] || 0);
+      return `${gold ? `<rect x="${r1(x + 2)}" y="98.2" width="16" height="2.4" rx="1.2" fill="#f2c230" stroke="#b8860b" stroke-width=".5"/>` : ""}${setz(a === 1 ? GIFT_ITEMS[t].svg : A2_ITEMS[t].icon, x, y, 20)}${gold ? glanz(x + 18, y + 2.4) : ""}`;
+    }).join("")}`;
+  };
+  var PLUESCH_W = 21;
+  var pluesch = ([x, y], lv, vorn = false) => !lv ? "" : `${setz(GIFT_ITEMS[2].svg, x, y, PLUESCH_W)}${lv >= 3 ? glanz(x + (vorn ? 1 : PLUESCH_W - 1), y + 3) : ""}${vorn ? `<g class="st-dunkel"><ellipse cx="${r1(x + 10.5)}" cy="${r1(y + 12.4)}" rx="7.6" ry="7"/><circle cx="${r1(x + 5.95)}" cy="${r1(y + 6.5)}" r="3.3"/><circle cx="${r1(x + 15.05)}" cy="${r1(y + 6.5)}" r="3.3"/></g>` : ""}`;
+  var roomMemSvg = (G, M) => ({
+    bild: bildInhalt(M.pic),
+    glas: glasInhalt(G, M.jars),
+    brett: brettInhalt(G, M.shelf),
+    pl: pluesch(G.pl, M.plush),
+    plv: pluesch(G.plv, M.plush, true)
+  });
   var bettHinten = (x, w) => `<g transform="translate(${r1(x)} 0)">
   <path d="M4 208 v8 M${w - 6} 208 v8" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/>
   <rect x="${w - 13}" y="152" width="13" height="60" rx="6" fill="#b8834f" stroke="${O}" stroke-width="1.5"/>
@@ -7474,7 +8330,7 @@
         <rect x="0" y="202" width="${Wu}" height="24" fill="#bd8e5e"/>
         <path d="M0 202 H${Wu}" stroke="${O}" stroke-opacity=".5" stroke-width="1.2"/>
         <path d="M0 210 H${Wu} M0 218 H${Wu}" stroke="#8f6842" stroke-opacity=".45" stroke-width="1"/>
-        ${wurzeln([Wu * 0.3, Wu * 0.66, Wu * 0.9])}
+        ${wurzeln([Wu * 0.3, Wu * 0.66, Wu * 0.9].filter((x) => x < G.bild[0] - 6 || x > G.bild[0] + 40))}
       </g></g>
       <path d="${hoehle(Wu)}" fill="none" stroke="${O}" stroke-width="1.6"/>
     </g>
@@ -7487,11 +8343,13 @@
       ${fernseher(G.tv)}
       ${kissen(G.spots.tv.x, G.pw)}
       ${G.haken != null ? haken(G.haken) : ""}
-      ${G.bild != null ? bild(G.bild) : ""}
+      ${G.peg ? einzelhaken(G.peg) : ""}
+      ${rahmen(G.bild)}
       ${fensterRahmen(fen)}
       ${bank(G.bench, G.benchW)}
       ${ofen(G.stove)}
       ${bettHinten(G.bed, G.bedW)}
+      <g class="st-m-glas"></g><g class="st-m-brett"></g><g class="st-m-pl"></g>
     </g>
   </g>
   <g transform="translate(0 ${DY})">${fensterSprossen(fen)}</g>
@@ -7510,7 +8368,7 @@
     <radialGradient id="st-tvg"><stop class="st-tvfarbe" offset="0" stop-opacity=".38"/><stop class="st-tvfarbe" offset="1" stop-opacity="0"/></radialGradient>
     <clipPath id="st-hkv"><path d="${hoehle(G.Wu)}" transform="translate(0 ${DY})"/></clipPath>
   </defs>
-  <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}</g>
+  <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}<g class="st-m-plv"></g></g>
   <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
     <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
@@ -8164,18 +9022,18 @@
 
   // src/grafik/freunde.js
   var lcg = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  var f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  var f2 = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
   var fluff = (cx, cy, rx, ry, n, t, seed) => {
     const r = lcg(seed);
     const P = (a, k) => [cx + (rx + k) * Math.cos(a), cy + (ry + k) * Math.sin(a)];
     const st = 2 * Math.PI / n;
     let a0 = -Math.PI / 2;
-    let d = `M${f(P(a0, 0))}`;
+    let d = `M${f2(P(a0, 0))}`;
     for (let i = 0; i < n; i++) {
       const a1 = a0 + st;
       const k = t * (0.55 + 0.9 * r());
       const tip = P(a0 + st * (0.55 + 0.3 * r()), k);
-      d += ` Q${f(P(a0 + st * 0.15, k * 0.85))} ${f(tip)} Q${f(P(a1 - st * 0.05, k * 0.3))} ${f(P(a1, 0))}`;
+      d += ` Q${f2(P(a0 + st * 0.15, k * 0.85))} ${f2(tip)} Q${f2(P(a1 - st * 0.05, k * 0.3))} ${f2(P(a1, 0))}`;
       a0 = a1;
     }
     return `${d}Z`;
@@ -8231,7 +9089,7 @@
       return a + p[0] * q[1] - q[0] * p[1];
     }, 0);
     const sg = area > 0 ? 1 : -1;
-    let out = `M${f(pts[0])}`;
+    let out = `M${f2(pts[0])}`;
     for (let i = 0; i < n; i++) {
       const p0 = pts[i];
       const p1 = pts[(i + 1) % n];
@@ -8240,7 +9098,7 @@
       const ny = -sg * (p1[0] - p0[0]) / len;
       const k = t * (0.55 + 0.9 * r());
       const at = (u, kk) => [p0[0] + (p1[0] - p0[0]) * u + nx * kk, p0[1] + (p1[1] - p0[1]) * u + ny * kk];
-      out += ` Q${f(at(0.15, k * 0.85))} ${f(at(0.55 + 0.3 * r(), k))} Q${f(at(0.95, k * 0.3))} ${f(p1)}`;
+      out += ` Q${f2(at(0.15, k * 0.85))} ${f2(at(0.55 + 0.3 * r(), k))} Q${f2(at(0.95, k * 0.3))} ${f2(p1)}`;
     }
     return `${out}Z`;
   };
@@ -8442,129 +9300,6 @@
     catch: { feather: held(FEATHER, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }), leaf: held(LEAF, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }) }
   };
 
-  // src/grafik/besucher.js
-  var FRIEND_SVG = [
-    ['id="fur"', 'id="fur2"'],
-    ["url(#fur)", "url(#fur2)"],
-    ['id="bodyclip"', 'id="bodyclip2"'],
-    ["url(#bodyclip)", "url(#bodyclip2)"],
-    ["#d0ad8d", "#f2b36e"],
-    ["#b08a68", "#dc8640"],
-    ["#8a664b", "#a9592a"],
-    // Fellverlauf
-    ["#f0e2cf", "#fbe7cb"],
-    // Bauch
-    ["#efe3d3", "#f8e4cc"],
-    ["#e3a990", "#f0a184"],
-    // Ohrenrand, Ohr innen
-    ["#d6b796", "#efb47c"]
-    // Rückansicht
-  ].reduce((svg, [a, b]) => svg.split(a).join(b), PIKA_SVG).replace(
-    '<g clip-path="url(#bodyclip2)">',
-    '$&<ellipse class="blaze" cx="89.5" cy="32.5" rx="4.8" ry="3.2" fill="#fbf0e2" opacity=".92"/>'
-  ).replace('<g class="scarf">', `<g class="bandana">
-        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="${OUT}" stroke-width="5.4" fill="none" stroke-linecap="round"/>
-        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="#22b5a6" stroke-width="3.8" fill="none" stroke-linecap="round"/>
-        <path d="M79.5 65.2 L95.5 65.6 L86.6 76.4Z" fill="#22b5a6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
-        <g fill="#f4fbf8"><circle cx="84.4" cy="67.6" r="1"/><circle cx="90.4" cy="67.8" r="1"/><circle cx="87" cy="71.6" r=".9"/>
-          <circle cx="75" cy="64.6" r=".8"/><circle cx="100" cy="64.2" r=".8"/></g>
-      </g>
-      $&`);
-  var BIRDS = [
-    { name: "Rotkehlchen", body: "#a08b70", head: "#a08b70", wing: "#85705a", breast: "#f2843a", face: "#f2843a", beak: "#3a2f28" },
-    { name: "Blaumeise", body: "#f2d14f", head: "#fbfbf7", wing: "#5b97d8", breast: "#f6dc6a", cap: "#4f8fd6", stripe: "#2c3a5a", beak: "#3a2f28" },
-    { name: "Spatz", body: "#b38d66", head: "#a8805a", wing: "#86603f", breast: "#ebe0cf", cap: "#8e9196", bib: "#3a302a", beak: "#4a3a2c" }
-  ];
-  var BOUT = "#4a3a2c";
-  var BIRD_SVG = (v) => `
-  <svg viewBox="0 0 30 26" aria-hidden="true">
-    <path d="M7.5 15.5 L.6 11.6 Q-.2 15.4 1.6 18.6Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".8" stroke-linejoin="round"/>
-    <g class="legs" stroke="#c98a4b" stroke-width="1" stroke-linecap="round" fill="none">
-      <path d="M12.5 22.5 V25.4 M11 25.6 H14 M16.5 22.5 V25.4 M15 25.6 H18"/>
-    </g>
-    <ellipse cx="14" cy="16.2" rx="10" ry="7.9" fill="${v.body}" stroke="${BOUT}" stroke-width="1"/>
-    <ellipse cx="17.6" cy="18" rx="6" ry="4.8" fill="${v.breast}"/>
-    <path class="wf" d="M6.6 13.8 Q13 10 18.6 14.6 Q14 20.4 7.4 17.2Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
-    <path class="wu" d="M9 14 Q4.6 1.6 16.4 3.2 Q17.4 9 15.4 14Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
-    <g class="bh">
-      <circle cx="20.5" cy="9.6" r="6.3" fill="${v.head}" stroke="${BOUT}" stroke-width="1"/>
-      ${v.face ? `<ellipse cx="22.2" cy="12.4" rx="4.3" ry="3.3" fill="${v.face}"/>` : ""}
-      ${v.cap ? `<path d="M14.5 7.7 A6.3 6.3 0 0 1 26.5 7.7Z" fill="${v.cap}"/>` : ""}
-      ${v.stripe ? `<path d="M15.2 10.6 Q20 9.6 26.6 9.4" stroke="${v.stripe}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` : ""}
-      ${v.bib ? `<ellipse cx="23.6" cy="14" rx="1.9" ry="1.4" fill="${v.bib}"/>` : ""}
-      <circle cx="23" cy="8.7" r="1.35" fill="#1f1a17"/><circle cx="23.4" cy="8.2" r=".45" fill="#fff"/>
-      <circle cx="22.4" cy="11.8" r="1.3" fill="#f28fb1" opacity=".45"/>
-      <path d="M26.3 9.2 L29.6 10.5 L26.3 11.8Z" fill="${v.beak}" stroke="${v.beak}" stroke-width=".4" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
-  var MOUSE_SVG = `
-  <svg viewBox="0 0 32 18" aria-hidden="true">
-    <path class="mtail" d="M5.5 14.5 Q-1 16 -3.5 11.5 Q-5.5 7 -1.5 5.5" stroke="#c99a98" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-    <circle cx="16.8" cy="5" r="3" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
-    <circle cx="16.8" cy="5" r="1.8" fill="#f2b8bd"/>
-    <ellipse cx="12.6" cy="12" rx="8.8" ry="5.8" fill="#a8998c" stroke="#5f544b" stroke-width=".9"/>
-    <ellipse cx="14" cy="14.6" rx="5.6" ry="2.8" fill="#e9ded2"/>
-    <g class="mhead">
-      <path d="M16 7.8 Q22 4.6 28.4 10.4 Q27.4 12.8 23 12.8 Q17.6 12.8 16 10Z" fill="#a8998c" stroke="#5f544b" stroke-width=".9" stroke-linejoin="round"/>
-      <g class="mear"><circle cx="20.4" cy="4.4" r="3.4" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
-      <circle cx="20.4" cy="4.4" r="2.1" fill="#f2b8bd"/></g>
-      <circle cx="23.4" cy="8.6" r="1.05" fill="#1f1a17"/><circle cx="23.7" cy="8.25" r=".35" fill="#fff"/>
-      <circle class="mnose" cx="28.3" cy="10.3" r="1" fill="#e98a96"/>
-      <path class="whisk" d="M27 11 L31.2 9.6 M27 11.3 L31.4 11.6 M26.8 11.6 L30.6 13.2" stroke="#5f544b" stroke-width=".35" fill="none"/>
-    </g>
-    <g fill="#f2b8bd"><ellipse cx="8.6" cy="17.4" rx="2" ry=".9"/><ellipse cx="18" cy="17.4" rx="2" ry=".9"/></g>
-  </svg>`;
-  var FOUT = "#35581f";
-  var FROG_SVG = `
-  <svg viewBox="0 0 30 22" aria-hidden="true">
-    <g class="fxl" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="${FOUT}" stroke-width="4"/>
-      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="#62a441" stroke-width="2.4"/>
-      <path d="M-3.6 23.4 L-7 23 M-3.6 23.4 L-6.4 25.4" stroke="${FOUT}" stroke-width="1.5"/>
-    </g>
-    <path d="M5 19.5 Q3.4 14 9 11 Q15 7.2 21.5 7.6 Q27.8 8.2 28.2 12.4 Q28.3 15 24.8 16.6 Q22 20.5 14 20.7 Q6 20.9 5 19.5Z"
-      fill="#74b64d" stroke="${FOUT}" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M11.6 20.2 Q19.6 20.6 24.4 16.4 Q26.8 15.4 27.7 13.5 Q24 15.5 19 16.6 Q13.8 17.7 11.6 20.2Z" fill="#e6efb2"/>
-    <ellipse class="fsac" cx="25" cy="16.9" rx="4.2" ry="3.5" fill="#f4f6cf" stroke="${FOUT}" stroke-width=".7"/>
-    <g fill="#5a9a3b"><circle cx="11" cy="13.2" r="1.05"/><circle cx="14.8" cy="10.7" r=".8"/><circle cx="8.3" cy="15.8" r=".7"/></g>
-    <circle cx="21.2" cy="7.3" r="3.1" fill="#74b64d" stroke="${FOUT}" stroke-width=".9"/>
-    <circle cx="21.7" cy="7.1" r="2" fill="#fdf6c9"/>
-    <ellipse cx="22.2" cy="7.2" rx="1" ry="1.35" fill="#1f1a17"/><circle cx="22.6" cy="6.6" r=".4" fill="#fff"/>
-    <circle class="flid" cx="21.7" cy="7.1" r="2.15" fill="#74b64d"/>
-    <path class="ftng" d="M27.4 13.2 Q32 12.6 36.4 8.4" stroke="#f07a95" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-    <path d="M27.8 13.1 Q23.6 14.9 19.6 13.3" stroke="${FOUT}" stroke-width=".7" fill="none" stroke-linecap="round"/>
-    <circle cx="27" cy="10.7" r=".4" fill="${FOUT}"/>
-    <circle cx="19.8" cy="12.3" r="1.3" fill="#f28fb1" opacity=".5"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="${FOUT}" stroke-width="2.7"/>
-      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="#74b64d" stroke-width="1.3"/>
-    </g>
-    <g class="fhl">
-      <path d="M4.6 19.6 Q3 13.6 9.4 13 Q14.4 12.8 14 17.6 Q13.6 20.4 10 20.6Z" fill="#62a441" stroke="${FOUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M6 20.2 Q11 19.5 16.8 20.7 Q17.8 21.2 17 21.8 H6.4 Q5.2 21.3 6 20.2Z" fill="#74b64d" stroke="${FOUT}" stroke-width=".8" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
-  var SNAILS = [["#d99a5b", "#8a5a2c"], ["#f0d27a", "#a8792c"], ["#e9a7a0", "#a85f5a"]];
-  var SNAIL_SVG = ([shell, line]) => `
-  <svg viewBox="0 0 30 20" aria-hidden="true">
-    <g class="sbody">
-      <g class="sfeel" stroke="#7a5a3a" stroke-width=".9" stroke-linecap="round">
-        <path d="M25 10.4 L23.8 5.2 M27.3 10.4 L28.6 5.8"/>
-        <circle cx="23.7" cy="4.5" r="1.1" fill="#1f1a17" stroke="none"/><circle cx="28.8" cy="5.1" r="1.1" fill="#1f1a17" stroke="none"/>
-        <circle cx="24" cy="4.2" r=".35" fill="#fff" stroke="none"/><circle cx="29.1" cy="4.8" r=".35" fill="#fff" stroke="none"/>
-      </g>
-      <path d="M1.6 19.3 Q4 17.3 10 17.4 L19 17.4 Q22.2 17.2 22.8 13.6 Q23.4 9.8 26.1 9.8 Q28.9 10 28.6 13.8 Q28.2 19.5 22 19.7 H3 Q1 19.8 1.6 19.3Z"
-        fill="#ecd6ac" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M26.3 14.7 q1 .8 1.8 -.1" stroke="#7a5a3a" stroke-width=".6" fill="none" stroke-linecap="round"/>
-      <circle cx="25" cy="15.6" r="1" fill="#f28fb1" opacity=".5"/>
-    </g>
-    <g class="sshell">
-      <circle cx="12.6" cy="10" r="8" fill="${shell}" stroke="#6b4a2f" stroke-width="1"/>
-      <path d="M18.2 10 A5.6 5.6 0 0 0 7 10 A4.3 4.3 0 0 0 15.6 10 A3 3 0 0 0 9.6 10 A1.9 1.9 0 0 0 13.4 10" stroke="${line}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M6.9 6.4 Q9 3.6 12.4 3.2" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>
-    </g>
-  </svg>`;
-
   // src/karte/editor.js
   var Editor = class {
     // Karten-Editor (HA-Formular): die häufigen Optionen mit Auswahlfeldern, Geräte, Kaffee und Geburtstage als YAML-Felder.
@@ -8652,139 +9387,6 @@
     static getStubConfig() {
       return { name: "Pika" };
     }
-  };
-
-  // src/grafik/momente.js
-  var COFFEE_THINK = `<svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M8 8 q-1.4 -2 0 -4 q1.4 -2 0 -4 M12.5 8 q-1.4 -2 0 -4 q1.4 -2 0 -4" fill="none" stroke="#b9a48c" stroke-width="1.3" stroke-linecap="round" transform="translate(0 2)"/>
-    <path d="M17.4 12.4 q4.2 0 4.2 3.4 q0 3.4 -4.4 3.2" fill="none" stroke="#6b4428" stroke-width="1.8"/>
-    <path d="M3 11 H18 Q18 21.5 10.5 21.5 Q3 21.5 3 11Z" fill="#f6f1ea" stroke="#6b4428" stroke-width="1.2"/>
-    <ellipse cx="10.5" cy="11" rx="7.5" ry="1.6" fill="#b07a4c"/></svg>`;
-  var EMOTE = {
-    q: "?",
-    ex: "!",
-    drop: `<svg viewBox="0 0 10 14"><path d="M5 .5 C7 4.2 9.5 6.8 9.5 9.4 A4.5 4.5 0 0 1 .5 9.4 C.5 6.8 3 4.2 5 .5Z" fill="#a8dcff" stroke="#4f86b8" stroke-width="1"/>
-      <path d="M3.2 9 q0 1.8 1.6 2.4" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`,
-    spark: `<svg viewBox="0 0 24 24" fill="#fff6b0" stroke="#e0a032" stroke-width=".8" stroke-linejoin="round">
-      <path d="M8 2 Q9 7 14 8 Q9 9 8 14 Q7 9 2 8 Q7 7 8 2Z"/><path d="M18 10 Q18.6 13.4 22 14 Q18.6 14.6 18 18 Q17.4 14.6 14 14 Q17.4 13.4 18 10Z"/>
-      <path d="M7 16 Q7.4 18.6 10 19 Q7.4 19.4 7 22 Q6.6 19.4 4 19 Q6.6 18.6 7 16Z"/></svg>`,
-    grump: `<svg viewBox="0 0 28 18"><path d="M7 16 Q1 16 1.5 11 Q2 7 6.5 7.5 Q7.5 2 13 2.5 Q18.5 2 20 6.5 Q26.5 6 26.5 11.5 Q26.5 16 21 16Z"
-      fill="#c9ced8" stroke="#6f7686" stroke-width="1.2"/><path d="M9.5 10.5 l2.4 1.4 M18.5 10.5 l-2.4 1.4 M11.5 13.6 q2.5 -1.4 5 0" stroke="#5c6272" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`
-  };
-  var BFLY_COLORS = [["#ffb347", "#e07b1a"], ["#8fc4ff", "#4f86c6"], ["#f6a5c8", "#d4669a"], ["#fff2a0", "#d9b640"], ["#c7b2ff", "#8a6fd9"]];
-  var BFLY_SVG = ([c, d]) => `<svg viewBox="0 0 20 16" aria-hidden="true">
-    <g class="bwl"><path d="M10 7.5 C6.5 .5 .8 .6 1 5 C1.2 7.6 4.4 8.6 7 8.4 C3.2 9.6 2.6 14.6 6.4 14.4 C8.6 14.2 9.8 11.4 10 9Z" fill="${c}" stroke="${d}" stroke-width=".8"/>
-      <circle cx="4.6" cy="4.8" r="1.3" fill="${d}" opacity=".6"/></g>
-    <g class="bwr"><path d="M10 7.5 C13.5 .5 19.2 .6 19 5 C18.8 7.6 15.6 8.6 13 8.4 C16.8 9.6 17.4 14.6 13.6 14.4 C11.4 14.2 10.2 11.4 10 9Z" fill="${c}" stroke="${d}" stroke-width=".8"/>
-      <circle cx="15.4" cy="4.8" r="1.3" fill="${d}" opacity=".6"/></g>
-    <ellipse cx="10" cy="8.6" rx="1" ry="4" fill="#4a3628"/>
-    <path d="M9.6 4.8 Q8.6 2.4 7.4 1.8 M10.4 4.8 Q11.4 2.4 12.6 1.8" stroke="#4a3628" stroke-width=".55" fill="none" stroke-linecap="round"/></svg>`;
-  var GIFT_SVG = (c) => `<svg viewBox="0 0 34 16" aria-hidden="true">
-    <path d="M2 13 Q13 11.6 24 8.6" stroke="#4f8a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <ellipse cx="9" cy="10.4" rx="3.6" ry="1.5" fill="#6bab4c" transform="rotate(-24 9 10.4)"/>
-    <g fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width=".5">
-      ${[0, 72, 144, 216, 288].map((a) => {
-    const r = a * Math.PI / 180;
-    return `<circle cx="${(27 + Math.sin(r) * 3.6).toFixed(2)}" cy="${(7.6 - Math.cos(r) * 3.6).toFixed(2)}" r="3.2"/>`;
-  }).join("")}
-    </g>
-    <circle cx="27" cy="7.6" r="1.7" fill="#e0a032"/>
-    <g fill="#f2789f" stroke="#b8406a" stroke-width=".5" stroke-linejoin="round" transform="translate(15 11) scale(1.45) translate(-15 -11)">
-      <path d="M15 11 L10.8 7.6 L11.4 12.6Z"/><path d="M15 11 L19.4 8.4 L18.6 13.2Z"/>
-      <path d="M15 11 L13.2 15.4 M15 11 L16.6 15.2" fill="none" stroke-linecap="round"/>
-      <circle cx="15" cy="11" r="1.2"/></g></svg>`;
-  var tuft = (cx, cy, rx, ry, n, t, spitz) => {
-    const P = (a, k) => `${(cx + (rx + k) * Math.cos(a)).toFixed(1)} ${(cy + (ry + k) * Math.sin(a)).toFixed(1)}`;
-    const st = 2 * Math.PI / n;
-    let d = `M${P(-Math.PI / 2, 0)}`;
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + i * st;
-      d += spitz ? ` Q${P(a + st * 0.2, t * 0.9)} ${P(a + st * 0.62, t)} Q${P(a + st * 0.9, t * 0.2)} ${P(a + st, 0)}` : ` Q${P(a + st * 0.5, t * 2)} ${P(a + st, 0)}`;
-    }
-    return `${d}Z`;
-  };
-  var eyes = (xl, xr, y, r, mehr = "") => [xl, xr].map((x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1a12" ${mehr || 'stroke="none"'}/>`).join("");
-  var FRIEND_FACE = {
-    kirby: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
-      <circle cx="6.3" cy="6.6" r="3.1" fill="#e4bf85"/><circle cx="17.7" cy="6.6" r="3.1" fill="#e4bf85"/>
-      <circle cx="6.4" cy="6.8" r="1.5" fill="#f2dcb4" stroke="none"/><circle cx="17.6" cy="6.8" r="1.5" fill="#f2dcb4" stroke="none"/>
-      <path d="${tuft(12, 13.4, 8.5, 7.5, 13, 1.4, true)}" fill="#d9a55a"/>
-      <path d="M9.6 7.6 q.5 1 .1 1.9 M12 7.2 q.4 1 0 2 M14.4 7.6 q.3 1 -.2 1.9" fill="none" stroke="#93602b" stroke-width=".6" stroke-linecap="round"/>
-      <ellipse cx="12" cy="15.9" rx="3.7" ry="2.7" fill="#e9d3ad" stroke="#b8925e" stroke-width=".4"/>
-      <path d="M10.5 14.6 q1.5 -.8 3 0 q-.3 1.4 -1.5 1.7 q-1.2 -.3 -1.5 -1.7z" fill="#3b2218" stroke="none"/>
-      ${eyes(8.3, 15.7, 12.4, 1.25)}</g>`,
-    rufus: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
-      <path d="${tuft(12, 12.4, 7.4, 7, 11, 0.9, false)}" fill="#fbf4e4"/>
-      <path d="M5.6 7.4 Q1.6 8.4 2 14 Q2.4 17.4 4.6 17 Q6.6 16.4 6.4 12.4Z" fill="#f1e5cd"/>
-      <path d="M4.9 10 Q3.2 11.4 3.4 14 Q3.7 15.8 4.6 15.6 Q5.6 15 5.4 12.6Z" fill="#2b1c15" stroke="none"/>
-      <path d="M18.4 7.4 Q22.4 8.4 22 14 Q21.6 17.4 19.4 17 Q17.4 16.4 17.6 12.4Z" fill="#f1e5cd"/>
-      <path d="M19.1 10 Q20.8 11.4 20.6 14 Q20.3 15.8 19.4 15.6 Q18.4 15 18.6 12.6Z" fill="#2b1c15" stroke="none"/>
-      <path d="M7.7 9.7 q.5 -1.3 1.2 -.4 q.6 -1.1 1.3 .1 M13.8 9.4 q.7 -1.2 1.3 -.1 q.7 -.9 1.2 .4" fill="none" stroke="#c4a27a" stroke-width=".7" stroke-linecap="round"/>
-      ${eyes(9, 15, 11.7, 1.2)}
-      <ellipse cx="12" cy="15.4" rx="4.3" ry="3.1" fill="#fffaf0" stroke="#cfb994" stroke-width=".5"/>
-      <path d="M10.2 13.9 q1.8 -1 3.6 0 q-.2 1.5 -1.8 1.7 q-1.6 -.2 -1.8 -1.7z" fill="#b38f74" stroke="#8f6e57" stroke-width=".3"/>
-      <path d="M10.6 16.8 q.7 .7 1.4 0 q.7 .7 1.4 0" fill="none" stroke="#8f6e57" stroke-width=".5" stroke-linecap="round"/></g>`,
-    katzumi: `<g stroke="#5a4030" stroke-width=".9" stroke-linejoin="round">
-      <path d="M3.9 11 L5.4 3.4 Q6 2.4 6.9 3.2 L11.2 8Z" fill="#f6c08a"/><path d="M5.6 9 L6.3 5 L8.9 8Z" fill="#f2a6b4" stroke="none"/>
-      <path d="M20.1 11 L18.6 3.4 Q18 2.4 17.1 3.2 L12.8 8Z" fill="#f6c08a"/><path d="M18.4 9 L17.7 5 L15.1 8Z" fill="#f2a6b4" stroke="none"/>
-      <ellipse cx="12" cy="14" rx="9.2" ry="7.2" fill="#ffd9a6"/>
-      <path d="M11.1 7 Q12 6.7 12.9 7 L12.3 11 Q12 11.5 11.7 11Z M8 8.4 Q9.3 7.7 10.5 7.9 L10.4 8.9 Q9.2 8.8 8.2 9.3Z M13.5 7.9 Q14.7 7.7 16 8.4 L15.8 9.3 Q14.8 8.8 13.6 8.9Z"
-        fill="#a9592b" stroke="none"/>
-      ${eyes(8, 16, 13.4, 1.3, 'stroke="#c9d46c" stroke-width=".7"')}
-      <path d="M11.3 15.2 q.7 -.4 1.4 0 q-.2 .7 -.7 .9 q-.5 -.2 -.7 -.9z" fill="#e9919c" stroke="none"/>
-      <path d="M10.8 17 q.6 .6 1.2 0 q.6 .6 1.2 0" fill="none" stroke-width=".5" stroke-linecap="round"/>
-      <path d="M4.6 14.4 l-2.4 -.6 M4.6 15.8 l-2.4 .5 M19.4 14.4 l2.4 -.6 M19.4 15.8 l2.4 .5" fill="none" stroke="#3a2a22" stroke-width=".5" stroke-linecap="round"/></g>`
-  };
-  var face = (k) => `<svg viewBox="0 0 24 24">${FRIEND_FACE[k]}</svg>`;
-  var SUN_FACE = `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <g class="wrays" stroke-width="7" stroke-linecap="round">
-      ${Array.from({ length: 12 }, (_, i) => {
-    const a = i * Math.PI / 6;
-    const p = (r) => `${(50 + Math.sin(a) * r).toFixed(1)} ${(50 - Math.cos(a) * r).toFixed(1)}`;
-    return `<path d="M${p(64)} L${p(i % 2 ? 76 : 84)}"/>`;
-  }).join("")}
-    </g>
-    <g fill="none" stroke="#b46a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M25 42 l13 6 l-13 6"/><path d="M75 42 l-13 6 l13 6"/><path d="M37 66 q13 11 26 0"/>
-    </g>
-    <ellipse cx="22" cy="63" rx="7" ry="4.5" fill="#ff9a6a" opacity=".55"/><ellipse cx="78" cy="63" rx="7" ry="4.5" fill="#ff9a6a" opacity=".55"/>
-  </svg>`;
-  var MOON_FACE = `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <g fill="none" stroke-linecap="round">
-      <path d="M26 44 q9 8 18 0 M56 44 q9 8 18 0" stroke="#fffbe6" stroke-opacity=".8" stroke-width="10"/>
-      <path d="M26 44 q9 8 18 0 M56 44 q9 8 18 0" stroke="#5f5a80" stroke-width="5"/>
-    </g>
-    <ellipse class="wyawn" cx="50" cy="68" rx="11" ry="13.5" fill="#fffbe6" opacity=".8"/>
-    <ellipse class="wyawn" cx="50" cy="68.5" rx="8" ry="10.5" fill="#5f5a80"/>
-  </svg><b class="wz">z</b><b class="wz">z</b>`;
-  var DREAM = {
-    lz: FOOD.lz.svg,
-    klee: FOOD.klee.svg,
-    coffee: COFFEE_THINK,
-    heart: ICON_HEART,
-    pino: `<svg viewBox="0 0 24 24" stroke="#5a4030" stroke-width="1">
-      <circle cx="6.6" cy="6.4" r="4" fill="#f2b36e"/><circle cx="17.4" cy="6.4" r="4" fill="#f2b36e"/>
-      <circle cx="6.6" cy="6.8" r="2.1" fill="#f0a184" stroke="none"/><circle cx="17.4" cy="6.8" r="2.1" fill="#f0a184" stroke="none"/>
-      <ellipse cx="12" cy="13.2" rx="9" ry="7.4" fill="#f2b36e"/>
-      <ellipse cx="12" cy="8.8" rx="2.2" ry="1.4" fill="#fbf0e2" stroke="none"/>
-      <circle cx="8.4" cy="12.4" r="1.3" fill="#2a1a12" stroke="none"/><circle cx="15.6" cy="12.4" r="1.3" fill="#2a1a12" stroke="none"/>
-      <ellipse cx="12" cy="15.8" rx="3" ry="2.2" fill="#fbe7cb" stroke="none"/>
-      <path d="M11 14.6 h2 l-1 1z" fill="#7a4438" stroke="none"/>
-      <path d="M5.2 19 Q12 23.4 18.8 19 L12 23.6Z" fill="#3fb6a8"/></svg>`,
-    plane: `<svg viewBox="0 0 24 24" stroke="#5a6a7a" stroke-width=".8" stroke-linejoin="round">
-      <path d="M2.6 13.6 L20.4 10.6 Q23 10.4 22 12.4 L5 15.6Z" fill="#eef3f8"/>
-      <path d="M10.4 12.4 L13.4 5.8 H15.4 L14.4 11.8Z" fill="#dfe7ef"/><path d="M11 14.6 L14.6 19.4 H16.6 L14.8 14Z" fill="#dfe7ef"/>
-      <path d="M3.2 13.4 L1.8 8.6 H3.6 L6.4 13Z" fill="#d9473b"/></svg>`,
-    bird: `<svg viewBox="0 0 24 24" stroke="#5a4030" stroke-width=".9">
-      <circle cx="11.5" cy="13" r="7.6" fill="#8a6a50"/><circle cx="13.4" cy="15" r="4.8" fill="#e8743b" stroke="none"/>
-      <path d="M6 14.6 Q8.6 12 11.4 15.4" fill="#6f523d"/><circle cx="14.6" cy="10.4" r="1.1" fill="#2a1a12" stroke="none"/>
-      <path d="M18.6 10.4 L22 11.6 L18.8 12.8Z" fill="#f2b53c"/></svg>`,
-    note: `<svg viewBox="0 0 24 24"><path d="M9 18 V6.2 L19 4 V15.6" stroke="#5a4030" stroke-width="1.7" fill="none" stroke-linejoin="round"/>
-      <ellipse cx="6.8" cy="18" rx="2.8" ry="2.1" fill="#5a4030"/><ellipse cx="16.8" cy="15.8" rx="2.8" ry="2.1" fill="#5a4030"/></svg>`,
-    bfly: BFLY_SVG(BFLY_COLORS[0]),
-    kirby: face("kirby"),
-    rufus: face("rufus"),
-    katzumi: face("katzumi")
   };
 
   // src/grafik/beschaeftigungen.js
@@ -10060,6 +10662,7 @@
     _tickCore() {
       this._renderStats();
       if (this._plan) this._hayFromPlan();
+      if (this._roomOn) this._roomMemSync();
       if (this._fort) this._urlaubSchlaf();
       else if (this._sleepTime() !== this._asleep && !["goSleep", "wakeUp", "coffee", "giftOpen", "urlAbreise"].includes(this._action)) {
         this._interrupt();
@@ -14637,530 +15240,6 @@
   </svg>`
   };
 
-  // src/grafik/album2/sled.js
-  var HOLZ2 = "#9a6a3c";
-  var HOLZ_HELL2 = "#c98e4e";
-  var KUFE = "#e8584e";
-  var KUFE_HINTEN = "#b8443c";
-  var SEIL = "#d8b98a";
-  var ICON4 = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M19.4 13.4 Q15.4 6.2 8.6 8.4" stroke="${OUT}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-      <path d="M19.4 13.4 Q15.4 6.2 8.6 8.4" stroke="${SEIL}" stroke-width=".9" fill="none" stroke-linecap="round"/>
-      <path d="M5.6 14 V19.6 M11.4 14 V19.6 M17 14 V19.6" stroke="${OUT}" stroke-width="2.4"/>
-      <path d="M5.6 14 V19.6 M11.4 14 V19.6 M17 14 V19.6" stroke="${HOLZ2}" stroke-width="1.2"/>
-      <path d="M1.8 19.6 H18.2 Q22.6 19.6 22.3 15.6 Q22 12.8 19.4 13.4" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M1.8 19.6 H18.2 Q22.6 19.6 22.3 15.6 Q22 12.8 19.4 13.4" stroke="${KUFE}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <rect x="2.4" y="11.4" width="16.6" height="3" rx=".9" fill="${HOLZ_HELL2}" stroke="${OUT}" stroke-width=".8"/>
-      <path d="M8.2 11.7 V14.1 M13.6 11.7 V14.1" stroke="#a87442" stroke-width=".6"/>
-      <path d="M3.8 12.3 H17.6" stroke="#e0b47c" stroke-width=".7" stroke-linecap="round"/></svg>`;
-  var SLED_SVG = `<svg viewBox="0 0 48 22" aria-hidden="true">
-      <path d="M1.6 18.4 H35.6 Q43 18.4 42.7 11.4 Q42.5 7.6 38.8 8.2" stroke="${OUT}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <path d="M1.6 18.4 H35.6 Q43 18.4 42.7 11.4 Q42.5 7.6 38.8 8.2" stroke="${KUFE_HINTEN}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-      <path d="M8 13 V19.6 M20 13 V19.6 M32 13 V19.6" stroke="${OUT}" stroke-width="2.8"/>
-      <path d="M8 13 V19.6 M20 13 V19.6 M32 13 V19.6" stroke="${HOLZ2}" stroke-width="1.5"/>
-      <path d="M3 19.6 H37 Q44.6 19.6 44.3 12.6 Q44.1 8.6 40.2 9.4" stroke="${OUT}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M3 19.6 H37 Q44.6 19.6 44.3 12.6 Q44.1 8.6 40.2 9.4" stroke="${KUFE}" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M5 19.1 H35" stroke="#ff9a8f" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
-      <rect x="4" y="10.4" width="33" height="3.6" rx="1.2" fill="${HOLZ_HELL2}" stroke="${OUT}" stroke-width=".9"/>
-      <path d="M15 10.8 V13.6 M26 10.8 V13.6" stroke="#a87442" stroke-width=".7"/>
-      <path d="M6 11.5 H35" stroke="#e0b47c" stroke-width=".8" stroke-linecap="round"/></svg>`;
-  var SLED_W = 0.8;
-  var SLED_HOOK = [40.4 / 48, 9.4 / 22];
-  var SLED_SEAT = (20.6 - 10.6) / 22;
-  var SLED_SINK = (22 - 20.6) / 22;
-  var ROPE_MOUTH = `<svg viewBox="0 0 24 24"><path d="M3 9 Q10 15 19 11.6" stroke="${OUT}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-      <path d="M3 9 Q10 15 19 11.6" stroke="${SEIL}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-  var DRIFT_TOP = 30;
-  var DRIFT_K = 1.6;
-  var DRIFT_U0 = -45;
-  var driftY = (u, u0) => {
-    if (u >= DRIFT_TOP) return 13;
-    if (u <= u0) return 46;
-    const t = (DRIFT_TOP - u) / (DRIFT_TOP - u0);
-    return 46 - 33 * (1 - t) ** DRIFT_K;
-  };
-  var DRIFT_SVG = (u0) => {
-    const pts = [];
-    for (let i = 0; i <= 16; i++) {
-      const u = u0 + (DRIFT_TOP - u0) * i / 16;
-      pts.push(`${u.toFixed(2)} ${driftY(u, u0).toFixed(2)}`);
-    }
-    const top = `M${pts.join(" L")}`;
-    const x0 = (u0 - 2).toFixed(2);
-    return `<svg viewBox="${x0} 11 ${(40 - u0).toFixed(2)} 36" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M${x0} 47 L${pts.join(" L")} Q35 13.2 36.4 17.6 Q37.8 25 34.6 32 Q32.4 39 37 47Z" fill="#f4f8fb"/>
-      <path d="M${(u0 + 4).toFixed(2)} 47 Q${((u0 + 30) / 2).toFixed(2)} 41.8 31 37.5 Q33 42 37 47Z" fill="#dfe8f1" opacity=".85"/>
-      <path d="${top} Q35 13.2 36.4 17.6" stroke="#c3d1df" stroke-width=".7" fill="none" stroke-linejoin="round"/>
-      <path d="M${(u0 * 0.35 + 30 * 0.65).toFixed(2)} ${(driftY(u0 * 0.35 + 30 * 0.65, u0) + 1.6).toFixed(2)} Q22 16.6 28.4 14.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
-  };
-  var FUNKE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 Q13.4 10.6 23 12 Q13.4 13.4 12 23 Q10.6 13.4 1 12 Q10.6 10.6 12 1Z"/></svg>';
-  var A2_SLED = {
-    key: "sled",
-    name: "Schlitten",
-    say: "ein Schlitten!",
-    built: true,
-    mo: [10, 11, 0, 1, 2],
-    icon: ICON4,
-    trick: "Bauchrutscher",
-    gilt: "ein goldener %",
-    use: "Für Tage, an denen Schnee liegt.",
-    gold: "eine Spur aus Schneefunken",
-    find: { t: "Schlitten", h: "Tipp den Schlitten an, wenn er ihn bei Schnee herausholt. Er wackelt, und Schnee stiebt auf." },
-    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen
-    // auch ohne Schnee (_forced); von selbst rodelt er nur, wenn Schnee liegt.
-    dbg: [["Rodeln", "a2SledPlay", 1], ["Bauchrutscher", "a2SledBelly", 2], ["Schneefunken (golden)", "a2SledPlay", 3]]
-  };
-
-  // src/grafik/album2/camera.js
-  var BODY2 = "#6fb6c8";
-  var BODY_DUNKEL = "#4f93a6";
-  var BAND = "#f6efe0";
-  var LINSE = "#3a3f47";
-  var GLAS2 = "#8fd0f0";
-  var GLAS_HELL = "#e6f7ff";
-  var BLITZ = "#fff6d8";
-  var KNOPF2 = "#e8584e";
-  var BEIN = "#6b6f78";
-  var ICON5 = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="7.4" y="1.6" width="6.4" height="7" rx=".5" fill="#fbfaf6" stroke="${OUT}" stroke-width=".6"/>
-      <rect x="8.2" y="2.4" width="4.8" height="4" fill="#a8daf5"/>
-      <path d="M8.2 5.6 Q10.6 4.6 13 5.4 V6.4 H8.2Z" fill="#7cc35a"/>
-      <rect x="2.4" y="7" width="19.2" height="13.4" rx="2.6" fill="${BODY2}" stroke="${OUT}" stroke-width=".9"/>
-      <path d="M2.85 10.6 V9.4 Q2.85 7.45 4.8 7.45 H19.2 Q21.15 7.45 21.15 9.4 V10.6Z" fill="${BODY_DUNKEL}"/>
-      <rect x="2.85" y="16.2" width="18.3" height="1.4" fill="${BAND}"/>
-      <rect x="16.6" y="5.6" width="3" height="1.6" rx=".6" fill="${KNOPF2}" stroke="${OUT}" stroke-width=".6"/>
-      <rect x="4.3" y="8.3" width="4.6" height="2.1" rx=".6" fill="${BLITZ}" stroke="${OUT}" stroke-width=".6"/>
-      <rect x="15.4" y="8.3" width="3.6" height="2.1" rx=".6" fill="#2f3440"/>
-      <circle cx="12" cy="14" r="4.6" fill="${LINSE}" stroke="${OUT}" stroke-width=".9"/>
-      <circle cx="12" cy="14" r="3" fill="${GLAS2}"/>
-      <circle cx="10.9" cy="12.9" r="1" fill="${GLAS_HELL}"/></svg>`;
-  var CAMERA_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true">
-      <g class="a2cmleg">
-        <path d="M18 23 L19.6 39.2" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M18 23 L19.6 39.2" stroke="#55595f" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M18 23 L9.4 39.4 M18 23 L27.2 39.4" stroke="${OUT}" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M18 23 L9.4 39.4 M18 23 L27.2 39.4" stroke="${BEIN}" stroke-width="1.4" stroke-linecap="round"/>
-        <rect x="15.4" y="21.2" width="5.2" height="2.8" rx=".8" fill="#55595f" stroke="${OUT}" stroke-width=".8"/>
-      </g>
-      <g class="a2cmh">
-        <rect x="6.6" y="3.6" width="5" height="4" rx=".8" fill="${BODY_DUNKEL}" stroke="${OUT}" stroke-width=".9"/>
-        <rect x="5.6" y="4.4" width="1.4" height="2.4" rx=".4" fill="#2f3440"/>
-        <rect class="a2cmb" x="18.6" y="5.4" width="3" height="1.9" rx=".5" fill="${KNOPF2}" stroke="${OUT}" stroke-width=".7"/>
-        <rect class="a2cmfw" x="23.4" y="3.4" width="6" height="4" rx=".8" fill="${BLITZ}" stroke="${OUT}" stroke-width=".9"/>
-        <path d="M24.6 4.8 H28.2" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".9"/>
-        <rect x="29.6" y="9.4" width="5.4" height="10" rx="1" fill="${LINSE}" stroke="${OUT}" stroke-width="1"/>
-        <path d="M32.2 9.6 V19.2" stroke="#59606c" stroke-width="1"/>
-        <ellipse cx="35.2" cy="14.4" rx="1.3" ry="4.1" fill="${GLAS2}" stroke="${OUT}" stroke-width=".7"/>
-        <ellipse cx="35.5" cy="12.8" rx=".45" ry="1.3" fill="${GLAS_HELL}"/>
-        <rect x="6" y="7" width="24" height="14.6" rx="2.8" fill="${BODY2}" stroke="${OUT}" stroke-width="1.1"/>
-        <path d="M6.55 10.8 V9.8 Q6.55 7.55 8.8 7.55 H27.2 Q29.45 7.55 29.45 9.8 V10.8Z" fill="${BODY_DUNKEL}"/>
-        <path d="M12.6 7.1 H22.6" stroke="#2f3440" stroke-width="1" stroke-linecap="round"/>
-        <rect x="6.55" y="16.2" width="22.9" height="1.8" fill="${BAND}"/>
-        <circle cx="11.4" cy="13.4" r="2.1" fill="${BODY_DUNKEL}" stroke="${OUT}" stroke-width=".6"/>
-        <path d="M11.4 11.9 V12.9" stroke="${BAND}" stroke-width=".6" stroke-linecap="round"/>
-        <circle class="a2cmt" cx="27.2" cy="12.6" r="1.1" stroke="${OUT}" stroke-width=".5"/>
-      </g></svg>`;
-  var CAM = { slot: [17.6, 7], flash: [26.4, 5.4], pivot: [18, 22], back: 6, tip: 36.5 };
-  var CAM_W = 0.56;
-  var CAMERA_MOUTH = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-1 -2.6) scale(1.5)">
-      <path d="M1.4 9.8 Q4.6 2.6 10.6 8.2" stroke="${OUT}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-      <path d="M1.4 9.8 Q4.6 2.6 10.6 8.2" stroke="#3a3f47" stroke-width=".9" fill="none" stroke-linecap="round"/>
-      <rect x="15.6" y="5.6" width="3.6" height="2.4" rx=".5" fill="${BLITZ}" stroke="${OUT}" stroke-width=".6"/>
-      <rect x="19.8" y="9" width="3" height="5.6" rx=".7" fill="${LINSE}" stroke="${OUT}" stroke-width=".7"/>
-      <ellipse cx="22.9" cy="11.8" rx=".7" ry="2.3" fill="${GLAS2}"/>
-      <rect x="6.6" y="7.6" width="13.4" height="9" rx="1.8" fill="${BODY2}" stroke="${OUT}" stroke-width=".9"/>
-      <path d="M7.05 10 V9.4 Q7.05 8.05 8.4 8.05 H18.2 Q19.55 8.05 19.55 9.4 V10Z" fill="${BODY_DUNKEL}"/>
-      <rect x="7.05" y="13.4" width="12.5" height="1.2" fill="${BAND}"/></g></svg>`;
-  var HIMMEL = { tag: "#a8daf5", grau: "#c9d3dc", abend: "#f6c39a", nacht: "#2d3866" };
-  var wolke = (x, y, s, f3 = "#fff") => `<path transform="translate(${x} ${y}) scale(${s})" d="M-2.6 .9 a1.3 1.3 0 0 1 .6 -2.3 a1.9 1.9 0 0 1 3.5 -.4 a1.4 1.4 0 0 1 1.6 2.7Z" fill="${f3}"/>`;
-  var sky = (S) => {
-    const bg = S.night ? HIMMEL.nacht : S.dusk ? HIMMEL.abend : S.cover >= 70 ? HIMMEL.grau : HIMMEL.tag;
-    let h = `<rect width="16" height="16" fill="${bg}"/>`;
-    if (S.night) {
-      h += '<g fill="#fff"><circle cx="2.8" cy="2.6" r=".32"/><circle cx="6.4" cy="4.6" r=".26"/><circle cx="8.6" cy="1.8" r=".3"/><circle cx="14.2" cy="7" r=".26"/></g>';
-      h += `<circle cx="11.8" cy="3.8" r="2" fill="#f6e7a8"/><circle cx="12.8" cy="3.1" r="1.7" fill="${bg}"/>`;
-    } else {
-      if (S.cover < 70) {
-        h += '<path d="M12.4 .6 V1.2 M12.4 6 V6.6 M9.4 3.6 H10 M14.8 3.6 H15.4 M10.3 1.5 l.4 .4 M14.1 5.3 l.4 .4 M14.5 1.5 l-.4 .4 M10.7 5.3 l-.4 .4" stroke="#f0a02c" stroke-width=".45" stroke-linecap="round"/>';
-        h += `<circle cx="12.4" cy="3.6" r="1.9" fill="${S.dusk ? "#f7a55a" : "#ffd75a"}" stroke="#f0a02c" stroke-width=".4"/>`;
-      }
-      if (S.cover >= 30) h += wolke(4.6, 4.4, 1.1, S.cover >= 70 ? "#eef1f4" : "#fff");
-      if (S.cover >= 70) h += wolke(11, 6.4, 0.9, "#e2e7ec");
-      if (S.bow) {
-        h += '<g fill="none" stroke-width=".8" opacity=".85">' + ["#ef6b5b", "#f6c945", "#7cc35a", "#6aa8e8"].map((c, i) => `<path d="M${(1 + i * 0.8).toFixed(1)} 14 A${(7 - i * 0.8).toFixed(1)} ${(7 - i * 0.8).toFixed(1)} 0 0 1 ${(15 - i * 0.8).toFixed(1)} 14" stroke="${c}"/>`).join("") + "</g>";
-      }
-    }
-    return h;
-  };
-  var boden = (S, y) => {
-    const g = S.snowcover ? ["#f2f5fa", "#dfe6ef"] : S.night ? ["#3f6a3a", "#355a31"] : ["#86c962", "#6bab4c"];
-    return `<path d="M0 ${y} Q4 ${y - 2} 8.4 ${y - 0.8} T16 ${y - 1.2} V16 H0Z" fill="${g[1]}"/><path d="M0 ${y + 1.4} Q6 ${y} 16 ${y + 1} V16 H0Z" fill="${g[0]}"/>`;
-  };
-  var wetter = (S) => {
-    let h = "";
-    if (S.rain) h += '<g stroke="#5b8fc9" stroke-width=".4" stroke-linecap="round"><path d="M3 3 l-.5 1.4 M7.4 5.4 l-.5 1.4 M11.6 2.6 l-.5 1.4 M14 8 l-.5 1.4 M5 9.4 l-.5 1.4"/></g>';
-    if (S.snow) h += '<g fill="#fff"><circle cx="2.6" cy="3.6" r=".42"/><circle cx="7" cy="6.2" r=".36"/><circle cx="11.2" cy="2.4" r=".4"/><circle cx="14.2" cy="8.6" r=".36"/><circle cx="4.4" cy="10" r=".4"/><circle cx="9.8" cy="9.4" r=".34"/></g>';
-    if (S.fog) h += '<rect width="16" height="16" fill="#fff" opacity=".38"/>';
-    return h;
-  };
-  var FIG = {
-    pika: { fur: "#c09a76", ear: "#efe3d3", ein: "#e3a990", bel: "#f0e2cf", nose: "#7a4438" },
-    pino: { fur: "#e09a5a", ear: "#f8e4cc", ein: "#f0a184", bel: "#fbe7cb", nose: "#7a4438", scarf: "#22b5a6" }
-  };
-  var augen = (y, dx = 1.25, r = 0.42) => `<circle cx="${-dx}" cy="${y}" r="${r}" fill="#2a1a12"/><circle cx="${dx}" cy="${y}" r="${r}" fill="#2a1a12"/>`;
-  var backen = (y, dx = 2.2) => `<circle cx="${-dx}" cy="${y}" r=".6" fill="#f2998c" opacity=".6"/><circle cx="${dx}" cy="${y}" r=".6" fill="#f2998c" opacity=".6"/>`;
-  var pikaFig = (c) => `
-        <circle cx="-2.4" cy="-6.3" r="1.6" fill="${c.ear}" stroke="${OUT}" stroke-width=".4"/><circle cx="-2.4" cy="-6.3" r=".8" fill="${c.ein}"/>
-        <circle cx="2.4" cy="-6.3" r="1.6" fill="${c.ear}" stroke="${OUT}" stroke-width=".4"/><circle cx="2.4" cy="-6.3" r=".8" fill="${c.ein}"/>
-        <ellipse cy="-3.4" rx="3.8" ry="3.4" fill="${c.fur}" stroke="${OUT}" stroke-width=".45"/>
-        <ellipse cy="-1.6" rx="2.3" ry="1.4" fill="${c.bel}"/>
-        ${c.scarf ? `<path d="M-2.8 -1.3 Q0 .2 2.8 -1.3" stroke="${c.scarf}" stroke-width=".9" fill="none" stroke-linecap="round"/>` : ""}
-        ${augen(-4.3)}${backen(-3.2)}
-        <ellipse cy="-3.3" rx=".45" ry=".32" fill="${c.nose}"/>
-        <path d="M-.6 -2.8 q.6 .5 1.2 0" stroke="${OUT}" stroke-width=".3" fill="none" stroke-linecap="round"/>`;
-  var FIGS = {
-    pika: pikaFig(FIG.pika),
-    pino: pikaFig(FIG.pino),
-    kirby: `
-        <circle cx="-2.9" cy="-6.6" r="1.3" fill="#e4bf85" stroke="${OUT}" stroke-width=".4"/><circle cx="2.9" cy="-6.6" r="1.3" fill="#e4bf85" stroke="${OUT}" stroke-width=".4"/>
-        <circle cx="-2.9" cy="-6.6" r=".6" fill="#f2dcb4"/><circle cx="2.9" cy="-6.6" r=".6" fill="#f2dcb4"/>
-        <circle cy="-3.8" r="3.9" fill="#e2b673" stroke="${OUT}" stroke-width=".45" stroke-dasharray=".9 .35"/>
-        <ellipse cy="-2.8" rx="1.7" ry="1.2" fill="#e4cda7"/>
-        ${augen(-4.7, 1.35)}<circle cy="-3.3" r=".5" fill="#3b2218"/>`,
-    rufus: `
-        <ellipse cy="-3.4" rx="3.4" ry="3.2" fill="#fffaf0" stroke="${OUT}" stroke-width=".45"/>
-        <ellipse cx="-3.3" cy="-4" rx="1" ry="2" transform="rotate(18 -3.3 -4)" fill="#c9ad84" stroke="${OUT}" stroke-width=".35"/>
-        <ellipse cx="3.3" cy="-4" rx="1" ry="2" transform="rotate(-18 3.3 -4)" fill="#c9ad84" stroke="${OUT}" stroke-width=".35"/>
-        <ellipse cy="-2.4" rx="1.6" ry="1.1" fill="#f1e5cd"/>
-        ${augen(-4.4, 1.2)}<ellipse cy="-2.9" rx=".7" ry=".5" fill="#b38f74"/>`,
-    katzumi: `
-        <path d="M-3.4 -4.2 L-2.8 -8 L-.9 -6 Z M3.4 -4.2 L2.8 -8 L.9 -6 Z" fill="#f6c08a" stroke="${OUT}" stroke-width=".4" stroke-linejoin="round"/>
-        <path d="M-2.6 -5.4 L-2.5 -7 L-1.5 -6Z M2.6 -5.4 L2.5 -7 L1.5 -6Z" fill="#f2a6b4"/>
-        <ellipse cy="-3.4" rx="3.6" ry="3.2" fill="#f6c08a" stroke="${OUT}" stroke-width=".45"/>
-        <path d="M0 -6.5 V-5.4 M-1 -6.3 L-.8 -5.5 M1 -6.3 L.8 -5.5" stroke="#a9592b" stroke-width=".4" stroke-linecap="round"/>
-        ${augen(-4, 1.3, 0.45)}<path d="M-.4 -3 h.8 l-.4 .45Z" fill="#e9919c"/>
-        <path d="M-1.2 -2.6 L-3.6 -3 M-1.2 -2.2 L-3.6 -1.8 M1.2 -2.6 L3.6 -3 M1.2 -2.2 L3.6 -1.8" stroke="${OUT}" stroke-width=".2" opacity=".6"/>`
-  };
-  var fig = (k, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${FIGS[k] || FIGS.pika}</g>`;
-  var inner = (svg, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${svg.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "")}</g>`;
-  var GLITZER = `<g class="a2cmgl" fill="#fff6c8" stroke="#e8b52a" stroke-width=".2">
-          ${[[3.2, 3.4, 1], [13, 6, 0.8], [9.6, 12.6, 0.9], [6, 8, 0.6]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -1.7 L.4 -.4 L1.7 0 L.4 .4 L0 1.7 L-.4 .4 L-1.7 0 L-.4 -.4Z"/></g>`).join("")}
-        </g>`;
-  var PHOTO_PIC = (M) => {
-    const S = M.S || {};
-    if (M.k === "flower") {
-      return `${sky(S)}${boden(S, 12.4)}${wetter(S)}<circle cx="13" cy="12.6" r=".7" fill="${M.color2 || "#f6c945"}"/><path d="M13 13.3 V14.6" stroke="#4f8a3a" stroke-width=".4"/>` + inner(FLOWER_SVG(M.color || "#f28fb1"), 3.6, 2.6, 0.4);
-    }
-    if (M.k === "bird") {
-      return `${sky(S)}${boden(S, 13.6)}<path d="M-1 11.6 Q6 10.2 17 11.2" stroke="#8a5c30" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M12.6 10.8 q1.2 -1.6 2.8 -1.4" stroke="#8a5c30" stroke-width=".6" fill="none"/><ellipse cx="15" cy="9.2" rx="1" ry=".55" fill="#6bab4c"/>` + (M.bird ? inner(BIRD_SVG(M.bird), 3.2, 2.6, 0.32) : '<g stroke="#4a3a2c" stroke-width=".35" stroke-linecap="round" opacity=".7"><path d="M9 5.6 q1.6 -1 3.4 -.6 M8.6 7.4 q1.8 -.7 3.6 -.2"/></g>') + wetter(S);
-    }
-    if (M.k === "self") {
-      const W = M.who || [];
-      const one = !W.length;
-      let h = `${sky(S)}${boden(S, 11.4)}`;
-      h += fig("pika", one ? 8 : 5.4, 15.3, 1);
-      if (!one) h += fig(W[0].k, 11, 15.3, W[0].s);
-      h += `<path transform="translate(${one ? 3.6 : 8.2} ${one ? 4 : 4.4}) scale(.9)" d="M0 1.6 C-2.2 0 -1.6 -1.6 0 -.7 C1.6 -1.6 2.2 0 0 1.6Z" fill="#f2607a"/>`;
-      return h + wetter(S);
-    }
-    return `${sky(S)}${boden(S, 12.8)}${wetter(S)}`;
-  };
-  var PHOTO_SVG = (M, gold = false) => `<svg viewBox="0 0 20 24" aria-hidden="true">
-      <g class="a2cmpw" fill="#ecdcc6" stroke="${OUT}" stroke-width=".7">
-        <ellipse cx="-.4" cy="17.6" rx="2" ry="2.5"/><ellipse cx="20.4" cy="17.6" rx="2" ry="2.5"/>
-      </g>
-      <rect x=".35" y=".35" width="19.3" height="23.3" rx="1" fill="${gold ? "#f2c94c" : "#fbfaf6"}" stroke="${gold ? "#a8781e" : "#4a3a2c"}" stroke-width=".7"/>
-      ${gold ? '<rect x="1.1" y="1.1" width="17.8" height="21.8" rx=".6" fill="none" stroke="#fff1b8" stroke-width=".4"/>' : ""}
-      <rect x="2" y="2" width="16" height="16" fill="#3a3f47"/>
-      <g transform="translate(2 2)"><g class="a2cmpic">${PHOTO_PIC(M)}${gold ? GLITZER : ""}</g></g>
-      <rect x="2" y="2" width="16" height="16" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".3"/>
-      <path d="M4.4 21 q1.6 -.9 3.2 0 t3.2 0 t3 -.2" stroke="${gold ? "#a8781e" : "#b9b0a0"}" stroke-width=".5" fill="none" stroke-linecap="round"/>
-      ${gold ? '<path transform="translate(16 21) scale(.5)" d="M0 1.6 C-2.2 0 -1.6 -1.6 0 -.7 C1.6 -1.6 2.2 0 0 1.6Z" fill="#e8584e"/>' : ""}</svg>`;
-  var PHOTO_SLOT = 0.25;
-  var PHOTO_HELD = 0.27;
-  var A2_CAMERA = {
-    key: "camera",
-    name: "Kamera",
-    say: "eine Kamera!",
-    built: true,
-    mo: null,
-    icon: ICON5,
-    trick: "Selfie",
-    gilt: "eine goldene %",
-    use: "Klick, Blitz, und ein Sofortbild kommt heraus.",
-    gold: "goldener Rahmen, das Bild glitzert",
-    find: { t: "Kamera", h: "Tipp meine Kamera an, wenn sie auf dem Stativ steht. Dann blitzt sie." },
-    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen auch
-    // nachts und bei Regen (_forced); das Selfie nimmt den Freund mit, wenn er gerade da ist.
-    dbg: [["Foto", "a2CameraPlay", 1], ["Selfie", "a2CameraSelfie", 2], ["Foto (golden)", "a2CameraPlay", 3], ["Selfie (golden)", "a2CameraSelfie", 3]]
-  };
-
-  // src/grafik/album2/tramp.js
-  var POLSTER = "#4f9fd8";
-  var POLSTER_HELL = "#9bd0f3";
-  var POLSTER_DUNKEL = "#3577b0";
-  var TUCH = "#353a46";
-  var TUCH_RAND = "#23262e";
-  var STAHL = "#8b95a1";
-  var ICON6 = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M8 4.6 Q12 1.8 16 4.6 M9.6 7.2 Q12 5.6 14.4 7.2" stroke="${POLSTER}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M7.4 13 V19.6 M16.6 13 V19.6" stroke="${OUT}" stroke-width="1.9" stroke-linecap="round"/>
-      <path d="M7.4 13 V19.6 M16.6 13 V19.6" stroke="#6f7883" stroke-width=".9" stroke-linecap="round"/>
-      <path d="M3.6 13.4 L2.8 21 M12 15.4 V21.4 M20.4 13.4 L21.2 21" stroke="${OUT}" stroke-width="2.1" stroke-linecap="round"/>
-      <path d="M3.6 13.4 L2.8 21 M12 15.4 V21.4 M20.4 13.4 L21.2 21" stroke="${STAHL}" stroke-width="1.1" stroke-linecap="round"/>
-      <ellipse cx="12" cy="12" rx="10.4" ry="3.5" fill="none" stroke="${OUT}" stroke-width="2.9"/>
-      <ellipse cx="12" cy="12" rx="10.4" ry="3.5" fill="none" stroke="${POLSTER}" stroke-width="1.9"/>
-      <ellipse cx="12" cy="12" rx="8.3" ry="2.3" fill="${TUCH}"/>
-      <path d="M4 13.3 Q12 16.6 20 13.3" stroke="${POLSTER_HELL}" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".85"/></svg>`;
-  var TRAMP_VB = [64, 23];
-  var TRAMP_FOOT = 21.4;
-  var TRAMP_MAT = 9;
-  var trampMat = (dip = 0) => `M7 9 A25 3 0 0 1 57 9 A25 ${(3 + Math.max(0, dip)).toFixed(2)} 0 0 1 7 9Z`;
-  var TRAMP_BACK = `<svg viewBox="0 0 64 23" aria-hidden="true">
-      <ellipse cx="32" cy="21.3" rx="29" ry="1.5" fill="#000" opacity=".14"/>
-      <path d="M20 6 V21 M44 6 V21" stroke="${OUT}" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M20 6 V21 M44 6 V21" stroke="#6f7883" stroke-width="1.2" stroke-linecap="round"/>
-      <ellipse cx="32" cy="9" rx="29" ry="4.4" fill="none" stroke="${OUT}" stroke-width="3.7"/>
-      <ellipse cx="32" cy="9" rx="29" ry="4.4" fill="none" stroke="${POLSTER_DUNKEL}" stroke-width="2.7"/>
-      <path d="M7.4 7.2 Q32 2.6 56.6 7.2" stroke="${POLSTER}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".9"/>
-      <path class="a2trm" d="${trampMat(0)}" fill="${TUCH}" stroke="${TUCH_RAND}" stroke-width=".5"/>
-      <path d="M13 7.6 Q32 5.4 51 7.6" stroke="#4d5363" stroke-width=".6" fill="none" stroke-linecap="round"/>
-      <ellipse class="a2trs" cx="32" cy="9.4" rx="8" ry="1.3" fill="#000" opacity=".3"/></svg>`;
-  var TRAMP_FRONT = `<svg viewBox="0 0 64 23" aria-hidden="true">
-      <path d="M9.6 11.6 L8.2 21 M54.4 11.6 L55.8 21 M32 13.2 V21.2" stroke="${OUT}" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M9.6 11.6 L8.2 21 M54.4 11.6 L55.8 21 M32 13.2 V21.2" stroke="${STAHL}" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M6.2 21.1 H10.2 M53.8 21.1 H57.8 M30 21.3 H34" stroke="${OUT}" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M3 9 A29 4.4 0 0 0 61 9" stroke="${OUT}" stroke-width="3.7" fill="none"/>
-      <path d="M3 9 A29 4.4 0 0 0 61 9" stroke="${POLSTER}" stroke-width="2.7" fill="none"/>
-      <path d="M8 11.6 Q32 15.6 56 11.6" stroke="${POLSTER_HELL}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/></svg>`;
-  var TRAMP_W = 1.2;
-  var A2_TRAMP = {
-    key: "tramp",
-    name: "Trampolin",
-    say: "ein Trampolin!",
-    built: true,
-    mo: null,
-    icon: ICON6,
-    trick: "Salto",
-    gilt: "ein goldenes %",
-    use: "Hüpf, hüpf, immer höher!",
-    gold: "Sternchen beim höchsten Sprung",
-    find: { t: "Trampolin", h: "Tipp mein Trampolin an, wenn es draußen steht. Das Tuch federt nach." },
-    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]
-    dbg: [["Trampolin springen", "a2TrampPlay", 1], ["Salto", "a2TrampFlip", 2], ["Sternchen (golden)", "a2TrampPlay", 3]]
-  };
-
-  // src/grafik/album2/picnic.js
-  var ROT = "#e5534b";
-  var ROT_D = "#b83d37";
-  var WEISS = "#fbf5ec";
-  var WEISS_D = "#ddd1bf";
-  var KORB = "#d9a35e";
-  var KORB_D = "#b07a3c";
-  var DECKEL = "#c48a48";
-  var HENKEL2 = "#9a6a3c";
-  var f2 = (n) => Number(n.toFixed(2));
-  var lerp = (a, b, t) => a + (b - a) * t;
-  var quadPt = (Q, u, v) => [lerp(lerp(Q[0][0], Q[1][0], u), lerp(Q[2][0], Q[3][0], u), v), lerp(lerp(Q[0][1], Q[1][1], u), lerp(Q[2][1], Q[3][1], u), v)];
-  var checks = (Q, nx, V, fill) => {
-    let d = "";
-    for (let j = 0; j < V.length - 1; j++) {
-      for (let i = j % 2; i < nx; i += 2) {
-        const P = [[i / nx, V[j]], [(i + 1) / nx, V[j]], [(i + 1) / nx, V[j + 1]], [i / nx, V[j + 1]]].map(([u, v]) => quadPt(Q, u, v));
-        d += `M${P.map(([x, y]) => `${f2(x)} ${f2(y)}`).join(" L")}Z`;
-      }
-    }
-    return `<path d="${d}" fill="${fill}"/>`;
-  };
-  var hem = (Q, nx, h, r0) => {
-    const [a, b] = [Q[2], Q[3]];
-    let r = "";
-    let w = "";
-    for (let i = 0; i < nx; i++) {
-      const x0 = f2(lerp(a[0], b[0], i / nx));
-      const x1 = f2(lerp(a[0], b[0], (i + 1) / nx));
-      const seg = `M${x0} ${a[1]} H${x1} V${f2(a[1] + h)} H${x0}Z`;
-      if (i % 2 === r0) r += seg;
-      else w += seg;
-    }
-    return `<path d="${w}" fill="${WEISS_D}"/><path d="${r}" fill="${ROT_D}"/>`;
-  };
-  var quad = (Q) => `M${f2(Q[0][0])} ${f2(Q[0][1])} L${f2(Q[1][0])} ${f2(Q[1][1])} L${f2(Q[3][0])} ${f2(Q[3][1])} L${f2(Q[2][0])} ${f2(Q[2][1])}Z`;
-  var BLANKET_G = (Q, nx, V, h, sw) => `<path d="${quad(Q)}" fill="${WEISS}"/>
-      ${checks(Q, nx, V, ROT)}
-      ${hem(Q, nx, h, (V.length - 2) % 2)}
-      <path d="M${f2(Q[2][0])} ${f2(Q[2][1])} H${f2(Q[3][0])} V${f2(Q[3][1] + h)} H${f2(Q[2][0])}Z M${quad(Q).slice(1)}" fill="none" stroke="${OUT}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-  var ICON_Q = [[5, 11.6], [19, 11.6], [1.4, 20.2], [22.6, 20.2]];
-  var ICON7 = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      ${BLANKET_G(ICON_Q, 6, [0, 0.3, 0.63, 1], 1.4, 0.8)}
-      <path d="M13.4 9.4 Q16 3.4 18.6 9.4" stroke="${OUT}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
-      <path d="M13.4 9.4 Q16 3.4 18.6 9.4" stroke="${HENKEL2}" stroke-width=".9" fill="none" stroke-linecap="round"/>
-      <path d="M12.2 9.6 H19.8 L19 14.6 Q16 15.2 13 14.6Z" fill="${KORB}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M12.9 11.8 H19.2 M13.2 13.4 H18.8" stroke="${KORB_D}" stroke-width=".6" stroke-dasharray="1.1 .8"/>
-      <rect x="11.8" y="8.8" width="8.4" height="1.6" rx=".7" fill="${DECKEL}" stroke="${OUT}" stroke-width=".7"/></svg>`;
-  var BLANKET_Q = [[9, 2], [91, 2], [1, 12], [99, 12]];
-  var BLANKET_SVG = `<svg viewBox="0 0 100 16" aria-hidden="true">
-      <path d="M3 13.8 Q50 15.2 97 13.8" stroke="#000" stroke-width="1.4" opacity=".12" fill="none" stroke-linecap="round"/>
-      ${BLANKET_G(BLANKET_Q, 10, [0, 0.28, 0.61, 1], 1.4, 0.5)}
-      <path d="M13 3.2 H87" stroke="#fff" stroke-width=".5" opacity=".5"/></svg>`;
-  var BLANKET_H = 16 / 100;
-  var BLANKET_SINK = 4 / 16;
-  var BASKET_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6.2 12 Q6.4 3.4 12 3.4 Q17.6 3.4 17.8 12" stroke="${OUT}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-      <path d="M6.2 12 Q6.4 3.4 12 3.4 Q17.6 3.4 17.8 12" stroke="${HENKEL2}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <g class="a2pkn"><path d="M6.4 12 L9.6 7.6 L13.4 12Z" fill="${WEISS}" stroke="${OUT}" stroke-width=".6" stroke-linejoin="round"/>
-        <path d="M8 9.8 L9.6 7.6 L10.8 9.2 Z M9.2 12 L11.4 10.1 L12.4 12Z" fill="${ROT}"/></g>
-      <path d="M3.6 12.4 H20.4 L18.9 22.4 Q12 23.4 5.1 22.4Z" fill="${KORB}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M4.3 15.4 H19.7 M4.9 18.4 H19.1" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2"/>
-      <path d="M5.3 16.9 H18.8 M5.6 19.9 H18.4" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2" stroke-dashoffset="1.5"/>
-      <path d="M5.6 21.4 Q12 22.3 18.4 21.4" stroke="#e8c48a" stroke-width=".6" fill="none" opacity=".7"/>
-      <g class="a2pkl">
-        <path d="M3 12.6 Q3 10.4 5.2 10.4 H18.8 Q21 10.4 21 12.6Z" fill="${DECKEL}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
-        <path d="M5.2 11.3 H18.6" stroke="#e0b47c" stroke-width=".6" stroke-linecap="round"/>
-        <rect x="4.2" y="12.2" width="1.6" height="2.2" rx=".4" fill="${HENKEL2}" stroke="${OUT}" stroke-width=".5"/></g></svg>`;
-  var BASKET_W = 0.3;
-  var ROLL_G = (x, y, w, h) => {
-    const r = h / 2;
-    let s = "";
-    for (let i = 1; i < 6; i += 2) s += `M${f2(x + r + (w - 2 * r) * i / 6)} ${f2(y + 0.3)} v${f2(h - 0.6)} h${f2((w - 2 * r) / 6)} v${f2(-(h - 0.6))}Z`;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f2(r)}" fill="${WEISS}" stroke="${OUT}" stroke-width=".8"/>
-      <path d="${s}" fill="${ROT}"/>
-      <circle cx="${f2(x + w - r)}" cy="${f2(y + r)}" r="${f2(r * 0.86)}" fill="${WEISS_D}" stroke="${OUT}" stroke-width=".6"/>
-      <path d="M${f2(x + w - r)} ${f2(y + r)} m-.5 0 a.6 .6 0 1 1 .9 .5 a1.2 1.2 0 1 1 -1.6 -1.4" stroke="${ROT_D}" stroke-width=".6" fill="none"/>`;
-  };
-  var BUNDLE_G = `<path d="M3.6 12.4 H20.4 L18.9 22.4 Q12 23.4 5.1 22.4Z" fill="${KORB}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M4.3 15.4 H19.7 M4.9 18.4 H19.1" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2"/>
-      <path d="M5.3 16.9 H18.8 M5.6 19.9 H18.4" stroke="${KORB_D}" stroke-width=".8" stroke-dasharray="1.8 1.2" stroke-dashoffset="1.5"/>
-      <path d="M3 12.6 Q3 10.4 5.2 10.4 H18.8 Q21 10.4 21 12.6Z" fill="${DECKEL}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
-      ${ROLL_G(2.2, 5.8, 19.6, 4.8)}
-      <path d="M6.2 12 Q6.4 1.6 12 1.6 Q17.6 1.6 17.8 12" stroke="${OUT}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-      <path d="M6.2 12 Q6.4 1.6 12 1.6 Q17.6 1.6 17.8 12" stroke="${HENKEL2}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
-  var BUNDLE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">${BUNDLE_G}</svg>`;
-  var CARRY_S3 = BASKET_W * 0.85 * 120 / (0.68 * 24);
-  var BUNDLE_CARRY = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(${f2(3 - 12 * CARRY_S3)} ${f2(-0.6 - 1.6 * CARRY_S3)}) scale(${f2(CARRY_S3)})">${BUNDLE_G}</g></svg>`;
-  var BUNDLE_W = 0.34;
-  var ROLL_SVG = `<svg viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6.4" r="5" fill="${WEISS}" stroke="${OUT}" stroke-width=".8"/>
-      <path d="M6 1.4 A5 5 0 0 1 11 6.4 H8.4 A2.4 2.4 0 0 0 6 4Z M6 11.4 A5 5 0 0 1 1 6.4 H3.6 A2.4 2.4 0 0 0 6 8.8Z" fill="${ROT}"/>
-      <path d="M6 6.4 m-.6 0 a.7 .7 0 1 1 1 .6 a1.6 1.6 0 1 1 -2.2 -1.8 a2.6 2.6 0 1 1 1.2 4.4" stroke="${ROT_D}" stroke-width=".6" fill="none"/></svg>`;
-  var CRUMB_SVG = `<svg viewBox="0 0 4 4" aria-hidden="true"><path d="M.8 2.4 L1.6 .8 L3.2 1.2 L3.2 2.8 L1.8 3.3Z" fill="#e8c48a" stroke="#b07a3c" stroke-width=".45" stroke-linejoin="round"/></svg>`;
-  var A2_PICNIC = {
-    key: "picnic",
-    name: "Picknickdecke",
-    say: "eine Picknickdecke!",
-    built: true,
-    mo: [3, 4, 5, 6, 7, 8],
-    icon: ICON7,
-    trick: "Teilen",
-    gilt: "eine goldene %",
-    use: "Für ein Picknick in der Sonne, gern zu zweit.",
-    gold: "Schmetterlinge kommen zur Decke",
-    find: { t: "Picknickkorb", h: "Mach ich Picknick, tipp den Korb auf meiner Decke an. Der Deckel hebt sich, und Krümel hüpfen heraus." },
-    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]. Die Knöpfe gehen bei
-    // jedem Wetter (_forced); ist ein Freund da, kommt er mit auf die Decke, sitzt ein Vogel oder schaut die Maus heraus,
-    // bekommt beim Teilen der das Stück.
-    dbg: [["Picknick", "a2PicnicPlay", 1], ["Teilen", "a2PicnicShare", 2], ["Schmetterlinge (golden)", "a2PicnicPlay", 3], ["Teilen (golden)", "a2PicnicShare", 3]]
-  };
-
-  // src/grafik/album2/pool.js
-  var BLAU = "#4a9ee6";
-  var BLAU_DUNKEL = "#2f7cc4";
-  var BLAU_HELL = "#8cc9f4";
-  var RAND = "#f7fbfd";
-  var RAND_SCHATTEN = "#cfe3ef";
-  var INNEN = "#a9dcf6";
-  var WASSER = "#6cc6f2";
-  var WASSER_HELL = "#dff4ff";
-  var ICON8 = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <ellipse cx="12" cy="18.6" rx="11.2" ry="3" fill="#3c5a2c" opacity=".16"/>
-      <path d="M1.4 10.4 A10.6 4.4 0 0 0 22.6 10.4 L22.2 17 A10.2 3.4 0 0 1 1.8 17Z" fill="${BLAU}" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M1.7 13.9 A10.3 3.9 0 0 0 22.3 13.9" stroke="${BLAU_DUNKEL}" stroke-width=".8" fill="none"/>
-      <path d="M4.4 15.6 Q7.4 16.9 10.4 17.2" stroke="${BLAU_HELL}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".9"/>
-      <g fill="${RAND}"><circle cx="6.2" cy="12.6" r=".8"/><circle cx="12" cy="13.6" r=".8"/><circle cx="17.8" cy="12.6" r=".8"/></g>
-      <ellipse cx="12" cy="10.4" rx="9.2" ry="3.1" fill="${INNEN}"/>
-      <ellipse cx="12" cy="11.2" rx="8.2" ry="2.4" fill="${WASSER}"/>
-      <path d="M6.4 10.4 Q9 9.5 11.6 9.8" stroke="${WASSER_HELL}" stroke-width=".7" fill="none" stroke-linecap="round"/>
-      <ellipse cx="12" cy="10.4" rx="10.4" ry="4.1" fill="none" stroke="${OUT}" stroke-width="2.7"/>
-      <ellipse cx="12" cy="10.4" rx="10.4" ry="4.1" fill="none" stroke="${RAND}" stroke-width="1.6"/></svg>`;
-  var POOL = {
-    vb: [160, 64],
-    floor: 52,
-    rim: { cx: 80, cy: 25, rx: 76, ry: 13 },
-    water: { cx: 80, cy: 29, rx: 66, ry: 9.5 }
-  };
-  var POOL_BACK_SVG = `<svg viewBox="0 0 160 64" aria-hidden="true">
-      <ellipse cx="80" cy="55" rx="80" ry="8.5" fill="#3c5a2c" opacity=".18"/>
-      <g class="a2plb">
-        <ellipse cx="80" cy="25" rx="72.5" ry="9.5" fill="${INNEN}"/>
-        <path d="M9 23 A72 9 0 0 1 151 23" stroke="#c9ebfb" stroke-width="2" fill="none" opacity=".9"/>
-        <g class="a2plwa">
-          <ellipse cx="80" cy="29" rx="66" ry="9.5" fill="${WASSER}"/>
-          <path d="M26 24.6 Q48 21.4 72 21.6" stroke="${WASSER_HELL}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".85"/>
-          <path d="M98 22.2 Q116 22.4 130 24.6" stroke="${WASSER_HELL}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".6"/>
-          <g class="a2plrp" fill="none" stroke="#fff" stroke-width="1.1">
-            <ellipse class="a2plr1" cx="80" cy="29" rx="30" ry="4.3"/><ellipse class="a2plr2" cx="80" cy="29" rx="30" ry="4.3"/></g>
-        </g>
-        <path d="M4 25 A76 13 0 0 1 156 25" stroke="${OUT}" stroke-width="9.4" fill="none"/>
-        <path class="a2plr" d="M4 25 A76 13 0 0 1 156 25" stroke="${RAND}" stroke-width="7" fill="none"/>
-        <path d="M20 19.4 Q50 12.6 80 12.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      </g></svg>`;
-  var POOL_FRONT_SVG = `<svg viewBox="0 0 160 64" aria-hidden="true">
-      <g class="a2plb">
-        <g class="a2plwa">
-          <path d="M14 29 A66 9.5 0 0 0 146 29Z" fill="${WASSER}" opacity=".55"/>
-          <g class="a2plrp" fill="none" stroke="#fff" stroke-width="1.1">
-            <path class="a2plr1" d="M50 29 A30 4.3 0 0 0 110 29"/><path class="a2plr2" d="M50 29 A30 4.3 0 0 0 110 29"/></g>
-        </g>
-        <path d="M4.6 39 A75.4 11.6 0 0 0 155.4 39 L153 52 A73 9 0 0 1 7 52Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M4 25 A76 13 0 0 0 156 25 L155.4 39 A75.4 11.6 0 0 1 4.6 39Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M8 44 Q40 55.6 80 56.4" stroke="${BLAU_HELL}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
-        <path d="M8 31.6 Q40 42.4 80 43.2" stroke="${BLAU_HELL}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>
-        <path d="M5 39.4 A75.2 11.6 0 0 0 155 39.4" stroke="${BLAU_DUNKEL}" stroke-width="1.2" fill="none" opacity=".8"/>
-        <g class="a2plst" fill="${RAND}">
-          <circle cx="24" cy="42" r="2.2"/><circle cx="56" cy="47.6" r="2.2"/><circle cx="104" cy="47.6" r="2.2"/><circle cx="136" cy="42" r="2.2"/>
-          <circle cx="40" cy="53.8" r="1.8"/><circle cx="80" cy="57" r="1.8"/><circle cx="120" cy="53.8" r="1.8"/>
-        </g>
-        <path d="M4 25 A76 13 0 0 0 156 25" stroke="${OUT}" stroke-width="9.4" fill="none"/>
-        <path class="a2plr" d="M4 25 A76 13 0 0 0 156 25" stroke="${RAND}" stroke-width="7" fill="none"/>
-        <path d="M10 31.4 Q44 39.6 80 40.2" stroke="${RAND_SCHATTEN}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-        <path d="M30 34.4 Q52 37.2 70 37.6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/>
-      </g></svg>`;
-  var POOL_DUCK_SVG = `<svg viewBox="0 0 24 20" aria-hidden="true">
-      <path d="M3 11.6 Q2.4 8 5.6 8.6 Q8 9.2 10.4 9.6 Q9.4 6.4 11 4.2 Q13.4 1.4 16.6 2.6 Q19.6 4 18.8 7.6 Q18.4 9.4 16.8 10.4
-        Q20.6 11 20.4 13.6 Q19.8 16.6 14 16.6 H7.4 Q3.4 16.4 3 11.6Z" fill="#f6c945" stroke="${OUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M8.2 12 Q11.2 14.4 15.4 12.4" stroke="#d99a1e" stroke-width="1" fill="none" stroke-linecap="round"/>
-      <path d="M18.4 6.2 Q21.8 6 22.4 7.4 Q21.6 8.6 18.4 8.4Z" fill="#f08a3a" stroke="${OUT}" stroke-width=".7" stroke-linejoin="round"/>
-      <circle cx="15.8" cy="5.4" r="1" fill="${OUT}"/><circle cx="16.1" cy="5.1" r=".35" fill="#fff"/>
-      <path d="M12 4.4 Q13 3.4 14.4 3.4" stroke="#fff6c8" stroke-width=".9" fill="none" stroke-linecap="round"/>
-      <path d="M5.4 10.2 Q6.4 9.6 7.6 10" stroke="#fff6c8" stroke-width=".8" fill="none" stroke-linecap="round"/>
-      <path d="M1 16.6 Q5 15.4 9 16.6 T17 16.6 T23 16.6" stroke="${WASSER_HELL}" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`;
-  var POOL_MOUTH = `<svg viewBox="0 0 24 24">
-      <path d="M4.6 11 Q4 8.6 6.6 8.4 H17.4 Q20 8.6 19.4 11 L18.6 17.4 Q18.4 19 16.6 19 H7.4 Q5.6 19 5.4 17.4Z" fill="${BLAU}" stroke="${OUT}" stroke-width="1" stroke-linejoin="round"/>
-      <path d="M5 12 H19" stroke="${RAND}" stroke-width="2"/>
-      <path d="M7 15.6 H17" stroke="${BLAU_DUNKEL}" stroke-width=".8" stroke-linecap="round"/>
-      <circle cx="9" cy="17.2" r=".8" fill="${RAND}"/><circle cx="15" cy="17.2" r=".8" fill="${RAND}"/></svg>`;
-  var POOL_FARBE = BLAU;
-  var POOL_W = 1.5;
-  var A2_POOL = {
-    key: "pool",
-    name: "Planschbecken",
-    say: "ein Planschbecken!",
-    built: true,
-    mo: [5, 6, 7],
-    icon: ICON8,
-    trick: "Arschbombe",
-    gilt: "ein goldenes %",
-    use: "Für heiße Tage ab 25 Grad. Platsch!",
-    gold: "eine Gummiente schwimmt mit",
-    find: { t: "Planschbecken", h: "Steht mein Planschbecken draußen: hineintippen. Plitsch, das Wasser kräuselt sich." },
-    // Vorschau (Leiste „Päckchen“, Album 2): [Knopf, Aktion, Stufe, die der Schatz dafür bekommt]
-    dbg: [["Planschen", "a2PoolPlay", 1], ["Arschbombe", "a2PoolBomb", 2], ["Gummiente (golden)", "a2PoolPlay", 3]]
-  };
-
-  // src/grafik/album2.js
-  var A2_ITEMS = [A2_FEEDER, A2_LANTERN, A2_SLED, A2_CAMERA, A2_RADIO, A2_TRAMP, A2_PICNIC, A2_POOL];
-  var A2_INFO = A2_ITEMS.map((it) => ({ built: !!it.built, mo: it.mo || null }));
-
   // src/grafik/urlaub.js
   var OUT4 = "#5a4030";
   var URLAUB_SIGN = (name) => `<svg viewBox="0 0 60 34" aria-hidden="true">
@@ -15721,20 +15800,20 @@
         const z2 = rueckSatz(t2, fr);
         return `<button class="tg${t2.gut ? " gut" : ""}${ist ? " heute" : ""}${d === R2.sel ? " sel" : ""}" data-rb="tag" data-tag="${d}" tabindex="${d === anker ? 0 : -1}" aria-pressed="${d === R2.sel}" aria-label="${esc(`${z2.kopf}: ${z2.text}`)}">${n}<i>${t2.gut ? DIARY_PAW : t2.urlaub ? DIARY_CASE : DIARY_PAW_O}</i></button>`;
       };
-      const blatt = (dir) => {
+      const blatt2 = (dir) => {
         const ziel = rueckJmPlus(mon, dir);
         const ok = rueckJmVgl(ziel, von) >= 0 && rueckJmVgl(ziel, bis) <= 0;
         return `<button data-rb="mon" data-dir="${dir}" data-mon="${ziel.join("-")}" aria-label="${dir < 0 ? "Monat davor" : "Monat danach"}: ${rueckMonat(ziel[0], ziel[1]).name}"${ok ? "" : " disabled"}>${DIARY_TURN(dir)}</button>`;
       };
       let h = `<p class="fazit">${esc(rueckFazit(sum, heute))}</p>`;
-      h += `<div class="kn">${blatt(-1)}<b>${K2.name}</b>${blatt(1)}</div>`;
+      h += `<div class="kn">${blatt2(-1)}<b>${K2.name}</b>${blatt2(1)}</div>`;
       h += `<div class="kw" aria-hidden="true">${["M", "D", "M", "D", "F", "S", "S"].map((w) => `<span>${w}</span>`).join("")}</div>`;
       h += `<div class="kt" role="group" aria-label="${K2.name}">${K2.zellen.map(zelle).join("")}</div>`;
       h += `<div class="kl"><span><i>${DIARY_PAW_O}</i>aufgeschrieben</span><span><i class="g">${DIARY_PAW}</i>guter Tag</span>${sum.urlaub ? `<span><i>${DIARY_CASE}</i>bei ${esc(fr)}</span>` : ""}</div>`;
       const t = M.get(R2.sel);
       const z = rueckSatz(t, fr);
-      const bild2 = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
-      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild2).join("")}</div>` : ""}</div>`;
+      const bild = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
+      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild).join("")}</div>` : ""}</div>`;
       const chips = (list, kl = "") => list.length ? `<div class="chips sum${kl}">${list.map(([i, text]) => `<span>${i ? `<i>${i}</i>` : ""}${esc(text)}</span>`).join("")}</div>` : "";
       const a = [[DIARY_PAW_O, `${sum.n === 1 ? "1 Tag" : `${sum.n} Tage`} aufgeschrieben`], [DIARY_PAW, sum.gut === 1 ? "1 guter Tag" : `${sum.gut} gute Tage`]];
       if (sum.gut) a.push(["", `Gute Tage am Stück: längstens ${sum.laengste}, gerade ${sum.aktuell}`]);
@@ -24064,6 +24143,7 @@
       this._plan = P;
       this._hayFromPlan();
       this._giftFromPlan();
+      if (this._roomOn) this._roomMemSync();
       this._flowerFromPlan();
       this._foodFromPlan();
       this._friendFromPlan();
@@ -32353,7 +32433,9 @@
         this._roomG = G;
         raum.innerHTML = roomBack(G);
         raumv.innerHTML = roomFront(G);
+        this._roomMemKey = null;
       }
+      this._roomMemSync();
       const { hole } = this._g;
       const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
       for (const el of [raum, raumv]) {
@@ -32362,6 +32444,44 @@
       }
       raum.style.setProperty("--suppe", roomSoup(mo).c);
       return G;
+    }
+    // Erinnerungen im Raum (seit 0.53): Bild des Tages, Blütenvorrat in den Gläsern, Schatzbrett, Plüsch-Pino. Alles
+    // folgt aus dem Tagesplan (roomMem), darum zeigen alle Geräte dasselbe. Der Raum selbst wird nur bei neuer Größe
+    // gezeichnet; hier wird nur gefüllt, was sich geändert hat (eigener Schlüssel): beim Öffnen der Ansicht und, solange
+    // sie offen ist, mit jedem neuen Stand des Tagesplans und mit jedem Takt (_tickCore: Die Laterne draußen geht aus,
+    // die Jahreszeit wechselt die Farben, der Vorrat verfällt, ohne dass sich der Plan ändert).
+    // (Schal und Blatt am Haken hängen allein am Stil.)
+    _roomMemSync() {
+      const G = this._roomG;
+      const P = this._plan;
+      if (!G || !P || !this._el) return;
+      const c = this._cuteToday();
+      const pal = this._flowerPal();
+      const hay = hayNow(P.hay, P.ur && P.ur.d == null ? Math.min(this._haNow(), P.ur.t) : this._haNow());
+      const an = this._giftOn();
+      const B = this._gb;
+      const hide = this._giftHide ?? (B && !B.stowed && B.alb !== 2 && B.item < GIFT_TRE && P.gift && B.z === P.gift.z ? B.item : null);
+      const lv1 = an ? giftLvs(P.gift, hide) : [];
+      const lv2 = an ? [...this._a2Lvs()] : [];
+      if (this._a2LanternStand) lv2[A2_KEYS.indexOf("lantern")] = 0;
+      const M = roomMem({
+        d: c.d,
+        mem: MEM_BITS.filter((k, i) => c.m & 1 << i),
+        farben: [...hay.c].map((z) => pal[Number(z) % pal.length]),
+        lv1,
+        lv2,
+        slots: G.brett.n
+      });
+      if (this._dbgRoomPic !== void 0) M.pic = this._dbgRoomPic;
+      const key = `${G.key}|${JSON.stringify(M)}`;
+      if (key === this._roomMemKey) return;
+      this._roomMemKey = key;
+      const S = roomMemSvg(G, M);
+      const { raum, raumv } = this._el;
+      for (const [el, platz] of [[raum, "bild"], [raum, "glas"], [raum, "brett"], [raum, "pl"], [raumv, "plv"]]) {
+        const g = el.querySelector(`.st-m-${platz}`);
+        if (g) g.innerHTML = S[platz];
+      }
     }
     // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
     _roomView(on, jetzt = false) {
@@ -33224,6 +33344,17 @@
       roomWeights,
       ROOM_SOUP,
       roomSoup,
+      ROOM_PIC,
+      roomPic,
+      ROOM_JAR,
+      roomJars,
+      ROOM_SHELF,
+      ROOM_SHELF_W,
+      roomShelf,
+      roomMem,
+      roomMemSvg,
+      DREAM,
+      giftLvs,
       roomBack,
       roomFront,
       ACT_BIG,
