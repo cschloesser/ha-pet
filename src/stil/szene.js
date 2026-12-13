@@ -540,6 +540,13 @@ const STYLE = `
   .mf-item, .mfood.item .mf-bloom { display: none; }
   .mfood.item .mf-item { display: inline; }
   .mbloom { fill: var(--mf, #f6c945); stroke: rgba(0, 0, 0, .15); stroke-width: .5; }
+  /* Ein Sträußchen (_mouthBunch, Zutaten für die Suppe): die zweite Blüte steht rechts über der ersten, die dritte rechts darunter.
+     So weit außen (.mf2, .mf3 in der Grafik), dass bei Regen weder die Pfote am Blattschirm (105, 63) noch dessen
+     Stiel sie verdeckt. */
+  .mb2 { fill: var(--mf2, #f6c945); }
+  .mb3 { fill: var(--mf3, #f6c945); }
+  .mf2, .mf3 { display: none; }
+  .mfood.n2 .mf2, .mfood.n3 .mf2, .mfood.n3 .mf3 { display: inline; }
   .mfood.shrink { transform-box: fill-box; transform-origin: 0% 30%; animation: shrink var(--eat, 3s) linear forwards; }
   @keyframes shrink { to { transform: scale(.1); opacity: .2; } }
   .mouth-g { transform-box: fill-box; transform-origin: 50% 0%; }

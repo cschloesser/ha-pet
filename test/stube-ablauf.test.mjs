@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const src = fs.readFileSync(process.env.PIKA_BUNDLE || new URL('../pika-pet-card.js', import.meta.url), 'utf8');
+const quell = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 // ---------- die Welt der Karte ----------
 let T = null;
@@ -1717,6 +1718,85 @@ test('Kochen: Zu Beginn pflückt er draußen eine bis drei Blüten, trägt sie i
   assert.deepEqual(fehler(c), []);
 });
 
+// 0.52.1: Bis 0.52.0 sah man im Maul immer nur die zuletzt gepflückte Blüte, auch wenn er drei holte
+test('Kochen: Das Sträußchen im Maul wächst mit jeder Blüte und schrumpft am Topf Blüte um Blüte', async () => {
+  const n = 1 + Math.floor(T.seedRnd('big', K0, 6) * 3);
+  const c = karte({ start: false });
+  blumen(c, 4);
+  const stand = () => (hat(c._el.mfood, 'n3') ? 3 : hat(c._el.mfood, 'n2') ? 2 : 1);
+  const folge = [];
+  const bunch = c._mouthBunch;
+  c._mouthBunch = function (farben) {
+    const r = bunch.call(this, farben);
+    folge.push([farben.length, farben.length ? stand() : 0]);
+    return r;
+  };
+  let hinein = null;
+  const pkIn = c._roomPkIn;
+  c._roomPkIn = function (...a) {
+    hinein = { carry: hat(this._el.pika, 'carry'), n: stand(), mf: [this._el.pika.style['--mf'], this._el.pika.style['--mf2'], this._el.pika.style['--mf3']].slice(0, n) };
+    return pkIn.apply(this, a);
+  };
+  c._start();
+  await bis(() => hat(c._el.pika, 'cooking'), 90000, 'am Ofen');
+  const auf = Array.from({ length: n }, (_, i) => i + 1);
+  // am Topf je Blüte: erst zeigen, was noch da ist, dann ohne die geworfene
+  const ab = auf.slice().reverse().flatMap((k) => [k, k - 1]);
+  assert.deepEqual(folge.map((e) => e[0]), [...auf, ...ab], 'Zahl der Blüten im Maul');
+  assert.deepEqual(folge.map((e) => e[1]), [...auf, ...ab], 'Klassen n2/n3 an .mfood passen zur Zahl');
+  const farben = ['#f07a95', '#f6c945', '#b58ad6', '#ffffff'];
+  assert.deepEqual(hinein.carry && hinein.n, n, 'mit dem ganzen Sträußchen in den Raum');
+  assert.equal(new Set(hinein.mf).size, n, 'jede Blüte in ihrer eigenen Farbe: ' + hinein.mf);
+  assert.ok(hinein.mf.every((x) => farben.includes(x)), String(hinein.mf));
+  assert.ok(!hat(c._el.mfood, 'n2') && !hat(c._el.mfood, 'n3') && !hat(c._el.pika, 'carry'), 'am Ofen ist das Maul leer');
+  assert.deepEqual(fehler(c), []);
+});
+
+test('_mouthBunch: eine bis drei Blüten; was das Maul danach hält (_mouth), ist wieder eine einzelne', () => {
+  const c = karte({ start: false });
+  const m = c._el.mfood;
+  const st = c._el.pika.style;
+  c._mouthBunch(['#111', '#222', '#333', '#444']);
+  assert.ok(hat(m, 'n3') && !hat(m, 'n2'));
+  assert.deepEqual([st['--mf'], st['--mf2'], st['--mf3']], ['#111', '#222', '#333'], 'höchstens drei');
+  c._mouthBunch(['#aaa', '#bbb']);
+  assert.ok(hat(m, 'n2') && !hat(m, 'n3'));
+  c._mouthBunch(['#aaa']);
+  assert.ok(!hat(m, 'n2') && !hat(m, 'n3'));
+  c._mouthBunch(['#aaa', '#bbb', '#ccc']);
+  c._mouth('#f6c945'); // Blüte für den Vorrat, Knabbern: keine Reste vom Sträußchen
+  assert.ok(!hat(m, 'n2') && !hat(m, 'n3'));
+  c._mouthBunch(['#aaa', '#bbb']);
+  c._mouthBunch([]);
+  assert.ok(!hat(m, 'n2') && !hat(m, 'n3'));
+  // Grafik und Stil: zwei weitere Blüten, ohne Sträußchen verborgen
+  const g = quell('grafik/pika.js');
+  assert.match(g, /class="mf2"[\s\S]*class="mbloom mb2"[\s\S]*class="mf3"[\s\S]*class="mbloom mb3"/);
+  const stil = quell('stil/szene.js');
+  assert.match(stil, /\.mf2, \.mf3 \{ display: none; \}/);
+  assert.match(stil, /\.mfood\.n2 \.mf2, \.mfood\.n3 \.mf2, \.mfood\.n3 \.mf3 \{ display: inline; \}/);
+});
+
+// 0.52.1: Die Höhe der Matratze hängt nur an der Klasse inbed (nicht an _lift). Bis 0.52.0 stiegen die Herzchen im
+// Bett darum an der Brust auf.
+test('Herzchen im Bett: um die Höhe der Matratze höher als am Boden, mit demselben Maß wie der Stil', () => {
+  const c = karte({ start: false });
+  const hoehe = () => {
+    const fx = c._fxEl();
+    const vor = fx.children.length;
+    T.PikaPetCard.prototype._hearts.call(c, 1);
+    assert.equal(fx.children.length, vor + 1);
+    return parseFloat(fx.children[vor].style.top);
+  };
+  const boden = hoehe();
+  c._el.pika.classList.add('inbed');
+  const bett = hoehe();
+  c._el.pika.classList.remove('inbed');
+  assert.ok(Math.abs(boden - bett - c._g.pH * T.ROOM_BED_UP) < 1e-6, `${boden} → ${bett}`);
+  assert.equal(T.ROOM_BED_UP, 0.14);
+  assert.match(quell('stil/stube-bett.js'), /\.pika\.inbed \.depth \{ transform: translateY\(calc\(var\(--ph\) \* -\$\{ROOM_BED_UP\}\)\); \}/);
+});
+
 test('Kochen: keine Zutaten bei Schnee, bei Unwetter, ohne Blumen, im Raum und wenn das Fenster schon länger läuft', async () => {
   for (const [wo, vor0] of [
     ['Schnee', (c) => { blumen(c, 3); c._wx.snowcover = true; }],
@@ -1751,7 +1831,7 @@ test('Kochen mit Zutaten: Abbruch an jeder Wartestelle bis zum Ofen lässt nicht
     const cleanup = c._cleanup;
     c._cleanup = function (...a) {
       const r = cleanup.apply(this, a);
-      if (nach === 0) nach = { carry: hat(this._el.pika, 'carry'), cooking: hat(this._el.pika, 'cooking') };
+      if (nach === 0) nach = { carry: hat(this._el.pika, 'carry'), cooking: hat(this._el.pika, 'cooking'), strauss: hat(this._el.mfood, 'n2') || hat(this._el.mfood, 'n3') };
       return r;
     };
     c.wartet = (n) => {
@@ -1762,7 +1842,7 @@ test('Kochen mit Zutaten: Abbruch an jeder Wartestelle bis zum Ofen lässt nicht
     };
     c._start();
     await bis(() => nach && hat(c._el.pika, 'cooking'), 200000, `Wartestelle ${stopp}: wieder am Ofen`);
-    assert.deepEqual(nach, { carry: false, cooking: false }, `Wartestelle ${stopp}: nach dem Aufräumen`);
+    assert.deepEqual(nach, { carry: false, cooking: false, strauss: false }, `Wartestelle ${stopp}: nach dem Aufräumen`);
     assert.deepEqual(c.falsch, [], `Wartestelle ${stopp}`);
     assert.deepEqual(fehler(c), [], `Wartestelle ${stopp}`);
   }

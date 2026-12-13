@@ -21,6 +21,9 @@ const ROOM_GY = 0.9 * RU;
 const ROOM_W = { door: 52, stove: 58, bench: 88, benchS: 76, bed: 132 };
 const ROOM_GAPS = [0.05, 0.19, 0.5, 0.2, 0.06];
 const ROOM_PAD = 12; // Erde links und rechts der Höhle
+// Im Bett sitzt er auf der Matratze: so viel höher als am Boden (Anteil der Höhe der Pika-Grafik). Gilt für den Stil
+// (.pika.inbed .depth) und für alles, was das Skript an ihm ausrichtet (Herzchen).
+const ROOM_BED_UP = 0.14;
 // Pfoten des Pikas in seiner Grafik (120 × 100): die vordere 98/61, die hintere 84/61. Als Anteil seiner Breite ab
 // der Mitte (in Blickrichtung) und seiner Höhe ab der Oberkante.
 const ROOM_PAW = { vorn: (98 - 60) / 120, hinten: (84 - 60) / 120, y: 0.61 };
@@ -111,6 +114,6 @@ const ROOM_SOUP = [
 const roomSoup = (mo) => ROOM_SOUP.find((s) => s.mo.includes(clamp(mo, 0, 11))) || ROOM_SOUP[0];
 
 export {
-  ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
+  ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights,
   ROOM_SOUP, roomSoup,
 };

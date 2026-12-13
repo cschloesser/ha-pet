@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.52.0";
+  var VERSION = "0.52.1";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1456,6 +1456,7 @@
   var ROOM_W = { door: 52, stove: 58, bench: 88, benchS: 76, bed: 132 };
   var ROOM_GAPS = [0.05, 0.19, 0.5, 0.2, 0.06];
   var ROOM_PAD = 12;
+  var ROOM_BED_UP = 0.14;
   var ROOM_PAW = { vorn: (98 - 60) / 120, hinten: (84 - 60) / 120, y: 0.61 };
   var roomGeo = (W, H, pW) => {
     const Wu = Math.round(W / H * RU);
@@ -2620,6 +2621,16 @@
         <path d="M70.5 75 L77.5 75.6" stroke="#f6f1ea" stroke-width="1.4"/>
       </g>
       <g class="mfood"><g class="mf-bloom">
+        <g class="mf2">
+          <path d="M92 58 Q101 55 110 55.3" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle class="mbloom mb2" cx="113" cy="54.8" r="3.8"/>
+          <circle cx="113" cy="54.8" r="1.4" fill="#e0a032" opacity=".8"/>
+        </g>
+        <g class="mf3">
+          <path d="M92 58 Q100 63 109.8 66.6" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle class="mbloom mb3" cx="113" cy="67.4" r="3.8"/>
+          <circle cx="113" cy="67.4" r="1.4" fill="#e0a032" opacity=".8"/>
+        </g>
         <path d="M92 58 Q100 58 106 61" stroke="#4f8a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
         <ellipse cx="99" cy="61" rx="4.2" ry="1.7" fill="#6bab4c" transform="rotate(22 99 61)"/>
         <circle class="mbloom" cx="108" cy="61" r="4.4"/>
@@ -3265,6 +3276,13 @@
   .mf-item, .mfood.item .mf-bloom { display: none; }
   .mfood.item .mf-item { display: inline; }
   .mbloom { fill: var(--mf, #f6c945); stroke: rgba(0, 0, 0, .15); stroke-width: .5; }
+  /* Ein Sträußchen (_mouthBunch, Zutaten für die Suppe): die zweite Blüte steht rechts über der ersten, die dritte rechts darunter.
+     So weit außen (.mf2, .mf3 in der Grafik), dass bei Regen weder die Pfote am Blattschirm (105, 63) noch dessen
+     Stiel sie verdeckt. */
+  .mb2 { fill: var(--mf2, #f6c945); }
+  .mb3 { fill: var(--mf3, #f6c945); }
+  .mf2, .mf3 { display: none; }
+  .mfood.n2 .mf2, .mfood.n3 .mf2, .mfood.n3 .mf3 { display: inline; }
   .mfood.shrink { transform-box: fill-box; transform-origin: 0% 30%; animation: shrink var(--eat, 3s) linear forwards; }
   @keyframes shrink { to { transform: scale(.1); opacity: .2; } }
   .mouth-g { transform-box: fill-box; transform-origin: 50% 0%; }
@@ -7188,7 +7206,7 @@
 
   // src/stil/stube-bett.js
   var STYLE_STUBE_BETT = `
-  .pika.inbed .depth { transform: translateY(calc(var(--ph) * -.14)); }
+  .pika.inbed .depth { transform: translateY(calc(var(--ph) * -${ROOM_BED_UP})); }
   /* (visibility statt opacity: Hüpft er im Bett, weil man ihn streichelt, blendet der Sprung den Schatten sonst ein) */
   .pika.inbed .shadow { visibility: hidden; }
   /* Blasen, zzz und Zeichen über dem Kopf rücken mit hoch: Die Sprech-Ebene kennt nur die Lage des Pikas, nicht die
@@ -13439,6 +13457,7 @@
     // Was er im Maul hat: eine Blüte in color, oder mit svg (24 × 24) genau dieses Futter. null: nichts mehr.
     _mouth(color, svg = null) {
       const m = this._el.mfood;
+      m.classList.remove("n2", "n3");
       if (!color) return m.classList.remove("shrink");
       this._el.pika.style.setProperty("--mf", color);
       const it = m.querySelector(".mf-item");
@@ -13447,6 +13466,14 @@
         it.innerHTML = svg ? svg.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, "") : "";
       }
       m.classList.toggle("item", !!svg && !!it);
+    }
+    // Ein Sträußchen im Maul: bis zu drei Blüten in ihren Farben (die erste in der Mitte, die zweite rechts darüber, die
+    // dritte rechts darunter). Leer: nichts mehr. Bis 0.52.0 sah man beim Zutatenholen immer nur die zuletzt gepflückte.
+    _mouthBunch(farben) {
+      this._mouth(farben[0] || null);
+      const n = Math.min(farben.length, 3);
+      for (let i = 1; i < n; i++) this._el.pika.style.setProperty(`--mf${i + 1}`, farben[i]);
+      if (n > 1) this._el.mfood.classList.add(`n${n}`);
     }
     // fresh: der Sprung trägt ihn woandershin (_hopTo), er beginnt in jedem Fall neu
     _jump(kind, fresh = false) {
@@ -13554,6 +13581,8 @@
       } else if (this._inside) {
         x = hole.cx;
         y = hole.top + (hole.lip - hole.top) * 0.2;
+      } else if (this._el.pika.classList.contains("inbed")) {
+        y -= pH * ROOM_BED_UP;
       }
       for (let i = 0; i < n; i++) {
         const h = document.createElement("span");
@@ -31775,7 +31804,7 @@
         await this._approach(f3.xf * this._W, 1.3);
         await this._sniffPick(f3);
         farben.push(f3.color);
-        this._mouth(f3.color);
+        this._mouthBunch(farben);
         p.classList.add("carry");
         if (i === 0) this._say(pick(["für die Suppe!", "Zutaten!", "mmh, die da!"]), 1200);
         await this._wait(250);
@@ -31789,13 +31818,12 @@
       const { pW, pH, gy } = this._g;
       const tx = this._roomPx(G.pot);
       const ty = this._Hs - this._H + this._roomPx(G.potY);
-      for (const [i, c] of farben.entries()) {
-        this._mouth(c);
-        await this._wait(i ? 260 : 400);
-        if (i === farben.length - 1) {
-          this._mouth(null);
-          p.classList.remove("carry");
-        }
+      for (let i = farben.length - 1; i >= 0; i--) {
+        const c = farben[i];
+        this._mouthBunch(farben.slice(0, i + 1));
+        await this._wait(i === farben.length - 1 ? 400 : 260);
+        this._mouthBunch(farben.slice(0, i));
+        if (!i) p.classList.remove("carry");
         if (!calmMotion()) {
           const x0 = this._x + this._dir * 0.4 * pW;
           const y0 = gy - pH * 0.335;
@@ -31813,7 +31841,7 @@
           setTimeout(() => el.remove(), 480);
           await this._wait(460);
         }
-        this._peep(tx, ty - 4, i === farben.length - 1 ? "plumps!" : "plumps", true);
+        this._peep(tx, ty - 4, i ? "plumps" : "plumps!", true);
       }
       await this._wait(500);
     }
@@ -33187,6 +33215,7 @@
       ROOM_GY,
       ROOM_W,
       ROOM_PAD,
+      ROOM_BED_UP,
       ROOM_PAW,
       roomGeo,
       ROOM_T,

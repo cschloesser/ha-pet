@@ -2,6 +2,23 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.52.1 (2026-12-13)
+
+Feinschliff am Bau von innen: zwei Kleinigkeiten, die seit 0.51.0 bekannt waren. Am Format von Tagesplan und Zustand ändert sich nichts.
+
+**Behoben**
+
+- **Zutaten im Maul:** Pflückte er zwei oder drei Blüten für die Suppe, sah man im Maul immer nur die zuletzt gepflückte. Jetzt trägt er ein Sträußchen: Die zweite Blüte sitzt rechts über der ersten, die dritte rechts darunter, jede in ihrer Farbe. Bei Regen stehen die beiden neben der Pfote am Blattschirm, sie verdeckt nur die erste zum Teil (wie bisher). Es wächst mit jeder Blüte, die er pflückt, und am Ofen wirft er eine nach der anderen in den Topf, die vorderste zuletzt.
+- **Herzchen im Bett:** Streichelt man ihn, während er im Bett liest, stiegen die Herzchen an seiner Brust auf statt am Kopf (die Höhe der Matratze fehlte in der Rechnung). Jetzt beginnen sie auf derselben Höhe am Gesicht wie am Boden.
+
+**Technik**
+
+- `_mouthBunch(farben)` in `src/karte/bausteine.js` (bis zu drei Blüten; `.mfood.n2`/`.n3`, Farben `--mf`, `--mf2`, `--mf3`); `_mouth` nimmt ein Sträußchen wieder weg, sobald das Maul etwas anderes hält. Zwei weitere Blüten in `src/grafik/pika.js` (`.mf2`, `.mf3`), ohne Sträußchen verborgen.
+- Die Höhe der Matratze steht als `ROOM_BED_UP` (0,14 der Höhe der Pika-Grafik) in `src/logik/stube.js`; Stil und `_hearts` nehmen dasselbe Maß.
+- Tests: drei neue in `test/stube-ablauf.test.mjs` (gegen 0.52.0 rot), 777 Tests; Rauchtest ohne Fund. In der Vorschau angesehen: Sträußchen in der Nahansicht (trocken; bei Regen am Abend mit Schal und Blattschirm), Herzchen beim Lesen im Bett.
+
+**Nicht geprüft:** die echten Tablets und das iPhone (Safari).
+
 ## 0.52.0 (2026-12-12)
 
 Ein bisschen schüchtern: Der Pika kommt gelegentlich ganz nah an den Kartenrand und schaut heraus. Am Format von Tagesplan und Zustand ändert sich nichts, jedes Gerät würfelt den Moment selbst.

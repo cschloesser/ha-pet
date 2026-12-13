@@ -7,6 +7,7 @@ import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
 import { buehneZ, REIHE } from '../logik/buehne.js';
 import { MIMIK, MIMIK_CLS } from '../logik/interaktion.js';
 import { HOP_MS, hopRound, EAR_SWING, jumpBusy } from '../logik/beschaeftigungen.js';
+import { ROOM_BED_UP } from '../logik/stube.js';
 import { ICON_HEART, STAR } from '../grafik/szene.js';
 import { EMOTE } from '../grafik/momente.js';
 
@@ -178,6 +179,7 @@ export class Bausteine {
   // Was er im Maul hat: eine Blüte in color, oder mit svg (24 × 24) genau dieses Futter. null: nichts mehr.
   _mouth(color, svg = null) {
     const m = this._el.mfood;
+    m.classList.remove('n2', 'n3'); // ein Sträußchen (_mouthBunch) gilt nur, bis das Maul wieder etwas anderes hält
     if (!color) return m.classList.remove('shrink');
     this._el.pika.style.setProperty('--mf', color);
     const it = m.querySelector('.mf-item');
@@ -186,6 +188,15 @@ export class Bausteine {
       it.innerHTML = svg ? svg.replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '') : '';
     }
     m.classList.toggle('item', !!svg && !!it);
+  }
+
+  // Ein Sträußchen im Maul: bis zu drei Blüten in ihren Farben (die erste in der Mitte, die zweite rechts darüber, die
+  // dritte rechts darunter). Leer: nichts mehr. Bis 0.52.0 sah man beim Zutatenholen immer nur die zuletzt gepflückte.
+  _mouthBunch(farben) {
+    this._mouth(farben[0] || null);
+    const n = Math.min(farben.length, 3);
+    for (let i = 1; i < n; i++) this._el.pika.style.setProperty(`--mf${i + 1}`, farben[i]);
+    if (n > 1) this._el.mfood.classList.add(`n${n}`);
   }
 
   // fresh: der Sprung trägt ihn woandershin (_hopTo), er beginnt in jedem Fall neu
@@ -306,6 +317,10 @@ export class Bausteine {
     } else if (this._inside) {
       x = hole.cx;
       y = hole.top + (hole.lip - hole.top) * 0.2;
+    } else if (this._el.pika.classList.contains('inbed')) {
+      // Im Bett sitzt er um die Höhe der Matratze höher, und die steckt nicht in _lift (sie hängt nur an der Klasse):
+      // Bis 0.52.0 stiegen die Herzchen darum an seiner Brust auf statt am Kopf
+      y -= pH * ROOM_BED_UP;
     }
     for (let i = 0; i < n; i++) {
       const h = document.createElement('span');

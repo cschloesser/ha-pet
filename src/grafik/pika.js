@@ -339,6 +339,16 @@ const PIKA_SVG = `
         <path d="M70.5 75 L77.5 75.6" stroke="#f6f1ea" stroke-width="1.4"/>
       </g>
       <g class="mfood"><g class="mf-bloom">
+        <g class="mf2">
+          <path d="M92 58 Q101 55 110 55.3" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle class="mbloom mb2" cx="113" cy="54.8" r="3.8"/>
+          <circle cx="113" cy="54.8" r="1.4" fill="#e0a032" opacity=".8"/>
+        </g>
+        <g class="mf3">
+          <path d="M92 58 Q100 63 109.8 66.6" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle class="mbloom mb3" cx="113" cy="67.4" r="3.8"/>
+          <circle cx="113" cy="67.4" r="1.4" fill="#e0a032" opacity=".8"/>
+        </g>
         <path d="M92 58 Q100 58 106 61" stroke="#4f8a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
         <ellipse cx="99" cy="61" rx="4.2" ry="1.7" fill="#6bab4c" transform="rotate(22 99 61)"/>
         <circle class="mbloom" cx="108" cy="61" r="4.4"/>

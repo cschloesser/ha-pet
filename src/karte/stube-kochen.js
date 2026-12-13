@@ -33,7 +33,7 @@ export class StubeKochen {
       await this._approach(f.xf * this._W, 1.3);
       await this._sniffPick(f);
       farben.push(f.color);
-      this._mouth(f.color);
+      this._mouthBunch(farben); // was er schon hat, bleibt im Maul: Das Sträußchen wächst
       p.classList.add('carry');
       if (i === 0) this._say(pick(['für die Suppe!', 'Zutaten!', 'mmh, die da!']), 1200);
       await this._wait(250);
@@ -48,13 +48,14 @@ export class StubeKochen {
     const { pW, pH, gy } = this._g;
     const tx = this._roomPx(G.pot);
     const ty = this._Hs - this._H + this._roomPx(G.potY);
-    for (const [i, c] of farben.entries()) {
-      this._mouth(c);
-      await this._wait(i ? 260 : 400);
-      if (i === farben.length - 1) {
-        this._mouth(null);
-        p.classList.remove('carry');
-      }
+    // Geworfen wird in umgekehrter Folge: Die Blüte vorn im Maul (die erste) bleibt bis zuletzt, die anderen behalten
+    // solange ihren Platz
+    for (let i = farben.length - 1; i >= 0; i--) {
+      const c = farben[i];
+      this._mouthBunch(farben.slice(0, i + 1));
+      await this._wait(i === farben.length - 1 ? 400 : 260);
+      this._mouthBunch(farben.slice(0, i));
+      if (!i) p.classList.remove('carry');
       if (!calmMotion()) {
         const x0 = this._x + this._dir * 0.4 * pW;
         const y0 = gy - pH * 0.335;
@@ -73,7 +74,7 @@ export class StubeKochen {
         setTimeout(() => el.remove(), 480);
         await this._wait(460);
       }
-      this._peep(tx, ty - 4, i === farben.length - 1 ? 'plumps!' : 'plumps', true);
+      this._peep(tx, ty - 4, i ? 'plumps' : 'plumps!', true);
     }
     await this._wait(500);
   }

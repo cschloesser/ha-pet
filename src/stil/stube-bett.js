@@ -3,8 +3,10 @@
 // das von draußen (reading, doze). Am Raum: t-bedread = Leselicht an, t-buch = sein Buch fehlt im Brett,
 // t-flacker = die Lampe flackert (_roomTool).
 
+import { ROOM_BED_UP } from '../logik/stube.js';
+
 const STYLE_STUBE_BETT = `
-  .pika.inbed .depth { transform: translateY(calc(var(--ph) * -.14)); }
+  .pika.inbed .depth { transform: translateY(calc(var(--ph) * -${ROOM_BED_UP})); }
   /* (visibility statt opacity: Hüpft er im Bett, weil man ihn streichelt, blendet der Sprung den Schatten sonst ein) */
   .pika.inbed .shadow { visibility: hidden; }
   /* Blasen, zzz und Zeichen über dem Kopf rücken mit hoch: Die Sprech-Ebene kennt nur die Lage des Pikas, nicht die

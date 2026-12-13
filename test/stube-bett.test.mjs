@@ -511,7 +511,7 @@ test('Lesen im Bett: spät dran (nach einem Abbruch wieder hinein) – kurz lese
 // ---------- Maße, Stil, Grafik ----------
 
 test('Lesen im Bett: Buch und Kopf liegen über der Decke, die Decke verdeckt die Beine, das Brett hängt über der Mütze', () => {
-  const lift = Number(T.STYLES.match(/\.pika\.inbed \.depth \{ transform: translateY\(calc\(var\(--ph\) \* -(\.\d+)\)\)/)[1]);
+  const lift = Number(T.STYLES.match(/\.pika\.inbed \.depth \{ transform: translateY\(calc\(var\(--ph\) \* -(0?\.\d+)\)\)/)[1]);
   assert.ok(lift > 0.05 && lift < 0.3);
   // alle Kartengrößen: breit, schmal, sehr schmal (Raum mindestens 1,5 H breit), hoch, sehr breit
   for (const [W, H] of [[600, 248], [380, 184], [250, 184], [320, 248], [1000, 200]]) {
