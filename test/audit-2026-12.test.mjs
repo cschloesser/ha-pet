@@ -854,6 +854,18 @@ test('Sprechblase (Absicherung): Ohne cx2 und mit cx2 = cx kommt dieselbe Versch
   assert.equal(el.style['--bx'], undefined);
 });
 
+
+test('Sprechblase am rechten Rand: der Sprung hält den Weg vor dem Päckchen frei', () => {
+  const c = karte({ _W: 320 });
+  const el = blase(c, { w: 51, links: 66 });
+  el.classList.add('on');
+  el.kasten = { left: 294, top: 98, right: 310, bottom: 105, width: 16, height: 7 };
+  el.offsetHeight = 19;
+  c._el.gbtn.kasten = { left: 276, right: 312, top: 50, bottom: 86, width: 36, height: 36 };
+  c._bubbleFit(el, 280, 88);
+  assert.ok(280 + 22 + .65 * 51 + bx(el) <= 272.1);
+});
+
 test('Sprechblase: Sagt er am rechten Rand etwas und läuft zur Mitte, steht sie am Start und am Ziel im Bild', () => {
   for (const [start, ziel] of [[546, 300], [560, 330], [54, 300]]) {
     const c = karte();

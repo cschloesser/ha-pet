@@ -1,23 +1,25 @@
 // Pino: Besuchsplan, Kommen und Gehen, eigenes Leben, gemeinsame Spiele
 
-import { Cancel, rnd, pick, clamp, pause, weighted, seedRnd } from '../logik/hilfen.js';
+import { Cancel, rnd, pick, clamp, pauseBis, weighted, seedRnd } from '../logik/hilfen.js';
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { SELF } from '../logik/zustand.js';
 import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
-import { buehneZ } from '../logik/buehne.js';
+import { buehneZ, spurBogen } from '../logik/buehne.js';
 import {
   FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
-  FRIEND_DRIN, friendDrin,
+  FRIEND_DRIN, friendDrin, IGEL,
 } from '../logik/besucher.js';
 import { HOP_MS, hopRound, jumpBusy, chaseFar } from '../logik/beschaeftigungen.js';
 import { ROOM_T } from '../logik/stube.js';
-import { PURZEL_ROLL } from '../logik/beschaeftigungen-klein.js';
+import { PURZEL_ROLL, bezAt } from '../logik/beschaeftigungen-klein.js';
 import { MEM_BITS, pikaDay } from '../logik/tagesplan.js';
 import { ICON_HEART } from '../grafik/szene.js';
 import { FRIEND_SVG } from '../grafik/besucher.js';
 import { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_TOY, TOY_S } from '../grafik/freunde.js';
 
 const FRIEND_ART = { pino: FRIEND_SVG, kirby: KIRBY_SVG, rufus: RUFUS_SVG, katzumi: KATZUMI_SVG };
+const FR_HOP = [0.3, 0.6, 0.4, 1];
+const FR_LEAN = [0, 0, 0.58, 1];
 
 export class Pino {
   // Pino, ein Freund-Pika, kommt ein paarmal am Tag zu Besuch. Er lebt in der Ebene .friends hinter dem Pika
@@ -55,9 +57,7 @@ export class Pino {
   _layoutFriend(first) {
     const g = this._g;
     if (!g) return;
-    const s = this._el.friends.style;
-    s.setProperty('--ph', `${g.pH * this._frSc()}px`);
-    s.setProperty('--pw', `${g.pW * this._frSc()}px`);
+    this._frMass(this._fr);
     const ratio = this._frLW ? this._W / this._frLW : 1;
     this._frLW = this._W;
     const fr = this._fr;
@@ -180,6 +180,28 @@ export class Pino {
   _friendDue() {
     this._frT = null;
     if (!this._friendOn() || this._fr) return;
+    // Vorschau: Nach der Rückkehr noch einmal in den echten Besuchsplan schauen.
+    if (this._forced && this._action === 'winterLied') {
+      this._frT = setTimeout(() => this._friendDue(), 19000);
+      return;
+    }
+    if (this._ufer && this._forced) {
+      this._ufer.besuch = true;
+      return;
+    }
+    // Nur ein erzwungener Besuch kann in dasselbe Fenster fallen.
+    if (this._igel?.force) {
+      this._frT = setTimeout(() => this._friendDue(), Math.max(100, IGEL.ende - this._igel.zeit() + 100));
+      return;
+    }
+    // Nach einer Pause erst das Wetter und den Plan abwarten (_planFresh stellt den Wecker neu).
+    // Ein mit altem Sonnenwetter begonnener Besuch endete sonst beim ersten Regen für alle Geräte.
+    if (this._bildAlt()) {
+      // Verbunden, aber noch dieselben Zustände: Bleibt es dabei, endet der Zweifel ohne weiteres hass.
+      const rest = this._stDoubt();
+      if (rest > 0 && !this._planStale) this._frT = setTimeout(() => this._friendDue(), rest);
+      return;
+    }
     const s = this._friendSchedule();
     if (s.nextInMs > 1000) return this._friendPlan(); // Plan hat sich verschoben
     const end = this._visitNow() + s.nextInMs + s.stayMs;
@@ -263,7 +285,17 @@ export class Pino {
 
   // Größe des Freunds, der gerade da ist, gegenüber dem Pika
   _frSc(fr = this._fr) {
-    return FRIENDS[fr?.kind]?.scale ?? FRIEND_SCALE;
+    const s = FRIENDS[fr?.kind]?.scale ?? FRIEND_SCALE;
+    const g = this._roomG;
+    // Auf der schmalsten Karte sitzt der Gast in der Türnische. Gerade so weit
+    // zurück, dass sein Gesicht neben Pikas Rücken an der Werkbank Platz hat.
+    return fr?.drin && g?.spots.craft ? Math.min(s, Math.max(0.64, (g.spots.craft.x / g.pw - 0.42) / 0.92)) : s;
+  }
+
+  _frMass(fr) {
+    const s = this._el.friends.style;
+    s.setProperty('--ph', `${this._g.pH * this._frSc(fr)}px`);
+    s.setProperty('--pw', `${this._g.pW * this._frSc(fr)}px`);
   }
 
   // ---------- Besuch ----------
@@ -274,6 +306,7 @@ export class Pino {
   _friendCome(side, stayMs, force = false, kind = null, drin = null) {
     if (!this._g || this._fr || !this._cfg?.friend) return;
     if (drin && !this._roomOk()) return;
+    if (this._ufer || this._lied) this._interrupt();
     if (side == null || stayMs == null || !kind) {
       const s = this._friendSchedule();
       kind ??= s.kind;
@@ -316,6 +349,7 @@ export class Pino {
     this._frWho = FRIENDS[kind].name || this._frName();
     const el = document.createElement('div');
     el.className = `friend fr-${kind}`;
+    el.inert = !!this._roomOn;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', `${this._frWho} streicheln`);
     el.innerHTML = '<div class="clipw"><div class="shadow"></div><div class="depth"><div class="flip"><div class="jump">'
@@ -329,21 +363,20 @@ export class Pino {
       kind, el, sw, jump: el.querySelector('.jump'), say: sw.querySelector('.say'), mfood: el.querySelector('.mfood'),
       x: 0, dir: 1, lift: 0, lane: 0, tok: 0, arrived: false, greeted: false, leaving: false, hurry: false, busy: false, want: null,
     };
-    fr.kickP = new Promise((r) => (fr.kick = r));
+    fr.wecker = new Set();
     el.addEventListener('click', (e) => (e.stopPropagation(), this._frPet(fr)));
     this._keyTap(el);
     el.classList.toggle('cold', !!this._wx.cold);
     this._frZ(fr);
     // Sprechblase, Schatten usw. skalieren über --ph/--pw mit seiner Größe
-    const fs = this._el.friends.style;
-    fs.setProperty('--ph', `${this._g.pH * this._frSc(fr)}px`);
-    fs.setProperty('--pw', `${this._g.pW * this._frSc(fr)}px`);
+    this._frMass(fr);
     this._el.friends.append(el, sw);
     return fr;
   }
 
   // Ohne Abschied entfernen (Tab unsichtbar, Größenänderung, abgeschaltet, Ende des Besuchs)
   _friendGone(fr) {
+    this._wende(fr.el, 0);
     if (this._fr === fr) this._fr = null;
     this._frTake(fr); // wartende Schritte wecken, sie brechen dann ab
     for (const t of ['sayT', 'callT', 'jumpT', 'happyT', 'lookT', 'untilT', 'laneZT']) clearTimeout(fr[t]);
@@ -399,6 +432,7 @@ export class Pino {
   // in den Besuch, fr.sofort aus _roomVisit), sitzt er schon dort, und nach 20 s Besuch ist auch schon begrüßt.
   async _friendArriveDrin(fr) {
     const w = (ms) => this._fw(fr, ms, fr.tok);
+    fr.el.inert = true; // weit außerhalb der Karte, auch mit Tab noch nicht erreichbar
     this._frSetX(fr, -this._g.pW * 3);
     // (bis kurz vor dem Ende des Besuchs: Steckt der Pika noch in etwas, das draußen läuft, wartet er so lange)
     // (geht der Pika gerade hinaus, steht die Ansicht noch einen Augenblick: Dann kommt er nicht mehr herein)
@@ -406,7 +440,14 @@ export class Pino {
       if (Date.now() > fr.until - 20000) throw new Cancel();
       await w(200);
     }
+    this._frMass(fr);
     const sitz = this._roomGastX(fr);
+    const tuer = this._roomPx(this._roomG.spots.door.x);
+    // Einer nach dem anderen: Pika macht erst den Eingang frei.
+    if (!fr.sofort) {
+      for (let n = 0; n < 12 && this._liveX() < tuer + this._g.pW * 0.52; n++) await w(120);
+    }
+    fr.el.inert = false;
     if (fr.sofort) {
       this._frSetX(fr, sitz);
       this._frFace(fr, 1);
@@ -414,7 +455,7 @@ export class Pino {
       fr.greeted = (fr.seit || 0) > 20000;
       return;
     }
-    this._frSetX(fr, this._roomPx(this._roomG.spots.door.x));
+    this._frSetX(fr, tuer);
     this._frFace(fr, 1);
     if (!calmMotion()) {
       fr.el.classList.add('rin');
@@ -430,6 +471,11 @@ export class Pino {
     await w(800);
   }
 
+  // Beide Wangen bleiben sichtbar. Dabei zählt die aktuelle Größe des Besuchers.
+  _frAbstand(fr) {
+    return this._g.pW * 0.45 * (1 + this._frSc(fr));
+  }
+
   // Vom Rand herein hoppeln, piepsen
   async _friendArrive(fr) {
     if (fr.drin) return this._friendArriveDrin(fr);
@@ -439,11 +485,23 @@ export class Pino {
     const w = (ms) => this._fw(fr, ms, fr.tok);
     this._frFace(fr, -fr.side);
     this._frSetX(fr, fr.side < 0 ? -fW * 0.7 : W + fW * 0.7);
-    const tx = this._frKeepX(clamp(W * (fr.side < 0 ? rnd(0.3, 0.42) : rnd(0.6, 0.75)), lo, hi), lo, hi);
+    const frei = (x) => this._frKeepX(clamp(x, lo, hi), lo, hi);
+    let tx = frei(W * (fr.side < 0 ? rnd(0.3, 0.42) : rnd(0.6, 0.75)));
+    const platz = this._frAbstand(fr);
+    if (!this._inside && Math.abs(tx - this._x) < platz) {
+      // Möglichst auf der Ankunftsseite bleiben. Ist die belegt, am Pika
+      // vorbei bis zum freien Platz, statt hinter ihm stehen zu bleiben.
+      const nah = frei(this._x + fr.side * platz);
+      const fern = frei(this._x - fr.side * platz);
+      tx = Math.abs(nah - this._x) >= platz - 1 || Math.abs(nah - this._x) >= Math.abs(fern - this._x) ? nah : fern;
+    }
     await this._friendWalkTo(fr, tx, 0.9, w, true);
     this._frFace(fr, this._x >= fr.x ? 1 : -1);
     fr.arrived = true;
     this._giftBell();
+    // Inzwischen kann er genau hierher gehoppelt sein. Dann gleich
+    // gemeinsam Platz schaffen, ohne den ersten Ruf hinter seinem Rücken.
+    if (!this._inside && Math.abs(fr.x - this._x) < platz - 4) return;
     this._frCall(fr, pick(['iiep!', 'mip!', 'iiiep!']));
     await w(800);
   }
@@ -451,7 +509,8 @@ export class Pino {
   // Der Pika bemerkt ihn: aus Nebensächlichem herausholen, dann wählt _step die Begrüßung
   _frNotice() {
     if (this._asleep || this._inside || this._lift > 0) return;
-    if (['idle', 'look', 'wander', 'groom', 'binky', 'sniff', 'roomIdle'].includes(this._action)) this._interrupt();
+    if (['idle', 'look', 'wander', 'groom', 'binky', 'sniff', 'roomIdle'].includes(this._action)
+      || (this._action === 'rainWindow' && this._fr?.drin)) this._interrupt();
   }
 
   // Pino verabschiedet sich. now: gleich (Pika geht schlafen, Wetter schlägt um, Vorschau-Knopf).
@@ -478,7 +537,7 @@ export class Pino {
     this._frTake(fr);
     if (!sleep && !this._asleep) {
       this._frBye = { x: fr.x, until: Date.now() + 15000, done: false, drin: !!fr.drin };
-      if (FRIEND_ACTS.has(this._action) || ['idle', 'look', 'wander', 'groom', 'roomIdle'].includes(this._action)) this._interrupt();
+      if (FRIEND_ACTS.has(this._action) || ['idle', 'look', 'wander', 'groom', 'roomIdle', 'rainWindow'].includes(this._action)) this._interrupt();
     } else if (FRIEND_ACTS.has(this._action)) {
       this._interrupt();
     }
@@ -594,16 +653,14 @@ export class Pino {
       if (tok != null && (tok !== fr.tok || fr.leaving)) throw FRIEND_YIELD;
     };
     check();
-    await Promise.race([pause(ms), fr.kickP]);
+    await pauseBis(ms, fr.wecker);
     check();
   }
 
   // Kontrolle übernehmen: Pinos laufender eigener Schritt endet
   _frTake(fr) {
     fr.tok++;
-    const k = fr.kick;
-    fr.kickP = new Promise((r) => (fr.kick = r));
-    k();
+    fr.wecker?.forEach((weiter) => weiter());
   }
 
   // Gemeinsames Spiel: Pino gehört solange der Aktion des Pikas. w(ms) wartet wie _wait und bricht ab,
@@ -689,6 +746,23 @@ export class Pino {
       x = clamp(x, lo, hi);
       if (!lane) x = this._frKeepX(x, lo, hi);
     }
+    const vor = fr.lane || 0;
+    if (lane !== vor) {
+      const bogen = spurBogen(this._g, fr.x, x, pW * this._frSc(fr), lane);
+      if (bogen) {
+        speed = Math.max(speed, 1.3);
+        await this._frWalkTeil(fr, bogen[0], speed, w, vor);
+        await this._frWalkTeil(fr, bogen[1], speed, w, lane);
+      }
+    }
+    await this._frWalkTeil(fr, x, speed, w, lane);
+    // angekommen: eine Blase, die unterwegs nur für den Start passte, gilt jetzt fürs Ziel (wie _walkTo beim Pika)
+    if (fr.say?.classList.contains('on')) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
+  }
+
+  async _frWalkTeil(fr, x, speed, w, lane) {
+    const { pW } = this._g;
+    if (!this._cfg.depth) lane = 0;
     const dx = x - fr.x;
     const dl = lane !== (fr.lane || 0);
     if (Math.abs(dx) < 4 && !dl) return;
@@ -700,8 +774,6 @@ export class Pino {
     fr.el.classList.add('walking');
     await w(dur * 1000);
     fr.el.classList.remove('walking');
-    // angekommen: eine Blase, die unterwegs nur für den Start passte, gilt jetzt fürs Ziel (wie _walkTo beim Pika)
-    if (fr.say?.classList.contains('on')) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
   }
 
   async _frHop(fr, x, lift, w) {
@@ -710,7 +782,7 @@ export class Pino {
     await w(180);
     fr.el.classList.remove('crouch');
     // Gesprungen wird von der vorderen Spur und auf sie (wie der Pika, _hopTo)
-    this._frSetX(fr, x, 550, 'cubic-bezier(.3, .6, .4, 1)', lift, 0);
+    this._frSetX(fr, x, 550, FR_HOP, lift, 0);
     this._frJump(fr, 'hop1', true);
     await w(620);
   }
@@ -733,9 +805,10 @@ export class Pino {
     // Tiefe: auf der hinteren Spur höher und kleiner (Ursprung: die Füße, siehe STYLE_FRIEND), wie der Pika (_setX)
     const dy = this._frLaneDy(fr);
     const sc = dy ? LANE_S : 1;
-    fr.mv = ms > 0 ? { ...from, x1: x, l1: lift, dy1: dy, t0: performance.now(), ms } : null;
+    const kurve = Array.isArray(ease) ? ease : null;
+    fr.mv = ms > 0 ? { ...from, x1: x, l1: lift, dy1: dy, H: this._H, t0: performance.now(), ms, kurve } : null;
     for (const s of [fr.el.style, fr.sw.style]) {
-      s.transition = ms > 0 ? `transform ${Math.round(ms)}ms ${ease}` : 'none';
+      s.transition = ms > 0 ? `transform ${Math.round(ms)}ms ${kurve ? `cubic-bezier(${kurve.join(',')})` : ease}` : 'none';
       s.transform = `translate(${(x - (this._g.pW * this._frSc()) / 2).toFixed(1)}px, ${(-lift - dy).toFixed(1)}px)`
         + (sc !== 1 ? ` scale(${sc.toFixed(3)})` : '');
     }
@@ -771,7 +844,9 @@ export class Pino {
   _frLive(fr) {
     const m = fr.mv;
     if (!m) return { x: fr.x, lift: fr.lift, dy: this._frLaneDy(fr) };
-    const k = clamp((performance.now() - m.t0) / m.ms, 0, 1);
+    const t = clamp((performance.now() - m.t0) / m.ms, 0, 1);
+    // Beim Sprung und beim Anlehnen ist er nach der halben Zeit schon weiter als die halbe Strecke.
+    const k = m.kurve ? bezAt(...m.kurve, t) : t;
     const dy0 = m.dy || 0;
     return { x: m.x + (m.x1 - m.x) * k, lift: m.lift + (m.l1 - m.lift) * k, dy: dy0 + ((m.dy1 || 0) - dy0) * k };
   }
@@ -781,14 +856,18 @@ export class Pino {
   _friendSettle(fr) {
     const live = this._frLive(fr);
     const lift = live.lift < 1 ? 0 : live.lift;
-    const lane = this._cfg.depth && !(lift > 0) && live.dy > this._H * LANE_DY / 2 ? 1 : 0;
-    this._frSetX(fr, live.x, 0, 'linear', lift, lane);
+    // Bei einer Größenänderung gehört die Bewegung noch zur vorherigen Kartenhöhe.
+    const lane = this._cfg.depth && !(lift > 0) && live.dy > (fr.mv?.H ?? this._H) * LANE_DY / 2 ? 1 : 0;
+    // Beim Übernehmen eines stehenden Gasts für das Spiel gibt es keinen Übergang einzufrieren.
+    // Am Ende des Spiels steht er wieder fest, auch wenn zwischendurch seine Haltung gewechselt hat.
+    if (!fr.busy || fr.mv || fr.lift !== lift || fr.lane !== lane) this._frSetX(fr, live.x, 0, 'linear', lift, lane);
     fr.el.classList.remove(...FRIEND_CLS);
     // (item: was er im Maul trug, _frCarry; ohne .carry ist es ohnehin nicht zu sehen)
     fr.mfood?.classList.remove('shrink', 'item');
   }
 
   _frFace(fr, dir) {
+    if (fr.arrived && dir !== fr.dir) this._wende(fr.el, dir);
     fr.dir = dir;
     fr.el.classList.toggle('left', dir < 0);
     fr.sw.classList.toggle('left', dir < 0);
@@ -849,7 +928,8 @@ export class Pino {
     const live = this._frLive(fr);
     // Auf der hinteren Spur steht er höher und um LANE_S kleiner (um die Füße): der Kopf liegt entsprechend tiefer
     const s = live.dy ? 1 - (1 - LANE_S) * Math.min(1, live.dy / (this._H * LANE_DY)) : 1;
-    const x = live.x + fr.dir * fW * 0.25 * s;
+    const dreh = fr.el._dreht;
+    const x = live.x + (dreh?.dir ?? fr.dir) * fW * (0.25 + (dreh?.dx || 0) / 120) * s;
     const y = gy - fH * 0.945 * s + fH * 0.25 * s - live.lift - live.dy;
     for (let i = 0; i < n; i++) {
       const h = document.createElement('span');
@@ -913,17 +993,24 @@ export class Pino {
   // ---------- Gemeinsame Spiele (Aktionen des Pikas) ----------
 
   // Der Pika hoppelt zu Pino, bis sie Nase an Nase stehen. Ist auf seiner Seite kein Platz, rückt Pino.
-  // gap: Abstand der beiden (für die eigenen Spiele etwas mehr, damit ein kleiner Gast nicht hinter dem Pika steht)
-  async _frMeet(fr, w, speed = 1, gap = this._g.pW * 0.5) {
+  // Die Wangen sind etwas weiter vorn als die gezeichneten Nasen. Erst beim
+  // kurzen Vorlehnen berührt sich das Fell. Bei den Spielen gilt ihr eigener Abstand.
+  async _frMeet(fr, w, speed = 1, gap = this._frAbstand(fr)) {
     const { pW } = this._g;
     // Im Raum (seit 0.55) bleibt der Freund an seinem Platz links am Ofen, der Pika kommt von rechts heran
     if (fr.drin) {
-      await this._walkTo(fr.x + pW * (0.28 + 0.3 * this._frSc(fr)), speed);
+      await this._walkTo(fr.x + gap, speed);
       this._face(-1);
       this._frFace(fr, 1);
       return;
     }
-    const d = fr.x >= this._x ? 1 : -1; // Pino liegt in Richtung d
+    let d = fr.x >= this._x ? 1 : -1; // Pino liegt in Richtung d
+    // Wer hinter dem Stein startet, tritt links vom Geröll nach vorn.
+    // Wartet Pino im Rückweg, auf dieser Seite bleiben und zu ihm umdrehen.
+    if (d < 0 && this._lane && this._cfg.depth) {
+      const weg = spurBogen(this._g, this._x, fr.x + gap, pW, 0);
+      if (weg && weg[1] < fr.x) d = 1;
+    }
     const min = pW * 0.45;
     // Der Pika kommt nur bis xR (_walkTo klemmt dort), und Pino soll auch beim Stupsen nicht hinter den Knöpfen stehen
     const max = Math.max(min, d > 0 ? Math.min(this._g.xR, this._frRange()[1] - gap) : this._g.xR);
@@ -962,9 +1049,10 @@ export class Pino {
     this._memo(this._fr?.kind || 'pino');
     await this._withFriend(async (fr, w) => {
       const P = this._el.pika.classList;
+      if (Math.abs(fr.x - this._x) < this._frAbstand(fr) - 4) await this._frMeet(fr, w, 1.3);
       this._face(fr.x >= this._x ? 1 : -1);
       P.add('look-f');
-      this._say(`${this._frGuest()}!`, 1600);
+      this._say(`${this._frGuest()}!`, 820);
       this._jump('hop1');
       this._frFace(fr, this._x >= fr.x ? 1 : -1);
       await w(900);
@@ -984,89 +1072,105 @@ export class Pino {
     });
   }
 
-  // Fangen: abwechselnd hoppelt einer davon, der andere hinterher, mit Staubwölkchen. Tiefe (depth): Sie spielen
-  // umeinander herum. Der Läufer nimmt die andere Spur als der Fänger; der folgt ihm mal auf seine Spur, mal bleibt
-  // er auf seiner. Stehen sie so auf verschiedenen Spuren, schlüpft der nächste Läufer manchmal mitten an ihm vorbei,
-  // vor oder hinter ihm. Zum Schluss kommen beide wieder nach vorn.
+  // Fangen. Wo zwei Bahnen Platz haben, flitzen die beiden wirklich aneinander vorbei.
+  // Auf einer schmalen Wiese wenden sie am Rand und tauschen die Rollen, ohne sich zu kreuzen.
   async _chaseFriend() {
     await this._withFriend(async (fr, w) => {
-      const { pW, gy } = this._g;
-      // Bereich je Spur: vorn wie immer (_frRange), hinten _laneRange für die größere Figur (den Pika). Ist hinten
-      // kaum Platz (schmale Karte), bleiben beide vorn.
+      const { pW, gy, rock, xR, home } = this._g;
       const front = this._frRange();
-      const back = this._cfg.depth ? this._laneRange(pW) : front;
-      const deep = !!this._cfg.depth && back[1] - back[0] > pW * 2;
-      const range = (l) => (l ? back : front);
-      const lyOf = (l) => (deep && l ? this._H * LANE_DY : 0);
+      const back = this._laneRange(pW);
+      const deep = this._cfg.depth && back[1] - back[0] > pW * 2;
+      // Am Stein darf noch die Nase hervorlugen. Beim Kichern soll man ihn sehen.
+      back[1] = Math.min(back[1], rock.l + 0.12 * pW);
+      front[1] = Math.min(front[1], xR);
+      const range = (lane) => lane ? back : front;
       this._frFace(fr, this._x >= fr.x ? 1 : -1);
       this._frSay(fr, 'fang mich!', 1400);
       this._frJump(fr, 'hop1');
       await w(800);
-      const pino = (x, speed, delay, lane) => (async () => {
+
+      const pino = async (x, lane, speed, delay = 0) => {
         if (delay) await w(delay);
         await this._friendWalkTo(fr, x, speed, w, true, lane);
-      })();
-      const pika = (x, speed, delay, lane) => (async () => {
+      };
+      const pika = async (x, lane, speed, delay = 0) => {
         if (delay) await w(delay);
-        await this._walkTo(x, speed, false, lane);
-      })();
+        await this._walkTo(x, speed, true, lane);
+      };
+      // Zurück nach vorn: erst nebeneinanderstellen, dann links vom anderen um den Stein.
+      // So wechselt die Ebene nie während einer Berührung, auch bei einer engen Kehre.
+      const zurueck = async () => {
+        if (fr.lane && this._lane) {
+          const links = fr.x < this._x ? pino : pika;
+          await links(front[0], 0, 1.5);
+        }
+        if (!fr.lane && !this._lane) return;
+        const [hinten, vorn] = fr.lane ? [pino, pika] : [pika, pino];
+        const h = Math.max(back[0], Math.min(this._W * 0.47, rock.l - pW * 0.68));
+        const v = Math.min(front[1], h + pW * 0.89);
+        await Promise.all([hinten(h, 1, 1.7), vorn(v, 0, 1.7)]);
+        await hinten(Math.max(front[0], v - pW * 0.95), 0, 1.25);
+      };
+      if (!deep) await zurueck();
+      else if (!!fr.lane === !!this._lane) {
+        // Stehen beide auf derselben Spur, tritt der Linke zur Seite, der Rechte macht Platz.
+        const [links, rechts] = fr.x < this._x ? [pino, pika] : [pika, pino];
+        const l = fr.lane ? 0 : 1;
+        const rand = Math.max(fr.x, this._x, range(1 - l)[1]);
+        await Promise.all([rechts(rand, 1 - l, 1.8), links(range(l)[0] + pW * 0.12, l, 1.8, 120)]);
+      }
+
+      const pinoLinks = fr.x < this._x;
+      const rechts = front[1];
+      // Vor dem Heu ist weniger Platz als vor der Nische. Für zwei Nasen muss es reichen.
+      // Verfolgt Pino den Pika nach links, bleibt er selbst rechts neben dem Haufen.
+      const platz = rechts - (pinoLinks ? front[0] : home + pW * 0.25);
+      const luecke = Math.min(platz * 0.85, clamp(platz * 0.62, pW * 0.56, pW * 0.75));
+      const links = pinoLinks ? front[0] : Math.max(home + pW * 0.25, front[0] - luecke);
+      let rechtsrum = (fr.x + this._x) / 2 < (links + rechts) / 2;
       const rounds = 3 + Math.floor(rnd(0, 3));
       for (let i = 0; i < rounds; i++) {
-        const pinoRuns = i % 2 === 0;
+        const pinoRuns = deep ? i % 2 === 0 : pinoLinks !== rechtsrum;
         const rx = pinoRuns ? fr.x : this._x;
         const cx = pinoRuns ? this._x : fr.x;
-        const rl0 = deep ? (pinoRuns ? fr.lane : this._lane) || 0 : 0;
-        const cl0 = deep ? (pinoRuns ? this._lane : fr.lane) || 0 : 0;
-        // Spur des Läufers: die andere als die des Fängers
-        let rl = deep ? 1 - cl0 : 0;
-        let [lo, hi] = range(rl);
-        // weg vom Fänger (chaseFar): nach der Seite, auf der der Läufer von ihm aus steht. Bisher zählte nur, auf
-        // welcher Hälfte der Fänger stand, die erste Runde führte darum oft mitten durch ihn hindurch. Ist am Rand
-        // kein Platz mehr, rennt der Läufer an ihm vorbei auf die andere Seite.
-        let far = chaseFar(rx, cx, lo, hi, pW);
-        const via = (f) => (f ? cx > rx : cx < rx); // liegt der Fänger auf dem Weg?
-        // An ihm vorbei nie mit Spurwechsel: Die Ebene wechselt erst auf halbem Weg, und das Vorbeilaufen liegt in
-        // der ersten Hälfte; er liefe sichtbar durch ihn hindurch. Dann bleibt er auf seiner Spur.
-        if (rl !== rl0 && via(far)) {
-          rl = rl0;
-          [lo, hi] = range(rl);
-          far = chaseFar(rx, cx, lo, hi, pW);
+        const rl = (pinoRuns ? fr.lane : this._lane) || 0;
+        const cl = (pinoRuns ? this._lane : fr.lane) || 0;
+        let ziel, folgt;
+        if (deep) {
+          // Freie Bahn zum Rand oder quer am Fänger vorbei. Die Spuren bleiben die ganze Runde
+          // getrennt, auch wenn der Läufer gleich nach dem Start am Fänger vorbeikommt.
+          const [lo, hi] = range(rl);
+          let far = chaseFar(rx, cx, lo, hi, pW);
+          if (Math.random() < 0.45 && (rx < cx ? hi - cx : cx - lo) >= pW) far = rx < cx;
+          const ref = far ? Math.max(rx, cx) : Math.min(rx, cx);
+          const rand = (hi - lo) * 0.24;
+          ziel = far ? rnd(Math.min(hi, Math.max(ref + pW, hi - rand)), hi)
+            : rnd(lo, Math.max(lo, Math.min(ref - pW, lo + rand)));
+          folgt = clamp(ziel + (far ? -1 : 1) * pW * 0.78, ...range(cl));
+        } else {
+          ziel = rechtsrum ? rechts : links;
+          folgt = ziel + (rechtsrum ? -luecke : luecke);
+          rechtsrum = !rechtsrum;
         }
-        // Auf verschiedenen Spuren (ohne Wechsel, die Ebenen stimmen den ganzen Weg): manchmal mitten an ihm
-        // vorbei, wenn dahinter noch eine Pika-Breite Platz ist
-        const around = rl0 !== cl0 && !via(far) && Math.random() < 0.5 && (rx < cx ? hi - cx : cx - lo) >= pW;
-        if (around) far = rx < cx;
-        const past = around || via(far);
-        // Der Fänger folgt auf die Spur des Läufers, nach einem Vorbeilaufen nicht (er dreht nur um)
-        const cl = past || !deep || Math.random() < 0.5 ? cl0 : rl;
-        const mid = (lo + hi) / 2;
-        // Ziel im äußeren Drittel der Fluchtseite, mindestens eine Pika-Breite weiter als der Läufer schon steht
-        // (beim Vorbeilaufen: als der Fänger)
-        const ref = around ? cx : rx;
-        const T = clamp(far ? rnd(Math.max(ref + pW, mid + (hi - mid) * 0.4), hi) : rnd(lo, Math.min(ref - pW, mid - (mid - lo) * 0.4)), lo, hi);
-        const d = T > rx ? 1 : -1;
-        const C = clamp(T - d * pW * 0.7, ...range(cl));
         const speed = rnd(1.9, 2.4);
         this._puff(fr.x, gy - this._frLaneDy(fr), 2);
         this._puff(this._x, gy - this._laneDy(), 2);
-        await Promise.all(pinoRuns ? [pino(T, speed, 0, rl), pika(C, speed, 280, cl)] : [pika(T, speed, 0, rl), pino(C, speed, 280, cl)]);
-        this._puff(T, gy - lyOf(rl), 2);
-        // eingeholt: umdrehen, kichern, Rollen tauschen
+        const [laeufer, faenger] = pinoRuns ? [pino, pika] : [pika, pino];
+        await Promise.all([laeufer(ziel, rl, speed), faenger(folgt, cl, speed, deep ? 280 : 180)]);
+        this._puff(ziel, gy - (rl ? this._H * LANE_DY : 0), 2);
+        const d = folgt > ziel ? 1 : -1;
         if (pinoRuns) {
-          this._frFace(fr, -d);
+          this._frFace(fr, d);
           this._frSay(fr, pick(['hihi!', 'iiep!', 'du!']), 900);
           this._jump('hop1');
         } else {
-          this._face(-d);
+          this._face(d);
           this._say(pick(['hihi!', 'iiep!', 'du!']), 900);
           this._frJump(fr, 'hop1');
         }
-        await w(rnd(450, 800));
+        await w(rnd(500, 800));
       }
-      // Tiefe: zum Schluss beide wieder auf die vordere Spur (Pino in ihren Bereich), dann erst Freudensprung
-      if (deep && (fr.lane || this._lane)) {
-        await Promise.all([this._walkTo(this._x, 1.2), this._friendWalkTo(fr, fr.x, 1.2, w)]);
-      }
+      if (deep) await zurueck();
       // außer Atem und glücklich
       this._face(fr.x >= this._x ? 1 : -1);
       this._frFace(fr, this._x >= fr.x ? 1 : -1);
@@ -1159,7 +1263,7 @@ export class Pino {
       this._face(D);
     } else {
       this._frFace(fr, -d);
-      this._frSetX(fr, fr.x - d * lean, 350, 'ease-out');
+      this._frSetX(fr, fr.x - d * lean, 350, FR_LEAN);
       await w(380);
       F.classList.add('groom');
       P.classList.add('happy');
@@ -1167,7 +1271,7 @@ export class Pino {
       F.classList.remove('groom');
       P.classList.remove('happy');
       this._hearts(1);
-      this._frSetX(fr, fr.x + d * lean, 350, 'ease-out');
+      this._frSetX(fr, fr.x + d * lean, 350, FR_LEAN);
       await w(400);
       this._frFace(fr, D);
     }
@@ -1188,8 +1292,7 @@ export class Pino {
         this._bird.scare();
         await w(600);
       }
-      await this._hopTo(rock.cx, rock.lift);
-      this._puff(rock.cx, gy - rock.lift, 2);
+      await this._steinHoch();
       const F = fr.el.classList;
       const both = Math.random() < 0.45;
       await w(rnd(300, 600));

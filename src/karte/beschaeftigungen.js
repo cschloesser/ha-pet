@@ -277,6 +277,10 @@ export class Beschaeftigungen {
   _slotNow() {
     // Mit Helfer erst, wenn sein Stand da ist: sonst wählte ein frisch geladenes Gerät ohne den Verlauf
     if (!this._g || this._asleep || !this._watched() || !this._plan || !this._planOk || this._planStale) return null;
+    // Die kurze Wartezeit der Begrüßung kann schon vorbei sein, während noch die alten
+    // Zustände da sind. Dann sind Kleinigkeiten wieder möglich. Die für beide Geräte
+    // gewählte Beschäftigung (rec) und die Bestätigung alter Portionen erst abwarten.
+    if ((this._cfg?.plan_entity && this._bildAlt()) || this._foods?.some((f) => f.wartet)) return null;
     this._slotsDone ??= new Set();
     const now = this._planNow();
     for (const S of [this._bigAt(now), this._miniAt(now)]) {

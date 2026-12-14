@@ -123,8 +123,8 @@ export class StubeBett {
   }
 
   // Der Sprung ins Bett (rein) und wieder heraus: ein Bogen zwischen dem Platz vor dem Fußende und der Matratze.
-  // Solange bleibt er vor Decke und Fußende (bedhop); am Scheitel wechselt die Höhe (inbed), und hinein dreht er sich
-  // in der Luft um: Er landet mit dem Rücken am Kopfende, dann erst liegt die Decke über seinen Beinen. Die Höhe hängt
+  // Am Scheitel wechselt die Höhe (inbed), und hinein dreht er sich in der Luft um. Bei der Landung mit
+  // dem Rücken am Kopfende liegt die Decke bereits über seinen Beinen. Die Höhe hängt
   // nur an der Klasse (nicht an _lift): Nach einem Abbruch steht er damit von selbst am Boden, vor dem Bett.
   async _bedHop(x, rein) {
     const p = this._el.pika;

@@ -13,7 +13,12 @@
   .slot { background: #2c2c2e; border-radius: 12px; }
   #log { font: 12px monospace; color: #aaa; margin-top: 12px; white-space: pre; }
   #chr-out { font: 12px monospace; color: #aaa; margin-top: 12px; white-space: pre-wrap; }
+  .tour-link { color: #eddda6; font-size: 13px; padding: 4px 8px; }
 </style>
+<script>
+  const TOUR = new URLSearchParams(location.search).has('tour');
+  if (TOUR) document.write('<link rel="stylesheet" href="dev/morgentour.css">');
+</script>
 </head>
 <body>
 <div class="bar" id="bar-tiefe"><b>Tiefe</b>
@@ -443,6 +448,15 @@
   <button data-cute="shy" title="Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Ein bisschen schüchtern</button>
   <button data-cute="wieder" title="Wie nach einer halben Stunde Pause. Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Wiedersehen (über den Rand)</button>
   <span>Schatz zeigen: ein Päckchen mit Schatz verschenken (Leisten „Päckchen“ und „Album 2“) · Werkstück zeigen: „Basteln (im Bau)“ bis zum Ende</span>
+</div>
+<div class="bar" id="bar-geschichten"><b>Geschichten</b>
+  <button data-igel="abend">Igel aus dem Buch</button>
+  <button data-igel="spaet">Igel schon da</button>
+  <button data-igel="lesen">Igel beim Lesen</button>
+  <button id="regenscheibe">Tropfen am Fenster</button>
+  <button id="holzboot">Mit dem Holzboot zum Bach</button>
+  <button id="winterlied">Duett im Schnee</button>
+  <a class="tour-link" href="?tour">Zur Morgentour</a>
 </div>
 <div class="wrap">
   <div class="slot" style="width:600px;height:248px"><pika-pet-card id="a"></pika-pet-card></div>
@@ -1390,6 +1404,111 @@
 
   // ==================== Süßes ====================
   const cuteGo = (c, act) => { c._next = act; c._nextAt = Date.now(); c._interrupt(); }; // _nextAt: Berührungen verfallen sonst
+  document.getElementById('regenscheibe').addEventListener('click', () => {
+    document.querySelector('[data-areal="huegel"]').click();
+    document.querySelector('[data-sun="245,4,0"]').click();
+    // Eine bereits geschlossene Scheibe, auch direkt nach „Fenster auf“ oder dem Flattertest.
+    wnFlt.forEach(clearTimeout);
+    wnFlt = [];
+    for (const k of Object.keys(WN)) wnSet(k, 'off', 120);
+    for (const c of cards) {
+      c._wxLog = [];
+      c._dbgSnow = c._dbgWeather = null;
+      c._winL = null;
+    }
+    document.querySelector('[data-mm=""]').click();
+    wxStory([['rainy', 60, { temperature: 9, cloud_coverage: 95, wind_speed: 8 }]]);
+    for (const c of cards) {
+      if (!c._g || typeof c._rainWindow !== 'function') continue;
+      c._stop();
+      c._sleepNow(false);
+      c._setX(c._g.home + 0.6 * c._g.pW, true);
+      c._greetDue = false;
+      c._next = 'rainWindow';
+      c._start();
+    }
+    log('Am Fenster treffen sich zwei Tropfen. Klopf einmal an eine der Scheiben.');
+  });
+  document.getElementById('winterlied').addEventListener('click', () => {
+    document.querySelector('[data-sun="245,4,0"]').click();
+    for (const c of cards) {
+      c._wxLog = [];
+      c._dbgSnow = .86;
+      c._dbgWeather = c._dbgIgel = null;
+    }
+    wxStory([['partlycloudy', 120, { temperature: -3, cloud_coverage: 34, wind_speed: 6 }]]);
+    for (const c of cards) {
+      if (!c._g || typeof c._winterLied !== 'function') continue;
+      c._stop();
+      c._stopCritters();
+      c._friendStop();
+      c._sleepNow(false);
+      c._updateSky();
+      c._setX(c._W * .45, true);
+      c._face(1, true);
+      c._greetDue = false;
+      c._startCritters();
+      c._dbgLied = { bird: 0, spot: .999, rockX: 48, side: 1, out: 1, stay: 22400, alt: .5 };
+      c._next = 'winterLied';
+      c._start();
+      c._friendPlan();
+    }
+    log('Am Stein singen zwei. Tipp auf das Rotkehlchen, solange ihre Atemwölkchen aufsteigen.');
+  });
+  document.getElementById('holzboot').addEventListener('click', () => {
+    document.querySelector('[data-sun="180,28,0"]').click();
+    for (const c of cards) {
+      c._wxLog = [];
+      c._dbgSnow = c._dbgWeather = c._dbgIgel = null;
+    }
+    document.querySelector('[data-mm=""]').click();
+    wxStory([['partlycloudy', 120, { temperature: 19, cloud_coverage: 25, wind_speed: 6 }]]);
+    for (const c of cards) {
+      if (!c._g || typeof c._bachAusflug !== 'function') continue;
+      c._stop();
+      c._stopCritters();
+      if (c._fr) c._friendGone(c._fr);
+      c._frBye = null;
+      c._sleepNow(false);
+      c._updateSky();
+      c._setX(c._g.home + 0.9 * c._g.pW, true);
+      c._greetDue = false;
+      c._next = 'bachAusflug';
+      c._startCritters();
+      c._friendPlan();
+      c._start();
+    }
+    log('Pika holt sein Boot. Wenn es schwimmt, schick ihm mit einem Tipp aufs Wasser eine Welle.');
+  });
+  // Ein eigener, gemeinsamer Abend für die Vorführung. Auch mitten im Dezember.
+  document.querySelectorAll('[data-igel]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelector('[data-sun="245,4,0"]').click();
+    for (const c of cards) {
+      c._wxLog = [];
+      c._dbgSnow = c._dbgWeather = null;
+    }
+    wxStory([['partlycloudy', 120, { temperature: 16, cloud_coverage: 40, wind_speed: 9 }]]);
+    const at = cards[0]._visitNow() - (b.dataset.igel === 'spaet' ? 11900 : 0);
+    for (const c of cards) {
+      if (!c._g || typeof c._igelVisit !== 'function') continue;
+      c._stop();
+      c._stopCritters();
+      if (c._fr) c._friendGone(c._fr);
+      c._frBye = null;
+      clearTimeout(c._sayT);
+      c._bubble(c._el.say, false);
+      c._sleepNow(false);
+      c._setX(c._W * 0.39, true);
+      c._face(-1, true);
+      c._greetDue = false;
+      c._dbgIgel = { at, gold: true };
+      c._startCritters();
+      c._friendPlan();
+      c._next = b.dataset.igel === 'lesen' ? 'read' : 'watchIgel';
+      c._start();
+    }
+    log('Der Igel trägt ein Blatt. Wenn er stehen bleibt, kannst du es mit einem Tipp wegpusten.');
+  }));
   document.querySelectorAll('[data-cute]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.cute === 'shy' || b.dataset.cute === 'wieder') {
       // Nachts bleibt er sonst im Bau, bei Regen braucht er eine Pfote für den Schirm.
@@ -1936,6 +2055,7 @@
     cards[0]._diaryOpen('rueck');
   });
   // ==================== Ende Chronik ====================
+  if (TOUR) import('./dev/morgentour.js').then(({ morgentour }) => morgentour(cards, wxStory));
 </script>
 </body>
 </html>

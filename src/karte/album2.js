@@ -473,16 +473,18 @@ export class Album2 {
     const pad = 4;
     for (const [key, el] of this._a2Els || []) {
       if (typeof this[`_a2${cap(key)}Tap`] !== 'function' || !el.isConnected) continue;
-      if (el.classList?.contains('a2out') || el.classList?.contains('a2hid')) continue;
+      if (el.inert || el.style?.opacity === '0' || el.classList?.contains('a2out') || el.classList?.contains('a2hid')) continue;
       const r = el.getBoundingClientRect();
       if (!r.width && !r.height) continue;
       const parts = [el, ...(this[`_a2${cap(key)}Parts`]?.() || [])].filter((e) => e?.isConnected);
-      const F = parts.flatMap((e) => [...(e.querySelectorAll?.('path, rect, circle, ellipse, polygon, polyline, line') || [])])
+      // Für den direkten Treffer den gemalten Teil behalten. Die Antwort gehört zum
+      // ganzen Schatz, auch wenn vorderer Bogen oder Beckenrand ein eigenes Element sind.
+      const F = parts.flatMap((teil) => [...(teil.querySelectorAll?.('path, rect, circle, ellipse, polygon, polyline, line') || [])]
         .filter((f) => !f.closest?.('defs, clipPath, mask'))
-        .map((f) => f.getBoundingClientRect())
-        .filter((q) => q.width >= 0.5 || q.height >= 0.5);
-      for (const q of F.length ? F : [r]) {
-        Z.push({ k: key, a2: true, el, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
+        .map((f) => ({ teil, q: f.getBoundingClientRect() }))
+        .filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
+      for (const { teil, q } of F.length ? F : [{ teil: el, q: r }]) {
+        Z.push({ k: key, a2: true, el, teil, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
       }
     }
   }
@@ -519,6 +521,7 @@ export class Album2 {
     const from = ie.getBoundingClientRect();
     let to;
     if (tgt) {
+      tgt.inert = true;
       tgt.style.opacity = '0';
       to = tgt.getBoundingClientRect();
     } else {
@@ -534,7 +537,10 @@ export class Album2 {
     try {
       await this._wait(750);
     } finally {
-      if (tgt) tgt.style.opacity = '';
+      if (tgt) {
+        tgt.inert = false;
+        tgt.style.opacity = '';
+      }
     }
     ie.remove();
     if (tgt) {

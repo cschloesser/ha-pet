@@ -1732,8 +1732,10 @@ test('_roomTool und _roomMark: Werkzeug an beiden Schichten, Zusätze wechseln, 
   c._roomTool('cook');
   assert.deepEqual([t(raum), t(raumv)], [['t-cook'], ['t-cook']]);
   c._roomTool('cook', 'taste');
+  assert.ok(hat(pika, 'probiert'), 'die vordere Pfote folgt dem Griff');
   assert.deepEqual([t(raum), t(raumv)], [['t-cook', 't-taste'], ['t-cook', 't-taste']]);
   c._roomTool('cook');
+  assert.ok(!hat(pika, 'probiert'));
   assert.deepEqual([t(raum), t(raumv)], [['t-cook'], ['t-cook']]);
   // eine andere Station: Das alte Werkzeug ist weg
   c._roomTool('craft', 'hit', 'x');
@@ -2337,6 +2339,25 @@ test('Wann der Besuch drinnen stattfindet (_friendDue): bei Regen immer, im Dunk
 });
 
 // ---------- Funde aus dem Review vor 0.55.0 ----------
+
+test('Erstes Layout mit laufender Küche und laufendem Besuch legt den Freund nur einmal an', async () => {
+  await mitGast(async () => {
+    const c = gastKarte({ start: false, ab: 17000 });
+    c._friendSchedule = () => ({ nextInMs: 0, stayMs: 90000, side: 1, kind: 'pino', k: 7, at: c._visitNow() - 70000 });
+    delete c._layoutFriend;
+    delete c._friendPlan;
+    // Erste Größenmeldung, nachdem der Stand von HA schon da ist.
+    c._g = null;
+    c._layout();
+    const fr = c._fr;
+    assert.ok(fr?.drin);
+    await vor(320);
+    assert.ok(c._roomOn && c._roomPk && c._roomJump && hat(c._el.pika, 'cooking'));
+    assert.equal(c._fr, fr);
+    assert.ok(fr.arrived && fr.greeted && fr.sofort);
+    assert.deepEqual(fehler(c), []);
+  });
+});
 
 // Der erste Test zum Einstieg legte den Freund vor dem Start an. Im Betrieb entsteht er erst über einen Zeitgeber nach
 // dem ersten Schritt der Schleife, und vor dem Weg hinein kam der Gruß: Der Pika hüpfte beim Einschalten des

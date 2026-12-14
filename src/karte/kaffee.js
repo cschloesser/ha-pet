@@ -237,8 +237,7 @@ export class Kaffee {
           this._bird.scare();
           await this._wait(600);
         }
-        await this._hopTo(rock.cx, rock.lift);
-        this._puff(rock.cx, this._g.gy - rock.lift, 2);
+        await this._steinHoch();
       } else await this._walkTo(stand + pW * 0.16, 0.7); // wie beim Lesen: die Nische bleibt frei
       this._face(P.rock ? (P.faceR < 0.5 ? -1 : 1) : 1);
       P.stage = 'drink';

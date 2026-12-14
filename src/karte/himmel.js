@@ -19,7 +19,9 @@ export class Himmel {
 
   _updateSky() {
     if (!this._el) return;
+    if (this._ufer && !this._bachMild()) this._interrupt();
     const e = this._dbgElev ?? this._elev;
+    if (this._lied && e != null && e <= 3) this._interrupt();
     let mode;
     if (e == null) mode = this._asleep ? 'night' : 'day';
     else if (e > 4) mode = this._asleep ? 'dusk' : 'day';
@@ -188,19 +190,23 @@ export class Himmel {
     this._wxHistAsk(15 * 60000, false);
   }
 
-  _detachSky() {
-    // (ein laufendes Gleiten endet: Sonne und Mond stehen dann an ihrem Platz)
+  // Auch eine weggescrollte Karte soll nicht bis zu 90 Sekunden lang weiterzeichnen.
+  _skyPause() {
     for (const el of [this._el.sun, this._el.moon]) {
       el?._glide?.anim?.cancel();
       if (el) el._glide = null;
     }
     this._meteorStop();
+  }
+
+  _detachSky() {
+    this._skyPause();
     clearTimeout(this._ffRestT);
     this._el.meteors.textContent = '';
   }
 
   _hiddenSky(hidden) {
-    if (hidden) this._meteorStop();
+    if (hidden) this._skyPause();
     else {
       this._meteorPlan();
       this._skyState();

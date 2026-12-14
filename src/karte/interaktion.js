@@ -57,6 +57,7 @@ export class Interaktion {
       return;
     }
     this._happy();
+    if (this._ufer || this._lied) return; // Beim Tragen und Singen bleibt die Schnauze an ihrem Platz.
     if (this._shyState) return; // am Kartenrand lächelt er im Bild, ohne aus der Nahaufnahme zu springen
     // Mitten im Abendritual (_bedRitual): Die Herzchen bekommt er, den Rest lässt er aus und geht wie sonst ins Bett
     if (this._ritOn) return this._interrupt();
@@ -72,6 +73,10 @@ export class Interaktion {
       if (e && ['hidden', 'ears'].includes(this._poseName)) this._knock();
       return this._pose('peek', 300);
     }
+    // Er lächelt und die Herzchen steigen auf. Am Werkzeug bleiben die Pfoten
+    // am Griff, im Bett bleiben Buch und Decke an ihrem Platz.
+    if (this._roomPk && (this._roomAct(this._action)
+      || ['cooking', 'crafting', 'inbed', 'bedhop'].some((k) => p.classList.contains(k)))) return;
     if (!p.classList.contains('walking')) this._jump(Math.random() < 0.25 ? 'binky' : 'hop1');
     if (Math.random() < 0.35) this._say(pick(['iiep!', 'mip!', '♥']));
   }
@@ -125,14 +130,16 @@ export class Interaktion {
     const r = this._el.pika.querySelector('.pk')?.getBoundingClientRect();
     if (!e || !r?.width || !Number.isFinite(e.clientX)) return null;
     const x = ((e.clientX - r.left) / r.width) * 120;
-    return { x: this._dir < 0 ? 120 - x : x, y: ((e.clientY - r.top) / r.height) * 100, r };
+    const dir = this._el.pika._dreht?.dir ?? this._dir;
+    return { x: dir < 0 ? 120 - x : x, y: ((e.clientY - r.top) / r.height) * 100, r };
   }
 
   // Wo wurde er angetippt? In Koordinaten der Pika-Grafik (120 × 100, Blick nach rechts)
   _petZone(e) {
     const P = this._pkPoint(e);
     if (!P) return 'body';
-    const { x, y, r } = P;
+    const { y, r } = P;
+    const x = P.x - (this._el.pika._dreht?.dx || 0);
     const d = (ax, ay) => Math.hypot(x - ax, y - ay);
     // Auf kleinen Karten (Handy) wären Nase und Ohren nur 13–16 px groß: Ohren mindestens 14 px Radius, die Nase
     // (zuerst geprüft) 10 px, sonst schluckte sie auf dem Handy den ganzen Kopf
@@ -401,7 +408,7 @@ export class Interaktion {
     const at = this._pkPoint(e);
     if (at) {
       // Beim schüchternen Blick wandert die Gesichtsmitte mit der Drehung.
-      const faceX = this._shyState?.view.faceX ?? 90;
+      const faceX = this._shyState?.view.faceX ?? 90 + (this._el.pika._dreht?.dx || 0);
       p.style.setProperty('--ex', `${(clamp((at.x - faceX) / 34, -1, 1) * 1.2).toFixed(2)}px`);
       p.style.setProperty('--ey', `${(clamp((at.y - 48) / 34, -1, 1) * 0.9).toFixed(2)}px`);
     }
@@ -509,14 +516,14 @@ export class Interaktion {
 
   // Tastatur: Was sich antippen lässt (role="button"), lässt sich mit Tab anwählen und mit Enter oder Leertaste
   // auslösen. fn: was dann geschieht; sonst ein Klick auf el, den dessen eigener Klick-Handler bekommt.
-  _keyTap(el, fn = null) {
+  _keyTap(el, fn = null, treffer = null) {
     el.tabIndex = 0;
     el.classList.add('ktap');
     el.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
       // Was der Zeiger gerade nicht trifft (Vogel im Flug, weggeräumtes Häufchen), löst auch die Taste nicht aus
-      if (e.repeat || getComputedStyle(el).pointerEvents === 'none') return;
+      if (e.repeat || getComputedStyle(el, treffer).pointerEvents === 'none') return;
       if (fn) fn();
       else el.click();
     });
@@ -552,6 +559,7 @@ export class Interaktion {
     const Z = [];
     const halo = [];
     const add = (k, el, pad) => {
+      if (el.inert || el.style?.opacity === '0') return;
       const r = el.getBoundingClientRect();
       if (!r.width && !r.height) return;
       Z.push({ k, el, l: r.left - sr.left - pad, t: r.top - sr.top - pad, r: r.right - sr.left + pad, b: r.bottom - sr.top + pad, pad });
@@ -979,13 +987,19 @@ export class Interaktion {
   // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
   _onLookAt(e) {
     // Im Raum (Bau von innen) liegt die Welt verdeckt darunter: Sie antwortet nicht
-    if (!this._g || this._roomOn) return;
+    if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
     const p = this._el.pika;
     const sr = this._el.scene.getBoundingClientRect();
     const x = e.clientX - sr.left;
     const y = e.clientY - sr.top;
     // Leiste und Knöpfe (bei diary: false reicht die Leiste ihren Klick hierher durch) sind keine Welt
-    const hit = e.target?.closest?.('.stats, button, .ptag') ? null : worldPick(x, y, this._worldZones(this._skyAt(e)));
+    if (e.target?.closest?.('.stats, button, .ptag, .food, .grass, .fest-f, .gpar')) return;
+    // Eine gemalte Vorderkante gewinnt auch gegen den großzügigen Tipp-Rand eines anderen Objekts.
+    // Zwischen den Halmen und im leeren SVG-Rand zählt weiter, was man dahinter sieht.
+    const direkt = e.target?.closest?.('.hay, .lookout, .flower, .gt, .a2plf, .sig-vac');
+    const ziele = this._worldZones(this._skyAt(e));
+    const hit = direkt ? ziele.find((z) => (z.teil || z.el) === direkt) : worldPick(x, y, ziele);
+    if (direkt && !hit) return;
     if (hit) this._worldTap(hit);
     if (this._fort) return; // verreist: niemand, der hinschaut
     // Im Bau (auch beim Fernsehen, Rückansicht) schaut er nicht herum

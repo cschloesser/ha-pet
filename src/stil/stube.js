@@ -2,6 +2,8 @@
 // .raumv vor ihm (--z-stv), er selbst steht dazwischen (--z-stp, _pikaZ). Sie liegen über dem Wetter und unter den
 // Sprechblasen; durch das runde Fenster (ein Loch in .raum) sieht man die echte Szene mit Himmel und Regen.
 
+import { PK_DIM } from '../grafik/pika.js';
+
 const STYLE_STUBE = `
   /* Die Schichten füllen die Bühne (die unteren H px der Karte; auf hohen Karten bleibt darüber der Himmel). Der
      Übergang ist ein Kreis, der sich von der Tür des Hügels aus öffnet (--rx, --ry setzt _roomDraw). */
@@ -16,8 +18,13 @@ const STYLE_STUBE = `
     visibility: visible; clip-path: circle(150% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .95s ease-out, visibility 0s;
   }
-  /* Der Raum fängt Tipps ab: Was draußen unter ihm liegt (Häufchen, Blumen, Geräte), ist nicht zu sehen */
+  /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
   .raum.on { pointer-events: auto; }
+  /* Nur der gemalte Vordergrund verdeckt auch die Berührung. Lampenschein
+     und Leselicht lassen Kopf und Buch durch die vordere Schicht erreichbar. */
+  .raumv.on :is(.st-bettv > path:first-child, .st-bettv > rect, .st-napf, .st-m-plv) {
+    pointer-events: visiblePainted;
+  }
   .raum.cut, .raumv.cut { transition: none; }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
@@ -77,6 +84,7 @@ const STYLE_STUBE = `
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
   .sun-low .st-dunkel { opacity: .16; }
   .sun-down .st-dunkel { opacity: .3; }
+  .sun-low:not(.sun-down) .pika.inroom .pk { ${PK_DIM(0.94, 0.94)} }
   .st-lampe { opacity: .35; transition: opacity 1.2s; }
   .sun-low .st-lampe { opacity: .7; }
   .sun-down .st-lampe, .raumv.t-bedread .st-lampe { opacity: .8; }
@@ -94,8 +102,25 @@ const STYLE_STUBE = `
 
   /* Kochen: rührt im Topf; t-taste: der Löffel geht zum Maul */
   .cooking .paws { display: inline; }
-  .raumv.t-cook .st-loeffel { animation: st-ruehr 1.1s ease-in-out infinite alternate; }
-  .raumv.t-cook.t-taste .st-loeffel { animation: none; transform: rotate(38deg) translate(-6%, -2%); transition: transform .35s ease-out; }
+  /* Löffel und Pfote fahren in denselben Einheiten. Die Figur schaut nach links,
+     daher sind die Vorzeichen bei x entgegengesetzt. Prozent bezöge sich aufs ganze Zimmer. */
+  .cooking.probiert .paws ellipse:last-child { transform: translate(12px,16px); }
+  .raumv.t-cook.t-taste .st-loeffel { transform: translate(var(--st-griff)); }
+  .raumv.t-cook.t-taste .st-gelenk { transform: rotate(var(--st-dreh)) scale(var(--st-weg)); }
+  /* Zu heiß: zurück an den Topf, dann um die Kelle drehen und loslassen. */
+  .raumv.t-cook.t-heiss .st-ablage { transform: rotate(-105deg); }
+  .raumv.t-heiss .st-griff { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Erst den Griff senken, dann drehen. Der Löffel schwenkt unter den Augen vorbei. */
+    .raumv.t-cook .st-loeffel, .cooking .paws ellipse:last-child { transition: transform .24s .1s ease-in; }
+    .raumv.t-cook.t-taste .st-loeffel, .cooking.probiert .paws ellipse:last-child { transition: transform .24s ease-out; }
+    .st-gelenk { transition: transform .33s ease-in-out; }
+    .st-ablage { transition: transform .25s ease-in-out; }
+    .st-griff { transition: visibility 0s .25s; }
+    .raumv.t-heiss .st-ablage, .raumv.t-heiss .st-griff { transition-delay: .35s; }
+    .raumv.t-cook.t-taste .st-gelenk { transition-delay: .065s; }
+    .raumv.t-cook:not(.t-taste):not(.t-heiss) .st-ruehr { animation: st-ruehr 1.1s ease-in-out infinite alternate; }
+  }
   @keyframes st-ruehr { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
 
   @media (prefers-reduced-motion: reduce) {

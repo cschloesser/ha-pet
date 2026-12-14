@@ -12,13 +12,19 @@ const STYLE_STUBE_BETT = `
   /* Blasen, zzz und Zeichen über dem Kopf rücken mit hoch: Die Sprech-Ebene kennt nur die Lage des Pikas, nicht die
      Höhe der Matratze (der Anker steht sonst bei 20 % von --ph) */
   .pika.inbed ~ .psay .anchor { top: 6%; }
-  /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett. Nur solange er drin
-     sitzt, liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm; im Sprung hinein und heraus (bedhop) noch nicht
-     bzw. nicht mehr. (.raumv folgt im DOM auf den Pika, wie die Sprech-Ebene.) */
+  /* Wenn die Figur die Höchstgröße erreicht, aber das Bett weiter wächst: beide um
+     denselben Zusatz anheben. Die Bewegung der Sprechblase bleibt unabhängig. */
+  .pika.inbed .depth, .pika.inbed ~ .psay .anchor { translate: 0 calc(-1 * var(--st-bett-extra, 0px)); }
+  /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett.
+     Im Bett liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm. */
   .st-bettv { visibility: hidden; }
   .pika.inbed:not(.bedhop) ~ .raumv .st-bettv { visibility: visible; }
+  /* Am Scheitel ist noch Platz zwischen Füßen und Bettkante. Dort wechselt
+     die Decke die Seite, bevor die Pfoten auf der Matratze aufsetzen. */
+  .pika.inbed.bedhop ~ .raumv .st-bettv { visibility: visible; transition: visibility 0s .05s; }
   /* Sprung ins Bett und heraus (_bedHop): Die Höhe der Matratze kommt und geht am Scheitel weich */
-  .pika.bedhop .depth { transition: transform .24s ease-out; }
+  .pika.bedhop .jump { --bett-schwung: var(--st-bett-extra, 0px); }
+  .pika.bedhop .depth { transition: transform .24s ease-out, translate .24s ease-out; }
   /* Die Lampe flackert: Er schaut vom Buch auf, über die Schulter zu ihr */
   .pika.bedauf .face { animation: none; transform: translate(-3px, -1.6px); transition: transform .25s; }
   /* Mütze ab: Sie hebt sich und verblasst (die Weihnachtsmütze bleibt, sie gehört zum Fest) */

@@ -473,9 +473,9 @@ const STYLE_ACT = `
      Blatt links weiter übersteht als rechts, liest sich das als Drehung. --tw: Dauer einer Umdrehung je Stufe. */
   .pika.twirl .brolly { display: inline; }
   .pika.wet.twirl:not(.inside) .brolly { animation: none; transform: none; }
-  .twirl .kpaw { display: inline; transform: translate(3.4px, -2.5px); }
+  .twirl .kpaw { display: inline; transform: translate(5.2px, -2.5px); }
   .twirl .face { transform: translate(.8px, -1.4px); }
-  .brolly > path + path { transform-box: view-box; transform-origin: 99px 6px; }
+  .brolly > path + path { transform-box: view-box; transform-origin: 84px 1px; }
   .tw-go { --tw: ${TWIRL_T.turn[0]}ms; }
   .tw-go.tw-2 { --tw: ${TWIRL_T.turn[1]}ms; }
   .tw-go.tw-3 { --tw: ${TWIRL_T.turn[2]}ms; }
@@ -488,9 +488,28 @@ const STYLE_ACT = `
      das Kreiseln endet, ist offen; der Sprung an den Anfang dieser halben Runde geht im schnellen Kreiseln unter.) */
   .tw-end .brolly > path + path { animation: twend .5s cubic-bezier(.2, .7, .3, 1); }
   @keyframes twend { 0% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+  /* Während einer Vierteldrehung bleibt die gewölbte Schmalseite des Blatts
+     zu sehen. Bei der halben Drehung ist es um die Stielspitze (84|1)
+     gespiegelt. Ohne animierbare Pfade gilt das Kreiseln um dieselbe Achse. */
+  @supports (d: path("M0 0 L1 0")) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tw-go .brolly > path:nth-child(2) { animation-name: twblatt; }
+      .tw-go .brolly > path:nth-child(3) { animation-name: twader; }
+      .tw-end .brolly > path:nth-child(2) { animation: twblatt 1s -.5s ease-out; }
+      .tw-end .brolly > path:nth-child(3) { animation: twader 1s -.5s ease-out; }
+      @keyframes twblatt {
+        25%, 75% { d: path("M65 11 Q65 -11 84 -12 Q103 -11 103 11 Q96 3 90 5 Q84 -2 78 5 Q72 3 65 11Z"); }
+        50% { d: path("M58 16 Q56 -6 83 -12 Q115 -18 131 12 Q111 0 99 6 Q90 -2 82 6 Q70 4 58 16Z"); }
+      }
+      @keyframes twader {
+        25%, 75% { d: path("M67 8 Q84 -12 101 8"); }
+        50% { d: path("M62 12 Q96 -12 127 9"); }
+      }
+    }
+  }
   /* die Pfoten reiben den Stiel gegeneinander */
   .tw-go .kpaw { animation: twpaw var(--tw) ease-in-out infinite; }
-  @keyframes twpaw { 0%, 100% { transform: translate(2.2px, -2.5px); } 50% { transform: translate(4.6px, -2.5px); } }
+  @keyframes twpaw { 0%, 100% { transform: translate(4px, -2.5px); } 50% { transform: translate(6.4px, -2.5px); } }
   .tw-go .brolly > ellipse { transform-box: fill-box; animation: twpaw2 var(--tw) ease-in-out infinite; }
   @keyframes twpaw2 { 0%, 100% { transform: translateX(1.2px); } 50% { transform: translateX(-1.2px); } }
   .tw-go .face { transform: translate(1px, -2.4px); }
@@ -507,9 +526,9 @@ const STYLE_ACT = `
      (dorthin hüpft er gleich), die Pfoten bleiben. Beim Hüpfer (.tw-back) kommt es zurück in die Pfote, in
      derselben Zeit und mit derselben Kurve, mit der er vorwärts springt (_hopTo): Im Bild bleibt es dabei über
      derselben Stelle und sinkt nur. */
-  .tw-off .brolly > path { transform-box: view-box; transform-origin: 99px 6px; transform: translate(var(--twx, 0px), -30px) rotate(13deg); transition: transform ${TWIRL_T.lift}ms cubic-bezier(.2, .7, .4, 1); }
+  .tw-off .brolly > path { transform-box: view-box; transform-origin: 84px 1px; transform: translate(var(--twx, 0px), -30px) rotate(13deg); transition: transform ${TWIRL_T.lift}ms cubic-bezier(.2, .7, .4, 1); }
   .tw-off.tw-back .brolly > path { transform: none; transition: transform .55s cubic-bezier(.3, .6, .4, 1); }
-  .tw-off .kpaw { transform: translate(3.4px, -7px); transition: transform .3s ease-out; }
+  .tw-off .kpaw { transform: translate(5.2px, -7px); transition: transform .3s ease-out; }
   .tw-off .brolly > ellipse { transform-box: fill-box; transform: translateY(-5px); transition: transform .3s ease-out; }
 
   /* Bewegung reduzieren: Nichts kreist, pendelt oder schaukelt von selbst; man sieht trotzdem, was er tut (Reifen

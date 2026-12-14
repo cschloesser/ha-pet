@@ -1,6 +1,6 @@
 // Alltag: umsehen, hoppeln, Aussichtsstein, Bau, putzen, piepsen, hungrig sein
 
-import { rnd, pick, clamp } from '../logik/hilfen.js';
+import { Cancel, rnd, pick, clamp } from '../logik/hilfen.js';
 
 export class Alltag {
   async _idle() {
@@ -14,10 +14,25 @@ export class Alltag {
     const n = 1 + Math.floor(rnd(0, 3));
     for (let i = 0; i < n; i++) {
       const c = pick(['look-f', 'look-b', 'look-up']);
-      this._el.pika.classList.add(c);
+      this._el.pika.classList.add(c, 'lauscht');
       await this._wait(rnd(700, 1700));
-      this._el.pika.classList.remove(c);
+      this._el.pika.classList.remove(c, 'lauscht');
       await this._wait(rnd(200, 600));
+    }
+  }
+
+  // Beim Schlendern entdeckt er das Ziel erst mit den Augen. Das nähere Ohr dreht
+  // sich hin, dann erst setzt er die Pfoten um. Eilige Wege warten darauf nicht.
+  async _losblick(dir) {
+    const um = dir !== this._dir;
+    const blick = um ? 'look-b' : 'look-f';
+    const p = this._el.pika.classList;
+    p.add(blick, 'lauscht');
+    await this._wait(um ? 380 : 330);
+    p.remove(blick, 'lauscht');
+    if (um) {
+      this._face(dir);
+      await this._wait(140);
     }
   }
 
@@ -57,8 +72,7 @@ export class Alltag {
       this._bird.scare();
       await this._wait(600);
     }
-    await this._hopTo(rock.cx, rock.lift);
-    this._puff(rock.cx, this._g.gy - rock.lift, 2);
+    await this._steinHoch();
     await this._wait(rnd(400, 900));
     const n = 3 + Math.floor(rnd(0, 3));
     for (let i = 0; i < n; i++) {
@@ -91,8 +105,18 @@ export class Alltag {
     await this._wait(300);
   }
 
+  // Der Stein kann während der Pause oder beim Ducken an eine andere
+  // Stelle rücken. Auch der Landestaub gehört an die aktuelle Position.
+  async _steinHoch() {
+    const ziel = () => [this._g.rock.cx, this._g.rock.lift];
+    await this._hopTo(...ziel(), true, ziel);
+    this._puff(this._x, this._g.gy - this._lift, 2);
+  }
+
   async _hopDown() {
-    await this._hopTo((Math.random() < 0.5 && this._footX(1)) || this._footX(-1), 0);
+    const rechts = Math.random() < 0.5;
+    const ziel = () => [(rechts && this._footX(1)) || this._footX(-1), 0];
+    await this._hopTo(...ziel(), true, ziel);
     this._puff(this._x, this._g.gy, 3);
   }
 
@@ -119,10 +143,8 @@ export class Alltag {
     return Math.max(x, pW * 0.45);
   }
 
-  async _hopTo(x, lift, crouch = true) {
-    const { pW } = this._g;
-    // wie beim Laufen im Bild bleiben (auf den Stein darf er immer ganz nach rechts)
-    x = clamp(x, pW * 0.45, lift > 0 ? this._W - pW * 0.45 : this._g.xR);
+  async _hopTo(x, lift, crouch = true, neu = null) {
+    const ort = this._g;
     if (Math.abs(x - this._x) > 2) this._face(x > this._x ? 1 : -1);
     const p = this._el.pika;
     p.classList.remove('lnd'); // das Nachwippen der Landung verdeckte sonst den Anlauf
@@ -130,13 +152,27 @@ export class Alltag {
       p.classList.add('crouch');
       await this._wait(180);
       p.classList.remove('crouch');
+      if (ort !== this._g) {
+        if (!neu) throw new Cancel();
+        [x, lift] = neu();
+        if (Math.abs(x - this._x) > 2) this._face(x > this._x ? 1 : -1);
+      }
     }
+    // Erst beim Absprung begrenzen, mit der dann gültigen Größe.
+    const { pW } = this._g;
+    x = clamp(x, pW * 0.45, lift > 0 ? this._W - pW * 0.45 : this._g.xR);
     p.style.transition = 'transform .55s cubic-bezier(.3, .6, .4, 1)';
     this._lift = lift;
     this._lane = 0;
     this._setX(x);
     this._jump('hop1', true);
-    await this._wait(620);
+    const flug = neu && { ziel: neu, bis: performance.now() + 550 };
+    if (flug) this._steinFlug = flug;
+    try {
+      await this._wait(620);
+    } finally {
+      if (flug && this._steinFlug === flug) this._steinFlug = null;
+    }
     this._bubbleRefit(); // gelandet: wie am Ende von _walkTo
   }
 

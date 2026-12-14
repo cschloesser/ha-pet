@@ -28,6 +28,21 @@ const STYLE_STUBE_BASTELN = `
   .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
   .werkz { position: absolute; pointer-events: none; }
   .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* Das Werkstück behält die Farbe des Raums, wenn es sich von der Werkbank hebt.
+     Der kleine Arm kommt hinter dem Stück hervor, die Pfote fasst es von vorn. */
+  .sun-low .werkz svg { filter: brightness(.87) saturate(.94); }
+  .sun-down .werkz svg { filter: brightness(.76) saturate(.9); }
+  .werkz::before, .werkz::after {
+    content: ''; position: absolute; box-sizing: border-box; border: 1.15px solid #5a4030;
+    border-radius: 50%; pointer-events: none; animation: stb-halten 5.4s both;
+  }
+  .werkz::before { width: 39%; height: 17%; left: -7%; top: 76%; background: #ad8566; rotate: -13deg; }
+  .werkz svg { position: relative; }
+  .werkz::after { width: 23%; height: 18%; left: 10%; top: 73%; background: #ecdcc6; rotate: -15deg; }
+  @keyframes stb-halten {
+    0%, 10%, 90%, 100% { opacity: 0; scale: .5; }
+    19%, 81% { opacity: 1; scale: 1; }
+  }
   .werkz .st-ab1, .werkz .st-ab2, .werkz .st-dach1 { display: inline; animation: none; }
   .werkz .st-bis2, .werkz .st-dach0 { display: none; }
   @keyframes stb-neu { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
@@ -39,7 +54,7 @@ const STYLE_STUBE_BASTELN = `
   .st-fl, .st-zs, .st-fd, .raumv.t-ohne .st-hm, .raumv.t-leim .st-hm, .raumv.t-mass .st-hm, .raumv.t-bind .st-hm { display: none; }
   .raumv.t-leim .st-fl, .raumv.t-mass .st-zs, .raumv.t-bind .st-fd { display: inline; }
   /* Der Hammer ist so gezeichnet, wie er das Werkstück trifft: In der Pfote hält er ihn zum Ausholen angehoben */
-  .st-hm { transform: rotate(-42deg); transition: transform .3s ease-out; }
+  .st-hm { transform: rotate(-23deg); transition: transform .3s ease-out; }
   .raumv.t-hit .st-hm { transform: none; transition: transform .11s ease-in; }
   .raumv.t-leim .st-fl { animation: stb-drueck .45s ease-in-out infinite alternate; }
   .raumv.t-leim .st-tropf { animation: stb-tropf .9s ease-in infinite; }

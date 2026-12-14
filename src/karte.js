@@ -12,6 +12,9 @@ import { Alltag } from './karte/alltag.js';
 import { Wiese } from './karte/wiese.js';
 import { Haeufchen } from './karte/haeufchen.js';
 import { Besucher } from './karte/besucher.js';
+import { Igel } from './karte/igel.js';
+import { Bach } from './karte/bach.js';
+import { Winterlied } from './karte/winterlied.js';
 import { Flugzeuge } from './karte/flugzeuge.js';
 import { Beschaeftigungen } from './karte/beschaeftigungen.js';
 import { BeschaeftigungenGross } from './karte/beschaeftigungen-gross.js';
@@ -49,6 +52,7 @@ import { StubeKochen } from './karte/stube-kochen.js';
 import { StubeBasteln } from './karte/stube-basteln.js';
 import { StubeBett } from './karte/stube-bett.js';
 import { StubeTv } from './karte/stube-tv.js';
+import { StubeRegen } from './karte/stube-regen.js';
 
 // So viele ms liegen mindestens zwischen zwei Auslegungen der Szene, die der ResizeObserver auslöst (siehe _resized)
 const LAYOUT_GAP = 100;
@@ -82,9 +86,9 @@ class PikaPetCard extends HTMLElement {
     this._dbgShiftMs = 0; // Vorschau: Uhr für die Besuche (Vögelchen, Maus, Pino) vorstellen
     this._pileEls = new Map(); // sichtbare Häufchen: Schlüssel "großputz:k" → Element
     this._poopPending = null; // Häufchen, das er gerade live macht
-    this._critId = 0; // Besucher (Vögelchen, Maus, Frosch, Schnecke): Lauf-Nummer zum Abbrechen
+    this._critId = 0; // Besucher: Lauf-Nummer zum Abbrechen
     this._critT = [];
-    this._bird = this._mouse = this._frog = this._snail = null;
+    this._bird = this._mouse = this._frog = this._snail = this._igel = null;
     this._planes = new Map(); // Flug-ID → Flugzeug am Himmel
     this._planeT = null;
     this._sent = [];
@@ -111,6 +115,8 @@ class PikaPetCard extends HTMLElement {
     // immer, nicht als Kopie auf Zeit), sonst finge ein Pika ohne Helfer nach dem Update von vorn an
     if (roh !== cfg.name) this._lsRename(roh, cfg.name, true);
     this._lsRename(this._cfg?.name, cfg.name);
+    const tiefeAus = this._cfg?.depth && !cfg.depth;
+    if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
     this._cfg = cfg;
     if (!this._el) this._build();
     this._applyAreal();
@@ -123,10 +129,7 @@ class PikaPetCard extends HTMLElement {
     this._el.scene.classList.toggle('tiefe', !!this._cfg.depth);
     if (!this._cfg.depth) {
       this._el.scene.style.removeProperty('--plx');
-      if (this._lane) {
-        this._lane = 0;
-        if (this._g) this._setX(this._x, true);
-      }
+      if ((tiefeAus || this._lane) && this._g) this._spurenAus();
     } else if (this._W) this._el.scene.style.setProperty('--plx', clamp(this._x / this._W * 2 - 1, -1, 1).toFixed(3));
     // Zustand nur beim ersten Mal und bei anderem Helfer neu laden: Der Editor ruft setConfig bei jeder
     // Änderung, ein noch nicht gespeicherter Stand (1,2 s Wartezeit beim Speichern) ginge sonst verloren
@@ -421,11 +424,14 @@ class PikaPetCard extends HTMLElement {
     // Wieder eingehängt (Ansicht aus dem Zwischenspeicher von HA): Der Stand ist so alt wie die Trennung, den frischen
     // setzt HA erst gleich nach dem Einhängen. Bis dahin (höchstens 0,6 s) wählt die Schleife keine Beschäftigung,
     // sonst zeigte dieses Gerät gelegentlich eine andere als die übrigen.
+    // Wenn ein anderes Gerät gerade frisst oder auspackt, genügen schon wenige
+    // Millisekunden Abwesenheit, um den Abschluss zu verpassen.
+    const abgleich = Date.now() - this._detachAt > 2000 || !!(this._cfg.plan_entity && (this._foods.length || this._gb));
     if (this._g && this._detachAt) {
       this._blindAt = Date.now();
       this._blindFirst = false;
       // (auch wenn beim Abhängen noch auf einen frischen Stand gewartet wurde: dessen Frist ist mit abgeräumt)
-      if (this._hass && (this._planStale || Date.now() - this._detachAt > 2000)) this._planStaleArm(600);
+      if (this._hass && (this._planStale || abgleich)) this._planStaleArm(600);
     }
     if (this._detachAt) {
       // Was sich während der Trennung in HA geändert hat, kommt jetzt auf einmal an, mit den Zeitstempeln von damals:
@@ -436,7 +442,7 @@ class PikaPetCard extends HTMLElement {
       // Der Tagesplan darf wieder geschrieben werden: nach längerer Trennung erst, wenn HA frisch geliefert hat (die
       // 0,6 s oben reichen dafür nicht: Kam die Karte mit dem Panel aus dem Hintergrund zurück, baut sich die
       // Verbindung gerade erst wieder auf, und ihr letztes hass-Objekt sagt noch „verbunden“)
-      this._planWake(Date.now() - this._detachAt > 2000);
+      this._planWake(abgleich);
       // … und nach unbestätigten Schreiben des Zustands wird wieder geschaut
       this._sentWake();
     }
@@ -498,6 +504,7 @@ class PikaPetCard extends HTMLElement {
     this._layT = null;
     this._io?.disconnect();
     clearTimeout(this._staleT);
+    this._staleT = null;
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('pagehide', this._onHide);
     for (const t of WAKE_EVENTS) document.removeEventListener(t, this._onWake, { capture: true });
@@ -569,13 +576,13 @@ class PikaPetCard extends HTMLElement {
 // Name zweimal vergeben ist (zwei Methoden, oder ein Feld `this._x`, das eine Methode `_x` überdeckt), prüft der
 // Bau (dev/build.mjs) und bricht sonst ab.
 const TEILE = [
-  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Flugzeuge, Beschaeftigungen,
+  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Bach, Winterlied, Flugzeuge, Beschaeftigungen,
   BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, Himmel, Wetter, HausBote,
   Kaffee, Paeckchen, Schaetze, Tagesplan, BeschaeftigungenKlein, Chronik, Urlaub, Signale, Fenster, Messung,
   // Album 2 (seit 0.46): die Schnittstelle und je Schatz ein Teil (leer, solange er nicht gebaut ist)
   Album2, Album2Feeder, Album2Lantern, Album2Sled, Album2Camera, Album2Radio, Album2Tramp, Album2Picnic, Album2Pool,
   // Der Bau von innen (seit 0.51): Raum und Übergang, je Station ein Teil
-  Stube, StubeKochen, StubeBasteln, StubeBett, StubeTv,
+  Stube, StubeKochen, StubeBasteln, StubeBett, StubeTv, StubeRegen,
 ];
 for (const Teil of TEILE) {
   for (const k of Reflect.ownKeys(Teil.prototype)) {

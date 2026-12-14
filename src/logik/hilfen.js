@@ -6,6 +6,18 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Ein Wecker, der auf mehreren Wegen beendet werden kann (Zeit abgelaufen,
+// Besucher verscheucht oder Karte unsichtbar). Auch die anderen Wege räumen mit auf.
+const pauseBis = (ms, ...gruppen) => new Promise((weiter) => {
+  const fertig = () => {
+    clearTimeout(timer);
+    for (const g of gruppen) g?.delete(fertig);
+    weiter();
+  };
+  const timer = setTimeout(fertig, ms);
+  for (const g of gruppen) g?.add(fertig);
+});
 // Eigener Schlüssel einer Tabelle? Namen aus dem Helfer kann jeder von Hand hineinschreiben: "constructor" oder
 // "toString" fände tabelle[name] sonst auch (und die Schleife liefe damit immer wieder in denselben Fehler).
 const hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -62,5 +74,5 @@ const clearSpot = (x, w, a, b, blocks) => {
 };
 
 export {
-  Cancel, rnd, pick, clamp, pause, hasKey, weighted, minutes, esc, seeded, seedRnd, weightedR, sceneUnit, clearSpot,
+  Cancel, rnd, pick, clamp, pause, pauseBis, hasKey, weighted, minutes, esc, seeded, seedRnd, weightedR, sceneUnit, clearSpot,
 };

@@ -272,6 +272,7 @@ test('Ebene und Platz des Freunds im Raum: zwischen den Schichten, links am Ofen
       const x = c._roomGastX(fr);
       const halb = (c._g.pW * c._frSc(fr)) / 2;
       assert.ok(x - halb >= 0 && x + halb <= W, `${kind} ${W} × ${H}: ${x.toFixed(0)}`);
+      assert.ok(x + halb * 0.68 < c._roomPx(c._roomG.spots.craft.x) - c._g.pW * 0.34, 'Augen neben der Werkbank frei');
       assert.ok(x < c._roomSitzX() - halb * 0.5, `${kind} ${W} × ${H}: links vom Pika`);
       assert.ok(x <= c._roomPx(c._roomG.stove) + 1 || W < 400, `${kind} ${W} × ${H}: links am Ofen`);
     }

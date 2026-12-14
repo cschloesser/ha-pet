@@ -39,6 +39,10 @@ export class Lebensschleife {
       this._seenFort();
       this._flush();
       this._stop();
+      if (this._planStale && this._getrennt()) {
+        clearTimeout(this._staleT);
+        this._staleT = null;
+      }
       // Ein Sprung auf der Stelle stünde mit .paused in der Luft still, gezählt wird aber weiter (jumpBusy, _jumpT):
       // Er endet jetzt, ungesehen, am Boden
       this._jumpOn = null;
@@ -53,7 +57,12 @@ export class Lebensschleife {
     // Geht der Bildschirm über screen_entity an, kam die Meldung über dieselbe Verbindung wie Tagesplan und Wetter:
     // Der Stand ist frisch, der Pika steht im selben Augenblick mitten in der laufenden Beschäftigung.
     const long = !!this._hidAt && Date.now() - this._hidAt > 30000;
-    if (long && !fresh) this._planStaleArm();
+    if (!fresh && (long || this._getrennt())) this._planStaleArm();
+    else if (this._planStale && !this._staleT) {
+      // Während die Karte im Hintergrund offline war, brauchte sie keinen Wecker.
+      if (fresh && !this._getrennt()) this._planFresh();
+      else this._planStaleArm();
+    }
     this._hidAt = null;
     // Wieder zu sehen: Nur jetzt gleich darf er ohne Hinlaufen an einem anderen Platz stehen (_jumpIn). Muss er erst
     // auf den frischen Stand warten, hat man ihn inzwischen gesehen, dann hoppelt er hin.
@@ -108,13 +117,27 @@ export class Lebensschleife {
     }
   }
 
+  // Eine abgehängte Karte hat noch das letzte hass, auch wenn die Verbindung längst getrennt ist.
+  _getrennt() {
+    return this._hass?.connected === false || this._hass?.connection?.connected === false;
+  }
+
+  // Die Schleife darf nach einigen Sekunden wieder spielen. Ein gemeinsamer Besuch oder eine alte
+  // Mahlzeit muss aber warten, bis der Stand auch wirklich vom anderen Gerät stammen kann.
+  _bildAlt() {
+    if (this._planStale || this._getrennt() || this._stDoubt() !== 0) return true;
+    if (!this._cfg.plan_entity) return false;
+    // Ein nach dem Neustart vorübergehend fehlender Helfer ist noch keine Bestätigung der alten Mahlzeit.
+    return !this._planOk || (!!this._planKnown && [undefined, 'unknown', 'unavailable'].includes(this._planSt));
+  }
+
   _planStaleArm(ms = 4000) {
     this._planStale = true;
     this._staleStates = this._hass?.states;
     clearTimeout(this._staleT);
     // Kommt kein neuer Stand (es hat sich nichts geändert), gilt der alte nach 4 s, sobald die Verbindung steht
     const check = () => {
-      if (this._hass?.connected === false) this._staleT = setTimeout(check, 2000);
+      if (this._getrennt()) this._staleT = this._away() ? null : setTimeout(check, 2000);
       else this._planFresh();
     };
     this._staleT = setTimeout(check, ms);
@@ -134,11 +157,16 @@ export class Lebensschleife {
     if (!this._planStale) return;
     this._planStale = false;
     clearTimeout(this._staleT);
-    if (this._running && (this._planWaiting || (ACT_SMALL.includes(this._action) && this._slotNow()))) this._interrupt();
+    this._staleT = null;
+    if (this._running && !this._fr && !this._frT) this._friendPlan();
+    if (this._running && (this._planWaiting || (ACT_SMALL.includes(this._action)
+      && (this._foods.some((f) => f.wartet) || this._slotNow())))) this._interrupt();
   }
 
   _start() {
     if (this._running || !this.isConnected || this._away() || !this._g) return;
+    if (this._foods.length) this._foodWieder();
+    if (this._gb) this._giftWieder();
     this._running = true;
     this._slotArm();
     const run = ++this._runId;
@@ -183,17 +211,21 @@ export class Lebensschleife {
 
   _stop() {
     this._running = false;
+    clearTimeout(this._donnerT);
+    this._donnerT = null;
     this._waitDue = 0;
     this._planWaiting = false; // sonst bräche der nächste frische Stand ab, was nach dem Wiederanlaufen gerade läuft
     clearTimeout(this._slotT);
     this._slotT = null;
     this._runId++;
     this._ac?.abort();
+    this._sigAbstieg?.();
     // Ein Finger, der beim Anhalten noch lag: Sein Zeitgeber streichelte sonst die angehaltene Karte
     clearTimeout(this._pressT);
     this._press = null;
     this._kraulOn = false;
     if (this._el) {
+      this._wende(this._el.pika, 0);
       this._pressFx(null);
       this._cleanup();
       // Bau von innen: Für den Weg hinaus ist keine Zeit, die Ansicht geht sofort zu (er sitzt dann verborgen im Bau)
@@ -222,11 +254,21 @@ export class Lebensschleife {
   // hold: Die nächste Streichel-Reaktion steht schon an. Dann bleiben geschlossene Augen, Lächeln und Haltung
   // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
   _cleanup(hold = false) {
+    this._steinFlug = null;
+    if (this._ufer) this._bachEnde();
+    if (this._lied) this._liedAus();
     const p = this._el.pika;
     this._shyEnd();
     // Mitten im Laufen oder im Purzelbaum: stehen bleiben, wo er gerade ist (sonst glitte er zum Ziel weiter)
-    if (p.classList.contains('walking') || p.classList.contains('purzel')) this._freeze();
-    const all = ['walking', 'eating', 'groom', 'carry', 'look-f', 'look-b', 'look-up', 'happy', 'calling', 'crouch', 'squat', 'sniff',
+    if (p.classList.contains('bedhop')) {
+      // Abbruch in der Luft: auf dem Boden unter ihm, nicht am alten Ziel neben dem Bett.
+      this._freeze();
+      this._wende(p, 0);
+      clearTimeout(this._jumpT);
+      this._jumpOn = null;
+      for (const el of [this._el.jump, this._el.shadow]) el.classList.remove('hop1');
+    } else if (p.classList.contains('walking') || p.classList.contains('purzel')) this._freeze();
+    const all = ['walking', 'eating', 'groom', 'carry', 'look-f', 'look-b', 'look-up', 'lauscht', 'happy', 'calling', 'crouch', 'squat', 'sniff',
       'reading', 'doze', 'gaming', 'meh', 'lying', 'tablet', 'tplane', 'swipe', 'kiting', 'tv',
       'coffee', 'sip', 'hot', 'foam', 'lick', ...COFFEE_CLS, ...ACT_CLS, ...CUTE_CLS, ...GIFT_CLS];
     p.classList.remove(...(hold ? all.filter((c) => !PET_HOLD.includes(c)) : all));
@@ -269,6 +311,8 @@ export class Lebensschleife {
       this._el.pika.classList.remove(...PET_HOLD);
     }
     if (!this._g) return this._wait(500);
+    if (this._foods.some((f) => f.wartet) && !this._bildAlt()) this._foodWieder();
+    if (this._gb?.wartet) this._giftWieder();
     // Urlaub bei Pino: Abreise, weg sein, Rückkehr gehen allem anderen vor (er ist ja nicht da)
     const ur = this._urlaubNext();
     // Im Raum (Bau von innen): Was nicht im Raum weitergeht, beginnt erst, wenn er wieder draußen ist. Wie beim
@@ -300,9 +344,9 @@ export class Lebensschleife {
     }
     if (!sleepy && this._asleep) return this._run('wakeUp');
     if (this._asleep) return this._run('dream');
-    const food = this._foods.find((f) => f.landed);
+    const food = this._foods.find((f) => f.landed && !f.wartet);
     // Vorschau-Knopf für eine Station in einem Areal ohne Raum: gibt es dort nicht
-    if (ROOM_SET.has(this._next) && !this._roomOk()) this._next = null;
+    if ((ROOM_SET.has(this._next) || this._next === 'rainWindow') && !this._roomOk()) this._next = null;
     const next = this._next;
     this._slot = null;
     this._slotArm();
@@ -345,7 +389,7 @@ export class Lebensschleife {
     }
 
     const wx = this._wx;
-    const stayIn = next ? next === 'burrow' || next === 'tv' || ROOM_SET.has(next) : wx.shelter && !food;
+    const stayIn = next ? next === 'burrow' || next === 'tv' || this._roomAct(next) : wx.shelter && !food;
     if (this._inside && !stayIn) return this._run('comeOut');
     if (next) {
       this._next = null;
@@ -371,6 +415,10 @@ export class Lebensschleife {
     if (gd) return this._run(gd);
     // Bei Starkregen und Gewitter im Bau bleiben und ab und zu herausschauen (fernsehen kommt aus dem Tagesplan)
     if (wx.shelter) return this._run(this._inside ? 'hideout' : 'shelter');
+    // Ein Igel kann auch allein vorbeikommen. Nur eine freie Pause gehört ihm.
+    if (this._igel && this._igelFrei()) return this._run('watchIgel');
+    if (this._bird?.liedBis && this._liedFrei(this._bird)) return this._run('winterLied');
+    if (this._bachDran()) return this._run('bachAusflug');
 
     const s = this._get('s');
     const g = this._get('g');
@@ -466,6 +514,7 @@ export class Lebensschleife {
     this._renderStats();
     this._seenMark(); // der Pika ist auf diesem Gerät zu sehen (fürs Wiedersehen, siehe _seenPause)
     this._roomDenk(); // Signale im Raum: höchstens einmal je Uhr-Fenster eine Denkblase
+    this._igelCheck();
     // Vorrat verfällt auch ohne neue Plan-Änderung (ändert nur etwas, wenn ein Tag um ist)
     if (this._plan) this._hayFromPlan();
     if (this._roomOn) this._roomMemSync(); // der Raum ist offen: siehe dort

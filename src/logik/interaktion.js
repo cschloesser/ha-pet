@@ -9,7 +9,7 @@ const CUTE_SMALL = ['curious', 'shy', 'yawn', 'sneeze', 'earClean', 'scratch', '
 // „kraul“ gehört dazu, damit er nach dem Loslassen nicht bis zum Ausklang taub ist; solange der Finger liegt,
 // sperrt _petFree selbst (_kraulOn)
 const PET_FREE = new Set(['idle', 'look', 'wander', 'groom', 'squeak', 'sniff', 'binky', 'hungry', 'watchBird', 'watchMouse',
-  'watchFrog', 'watchSnail', 'watchPlane', 'curious', 'yawn', 'earClean', 'scratch', 'nod', 'hiccup', 'comeHere', 'petReact', 'stroke', 'gift',
+  'watchFrog', 'watchSnail', 'watchIgel', 'watchPlane', 'curious', 'yawn', 'earClean', 'scratch', 'nod', 'hiccup', 'comeHere', 'petReact', 'stroke', 'gift',
   'kraul']);
 // Reaktionen auf Berührung, die über _next laufen: verfallen nach TOUCH_TTL, wenn Wichtigeres vorging
 const TOUCH_NEXT = new Set(['petReact', 'kraul', 'stroke', 'comeHere', 'worldReact']);

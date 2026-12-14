@@ -334,6 +334,24 @@ test('Grafik: was Stil und Ablauf ansprechen, ist gezeichnet – Fenster als Loc
   }
 });
 
+test('Hohe Karten: Pfote und Löffel treffen den Mund, im Bett bleibt das Buch über der Decke', () => {
+  for (const [w, h] of [[250, 120], [380, 184], [372, 248], [600, 248], [1500, 500], [1200, 800]]) {
+    const G = T.roomGeo(w, h, Math.min(170, Math.max(48, h * 0.4)) * 1.2);
+    const { hand, x } = G.spots.cook;
+    const { dx, dy, grad, s, laffe } = G.loeffel;
+    const rad = grad / 180 * Math.PI;
+    const [u, v] = [laffe[0] - hand[0], laffe[1] - hand[1]];
+    const greift = [hand[0] + dx, hand[1] + dy];
+    const l = [greift[0] + (u * Math.cos(rad) - v * Math.sin(rad)) * s, greift[1] + (u * Math.sin(rad) + v * Math.cos(rad)) * s];
+    const an = (punkt, a, b) => assert.ok(Math.hypot(punkt[0] - (x - (a - 60) * G.ph / 100), punkt[1] - (G.top + b * G.ph / 100)) < 0.01, w + ' × ' + h);
+    an(greift, 110, 77);
+    an(l, 91, 57);
+    const decke = 190 + Math.round(T.ROOM_GY - 218);
+    const y = (v) => G.top + (v - 0.14) * G.ph - G.bettExtra;
+    assert.ok(y(0.782) < decke && y(0.87) > decke, 'Buch sichtbar, Füße unter der Decke');
+  }
+});
+
 // ---------- 3. Auswahl ----------
 
 const MIN = 6e4;

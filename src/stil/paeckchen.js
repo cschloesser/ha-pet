@@ -1,5 +1,6 @@
 // Stil der Päckchen und Schätze
 
+import { randStil } from '../grafik/areale.js';
 import { GILT_F, GIFT_HAM_MS } from '../grafik/paeckchen.js';
 
 // Zeiten von Aufstellen und Abbauen der Hängematte als Anteil (ms)
@@ -59,10 +60,14 @@ const STYLE_GIFT = `
 
   /* Schätze in der Szene */
   .gt { position: absolute; }
+  .gifts .gt:not(.away, .a2out, .a2hid, .fold) svg > *, .gifts .a2plf:not(.a2out) svg > *,
+  .gpar:not(.fade) svg > * { pointer-events: visiblePainted; }
   .held { position: absolute; inset: 0; pointer-events: none; }
   .held > * { z-index: ${BZ.arm}; }
   .gt.new { animation: grow .7s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
   .gt-wheel { width: calc(var(--H) * .14); bottom: calc(var(--gb) - 2px); margin-left: calc(var(--H) * -.07); }
+  .gt-wheel > svg { ${randStil({ b: .9 }, 24)}; }
+  .gt-can > svg { ${randStil({ r: .8 }, 24)}; }
   .gt-wheel .gwhl { transform-box: view-box; transform-origin: 12px 12px; animation: gspin var(--gws, 3s) linear infinite; }
   .wind-w .gt-wheel .gwhl { animation-direction: reverse; }
   @keyframes gspin { to { transform: rotate(360deg); } }

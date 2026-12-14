@@ -3,7 +3,7 @@
 import { BZ, LICHT } from '../logik/buehne.js';
 import { PK_DIM } from '../grafik/pika.js';
 import { FEN } from '../grafik/fenster.js';
-import { AREALE } from '../grafik/areale.js';
+import { AREALE, randStil } from '../grafik/areale.js';
 
 // Tippfläche des offenen Fensters: Rand zum Kästchen ringsum (das Kästchen misst 2 × FEN.box Bau-Einheiten, die
 // Fenstermitte liegt in seiner Mitte). FEN_RAND: wie bisher ein Kreis von 50 % des Kästchens, aber nie kleiner als
@@ -34,6 +34,7 @@ const STYLE_FEN = `
   /* Bei Wolken und in der Dämmerung dämmert der Fensterflügel mit dem Bau (Licht wie .burrow); nachts nicht, da
      leuchtet das Zimmer, und Flügel und Vorhänge haben ihre warme Kopie (.lt) */
   .fen-in, .fen-fl { transition: filter 2.5s; }
+  .fen-in > svg { ${randStil({ b: .6 }, 2 * FEN.box)}; }
   .shade:not(.night) .fenster > .fen-in, .shade:not(.night) .fenster > .fen-fl { filter: ${LICHT}; }
 
   /* Licht, das nachts aus dem offenen Fenster auf den Hügel fällt */

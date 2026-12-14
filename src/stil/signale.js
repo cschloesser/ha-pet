@@ -1,8 +1,17 @@
 // Stil der Haus-Signale: Mülltonne, Saugroboter, Garderobe an der Tür
 
+import { randStil } from '../grafik/areale.js';
 import { BZ } from '../logik/buehne.js';
 
 const STYLE_SIG = `
+  /* Auf der kleinen Scheibe zieht er die Pfoten unter den Bauch. */
+  .pika.reitet .bfoot { translate: 12px 0; }
+  .pika.reitet .ffoot { translate: -13px 0; }
+  .pika.reitet .ffoot:last-child { translate: -17px 0; }
+  .pika.reitet .shadow { scale: .46 1; opacity: .58; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pika.reitet .feet ellipse { transition: translate .22s ease-out; }
+  }
   /* Tonne und Saugroboter stehen vorn wie die Haushaltsgeräte (vor dem Pika), die Garderobe hängt an der Tür */
   .sig-bin, .sig-vac { position: absolute; left: 0; top: 0; }
   .sig-bin { z-index: ${BZ.tonne}; }
@@ -13,8 +22,11 @@ const STYLE_SIG = `
   .sig-bin.out { opacity: 0; pointer-events: none; }
   .sig-bin.boop > svg { animation: hb-boop .45s ease-out; }
   .sig-vac { pointer-events: none; transition: opacity .6s; }
+  .sig-vac:not(.out) svg > * { pointer-events: visiblePainted; }
   .sig-vac.out { opacity: 0; }
   .sig-vac > i { display: block; transform-origin: 50% 100%; }
+  /* Der rotierende Besen schwingt im Nachtfilter über die linke untere Ecke. */
+  .sig-vac svg { ${randStil({ l: 1.6, b: 3.1 }, 44)}; }
   .sig-vac.flip > i { transform: scaleX(-1); }
   .sig-vac.drive .sig-brush { animation: sig-brush .25s linear infinite; transform-box: fill-box; transform-origin: 100% 0; }
   .sig-vac.stuck .sig-led { fill: #e8584e; animation: sig-blink .8s steps(2) infinite; }

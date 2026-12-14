@@ -2,6 +2,38 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.56.0 (2026-12-14)
+
+Der Igel aus dem Buch kommt zu Besuch. Pika entdeckt zwei Tropfen am Fenster, nimmt sein Holzboot mit an den Bach und singt im Winter mit einem Rotkehlchen. Alle vier Geschichten gehen auch ohne Eingabe zu Ende.
+
+**Update von 0.55.0**
+
+Die bisherige Konfiguration und die Speicherformate von Zustand, Tagesplan und Chronik bleiben erhalten. Es sind keine neuen Helfer und keine Migration nötig. Nach dem Update die Karte auf allen Geräten neu laden. Im Fuß des Tagebuchs steht die geladene Version. Bei lokaler Speicherung die Browserdaten behalten.
+
+**Neu**
+
+- An milden, trockenen Abenden raschelt das Gras. Pika und der Igel schnuppern im selben Takt. Ein Tipp auf den Igel löst das Blatt von seinen Stacheln. Ist Pika gerade beschäftigt, landet das Blatt auf der Nase des Igels.
+- Im geöffneten Erdhügel beobachtet Pika bei Regen zwei Tropfen am runden Fenster. Wer an die Scheibe klopft, lenkt sie um und bekommt für einen Augenblick ein Herz zu sehen.
+- Pika holt das Holzboot aus der Werkstatt, setzt es in den Bach und sammelt es in der Bucht wieder ein. Ein Tipp aufs Wasser schickt eine Welle zum Boot. Der Ausflug funktioniert in allen vier Arealen. Futter, Schlafenszeit und dringende Hausmeldungen haben Vorrang.
+- Wenn ein Rotkehlchen bei Kälte oder Schnee auf dem Stein landet, können die beiden ein lautloses Duett anstimmen. Ein Tipp auf den Vogel bringt eine Zugabe.
+
+**Bewegung und Berührung**
+
+- Pika schaut vor dem Loslaufen in die neue Richtung. Beim Wenden zeigen sich Pika und Pino kurz von vorn. Beim Spurwechsel gehen sie um den Stein herum. Zum Fangen nutzen sie getrennte Bahnen oder tauschen auf engem Raum die Rollen.
+- Beim Begrüßen bleibt Platz für beide Gesichter. Sprechblasen steigen beim Sprung mit und weichen den Knöpfen aus. Der Saugroboter rollt vor dem Aufspringen weit genug ins Bild.
+- Beim Probieren bleibt die Pfote am Löffel, beim Zeigen am Werkstück. Die Bettdecke liegt schon bei der Landung vor den Pfoten. Auch beim Drehen des Geräts während eines Sprungs bleibt das Ziel auf dem Stein.
+- Sichtbare Halme, Blüten, Schätze, Bettdecke und Napf fangen Berührungen vor den verdeckten Figuren ab. Während des Raumwechsels bleiben die Tippziele dahinter gesperrt.
+
+**Mehrere Geräte und Pausen**
+
+- Nach einer Unterbrechung gleicht die Karte Futter, Päckchen und Besuche mit dem gemeinsamen Stand ab. Ein schon bekannter Tagesplan wird auch bei längerem `unknown` nach einem Neustart nicht mit alten Daten überschrieben.
+- Warten beim Wiederverbinden noch drei frühere Portionen auf Bestätigung, kannst du trotzdem füttern. Die Karte merkt sich diese Tipps, bis ein Platz im Plan frei wird. Nahezu gleichzeitige Portionen werden nach Sorte und Position unterschieden. Bereits gesendete Tipps mit identischer Sekunde, Sorte und Position können weiterhin als eine Portion zählen.
+- Außerhalb des sichtbaren Bereichs ruhen auch die Besucher, die Fahrt des Saugers und die Übergänge der Landschaft, der Sonne und des Mondes.
+
+**Lokale Vorschau und Prüfung**
+
+Mit `preview.html?tour` lassen sich die vier Stationen der zweiminütigen Tour und weitere Szenen direkt starten. `node dev/igel-abende.mjs` simuliert zehn Wochen mit unterschiedlichen Bildschirmzeiten. Der optionale Rauchtest `node dev/rauchtest.mjs --tour` prüft die Bedienung auf zwei Karten in Echtzeit.
+
 ## 0.55.0 (2026-12-13)
 
 Abende im Raum: Bei Regen und im Dunkeln kommt der Freund jetzt in den Bau zu Besuch, was im Haus ansteht, sieht man auch im Raum, und wer füttert, holt den Pika nicht mehr heraus. Am Format von Tagesplan und Zustand ändert sich nichts. Nach dem Update alle Geräte neu laden (siehe „Ältere Karten“).

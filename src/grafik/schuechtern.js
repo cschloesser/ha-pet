@@ -6,7 +6,7 @@
 //     den Kartenrand, dann lugt er hoch. Zum Wiedersehen.
 // Die Werte für Kopf, Pfoten und Kontur sind in der viewBox des Pikas (120 × 100).
 import { clamp } from '../logik/hilfen.js';
-import { BODY } from './pika.js';
+import { BODY, zipfelPfad, schirmStiel, schirmDach, schirmAder } from './pika.js';
 
 const mix = (a, b, u) => a + (b - a) * u;
 const smooth = (t, a, b) => {
@@ -122,6 +122,147 @@ const contour = (turn) => contourOf(front, turn);
 // Für den Test: Jede Frontkontur braucht genau so viele Stützpunkte wie BODY, sonst entsteht ein kaputter Pfad.
 export { front as SHY_FRONT, contour as shyContour, NAH, NAH_MS, NAH_RUHIG, contourOf as nahContour };
 
+// Kurze Wende über die Frontalansicht des Wiedersehens. Die Seite wechselt im
+// Frontalbild. Ein stetiges scaleX(1 … -1) ließe ihn für ein Bild verschwinden.
+// Gesicht, Füße und Pfad immer im selben Bild setzen. Dabei pausiert der Stil der
+// einzelnen Teile (.wendet), sonst bleibt der Kopf während eines Blickwechsels zurück.
+export const WENDE_MS = 260;
+export function drehung(root, dir, ganz, pino) {
+  const $ = (s) => root.querySelector(s);
+  const flip = $('.flip');
+  const body = ganz && $('.body > path');
+  const mask = ganz && $(pino ? '#bodyclip2 path' : '#bodyclip path');
+  const fur = ganz && $(pino ? '#fur2' : '#fur');
+  const teile = [];
+  let muetze, bommel, schirm, stiel, hinten, pfote, dach, ader, maul, boot;
+  if (ganz) {
+    // Die Augen führen, die Ohren folgen einen kleinen Augenblick später.
+    const add = (s, x, ab = 0.1) => teile.push([$(s), x, ab]);
+    add('.face', -31, 0);
+    add('.ear-l', -29, 0.06);
+    add('.ear-r', -27, 0.12);
+    add('.body ellipse:not(.blaze)', -22);
+    if (pino) {
+      add('.blaze', -29);
+      add('.bandana', -27);
+    }
+    const kl = root.classList;
+    if (kl.contains('cold')) {
+      add('.scarf', -28.5);
+      add('.scarf > path:nth-child(3)', 13);
+      add('.scarf > path:nth-child(4)', 13);
+    }
+    if (!pino && kl.contains('wet') && !kl.contains('inroom')) {
+      schirm = $('.brolly');
+      stiel = $('.brolly > path');
+      dach = $('.brolly > path:nth-child(2)');
+      ader = $('.brolly > path:nth-child(3)');
+      pfote = $('.brolly > ellipse');
+      // Einzig während der Drehung braucht es den Stiel hinter dem Kopf.
+      // So decken Stirn und Ohren ihn bis zur gemalten Kontur ab.
+      hinten = stiel.cloneNode(false);
+      hinten.setAttribute('class', 'schirm-hinten');
+      $('.all').prepend(hinten);
+      teile.push([schirm, -13.5, .1]);
+    }
+    if (kl.contains('carry')) {
+      maul = $('.mfood');
+      boot = maul.classList.contains('item');
+      // Blüten hängen in der Mitte nach unten. Beim Boot sieht man den schmalen Bug.
+      const x = boot ? 96.16 : 92;
+      teile.push([maul, 60 - x, 0]);
+      maul.style.transformOrigin = `${x}px 58px`;
+    }
+    if (kl.contains('cool')) add('.shades', -31, 0);
+    // Die Weihnachtsmütze hängt bei Pino am gemeinsamen Behälter .friends.
+    const weihnachten = kl.contains('fest-xmas') || (pino && root.parentElement?.classList.contains('fest-xmas'));
+    const hut = weihnachten ? '.hat-xmas' : !pino && kl.contains('rcap') ? '.cap' : null;
+    if (hut) {
+      add(hut, -30);
+      muetze = $(hut + ' > path');
+      bommel = $(hut + ' > circle:last-child');
+    } else if (kl.contains('fest-witch') || kl.contains('fest-party')) add('.hats', -29);
+  }
+  // Beim Wiedersehen liegen die Füße unter dem Rand. Hier müssen sie beim Wechsel
+  // symmetrisch stehen (x = 51 und 69). Der Hinterlauf ist dann verdeckt.
+  const pfoten = ganz && [...root.querySelectorAll('.feet ellipse')];
+  if (ganz) [27, -31, -28].forEach((x, i) => teile.push([pfoten[i], x, 0.1]));
+  let seite = -dir;
+  let dx = 0;
+  const draw = (t) => {
+    const ms = clamp(t, 0, WENDE_MS);
+    seite = ms < WENDE_MS / 2 ? -dir : dir;
+    const halb = Math.min(ms, WENDE_MS - ms) / WENDE_MS;
+    const m = smooth(halb, 0.1, 0.46);
+    flip.style.transform = `scale(${seite * (ganz ? 1 : 1 - 0.12 * m)},${1 - 0.04 * m})`;
+    if (!ganz) return;
+    dx = -31 * smooth(halb, 0, 0.46);
+    const d = contourOf(frontC, m);
+    body.setAttribute('d', d);
+    mask.setAttribute('d', d);
+    fur.setAttribute('cx', mix(88, 60, m));
+    for (const [el, x, ab] of teile) el.style.translate = `${x * smooth(halb, ab, 0.46)}px`;
+    pfoten[0].style.opacity = String(1 - m);
+    if (schirm) {
+      const x = mix(105, 73.5, m), y = mix(63, 67, m);
+      const weg = schirmStiel(m);
+      stiel.setAttribute('d', weg);
+      hinten.setAttribute('d', weg);
+      hinten.style.translate = schirm.style.translate;
+      hinten.style.display = m > .12 && root.classList.contains('wet') ? '' : 'none';
+      stiel.style.strokeDasharray = `${100 - 93 * smooth(m, .12, .32)} 110`;
+      dach.setAttribute('d', schirmDach(m));
+      ader.setAttribute('d', schirmAder(m));
+      pfote.setAttribute('cx', x);
+      pfote.setAttribute('cy', y);
+      schirm.style.transformOrigin = `${x}px ${y}px`;
+      schirm.style.setProperty('--pendel', `${3 * (1 - smooth(m, 0, .12))}deg`);
+    }
+    if (maul) {
+      if (boot) {
+        maul.style.scale = `${1 - .39 * m} 1`;
+        maul.style.setProperty('--segel', String(1 - m));
+      } else maul.style.rotate = `${80 * m}deg`;
+    }
+    if (muetze) {
+      muetze.setAttribute('d', zipfelPfad(m));
+      bommel.setAttribute('cx', mix(62, 90, m));
+      bommel.setAttribute('cy', mix(9, 7, m));
+    }
+  };
+  const clear = () => {
+    flip.style.removeProperty('transform');
+    if (!ganz) return;
+    body.setAttribute('d', BODY);
+    mask.setAttribute('d', BODY);
+    fur.setAttribute('cx', 88);
+    for (const [el] of teile) el.style.removeProperty('translate');
+    pfoten[0].style.removeProperty('opacity');
+    if (schirm) {
+      hinten.remove();
+      stiel.setAttribute('d', schirmStiel());
+      dach.setAttribute('d', schirmDach());
+      ader.setAttribute('d', schirmAder());
+      stiel.style.removeProperty('stroke-dasharray');
+      pfote.setAttribute('cx', 105);
+      pfote.setAttribute('cy', 63);
+      schirm.style.removeProperty('transform-origin');
+      schirm.style.removeProperty('--pendel');
+    }
+    if (maul) {
+      maul.style.removeProperty('transform-origin');
+      maul.style.removeProperty(boot ? 'scale' : 'rotate');
+      if (boot) maul.style.removeProperty('--segel');
+    }
+    if (muetze) {
+      muetze.setAttribute('d', zipfelPfad());
+      bommel.setAttribute('cx', 62);
+      bommel.setAttribute('cy', 9);
+    }
+  };
+  return { draw, clear, get dir() { return seite; }, get dx() { return dx; } };
+}
+
 // Nur beim Besuch auflösen, immer im eigenen SVG (auch die Freunde haben Ohren, Pfoten usw.). k: die Bewegung.
 export function shyDrawing(pika, anchor, k = 'B') {
   const v = NAH[k];
@@ -179,6 +320,8 @@ export function shyDrawing(pika, anchor, k = 'B') {
     c.toggle('shy-blink', blink > .5);
     const P = v.paw;
     paws.style.opacity = String(P ? hands : 0);
+    // Beim Wiedersehen sieht man kurz nur die Pfötchen über dem Rand.
+    if (k === 'C') paws.style.setProperty('pointer-events', hands > 0.4 ? 'visiblePainted' : 'none');
     if (P) {
       // (C: Die Pfötchen bleiben am Kartenrand liegen, während er sich duckt und wieder hochkommt)
       const hoch = duck / (height / 100);
@@ -199,6 +342,7 @@ export function shyDrawing(pika, anchor, k = 'B') {
       el.style.removeProperty('transform');
     }
     for (const el of [paws, shadow]) el.style.removeProperty('opacity');
+    paws.style.removeProperty('pointer-events');
   }
   return { draw, clear, nose, k, get faceX() { return 90 + (v.face - 91) * (lastTurn || 0); } };
 }

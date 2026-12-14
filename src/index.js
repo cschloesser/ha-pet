@@ -107,16 +107,20 @@ import { STYLE_URLAUB } from './stil/urlaub.js';
 import { STYLE_SIG } from './stil/signale.js';
 import { STYLE_FEN } from './stil/fenster.js';
 import { STYLE_A2 } from './stil/album2.js';
+import { STYLE_BACH } from './stil/bach.js';
+import { STYLE_WINTERLIED } from './stil/winterlied.js';
 import { STYLE_STUBE } from './stil/stube.js';
 import { STYLE_STUBE_BASTELN } from './stil/stube-basteln.js';
 import { STYLE_STUBE_BETT } from './stil/stube-bett.js';
 import { STYLE_STUBE_TV } from './stil/stube-tv.js';
+import { STYLE_IGEL } from './stil/igel.js';
+import { STYLE_REGENSCHEIBE } from './stil/regenscheibe.js';
 import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem } from './logik/stube.js';
 import { roomBack, roomFront, roomMemSvg } from './grafik/stube.js';
 import { DREAM } from './grafik/momente.js';
 
 // Das Stylesheet der Karte in der Reihenfolge von _build (src/karte/aufbau.js), für die Tests der Bühne
-const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_STUBE_BASTELN, STYLE_STUBE_BETT].join('');
+const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_BACH, STYLE_WINTERLIED, STYLE_STUBE_BETT].join('');
 import { FIND_GROUPS, FINDS, findsParse, findsSer, diaryDerive } from './logik/tagebuch.js';
 import {
   CHRONIK, chronikDatum, chronikTag, chronikStart, chronikVersatz, chronikZoneOk, chronikKod, chronikLies, chronikMisch, chronikBilanz,

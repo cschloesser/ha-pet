@@ -451,4 +451,11 @@ test('Vogelhäuschen: Tippfläche nur auf der Zeichnung (Pfahl, Dach), nicht rec
   el.classList.add('a2hid');
   c._a2Zones(Z2, sr);
   assert.equal(Z2.length, 0);
+  el.classList.remove('a2hid');
+  el.style.opacity = '0';
+  c._a2Zones(Z2, sr);
+  assert.equal(Z2.length, 0, 'beim Hinfliegen ist der leere Platz nicht antippbar');
+  el.style.opacity = '';
+  c._a2Zones(Z2, sr);
+  assert.equal(Z2.length, 2, 'nach der Landung wieder erreichbar');
 });

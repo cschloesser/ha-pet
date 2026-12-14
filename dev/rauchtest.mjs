@@ -1,4 +1,4 @@
-// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>]
+// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>] [--tour]
 //
 // Die Tests unter test/ laden die Karte ohne Browser und legen dafür still, was zeichnet oder die Lebensschleife
 // treibt (_build, _loop, _start …). Ein Fehler dort fällt ihnen nicht auf. Dieses Skript lässt die gebaute Karte in
@@ -6,6 +6,7 @@
 //   1. laden und ein paar Sekunden zusehen,
 //   2. alle Knöpfe der Vorschau der Reihe nach drücken, dazu die Knöpfe der Karten selbst,
 //   3. die Karten aus- und wieder einhängen,
+//   optional mit --tour zusätzlich die Morgentour in Echtzeit mit Touch und Tastatur prüfen,
 //   4. die Seite neu laden, Mittag einstellen und die Uhr des Browsers vorspulen (--zeit, Vorgabe 30 Minuten):
 //      Lebensschleife, Besuche und Zeitgeber laufen im Zeitraffer.
 // Gemeldet wird jede Ausnahme, jede Fehlermeldung in der Konsole und alles, was die Karte in _errs geschluckt hat;
@@ -58,7 +59,7 @@ const chrome = () => {
 };
 
 // ---------- Server: Dateien aus dem Repo, sonst nichts ----------
-const TYPEN = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const TYPEN = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
 // Ausgeliefert wird nur, was die Vorschau braucht: Dateien dieser Typen innerhalb des Repos, nichts aus Ordnern oder
 // Dateien, die mit einem Punkt beginnen (.git, .claude, .env), und nur an den Browser auf diesem Rechner.
 const datei = (req) => {
@@ -245,9 +246,10 @@ try {
   await seite('Profiler.startPreciseCoverage', { callCount: true, detailed: false });
 
   // Die Vorschau laden und warten, bis beide Karten ausgelegt sind → Knoten und Animationen
-  const lade = async () => {
+  const lade = async (tour = false) => {
     await seite('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await seite('Page.navigate', { url: `http://127.0.0.1:${port}/preview.html${KARTE ? '?karte=__karte.js' : ''}` });
+    const optionen = [tour && 'tour', KARTE && 'karte=__karte.js'].filter(Boolean).join('&');
+    await seite('Page.navigate', { url: `http://127.0.0.1:${port}/preview.html${optionen ? '?' + optionen : ''}` });
     let da = false;
     for (let i = 0; i < 100 && !da; i++) {
       await warte(100);
@@ -308,6 +310,19 @@ try {
   // (gemessen: gut 2400 Knoten nach allen Knöpfen; wächst es weit darüber, bleibt etwas liegen)
   if (mitte.knoten > 4 * Math.max(anfang.knoten, 1500)) fund(`${mitte.knoten} Knoten in den Karten (am Anfang ${anfang.knoten}): Da bleibt etwas liegen`);
   await deckung();
+
+  if (process.argv.includes('--tour')) {
+    phase = 'Morgentour';
+    const { tourProbe } = await import('./tourprobe.mjs');
+    await lade(true);
+    try {
+      await tourProbe({ js, warte, seite, geschluckt });
+    } catch (e) {
+      fund(e.message);
+    }
+    await geschluckt();
+    await deckung();
+  }
 
   // 4. Zeitraffer: frisch geladen, Mittag eingestellt (sonst schliefe er, wenn der Test abends läuft). Der Browser
   // spult seine Uhr vor (Date und Zeitgeber), so schnell er rechnen kann. Danach steht die Uhr der Seite: Darum kommt

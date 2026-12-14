@@ -139,6 +139,126 @@ test('Mitfahren: beim Hinlaufen abgebrochen oder zu Ende gefahren, bleibt er, wo
   assert.equal(S.c.gesagt.length, 3);
 });
 
+// Am linken Rand fährt der Sauger erst ins Bild. Rechts wendet er dichter an der
+// Wand, als der Pika landen kann. Beide müssen vom selben Mittelpunkt losfahren.
+for (const depth of [true, false]) {
+  test(`Mitfahren von beiden Rändern: auf der Scheibe landen, gesamte Fahrt synchron (depth: ${depth})`, async () => {
+    for (const x of [-34, -18, 566]) {
+      const { W, c, V } = reitSzene(depth);
+      V.x = x;
+      const hop = c._hopTo;
+      let oben;
+      c._hopTo = async function (...a) {
+        await hop.apply(this, a);
+        oben ??= { pika: this._x, sauger: this._sigVacNow(V) + V.w / 2 };
+      };
+      const lauf = c._sigRide();
+      await W.vor(4000);
+      assert.equal(oben.pika, oben.sauger);
+      assert.ok(oben.pika >= c._g.pW * 0.45 && oben.pika <= c._g.xR);
+      assert.equal(V.from + V.w / 2, oben.pika);
+      assert.equal(V.to + V.w / 2, c._x);
+      assert.equal(c._el.pika.style.transition, V.el.style.transition);
+      await W.vor(20000);
+      await lauf;
+      assert.ok(!V.hold && !c._reiter && !c._lift);
+    }
+  });
+}
+
+test('Mitfahren: Beim Anhalten, Feststecken, Heimfahren oder Größenwechsel gibt er die Scheibe frei', async () => {
+  for (const meldung of ['paused', 'error', 'returning', 'resize']) {
+    const { c, W, V } = reitSzene(true);
+    c._cfg.signals.vacuum = 'vacuum.test';
+    c._action = 'sigRide';
+    c._attached = true;
+    c._interrupt = () => c._ac.abort();
+    c._sigV = { state: 'cleaning' };
+    const lauf = c._sigRide();
+    await W.vor(1900);
+    assert.ok(V.hold && c._reiter);
+    c.live = c._sigVacNow(V) + V.w / 2;
+    if (meldung !== 'resize') c._sigV = { state: meldung };
+    c._sigVacSync(meldung === 'resize');
+    assert.ok(c._ac.signal.aborted, meldung);
+    await assert.rejects(lauf);
+    assert.equal(c._x, c.live);
+    assert.ok(!V.hold && !c._reiter && !c._lift);
+  }
+});
+
+for (const depth of [true, false]) {
+  test(`Nach direktem Neustart auf der Scheibe gehört der Weg zur Tür der nächsten Aktion (depth: ${depth})`, async () => {
+    const { c, W, V, p } = reitSzene(depth);
+    Object.assign(c, { _action: 'sigRide', _wende() {}, _pressFx() {}, _cleanup() {}, _roomShut() {}, _layPending() {} });
+    const fahrt = c._sigRide();
+    await W.vor(2400);
+    c.live = 261;
+    c._stop();
+    // Wie beim sofortigen Szenenwechsel in der Vorschau, noch vor dem nächsten Promise.
+    c._ac = new AbortController();
+    c._running = true;
+    c._action = 'bachAusflug';
+    c._lift = 0;
+    p.style.transition = 'transform 0.6s linear';
+    c._setX(97);
+    await assert.rejects(fahrt);
+    assert.equal(c._x, 97);
+    assert.equal(p.style.transition, 'transform 0.6s linear');
+    assert.ok(!c._reiter && !V.hold && !p.classList.contains('reitet'));
+  });
+}
+
+test('Sauger: Beim Wegscrollen endet auch die laufende Fahrt, bei der Rückkehr geht sie weiter', async () => {
+  const { c, W, V } = reitSzene(true);
+  c._cfg.signals.vacuum = 'vacuum.test';
+  c._sigV = { state: 'cleaning' };
+  c._attached = true;
+  c._sigVacMove();
+  await W.vor(1200);
+  const hier = c._sigVacNow(V);
+  c._away = () => true;
+  c._hiddenSig(true);
+  await W.vor(60000);
+  assert.equal(c._sigVacNow(V), hier);
+  assert.equal(V.el.style.transition, 'none');
+  c._away = () => false;
+  c._hiddenSig(false);
+  await W.vor(1000);
+  assert.ok(c._sigVacNow(V) > hier);
+});
+
+test('Mitfahren: Unter display:none ist die Position der Scheibe genauer als das CSS-Ziel', async () => {
+  const { c, W, V } = reitSzene(true);
+  const lauf = c._sigRide();
+  await W.vor(2400);
+  const hier = c._sigVacNow(V) + V.w / 2;
+  assert.ok(c._reiter && Math.abs(c._liveX() - hier) > 100);
+  c._away = () => true;
+  c._ac.abort();
+  c._hiddenSig(true);
+  await assert.rejects(lauf);
+  assert.equal(c._x, hier);
+  assert.ok(!c._reiter && !V.hold);
+});
+
+test('Gleichzeitig fährt der Sauger heim und der Bildschirm geht aus: Pika bleibt auf der Wiese', async () => {
+  const { c, W, V } = reitSzene(true);
+  c._cfg.signals.vacuum = 'vacuum.test';
+  c._action = 'sigRide';
+  c._interrupt = () => c._ac.abort();
+  const lauf = c._sigRide();
+  await W.vor(2400);
+  const hier = c._sigVacNow(V) + V.w / 2;
+  c._sigV = { state: 'returning' };
+  c._sigVacSync();
+  c._away = () => true;
+  c._hiddenSig(true);
+  await assert.rejects(lauf);
+  assert.equal(c._x, hier);
+  assert.ok(c._x > 0 && !V.hold && c._sigVacNow(V) < 0);
+});
+
 // ---------- 2. Garderobe: Abo der Vorhersage ----------
 
 // Die Verbindung, wie home-assistant-js-websocket sie gibt. Ein Abo mit resubscribe: false stirbt mit der Verbindung

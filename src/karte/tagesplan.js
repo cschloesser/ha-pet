@@ -26,6 +26,10 @@ export class Tagesplan {
     this._planSeen = false; // der Helfer war schon einmal da (fehlt er später kurz, startet HA wohl neu)
     this._planNewer = false; // im Helfer steht das Format einer neueren Karte: nur lesen
     this._planOps = [];
+    // Die Futterkennung ist nur innerhalb desselben Plans eindeutig.
+    this._foodNachtrag = [];
+    this._foodDone?.clear();
+    for (const f of this._foods || []) this._removeFood(f);
     this._planSent = []; // gesendet, noch ohne Echo: { v, at, ms, n, k, ctx, seen, txt, failed }
     this._planVs = []; // die zuletzt gesendeten Texte (ein zweites Mal derselbe: siehe _echoDup)
     this._planAck = 0; // Änderungen bis zu dieser Zeit hat HA bestätigt
@@ -144,14 +148,22 @@ export class Tagesplan {
       const alt = this._planKnown;
       const old = !!alt && (planOld(P, alt) || (sent < 0 && this._planMend()));
       const now = this._haNow();
+      const gemeinsam = sent < 0 && P.fd?.length && this._foodGleich(P.fd, now);
       const Q = this._planOps.filter((o) => o.at <= this._planAck && this._planNear(o, now)).reduce((X, o) => planApply(X, o, o.at), P);
       const K = planKeep(Q, alt, old);
       this._planKnown = planKeep(P, alt, old);
       if (K !== Q && !this._planMend()) this._planHealAt = now;
       this._planHeal = K !== Q;
       this._planBase = this._planHeal ? K : P;
-      // Noch nie gesendetes Streicheln zählt auf den fremden Stand obendrauf, statt in seinem Zähler unterzugehen
-      if (sent < 0) this._planOps = planRebase(this._planOps, K);
+      // Noch nie gesendete Futtertipps und Streicheleinheiten auf den fremden
+      // Stand legen, ohne sie mit gleichzeitigen Eingaben dort zu verwechseln.
+      if (sent < 0) {
+        this._foodFremd(K.fd);
+        // Nur zuschauen: Erst die eigenen noch ungesendeten Tipps lösen,
+        // dann die neuen Plätze übernehmen, ohne den fremden Plan zu ergänzen.
+        if (!gemeinsam && K.fd?.length) this._foodNummern(K.fd);
+        this._planOps = planRebase(this._planOps, K);
+      }
       // Ein anderes Gerät hat alle eigenen Änderungen schon mitgeschrieben (zusammengeführt): auch das ist bestätigt
       const last = this._planOps.at(-1);
       if (last && last.at > this._planAck && planSer(this._planOps.reduce((Q, o) => planApply(Q, o, o.at), P)) === planSer(P)) {
@@ -169,8 +181,13 @@ export class Tagesplan {
     // angelegter Helfer bleibt aber "unknown": nach 20 s gilt er als leer.
     clearTimeout(this._planFreshT);
     if (st !== 'unknown' && st !== 'unavailable') this._planReady();
-    else if (st === 'unknown' && !this._planOk) {
-      this._planFreshT = setTimeout(() => this._planSt === 'unknown' && this._planReady(), 20000);
+    else if (st === 'unknown') {
+      // Nach einem Neustart kann auch ein bereits geladener Helfer vorübergehend
+      // „unknown“ sein. Die alte Freigabe endet, eigene Eingaben bleiben offen.
+      this._planOk = false;
+      // Nur beim ersten Einrichten kann der Helfer dauerhaft leer sein. War sein
+      // Plan schon einmal da, darf auch ein langer Neustart ihn nicht ersetzen.
+      if (!this._planKnown) this._planFreshT = setTimeout(() => this._planSt === 'unknown' && this._planReady(), 20000);
     } else if (st === 'unavailable' && !this._planOk) {
       // Beim Laden länger nicht erreichbar: trotzdem planen (Beschäftigungen, Päckchen), erst einmal auf diesem Gerät.
       // Kommt der Helfer wieder, kommen die noch unbestätigten eigenen Änderungen auf seinen Stand.
@@ -244,6 +261,14 @@ export class Tagesplan {
       || (o.at > this._planAck && o.t !== 'gdbg' && o.t !== 'gbad')));
     let P = this._planBase;
     for (const o of this._planOps) P = planApply(P, o, o.at);
+    // Futter, für das beim Wiedersehen noch kein Platz war. Das gilt auch
+    // für schon gegessene Stücke, damit sie im Tagebuch und für den guten Tag zählen.
+    while (this._foodNachtrag?.length) {
+      const o = this._foodNachholen(P, now);
+      if (!o) break;
+      this._planOps.push(o);
+      P = planApply(P, o, o.at);
+    }
     // Ein Gerät bis 0.18 schrieb den Plan ohne Päckchen zurück: den letzten Stand behalten und wieder eintragen
     const keep = this._giftKeep && this._planKeyGift === this._planKey ? this._giftKeep : null;
     let lost = !P.gift && !!keep;
@@ -325,8 +350,11 @@ export class Tagesplan {
     } else if (D && fresh) {
       // Ein anderes states-Objekt als beim Aufkommen des Zweifels: Das ist der frische Stand. Dasselbe (nur „wieder
       // verbunden“, oder es hat sich nichts geändert): Ab jetzt läuft die Frist, der frische Stand kommt gleich.
-      if (hass.states !== D.states) this._planDoubt = null;
-      else if (!D.fed) Object.assign(D, { fed: true, at: Date.now() });
+      if (hass.states !== D.states) {
+        this._planDoubt = null;
+        // Das gemeinsame Fenster darf erst jetzt beginnen, auch wenn _planFresh schon durch ist.
+        if (this._cfg.plan_entity && this._running && ACT_SMALL.includes(this._action) && this._slotNow()) this._interrupt();
+      } else if (!D.fed) Object.assign(D, { fed: true, at: Date.now() });
     }
     // Vorschau zu Ende: Was offen blieb, wird wieder verfolgt
     const pv = this.preview === true;

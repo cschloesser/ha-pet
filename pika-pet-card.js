@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.55.0";
+  var VERSION = "0.56.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -243,6 +243,15 @@
   var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   var clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   var pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  var pauseBis = (ms, ...gruppen) => new Promise((weiter) => {
+    const fertig = () => {
+      clearTimeout(timer);
+      for (const g of gruppen) g?.delete(fertig);
+      weiter();
+    };
+    const timer = setTimeout(fertig, ms);
+    for (const g of gruppen) g?.add(fertig);
+  });
   var hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   var weighted = (list) => {
     const total = list.reduce((t, [w]) => t + w, 0);
@@ -957,6 +966,45 @@
     const n = clamp(h.n - Math.floor(Math.max(0, now2 - h.t) / 864e5) * 2, 1, HAY_MAX);
     return { n, c: h.c.slice(-n) };
   };
+  var foodArt = (f3) => 2 * f3.x + f3.k;
+  var foodFolge = (da, neu, t) => {
+    const reihe2 = (fd) => fd.filter((f3) => f3.t >= t);
+    const a = reihe2(da);
+    const b = reihe2(neu);
+    const klar = (r) => r.length && r.every((f3, i) => f3.t === t + i * 1e3) && new Set(r.map(foodArt)).size === r.length;
+    if (!klar(a) || !klar(b) || !a.some((f3, i) => b[i] && foodArt(f3) !== foodArt(b[i]))) return null;
+    const offen = /* @__PURE__ */ new Map();
+    for (const f3 of [...a, ...b]) {
+      const g = offen.get(foodArt(f3));
+      offen.set(foodArt(f3), g ? { ...g, t: Math.min(f3.t, g.t), e: f3.e || g.e } : f3);
+    }
+    if (offen.size > FOOD_MAX) return null;
+    const frei = (fd) => {
+      const davor = fd.filter((f3) => f3.t < t);
+      return davor.slice(0, Math.max(0, davor.length + offen.size - FOOD_MAX)).every((f3) => f3.e);
+    };
+    if (!frei(da) || !frei(neu)) return null;
+    const folge = [];
+    while (offen.size) {
+      const zeit = t + folge.length * 1e3;
+      const [f3] = [...offen.values()].filter((g) => g.t <= zeit).sort((x, y) => foodArt(x) - foodArt(y));
+      folge.push({ ...f3, t: zeit });
+      offen.delete(foodArt(f3));
+    }
+    return folge;
+  };
+  var foodVereinen = (fd, folge) => {
+    const t = folge[0].t;
+    const ende = folge.at(-1).t;
+    const hier = fd.filter((f3) => f3.t >= t && f3.t <= ende);
+    if (hier[0]?.t !== t || new Set(hier.map(foodArt)).size !== hier.length || hier.some((f3) => !folge.some((g) => foodArt(f3) === foodArt(g)))) return fd;
+    const davor = fd.filter((f3) => f3.t < t);
+    const danach = fd.filter((f3) => f3.t > ende);
+    const zuViel = Math.max(0, davor.length + folge.length + danach.length - FOOD_MAX);
+    if (zuViel > davor.length || davor.slice(0, zuViel).some((f3) => !f3.e)) return fd;
+    const stuecke = folge.map((f3) => ({ ...f3, e: f3.e || hier.some((g) => g.e && foodArt(g) === foodArt(f3)) }));
+    return [...davor.slice(zuViel), ...stuecke, ...danach];
+  };
   var planApply = (P, op, now2) => {
     const out = { hay: { ...P.hay }, sport: P.sport, rec: P.rec.map((e) => [...e]), cute: P.cute, gift: P.gift && { ...P.gift }, fl: P.fl, fd: P.fd || [], fu: P.fu || 0, ur: P.ur || null };
     if (GIFT_OPS.has(op.t)) {
@@ -1011,9 +1059,10 @@
     } else if (op.t === "frgone") {
       out.fu = Math.max(out.fu, op.u);
     } else if (op.t === "feed") {
-      if (!out.fd.some((f3) => f3.t === op.f.t)) out.fd = [...out.fd, { ...op.f }].sort((a, b) => a.t - b.t).slice(-FOOD_MAX);
+      if (op.folge) out.fd = foodVereinen(out.fd, op.folge);
+      else if (!out.fd.some((f3) => f3.t === op.f.t)) out.fd = [...out.fd, { ...op.f }].sort((a, b) => a.t - b.t).slice(-FOOD_MAX);
     } else if (op.t === "fate") {
-      out.fd = out.fd.map((f3) => f3.t === op.ft ? { ...f3, e: true } : f3);
+      out.fd = out.fd.map((f3) => f3.t === op.ft && (op.art == null || foodArt(f3) === op.art) ? { ...f3, e: true } : f3);
     } else if (op.t === "ftake") {
       if (out.fl?.t === op.ft) out.fl = { ...out.fl, k: true };
     } else if (op.t === "pet" || op.t === "mem") {
@@ -1140,16 +1189,35 @@
   var festNames = (a) => a.length < 2 ? a[0] || "" : `${a.slice(0, -1).join(", ")} und ${a[a.length - 1]}`;
 
   // src/logik/besucher.js
+  var IGEL = {
+    rascheln: 1150,
+    tapsen: 2750,
+    da: 6650,
+    blatt: 25800,
+    tschuss: 32300,
+    heim: 34400,
+    ende: 40200,
+    einstieg: 34e3,
+    flug: 4750,
+    nase: 1650,
+    niesen: 2660
+  };
+  var igelAbend = (zeit, sonne, jahreszeit, wx, temperatur) => {
+    const h = new Date(zeit).getHours();
+    return jahreszeit !== "winter" && h >= 16 && h < 23 && (sonne == null ? h >= 18 && h < 21 : sonne <= 20 && sonne >= -7) && temperatur >= 12 && temperatur <= 26 && !(wx.wet || wx.storm || wx.shelter || wx.snow || wx.snowcover || wx.windy || wx.hail);
+  };
+  var frostTag = (wx, licht) => !!(wx.cold || wx.snowcover) && (licht == null || licht > 3) && !(wx.wet || wx.storm || wx.shelter || wx.windy || wx.hail || wx.fog);
   var CRIT = {
     bird: { win: 24e4, p: 0.72, room: 6e4 },
     mouse: { win: 18e4, p: 0.69, room: 5e4 },
     frog: { win: 24e4, p: 0.7, room: 7e4 },
-    snail: { win: 42e4, p: 0.7, room: 12e4 }
+    snail: { win: 42e4, p: 0.7, room: 12e4 },
+    igel: { win: 30 * 6e4, p: 0.36, ab: 26 * 6e4 + 1e4, room: 55e3 }
   };
   var CRIT_KINDS = Object.keys(CRIT);
   var CRIT_LATE = 2e4;
   var CRIT_BACK = 45e3;
-  var critJoin = (kind, pk2) => Math.max(CRIT_LATE, kind === "bird" ? pk2.stay - 5e3 : kind === "frog" ? pk2.stay - 3e3 : kind === "snail" ? 3e4 : 0);
+  var critJoin = (kind, pk2) => Math.max(CRIT_LATE, kind === "igel" ? IGEL.einstieg : kind === "bird" ? pk2.stay - 5e3 : kind === "frog" ? pk2.stay - 3e3 : kind === "snail" ? 3e4 : 0);
   var FRIEND_SCALE = 0.85;
   var FRIENDS = {
     pino: { scale: FRIEND_SCALE, w: 0.4 },
@@ -1368,6 +1436,7 @@
     "watchMouse",
     "watchFrog",
     "watchSnail",
+    "watchIgel",
     "watchPlane",
     "curious",
     "yawn",
@@ -1475,8 +1544,19 @@
     const handY = top + ph * ROOM_PAW.y;
     const pot = stove + 43;
     const cookX = pot + 26 + pw * ROOM_PAW.vorn;
+    const laffe = [pot + 2, 170 + Math.round(ROOM_GY - 218)];
+    const vx = laffe[0] - (pot + 26);
+    const vy = laffe[1] - handY;
+    const loeffel = {
+      laffe,
+      dx: -12 * ph / 100,
+      dy: 16 * ph / 100,
+      grad: (Math.atan2(-20, 19) - Math.atan2(vy, vx)) * 180 / Math.PI,
+      s: Math.hypot(19, 20) * ph / 100 / Math.hypot(vx, vy)
+    };
     const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
     const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+    const bettExtra = Math.max(0, top + (0.782 - ROOM_BED_UP) * ph - (190 + Math.round(ROOM_GY - 218) - 1));
     const haken2 = g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null;
     const tuerFrei = stove + 6 - (doorL + ROOM_W.door + 5);
     const brettN = Math.floor((benchX - 10 - (stove + 72) - 4) / ROOM_SHELF_W);
@@ -1490,12 +1570,14 @@
       door: doorL + ROOM_W.door / 2,
       stove,
       pot,
+      loeffel,
       potY: 167 + Math.round(ROOM_GY - 218),
       // Rand des Topfs (Einheiten ab der Oberkante des Raums): dorthin fallen die Zutaten
       bench: benchX,
       benchW: bench,
       bed,
       bedW: ROOM_W.bed,
+      bettExtra,
       fenster: [benchX + bench * 0.6, 108],
       // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
       tv: [doorL + ROOM_W.door / 2, 131],
@@ -1851,7 +1933,10 @@
     "watchMouse",
     "watchFrog",
     "watchSnail",
+    "watchIgel",
+    "winterLied",
     "watchPlane",
+    "rainWindow",
     ...CUTE_SMALL
   ];
   var ACT_BIG = ["read", "game", "tablet", "kite", "tv", "music", "paint", "bubbles", "sport", ...ROOM_ACTS];
@@ -2336,6 +2421,235 @@
   var BZ = Object.fromEntries(Object.entries(BUEHNE).map(([art, reihe2]) => [art, buehneZ(REIHE[reihe2], art)]));
   var LICHT = "brightness(var(--lb, 1)) saturate(var(--ls, 1))";
   var LICHT_P = "brightness(var(--lbp, 1)) saturate(var(--ls, 1))";
+  var spurBogen = (g, von, bis, w, nachHinten) => {
+    const { rock } = g;
+    if (!rock) return null;
+    const frei = rock.l - w * 0.46 - rock.w * 0.13;
+    if ((von + bis) / 2 <= frei) return null;
+    const vorn = nachHinten ? von : bis;
+    const hinten = nachHinten ? bis : von;
+    const links = g.stash ? g.hayR + w * 0.3 : g.hay;
+    const d = Math.max(w * 0.23, links - frei);
+    let v = Math.max(g.home + w * 0.5, frei - d);
+    let h = frei + d;
+    if (vorn < frei) {
+      v = vorn;
+      h = Math.min(hinten, 2 * frei - v, Math.max(links, v + w));
+    } else if (hinten < frei) {
+      h = hinten;
+      v = Math.min(vorn, 2 * frei - h, h + w);
+    }
+    return nachHinten ? [v, h] : [h, v];
+  };
+
+  // src/grafik/areale.js
+  var HOLE_GRAD = `<radialGradient id="holeg" cx=".5" cy=".9" r=".85">
+      <stop offset="0" stop-color="#0d0907"/><stop offset="1" stop-color="#3b302a"/></radialGradient>`;
+  var randStil = (r, vbW = 100) => {
+    if (!r) return "";
+    const p = (k) => `${+((r[k] || 0) * 100 / vbW).toFixed(2)}%`;
+    const m = (k) => r[k] ? `-${p(k)}` : "0";
+    return `box-sizing:content-box;padding:${p("t")} ${p("r")} ${p("b")} ${p("l")};margin:${m("t")} ${m("r")} ${m("b")} ${m("l")}`;
+  };
+  var RAND_SVG = (r, vbW = 100) => r ? ` style="${randStil(r, vbW)}"` : "";
+  var GLOW_GRAD = (id, c) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/>
+      <stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+  var AREALE = {
+    fels: {
+      name: "Felsbau",
+      w: 0.72,
+      left: -0.1,
+      vh: 66,
+      sink: 5,
+      rand: { r: 4.5, b: 2.5, l: 6 },
+      hay: 0.86,
+      perches: [[46, 10.2], [17, 26.2], [83, 30.2]],
+      hole: { x1: 39.5, x2: 60.5, top: 34, lip: 57.5 },
+      svg: `
+        <defs>${HOLE_GRAD}</defs>
+        <g stroke="#5c6166" stroke-width="1.5">
+          <ellipse cx="50" cy="27" rx="27" ry="17" fill="#a7adb3"/>
+          <ellipse cx="19" cy="45" rx="24" ry="19" fill="#979da4"/>
+          <ellipse cx="81" cy="47" rx="22" ry="17" fill="#8e949b"/>
+        </g>
+        <ellipse cx="42" cy="16" rx="8" ry="3" fill="#fff" opacity=".25"/>
+        <ellipse cx="11" cy="34" rx="8" ry="3.4" fill="#fff" opacity=".2"/>
+        <ellipse cx="78" cy="37" rx="7" ry="3" fill="#fff" opacity=".2"/>
+        <path d="M36 64 V45 A14 14 0 0 1 64 45 V64Z" fill="url(#holeg)" stroke="#5c6166" stroke-width="1.4"/>
+        <g stroke="#5c6166" stroke-width="1.2" fill="#b4b9be">
+          <ellipse cx="35.5" cy="46" rx="4" ry="5.5"/><ellipse cx="38.5" cy="35.5" rx="4.6" ry="4"/>
+          <ellipse cx="50" cy="30.5" rx="6" ry="3.6"/><ellipse cx="61.5" cy="35.5" rx="4.6" ry="4"/>
+          <ellipse cx="64.5" cy="46" rx="4" ry="5.5"/>
+        </g>
+        <g stroke="#5c6166" stroke-width="1.3">
+          <ellipse cx="41" cy="61" rx="9" ry="3.8" fill="#a3a9ae"/><ellipse cx="58" cy="61.5" rx="9" ry="3.6" fill="#9aa0a6"/>
+          <ellipse cx="8" cy="60" rx="12" ry="7" fill="#a3a9ae"/><ellipse cx="92" cy="61" rx="11" ry="6" fill="#9aa0a6"/>
+        </g>
+        <g fill="#79b25d">
+          <ellipse cx="63" cy="13" rx="5" ry="2.4"/><ellipse cx="25" cy="28" rx="4" ry="2"/><ellipse cx="90" cy="33" rx="4" ry="1.8"/>
+        </g>`
+    },
+    huegel: {
+      name: "Erdhügel",
+      w: 0.82,
+      left: -0.06,
+      vh: 60,
+      sink: 4,
+      rand: { t: 0.5, r: 28, b: 1.5, l: 5 },
+      stash: { x1: 92.5, x2: 112.5, top: 39 },
+      // Laternendach, Schornstein, Schild, Blumenkasten, Hügelkuppe, Nischenbogen
+      perches: [[13, 27.6], [65, 0.4], [47, 13.4], [84, 39.6], [36, 11.6], [102.5, 37.4]],
+      hole: { x1: 37.5, x2: 62.5, top: 25.5, lip: 52.6 },
+      svg: `
+        <defs>${HOLE_GRAD}</defs>
+        <g stroke="#6b625a" stroke-width="1.1">
+          <rect x="61.5" y="2" width="7" height="14" fill="#a39488"/>
+          <rect x="60.5" y=".4" width="9" height="3" rx=".6" fill="#8c7d72"/>
+          <path d="M61.5 7 H68.5 M64 7 V11.5 M66.5 11.5 V16 M61.5 11.5 H68.5" stroke-width=".6" opacity=".6"/>
+        </g>
+        <path class="mound" d="M-4 60 C-3 30 22 10 50 10 C80 10 104 20 114 32 C121 41 125 50 126 60Z" stroke-width="1.5"/>
+        <path d="M14 30 Q28 15 46 13" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g class="mound-t" stroke-width="1.2" fill="none" stroke-linecap="round">
+          <path d="M28 16.5 l-2 -4 M31 15 l.5 -4.5 M68 15 l1.5 -4 M72 17 l3 -3.5 M47 10 l-1 -4 M51 10 l1.5 -4.2"/>
+        </g>
+        <g fill="#fff"><circle cx="6" cy="48" r="1.6"/><circle cx="9" cy="42" r="1.3"/><circle cx="90" cy="30" r="1.5"/><circle cx="119.5" cy="50" r="1.2"/></g>
+        <g fill="#f4c53d"><circle cx="6" cy="48" r=".6"/><circle cx="9" cy="42" r=".5"/><circle cx="90" cy="30" r=".6"/><circle cx="119.5" cy="50" r=".5"/></g>
+        <g transform="translate(6 1)">
+          <circle cx="74" cy="32" r="6.6" fill="#5e3d26"/>
+          <circle cx="74" cy="32" r="5.6" fill="#9a6a45"/>
+          <circle class="pane" cx="74" cy="32" r="4.3"/>
+          <path d="M70.3 29.4 Q72.6 30 73.4 34.6 L70.4 34.6Z M77.7 29.4 Q75.4 30 74.6 34.6 L77.6 34.6Z" fill="#e58a7a" opacity=".85"/>
+          <path d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#9a6a45" stroke-width="1"/>
+          <rect x="67" y="38.6" width="14" height="3.4" rx=".8" fill="#9a6a45" stroke="#5e3d26" stroke-width=".8"/>
+          <path d="M69 38.6 q.4 -2.6 1.6 -3.2 M72.5 38.6 q0 -2.6 -.8 -3.4 M76 38.6 q.3 -2.8 1.4 -3.2 M79 38.6 q-.2 -2.4 -1 -3" stroke="#4f8a3a" stroke-width=".7" fill="none"/>
+          <g fill="#f07a95"><circle cx="70.6" cy="35.4" r="1.1"/><circle cx="77.4" cy="35.4" r="1.1"/></g>
+          <g fill="#f6c945"><circle cx="71.7" cy="35.2" r="1"/><circle cx="78" cy="35.8" r=".9"/></g>
+        </g>
+        <defs><linearGradient id="stashg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#140d09"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient></defs>
+        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57Z" fill="url(#stashg)"/>
+        <path d="M95.3 52.8 V46 C95.3 43.4 109.7 43.4 109.7 46 V52.8Z" fill="#4b3628" opacity=".7"/>
+        <path d="M92.5 57 L95.3 52.8 H109.7 L112.5 57Z" fill="#6e4f37"/>
+        <path d="M92.5 44.2 L95.3 46 M112.5 44.2 L109.7 46" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
+        <g class="stashb"></g>
+        <path d="M93.3 43.8 C93.5 39.4 111.5 39.4 111.7 43.8" stroke="#000" stroke-opacity=".45" stroke-width="1.4" fill="none"/>
+        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#5e3d26" stroke-width="3.6"/>
+        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#9a6a45" stroke-width="2.4"/>
+        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#5e3d26" stroke-width=".4"
+          stroke-dasharray="2.5 4" opacity=".6"/>
+        <path d="M36 55 V38 A14 14 0 0 1 64 38 V55Z" fill="url(#holeg)"/>
+        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#5e3d26" stroke-width="5.6"/>
+        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#9a6a45" stroke-width="3.8"/>
+        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#5e3d26" stroke-width=".5" stroke-dasharray="3 5" opacity=".6"/>
+        <g>
+          <ellipse cx="27" cy="41.5" rx="5" ry="13.5" fill="#6a9c78" stroke="#3d6a4b" stroke-width="1.3"/>
+          <path d="M25 30.5 V52.5 M28.5 29 V54" stroke="#3d6a4b" stroke-width=".6" opacity=".6"/>
+          <circle cx="29.3" cy="42.5" r="1.1" fill="#e2c15a"/>
+        </g>
+        <g transform="rotate(-3 50 17)">
+          <rect x="41" y="13.2" width="18" height="7" rx="1.4" fill="#d2a46c" stroke="#8a5a3b" stroke-width="1.1"/>
+          <text x="50" y="18.6" text-anchor="middle" font-size="5" font-weight="800" fill="#5a4030" letter-spacing=".5">PIKA</text>
+        </g>
+        <path d="M30 53.4 Q50 51.6 70 53.4 L72.5 55 V57.6 H27.5 V55Z" fill="#b8a48a" stroke="#7d6a52" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M28.1 55.2 H71.9 V57 H28.1Z" fill="#8f7c62"/>
+        <path d="M33 53.6 Q50 52.2 67 53.6" stroke="#fff" stroke-opacity=".3" stroke-width=".9" fill="none" stroke-linecap="round"/>
+        <path d="M18 57.5 V27 Q18 24 15 24 H13 V27" stroke="#4a4a4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14.6 57 Q15 54.4 18 54.2 Q21 54.4 21.4 57Z" fill="#9aa0a6" stroke="#5c6166" stroke-width=".8"/>
+        <path d="M10 27.6 H16 L15 29 H11Z" fill="#3c3c3c"/>
+        <rect x="11" y="29" width="4" height="6" fill="#ffe7a3" fill-opacity=".45" stroke="#3c3c3c" stroke-width="1"/>
+        <rect x="10.4" y="35" width="5.2" height="1.4" rx=".5" fill="#3c3c3c"/>`,
+      lights: `
+        <defs>${GLOW_GRAD("lg", "#ffd66b")}${GLOW_GRAD("ig", "#ffb347")}</defs>
+        <g class="smoke"><circle cx="65" cy="-1" r="2.2"/><circle cx="65" cy="-1" r="2.2"/><circle cx="65" cy="-1" r="2.2"/></g>
+        <path class="lt" d="M37.5 53 V38 A12.5 12.5 0 0 1 62.5 38 V53Z" fill="url(#ig)" fill-opacity=".7"/>
+        <g transform="translate(6 1)">
+          <circle class="lt" cx="74" cy="32" r="12" fill="url(#ig)" fill-opacity=".6"/>
+          <circle class="lt" cx="74" cy="32" r="4.3" fill="#ffcf70"/>
+          <path class="lt" d="M70.3 29.4 Q72.6 30 73.4 34.6 L70.4 34.6Z M77.7 29.4 Q75.4 30 74.6 34.6 L77.6 34.6Z" fill="#d9705f"/>
+          <path class="lt" d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#7a5236" stroke-width="1"/>
+          <circle class="tvw" cx="74" cy="32" r="4.3"/>
+          <path class="tvw-x" d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#7a5236" stroke-width="1"/>
+        </g>
+        <circle class="lt flk" cx="13" cy="32" r="10" fill="url(#lg)"/>
+        <rect class="lt" x="11.6" y="29.6" width="2.8" height="4.8" fill="#ffd66b"/>`
+    },
+    stumpf: {
+      name: "Baumstumpf",
+      w: 0.64,
+      left: -0.06,
+      vh: 84,
+      sink: 5,
+      hay: 0.9,
+      perches: [[40, 23.5], [61, 23]],
+      hole: { x1: 38.5, x2: 61.5, top: 42.5, lip: 76.6 },
+      svg: `
+        <defs>${HOLE_GRAD}</defs>
+        <g fill="#7f5434" stroke="#5e3d26" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M1 81 Q12 77 20 62 L27 70 Q17 78 15 81Z"/>
+          <path d="M99 81 Q88 77 80 62 L73 70 Q83 78 85 81Z"/>
+        </g>
+        <path d="M10 81 Q19 74 20 58 L21 24 H79 L80 58 Q81 74 90 81Z" fill="#93633f" stroke="#5e3d26" stroke-width="1.6" stroke-linejoin="round"/>
+        <g stroke="#6f4a2f" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8">
+          <path d="M28 30 Q26 40 29 52 M72 31 Q75 42 71 56 M35 29 V37 M65 29 Q63 34 65 39 M25 60 Q24 68 19 75 M76 60 Q78 68 83 75"/>
+        </g>
+        <ellipse class="stump-top" cx="50" cy="24" rx="29" ry="7.5" stroke="#5e3d26" stroke-width="1.6"/>
+        <g fill="none" stroke="#b98c58" stroke-width="1">
+          <ellipse cx="50" cy="24" rx="21" ry="5.2"/><ellipse cx="50" cy="24" rx="13" ry="3.2"/><ellipse cx="50" cy="24" rx="5" ry="1.2"/>
+        </g>
+        <path d="M21 26 Q23 19 33 21.5 Q31 27 25 29 Q22 29 21 26Z" fill="#7fb35c"/>
+        <path d="M20 40 Q23 36 24 44 Q21 47 20 44Z" fill="#7fb35c" opacity=".85"/>
+        <path d="M70 21 Q72 14 76 11" stroke="#4f8a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="78" cy="10.5" rx="3.6" ry="1.8" fill="#6bab4c" transform="rotate(-25 78 10.5)"/>
+        <ellipse cx="72" cy="15" rx="3" ry="1.5" fill="#6bab4c" transform="rotate(30 72 15)"/>
+        <path d="M37 82 V54 A13 13 0 0 1 63 54 V82Z" fill="url(#holeg)" stroke="#5e3d26" stroke-width="1.6"/>
+        <path d="M39 80 V54.5 A11 11 0 0 1 61 54.5 V80" fill="none" stroke="#c99a68" stroke-width="1" opacity=".5"/>
+        <path d="M27 82 Q33 76.4 50 76.4 Q67 76.4 73 82Z" fill="#87593a" stroke="#5e3d26" stroke-width="1.4" stroke-linejoin="round"/>
+        <g stroke="#7a2d22" stroke-width=".8">
+          <rect x="84" y="71" width="3" height="7" rx="1.2" fill="#f3e6d2"/>
+          <path d="M80.5 72.5 Q85.5 63.5 90.5 72.5Z" fill="#d9483b"/>
+          <rect x="90.6" y="75.5" width="2" height="4.5" rx=".9" fill="#f3e6d2"/>
+          <path d="M88.6 76.4 Q91.6 71 94.6 76.4Z" fill="#d9483b"/>
+        </g>
+        <g fill="#fff"><circle cx="83.5" cy="69.5" r=".9"/><circle cx="87" cy="68" r=".8"/><circle cx="85.6" cy="71" r=".6"/><circle cx="91.5" cy="74.4" r=".6"/></g>
+        <g stroke="#6e5130" stroke-width=".7">
+          <rect x="11" y="74" width="1.8" height="5" rx=".8" fill="#efe1c8"/><path d="M8.6 75 Q11.9 70.5 15.2 75Z" fill="#b08a5a"/>
+          <rect x="15.8" y="76" width="1.5" height="4" rx=".7" fill="#efe1c8"/><path d="M14 76.8 Q16.6 73.4 19.2 76.8Z" fill="#b08a5a"/>
+        </g>`,
+      lights: `
+        <defs>${GLOW_GRAD("mg", "#b8ffd9")}</defs>
+        <circle class="lt flk" cx="85.5" cy="70" r="8" fill="url(#mg)"/>
+        <circle class="lt flk" cx="91.6" cy="75" r="5" fill="url(#mg)"/>
+        <circle class="lt flk" cx="12" cy="75" r="5.5" fill="url(#mg)"/>`
+    },
+    alpin: {
+      name: "Geröllhalde",
+      w: 0.78,
+      left: -0.1,
+      vh: 64,
+      sink: 4,
+      rand: { b: 1, l: 1 },
+      hay: 0.84,
+      mountains: true,
+      perches: [[55, 11.5], [21, 30], [81, 30.2]],
+      flowers: ["#ffffff", "#3d6fd6", "#ffffff", "#f6c945", "#b99cf0"],
+      hole: { x1: 39, x2: 61, top: 34, lip: 55.3 },
+      svg: `
+        <defs>${HOLE_GRAD}</defs>
+        <g stroke="#565b61" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M28 42 L37 17 L56 11 L73 21 L72 42Z" fill="#adb3b9"/>
+          <path d="M0 62 L3 42 L14 29 L31 31 L39 46 L37 62Z" fill="#9aa1a8"/>
+          <path d="M63 62 L61 44 L72 29 L89 31 L99 46 L98 62Z" fill="#8e959c"/>
+        </g>
+        <g fill="#fff" opacity=".22"><path d="M37 17 L56 11 L49 24Z"/><path d="M14 29 L31 31 L21 37Z"/><path d="M72 29 L89 31 L80 36Z"/></g>
+        <g fill="#000" opacity=".12"><path d="M56 11 L73 21 L72 42 L62 30Z"/><path d="M31 31 L39 46 L37 62 L30 50Z"/><path d="M89 31 L99 46 L98 62 L90 48Z"/></g>
+        <g fill="#c9c86a" opacity=".8"><ellipse cx="45" cy="20" rx="2.4" ry="1.2"/><ellipse cx="10" cy="40" rx="2" ry="1"/><ellipse cx="84" cy="36" rx="2.2" ry="1"/></g>
+        <path d="M38 64 V45 A12 12 0 0 1 62 45 V64Z" fill="url(#holeg)" stroke="#565b61" stroke-width="1.4"/>
+        <path d="M30 56 L51 54.9 L70 56.3 L72 63 L28 63Z" fill="#a3a9ae" stroke="#565b61" stroke-width="1.3" stroke-linejoin="round"/>
+        <g fill="#9aa1a8" stroke="#565b61" stroke-width="1">
+          <path d="M18 63 L21 58.5 L26 59 L27 63Z"/><path d="M74 63 L76 59.5 L80 59.2 L82 63Z"/><path d="M2 63 L4 60 L8 60.4 L9 63Z"/>
+        </g>`
+    }
+  };
 
   // src/grafik/pika.js
   var OUT = "#5a4030";
@@ -2591,6 +2905,12 @@
                 fill="#2c2f3a" stroke="#15171d" stroke-width=".8"/>
           <path d="M78.8 45 l2.6 2.8 M95.8 45 l2.6 2.8" stroke="#fff" stroke-width=".9" opacity=".55" stroke-linecap="round"/>
         </g>`;
+  var zipfelPfad = (u = 0) => `M77 28 Q${80 + 2 * u} 12 ${62 + 28 * u} ${9 - 2 * u} Q${91 + 7 * u} ${12 * u} 103 27 Z`;
+  var schirmStiel = (m = 0) => `M${105 - 31.5 * m} ${63 + 4 * m} Q${122 - 48.5 * m} 34 ${84 - 10.5 * m} 1`;
+  var schirmDach = (m = 0) => `M37 ${12 + 2 * m}
+  Q${53 - 9 * m} ${-18 + 6 * m} ${85 - 11.5 * m} -12 Q${112 - 9 * m} ${-6 - 6 * m} 110 ${16 - 2 * m}
+  Q${98 - 5 * m} ${4 - 2 * m} ${86 - 3.5 * m} 6 Q${78 - 4.5 * m} -2 ${69 - 4.5 * m} 6 Q${57 - 3 * m} ${2 * m} 37 ${12 + 2 * m}Z`;
+  var schirmAder = (m = 0) => `M41 ${9 + 1.5 * m} Q${72 + 1.5 * m} -12 106 ${12 - 1.5 * m}`;
   var PIKA_SVG = `
   <svg class="pk" viewBox="0 0 120 100" aria-hidden="true">
     <defs>
@@ -2724,7 +3044,7 @@
       </g>
       <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK("paw")}" stroke="${OUT}" stroke-width="1.4"/>
       <g class="hd"><g class="cap">
-        <path d="M77 28 Q80 12 62 9 Q91 0 103 27 Z" fill="${PK("cap")}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="${zipfelPfad()}" fill="${PK("cap")}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="79" cy="17" r="1.3" fill="${PK("cpw")}" opacity=".8"/>
         <circle cx="88" cy="13" r="1.3" fill="${PK("cpw")}" opacity=".8"/>
         <circle cx="91" cy="22" r="1.3" fill="${PK("cpw")}" opacity=".8"/>
@@ -2741,7 +3061,7 @@
           <path d="M90.6 9.6 l.7 1.5 1.6 .2 -1.2 1.1 .3 1.6 -1.4 -.8 -1.4 .8 .3 -1.6 -1.2 -1.1 1.6 -.2Z" fill="#f6c945"/>
         </g>
         <g class="hat-xmas">
-          <path d="M77 28 Q80 12 62 9 Q91 0 103 27 Z" fill="#d9483b" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="${zipfelPfad()}" fill="#d9483b" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
           <path d="M80 16 Q86 9 94 13" stroke="#f08a7e" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
           <path d="M76 28 Q90 22 104 27" stroke="${OUT}" stroke-width="7.4" fill="none" stroke-linecap="round"/>
           <path d="M76 28 Q90 22 104 27" stroke="#f6f1ea" stroke-width="5.6" fill="none" stroke-linecap="round"/>
@@ -2758,10 +3078,10 @@
       ${GIFT_FRONT}
       ${CUP_SVG}
       <g class="brolly">
-        <path d="M105 63 Q115 34 99 3" stroke="#4f8a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path d="M52 14 Q68 -16 100 -10 Q127 -4 125 18 Q113 6 101 8 Q93 0 84 8 Q72 2 52 14Z"
+        <path d="${schirmStiel()}" pathLength="100" stroke="#4f8a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="${schirmDach()}"
               fill="#5fae4a" stroke="#3f7f31" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M56 11 Q87 -10 121 14" stroke="#8fd16f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="${schirmAder()}" stroke="#8fd16f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
         <ellipse cx="105" cy="63" rx="4" ry="4.6" fill="${PK("paw")}" stroke="${OUT}" stroke-width="1.4"/>
       </g>
     </g>
@@ -2936,9 +3256,12 @@
      Requisiten), nicht mehr auf ihrer Schicht; bei Vögeln und Besuchern auf der Grafik (.bw, .mw, .cw), die Hülle
      selbst ist 0 × 0 groß. */
   .burrow, .lookout, .food, .bw, .mw, .cw { transition: filter 2.5s; }
-  /* Blumen und Futter fangen keine Tipps: Wer dahinter steht (Pika auf der hinteren Spur), bekommt sie. Die Welt-Tipps
-     auf Blumen gehen über die Szene (_worldZones), wie bisher. */
+  /* Die Hüllen bleiben durchlässig. Wo tatsächlich etwas vor dem Pika gemalt ist,
+     endet der Tipp an der Form. Die Szene ordnet ihn zu (_onLookAt). */
   .flower, .food { pointer-events: none; }
+  .scene:not(.snowcover) .flower:not(.picked) svg > *, .food:not(.gone) svg > *,
+  .hay svg > *, .grass svg > * { pointer-events: visiblePainted; }
+  .grass::after { pointer-events: auto; }
   .shade .burrow, .shade .lookout, .shade .food, .shade .hay, .shade .bw, .shade .mw, .shade .cw, .shade .kite { filter: ${LICHT}; }
   .shade .poo { filter: ${LICHT_P}; }
   .burrow, .lights { position: absolute; }
@@ -2947,6 +3270,7 @@
   .burrow svg, .lights svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* Die Box von Bau und Stein ist seit 0.40.1 so groß wie ihre Zeichnung (randStil, gegen das Abschneiden durch den
      Lichtfilter in Safari): Tipps fangen nur die gemalten Formen, nicht die leere Box drumherum. */
+  .lookout { pointer-events: none; }
   .burrow svg, .lookout svg { pointer-events: none; }
   .burrow svg > *, .lookout svg > * { pointer-events: visiblePainted; }
   .mound { fill: var(--mound, #94c873); stroke: var(--mound-s, #5f8f45); transition: fill 2.5s, stroke 2.5s; }
@@ -3016,6 +3340,10 @@
   .m1 { fill: var(--m1, #8b9bb1); transition: fill 2.5s; }
   .mcap { fill: var(--mcap, #f4f7fa); transition: fill 2.5s; }
   .hay svg, .flower svg, .food svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* Im Lichtfilter auch die unteren Strichenden einschließen. Der Bodenpunkt
+     und die Größe der Zeichnung bleiben gleich (randStil). */
+  .food > svg { ${randStil({ b: 1.1 }, 30)}; }
+  .hay > svg { ${randStil({ b: 0.8 }, 60)}; }
   /* Durchgehender Grasstreifen ganz vorn: Boden in Wiesenfarbe, davor Halme. Alles, was auf dem Boden
      steht, sinkt ein paar Pixel ein und verschwindet unten im Gras. */
   .grass {
@@ -3178,8 +3506,11 @@
     82% { transform: scale(1.05); opacity: 1; animation-timing-function: ease-out; }
   }
   .pika.inside .brolly { display: none; }
-  .flip { transition: transform .25s; }
+  /* Eine Wende läuft über die Frontalansicht (drehung). Kein Zusammendrücken auf Breite null. */
   .left .flip { transform: scaleX(-1); }
+  /* Kopf und Pfoten folgen während der kurzen Wende zusammen der Kontur. Ein noch
+     animierter Seitenblick darf die Nase nicht auf ihrer alten Seite festhalten. */
+  .wendet .face, .wendet .ear, .wendet .feet ellipse, .wendet .shades { transition: none !important; animation: none !important; }
   .pk { display: block; width: 100%; height: 100%; overflow: visible; }
   /* Nachts und im Bau dunklere Fellfarben statt filter (der atmende Pika müsste sonst jedes Bild neu gefiltert werden).
      Pino (aus PIKA_SVG, eigene Fellfarben als Rückfallwerte) behält vorerst den Nachtfilter. */
@@ -3210,7 +3541,7 @@
   .jump.hop1 { animation: jump .6s cubic-bezier(.3, .7, .4, 1); }
   @keyframes jump {
     15% { transform: scale(1.08, .9); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
-    45% { transform: translateY(-30%) scale(.95, 1.06); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+    45% { transform: translateY(calc(-30% - var(--bett-schwung, 0px))) scale(.95, 1.06); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
     75% { transform: translateY(0) scale(1.07, .93); animation-timing-function: ease-out; }
   }
   .jump.binky { animation: binky .9s ease-in-out; }
@@ -3247,6 +3578,15 @@
   .look-f .face { transform: translateX(3px); }
   .look-b .face { transform: translateX(-4px); }
   .look-up .face { transform: translate(1px, -2.5px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .lauscht { --blick-x: 1.3px; --blick-y: 0px; --ohr: 16deg; }
+    .lauscht.look-b { --blick-x: -1.6px; --ohr: -18deg; }
+    .lauscht.look-up { --blick-x: .3px; --blick-y: -1.4px; --ohr: -12deg; }
+    .lauscht .eye { animation: suchblick .33s ease-out; }
+    .lauscht.look-b .ear-l, .lauscht.look-f .ear-r, .lauscht.look-up .ear-r { animation: lauschen .23s .10s ease-in-out; }
+    @keyframes suchblick { 26%, 54% { translate: var(--blick-x) var(--blick-y); } }
+    @keyframes lauschen { 45% { rotate: var(--ohr); translate: 0 -1.6px; } }
+  }
 
   .eye { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .07s; }
   .blink .eye { transform: scaleY(.12); }
@@ -3302,11 +3642,15 @@
   }
   .cold .scarf, .wet .brolly { display: inline; }
   .sleeping .brolly { display: none; }
-  .brolly { transform-box: fill-box; transform-origin: 70% 100%; }
+  .brolly { transform-box: view-box; transform-origin: 105px 63px; }
+  /* Der Stiel hinter dem Kopf gehört zum Schirm, auch wenn gerade ein Foto,
+     der Pool oder der Wechsel in den Bau das Blatt ausblendet. */
+  .pika:is(:not(.wet), .a2cm-hold, .a2cm-carry, .a2pl-in, .drops, .sling, .spy, .wcan,
+    .inside, .inroom, .sleeping) .schirm-hinten { display: none; }
   /* In Stufen: das Blatt dreht nur ±3°, stufenweise sieht man keinen Unterschied, das Pika-SVG wird aber nur
      etwa viermal pro Sekunde neu gemalt statt in jedem Bild (Regen dauert oft Stunden). Im Bau und im Schlaf ruht es. */
   .wet:not(.inside):not(.sleeping) .brolly { animation: brolly 2.6s steps(10) infinite alternate; }
-  @keyframes brolly { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes brolly { from { transform: rotate(calc(-1 * var(--pendel, 3deg))); } to { transform: rotate(var(--pendel, 3deg)); } }
   .carry .mfood, .eating .mfood { display: inline; }
   /* Anderes Futter als eine Blüte (Leckerli aus dem Päckchen, Heu): dessen Grafik statt der Blüte */
   .mf-item, .mfood.item .mf-bloom { display: none; }
@@ -3336,6 +3680,7 @@
   .tilt-b .hd { transform: rotate(-9deg); }
   /* Ein bisschen schüchtern. Die Nahaufnahme bewegt die Teile des normalen Pikas selbst.
      Neben der größeren Silhouette bleibt die Wiese erreichbar, die Pfoten liegen vor dem Schal. */
+  .pika.shy { pointer-events: none; }
   .pika.shy .clipw { transform-origin: 50% 94.5%; pointer-events: none; }
   .pika.shy .all { pointer-events: visiblePainted; }
   .pika.shy .ear, .pika.shy .nose { animation: none; }
@@ -3684,14 +4029,50 @@
   /* Sprechblase: --bx (px, aus _bubbleFit) schiebt sie am Kartenrand ins Bild, die Spitze bleibt am Anker. Ist der
      Text länger, als die Karte breit ist, bricht er um. --bf: Anteil der Blase links vom Anker. */
   .bubble {
-    position: absolute; left: 0; bottom: 4px; --bf: 35%;
-    transform: translateX(calc(var(--bx, 0px) - var(--bf))) scale(.3); transform-origin: calc(var(--bf) - var(--bx, 0px)) 100%;
-    opacity: 0; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .2s;
+    /* Der Randabstand ist sofort gültig. Nur die Blase federt auf, sonst
+       schwingt sie nach einem Seitenwechsel über den Kartenrand hinaus. */
+    position: absolute; left: calc(var(--bx, 0px) * var(--bs, 1)); bottom: 4px; --bf: 35%;
+    transform: translateX(calc(-1 * var(--bf))) scale(.3);
+    transform-origin: clamp(8px, calc(var(--bf) - var(--bx, 0px)), calc(100% - 8px)) 100%;
+    opacity: 0; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .2s, translate .16s ease-out;
     background: #fff; color: #4a3a2c; border-radius: 999px; padding: .15em .6em;
     width: max-content; max-width: calc(var(--W, 300px) - 8px); box-sizing: border-box; text-align: center;
     font-size: calc(var(--ph) * .15); font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); pointer-events: none;
   }
-  .bubble.on { opacity: 1; transform: translateX(calc(var(--bx, 0px) - var(--bf))) scale(1); }
+  .bubble.on { opacity: 1; transform: translateX(calc(-1 * var(--bf))) scale(1); }
+  /* Die Blase bleibt über den Augen. Beim Laufen bleibt sie
+     ruhig stehen, den einzelnen Sprung macht ihr Anker ohne Drehung mit. */
+  .pika.walking ~ .psay .bubble.on, .friend.walking + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.145);
+  }
+  .pika.walking.trip ~ .psay .bubble.on, .friend.walking.trip + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.075);
+  }
+  .pika.walking.bighop ~ .psay .bubble.on, .friend.walking.bighop + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.225);
+  }
+  /* Mütze und Matratze haben ihren eigenen Abstand. Der zusätzliche Weg
+     bleibt hier kurz, damit der Text unterhalb der Knöpfe bleibt. */
+  .pika.inbed ~ .psay .anchor { --wort-hub: .235; }
+  .pika:has(.jump.hop1) ~ .psay .anchor, .friend:has(.jump.hop1) + .frsay .anchor {
+    animation: wort-hop .6s ease-in-out;
+  }
+  @keyframes wort-hop {
+    0%, 85%, 100% { transform: none; }
+    15% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
+    45% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .38) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+  }
+  .pika:has(.jump.binky) ~ .psay .anchor, .friend:has(.jump.binky) + .frsay .anchor {
+    animation: wort-binky .9s ease-in-out;
+  }
+  @keyframes wort-binky {
+    0%, 90%, 100% { transform: none; }
+    12% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
+    40% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .5) * -1), var(--wort-frei, -1000px))); }
+    60% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .39) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+  }
+  /* Auch auf der hinteren Spur mindestens 10 px Schrift, wie beim Freund. */
+  .pika.lane1 ~ .psay .bubble { font-size: max(${+(10 / LANE_S).toFixed(2)}px, calc(var(--ph) * .15)); }
   .say::after {
     content: ''; position: absolute; left: clamp(6px, calc(30% - var(--bx, 0px)), calc(100% - 16px)); bottom: -5px;
     border: 5px solid transparent; border-top-color: #fff; border-bottom: 0;
@@ -3997,6 +4378,7 @@
     display: block; width: calc(var(--H) * .11 * var(--ps, 1)); height: auto; overflow: visible;
     transform-origin: 50% 100%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .18));
   }
+  .poo svg { ${randStil({ b: 0.8 }, 24)}; transform-box: content-box; }
   .poo.plop svg { animation: plop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes plop {
     from { transform: translateY(-60%) scale(.3); opacity: 0; }
@@ -4115,6 +4497,10 @@
   /* ---- Sparen ---- */
   /* Niemand sieht hin (Tab versteckt, Karte aus dem Bild): alle Animationen anhalten, sie laufen danach weiter */
   .scene.paused, .scene.paused *, .scene.paused *::before, .scene.paused *::after { animation-play-state: paused !important; }
+  /* Die Kulisse gleitet sonst bis zu vier Sekunden weiter. Bei Wetter- und
+     Lichtwechseln blenden auch ohne Tiefe Sonne, Mond und Hügel noch 2,5 s
+     um. Die Figur braucht ihren sichtbaren Ort zum Anhalten (_freeze). */
+  .scene.paused :is(.mtn, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
   /* Nachts ohne Wind stehen die Blumen still (man sieht es kaum, und das Tablet darf ruhen);
      eine nachwachsende wächst trotzdem fertig */
   .scene.night:not(.windy) .flower { animation-play-state: paused; }
@@ -4276,6 +4662,7 @@
   .fest-f > div { z-index: ${BZ.festVorn}; }
   .fi { position: absolute; }
   .fi > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .fest-f .fi .b > * { pointer-events: visiblePainted; }
   .fi .b { transition: filter 2.5s; }
   .shade .fi .b { filter: brightness(var(--lb, 1)) saturate(var(--ls, 1)); }
   .fi .nite { opacity: 0; transition: opacity 2.5s; }
@@ -4429,7 +4816,7 @@
   .day:not(.overcast) .friend.lane1 .br { filter: saturate(.85) brightness(1.05); }
   /* Nasenstupsen und Heranrücken: kurz nach vorn zum anderen lehnen (Pika und Pino) */
   .pika.nuzzle .hop, .friend.nuzzle .hop { animation: nuzzle .8s ease-in-out; }
-  @keyframes nuzzle { 35%, 60% { transform: translateX(8%) rotate(5deg) scale(1.03, .97); } }
+  @keyframes nuzzle { 35%, 60% { transform: translateX(2.4%) rotate(2.4deg) scale(1.015, .98); } }
   /* Ohrenwackeln beim Zusammensitzen */
   .pika.wiggle .ear-l, .friend.wiggle .ear-l { animation: fwiggle .3s ease-in-out 4 alternate; }
   .pika.wiggle .ear-r, .friend.wiggle .ear-r { animation: fwiggle .3s .12s ease-in-out 4 alternate-reverse; }
@@ -4478,7 +4865,9 @@
   .hb-bar { z-index: ${BZ.balken}; }
   .hb.hb-bye { opacity: 0; pointer-events: none; }
   /* Der Tageszeit-Filter liegt nur auf der Grafik: Das rote Ausrufezeichen (.hb-a) bleibt auch nachts rot */
-  .hb-i { transform-origin: 50% 100%; transition: filter 2.5s; }
+  /* Der negative SVG-Rand gehört zu dieser Hülle. So bleibt ihre Unterkante
+     auch beim Wippen der ursprüngliche Bodenpunkt. */
+  .hb-i { display: flow-root; transform-origin: 50% 100%; transition: filter 2.5s; }
   .hb svg { display: block; width: 100%; height: auto; overflow: visible; }
   .shade .hb-i, .shade .hb-carry, .shade .hb-stick, .shade .hb-dipw { filter: brightness(var(--lb, 1)) saturate(var(--ls, 1)); }
   /* Fertig: hüpft alle paar Sekunden kurz (Aufmerksamkeit), Antippen durch den Pika wackelt. Einblenden und
@@ -5214,9 +5603,9 @@
      Blatt links weiter übersteht als rechts, liest sich das als Drehung. --tw: Dauer einer Umdrehung je Stufe. */
   .pika.twirl .brolly { display: inline; }
   .pika.wet.twirl:not(.inside) .brolly { animation: none; transform: none; }
-  .twirl .kpaw { display: inline; transform: translate(3.4px, -2.5px); }
+  .twirl .kpaw { display: inline; transform: translate(5.2px, -2.5px); }
   .twirl .face { transform: translate(.8px, -1.4px); }
-  .brolly > path + path { transform-box: view-box; transform-origin: 99px 6px; }
+  .brolly > path + path { transform-box: view-box; transform-origin: 84px 1px; }
   .tw-go { --tw: ${TWIRL_T.turn[0]}ms; }
   .tw-go.tw-2 { --tw: ${TWIRL_T.turn[1]}ms; }
   .tw-go.tw-3 { --tw: ${TWIRL_T.turn[2]}ms; }
@@ -5229,9 +5618,28 @@
      das Kreiseln endet, ist offen; der Sprung an den Anfang dieser halben Runde geht im schnellen Kreiseln unter.) */
   .tw-end .brolly > path + path { animation: twend .5s cubic-bezier(.2, .7, .3, 1); }
   @keyframes twend { 0% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
+  /* Während einer Vierteldrehung bleibt die gewölbte Schmalseite des Blatts
+     zu sehen. Bei der halben Drehung ist es um die Stielspitze (84|1)
+     gespiegelt. Ohne animierbare Pfade gilt das Kreiseln um dieselbe Achse. */
+  @supports (d: path("M0 0 L1 0")) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tw-go .brolly > path:nth-child(2) { animation-name: twblatt; }
+      .tw-go .brolly > path:nth-child(3) { animation-name: twader; }
+      .tw-end .brolly > path:nth-child(2) { animation: twblatt 1s -.5s ease-out; }
+      .tw-end .brolly > path:nth-child(3) { animation: twader 1s -.5s ease-out; }
+      @keyframes twblatt {
+        25%, 75% { d: path("M65 11 Q65 -11 84 -12 Q103 -11 103 11 Q96 3 90 5 Q84 -2 78 5 Q72 3 65 11Z"); }
+        50% { d: path("M58 16 Q56 -6 83 -12 Q115 -18 131 12 Q111 0 99 6 Q90 -2 82 6 Q70 4 58 16Z"); }
+      }
+      @keyframes twader {
+        25%, 75% { d: path("M67 8 Q84 -12 101 8"); }
+        50% { d: path("M62 12 Q96 -12 127 9"); }
+      }
+    }
+  }
   /* die Pfoten reiben den Stiel gegeneinander */
   .tw-go .kpaw { animation: twpaw var(--tw) ease-in-out infinite; }
-  @keyframes twpaw { 0%, 100% { transform: translate(2.2px, -2.5px); } 50% { transform: translate(4.6px, -2.5px); } }
+  @keyframes twpaw { 0%, 100% { transform: translate(4px, -2.5px); } 50% { transform: translate(6.4px, -2.5px); } }
   .tw-go .brolly > ellipse { transform-box: fill-box; animation: twpaw2 var(--tw) ease-in-out infinite; }
   @keyframes twpaw2 { 0%, 100% { transform: translateX(1.2px); } 50% { transform: translateX(-1.2px); } }
   .tw-go .face { transform: translate(1px, -2.4px); }
@@ -5248,9 +5656,9 @@
      (dorthin hüpft er gleich), die Pfoten bleiben. Beim Hüpfer (.tw-back) kommt es zurück in die Pfote, in
      derselben Zeit und mit derselben Kurve, mit der er vorwärts springt (_hopTo): Im Bild bleibt es dabei über
      derselben Stelle und sinkt nur. */
-  .tw-off .brolly > path { transform-box: view-box; transform-origin: 99px 6px; transform: translate(var(--twx, 0px), -30px) rotate(13deg); transition: transform ${TWIRL_T.lift}ms cubic-bezier(.2, .7, .4, 1); }
+  .tw-off .brolly > path { transform-box: view-box; transform-origin: 84px 1px; transform: translate(var(--twx, 0px), -30px) rotate(13deg); transition: transform ${TWIRL_T.lift}ms cubic-bezier(.2, .7, .4, 1); }
   .tw-off.tw-back .brolly > path { transform: none; transition: transform .55s cubic-bezier(.3, .6, .4, 1); }
-  .tw-off .kpaw { transform: translate(3.4px, -7px); transition: transform .3s ease-out; }
+  .tw-off .kpaw { transform: translate(5.2px, -7px); transition: transform .3s ease-out; }
   .tw-off .brolly > ellipse { transform-box: fill-box; transform: translateY(-5px); transition: transform .3s ease-out; }
 
   /* Bewegung reduzieren: Nichts kreist, pendelt oder schaukelt von selbst; man sieht trotzdem, was er tut (Reifen
@@ -5288,215 +5696,6 @@
     .pd-dot { opacity: .6; }
   }
   `;
-
-  // src/grafik/areale.js
-  var HOLE_GRAD = `<radialGradient id="holeg" cx=".5" cy=".9" r=".85">
-      <stop offset="0" stop-color="#0d0907"/><stop offset="1" stop-color="#3b302a"/></radialGradient>`;
-  var randStil = (r, vbW = 100) => {
-    if (!r) return "";
-    const p = (k) => `${+((r[k] || 0) * 100 / vbW).toFixed(2)}%`;
-    const m = (k) => r[k] ? `-${p(k)}` : "0";
-    return `box-sizing:content-box;padding:${p("t")} ${p("r")} ${p("b")} ${p("l")};margin:${m("t")} ${m("r")} ${m("b")} ${m("l")}`;
-  };
-  var RAND_SVG = (r, vbW = 100) => r ? ` style="${randStil(r, vbW)}"` : "";
-  var GLOW_GRAD = (id, c) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".75"/>
-      <stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
-  var AREALE = {
-    fels: {
-      name: "Felsbau",
-      w: 0.72,
-      left: -0.1,
-      vh: 66,
-      sink: 5,
-      rand: { r: 4.5, b: 2.5, l: 6 },
-      hay: 0.86,
-      perches: [[46, 10.2], [17, 26.2], [83, 30.2]],
-      hole: { x1: 39.5, x2: 60.5, top: 34, lip: 57.5 },
-      svg: `
-        <defs>${HOLE_GRAD}</defs>
-        <g stroke="#5c6166" stroke-width="1.5">
-          <ellipse cx="50" cy="27" rx="27" ry="17" fill="#a7adb3"/>
-          <ellipse cx="19" cy="45" rx="24" ry="19" fill="#979da4"/>
-          <ellipse cx="81" cy="47" rx="22" ry="17" fill="#8e949b"/>
-        </g>
-        <ellipse cx="42" cy="16" rx="8" ry="3" fill="#fff" opacity=".25"/>
-        <ellipse cx="11" cy="34" rx="8" ry="3.4" fill="#fff" opacity=".2"/>
-        <ellipse cx="78" cy="37" rx="7" ry="3" fill="#fff" opacity=".2"/>
-        <path d="M36 64 V45 A14 14 0 0 1 64 45 V64Z" fill="url(#holeg)" stroke="#5c6166" stroke-width="1.4"/>
-        <g stroke="#5c6166" stroke-width="1.2" fill="#b4b9be">
-          <ellipse cx="35.5" cy="46" rx="4" ry="5.5"/><ellipse cx="38.5" cy="35.5" rx="4.6" ry="4"/>
-          <ellipse cx="50" cy="30.5" rx="6" ry="3.6"/><ellipse cx="61.5" cy="35.5" rx="4.6" ry="4"/>
-          <ellipse cx="64.5" cy="46" rx="4" ry="5.5"/>
-        </g>
-        <g stroke="#5c6166" stroke-width="1.3">
-          <ellipse cx="41" cy="61" rx="9" ry="3.8" fill="#a3a9ae"/><ellipse cx="58" cy="61.5" rx="9" ry="3.6" fill="#9aa0a6"/>
-          <ellipse cx="8" cy="60" rx="12" ry="7" fill="#a3a9ae"/><ellipse cx="92" cy="61" rx="11" ry="6" fill="#9aa0a6"/>
-        </g>
-        <g fill="#79b25d">
-          <ellipse cx="63" cy="13" rx="5" ry="2.4"/><ellipse cx="25" cy="28" rx="4" ry="2"/><ellipse cx="90" cy="33" rx="4" ry="1.8"/>
-        </g>`
-    },
-    huegel: {
-      name: "Erdhügel",
-      w: 0.82,
-      left: -0.06,
-      vh: 60,
-      sink: 4,
-      rand: { t: 0.5, r: 28, b: 1.5, l: 5 },
-      stash: { x1: 92.5, x2: 112.5, top: 39 },
-      // Laternendach, Schornstein, Schild, Blumenkasten, Hügelkuppe, Nischenbogen
-      perches: [[13, 27.6], [65, 0.4], [47, 13.4], [84, 39.6], [36, 11.6], [102.5, 37.4]],
-      hole: { x1: 37.5, x2: 62.5, top: 25.5, lip: 52.6 },
-      svg: `
-        <defs>${HOLE_GRAD}</defs>
-        <g stroke="#6b625a" stroke-width="1.1">
-          <rect x="61.5" y="2" width="7" height="14" fill="#a39488"/>
-          <rect x="60.5" y=".4" width="9" height="3" rx=".6" fill="#8c7d72"/>
-          <path d="M61.5 7 H68.5 M64 7 V11.5 M66.5 11.5 V16 M61.5 11.5 H68.5" stroke-width=".6" opacity=".6"/>
-        </g>
-        <path class="mound" d="M-4 60 C-3 30 22 10 50 10 C80 10 104 20 114 32 C121 41 125 50 126 60Z" stroke-width="1.5"/>
-        <path d="M14 30 Q28 15 46 13" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <g class="mound-t" stroke-width="1.2" fill="none" stroke-linecap="round">
-          <path d="M28 16.5 l-2 -4 M31 15 l.5 -4.5 M68 15 l1.5 -4 M72 17 l3 -3.5 M47 10 l-1 -4 M51 10 l1.5 -4.2"/>
-        </g>
-        <g fill="#fff"><circle cx="6" cy="48" r="1.6"/><circle cx="9" cy="42" r="1.3"/><circle cx="90" cy="30" r="1.5"/><circle cx="119.5" cy="50" r="1.2"/></g>
-        <g fill="#f4c53d"><circle cx="6" cy="48" r=".6"/><circle cx="9" cy="42" r=".5"/><circle cx="90" cy="30" r=".6"/><circle cx="119.5" cy="50" r=".5"/></g>
-        <g transform="translate(6 1)">
-          <circle cx="74" cy="32" r="6.6" fill="#5e3d26"/>
-          <circle cx="74" cy="32" r="5.6" fill="#9a6a45"/>
-          <circle class="pane" cx="74" cy="32" r="4.3"/>
-          <path d="M70.3 29.4 Q72.6 30 73.4 34.6 L70.4 34.6Z M77.7 29.4 Q75.4 30 74.6 34.6 L77.6 34.6Z" fill="#e58a7a" opacity=".85"/>
-          <path d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#9a6a45" stroke-width="1"/>
-          <rect x="67" y="38.6" width="14" height="3.4" rx=".8" fill="#9a6a45" stroke="#5e3d26" stroke-width=".8"/>
-          <path d="M69 38.6 q.4 -2.6 1.6 -3.2 M72.5 38.6 q0 -2.6 -.8 -3.4 M76 38.6 q.3 -2.8 1.4 -3.2 M79 38.6 q-.2 -2.4 -1 -3" stroke="#4f8a3a" stroke-width=".7" fill="none"/>
-          <g fill="#f07a95"><circle cx="70.6" cy="35.4" r="1.1"/><circle cx="77.4" cy="35.4" r="1.1"/></g>
-          <g fill="#f6c945"><circle cx="71.7" cy="35.2" r="1"/><circle cx="78" cy="35.8" r=".9"/></g>
-        </g>
-        <defs><linearGradient id="stashg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#140d09"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient></defs>
-        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57Z" fill="url(#stashg)"/>
-        <path d="M95.3 52.8 V46 C95.3 43.4 109.7 43.4 109.7 46 V52.8Z" fill="#4b3628" opacity=".7"/>
-        <path d="M92.5 57 L95.3 52.8 H109.7 L112.5 57Z" fill="#6e4f37"/>
-        <path d="M92.5 44.2 L95.3 46 M112.5 44.2 L109.7 46" stroke="#000" stroke-opacity=".35" stroke-width=".5"/>
-        <g class="stashb"></g>
-        <path d="M93.3 43.8 C93.5 39.4 111.5 39.4 111.7 43.8" stroke="#000" stroke-opacity=".45" stroke-width="1.4" fill="none"/>
-        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#5e3d26" stroke-width="3.6"/>
-        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#9a6a45" stroke-width="2.4"/>
-        <path d="M92.5 57 V43.2 C92.5 37.8 112.5 37.8 112.5 43.2 V57" fill="none" stroke="#5e3d26" stroke-width=".4"
-          stroke-dasharray="2.5 4" opacity=".6"/>
-        <path d="M36 55 V38 A14 14 0 0 1 64 38 V55Z" fill="url(#holeg)"/>
-        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#5e3d26" stroke-width="5.6"/>
-        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#9a6a45" stroke-width="3.8"/>
-        <path d="M35 57 V38 A15 15 0 0 1 65 38 V57" fill="none" stroke="#5e3d26" stroke-width=".5" stroke-dasharray="3 5" opacity=".6"/>
-        <g>
-          <ellipse cx="27" cy="41.5" rx="5" ry="13.5" fill="#6a9c78" stroke="#3d6a4b" stroke-width="1.3"/>
-          <path d="M25 30.5 V52.5 M28.5 29 V54" stroke="#3d6a4b" stroke-width=".6" opacity=".6"/>
-          <circle cx="29.3" cy="42.5" r="1.1" fill="#e2c15a"/>
-        </g>
-        <g transform="rotate(-3 50 17)">
-          <rect x="41" y="13.2" width="18" height="7" rx="1.4" fill="#d2a46c" stroke="#8a5a3b" stroke-width="1.1"/>
-          <text x="50" y="18.6" text-anchor="middle" font-size="5" font-weight="800" fill="#5a4030" letter-spacing=".5">PIKA</text>
-        </g>
-        <path d="M30 53.4 Q50 51.6 70 53.4 L72.5 55 V57.6 H27.5 V55Z" fill="#b8a48a" stroke="#7d6a52" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M28.1 55.2 H71.9 V57 H28.1Z" fill="#8f7c62"/>
-        <path d="M33 53.6 Q50 52.2 67 53.6" stroke="#fff" stroke-opacity=".3" stroke-width=".9" fill="none" stroke-linecap="round"/>
-        <path d="M18 57.5 V27 Q18 24 15 24 H13 V27" stroke="#4a4a4a" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14.6 57 Q15 54.4 18 54.2 Q21 54.4 21.4 57Z" fill="#9aa0a6" stroke="#5c6166" stroke-width=".8"/>
-        <path d="M10 27.6 H16 L15 29 H11Z" fill="#3c3c3c"/>
-        <rect x="11" y="29" width="4" height="6" fill="#ffe7a3" fill-opacity=".45" stroke="#3c3c3c" stroke-width="1"/>
-        <rect x="10.4" y="35" width="5.2" height="1.4" rx=".5" fill="#3c3c3c"/>`,
-      lights: `
-        <defs>${GLOW_GRAD("lg", "#ffd66b")}${GLOW_GRAD("ig", "#ffb347")}</defs>
-        <g class="smoke"><circle cx="65" cy="-1" r="2.2"/><circle cx="65" cy="-1" r="2.2"/><circle cx="65" cy="-1" r="2.2"/></g>
-        <path class="lt" d="M37.5 53 V38 A12.5 12.5 0 0 1 62.5 38 V53Z" fill="url(#ig)" fill-opacity=".7"/>
-        <g transform="translate(6 1)">
-          <circle class="lt" cx="74" cy="32" r="12" fill="url(#ig)" fill-opacity=".6"/>
-          <circle class="lt" cx="74" cy="32" r="4.3" fill="#ffcf70"/>
-          <path class="lt" d="M70.3 29.4 Q72.6 30 73.4 34.6 L70.4 34.6Z M77.7 29.4 Q75.4 30 74.6 34.6 L77.6 34.6Z" fill="#d9705f"/>
-          <path class="lt" d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#7a5236" stroke-width="1"/>
-          <circle class="tvw" cx="74" cy="32" r="4.3"/>
-          <path class="tvw-x" d="M74 27.7 V36.3 M69.7 32 H78.3" stroke="#7a5236" stroke-width="1"/>
-        </g>
-        <circle class="lt flk" cx="13" cy="32" r="10" fill="url(#lg)"/>
-        <rect class="lt" x="11.6" y="29.6" width="2.8" height="4.8" fill="#ffd66b"/>`
-    },
-    stumpf: {
-      name: "Baumstumpf",
-      w: 0.64,
-      left: -0.06,
-      vh: 84,
-      sink: 5,
-      hay: 0.9,
-      perches: [[40, 23.5], [61, 23]],
-      hole: { x1: 38.5, x2: 61.5, top: 42.5, lip: 76.6 },
-      svg: `
-        <defs>${HOLE_GRAD}</defs>
-        <g fill="#7f5434" stroke="#5e3d26" stroke-width="1.4" stroke-linejoin="round">
-          <path d="M1 81 Q12 77 20 62 L27 70 Q17 78 15 81Z"/>
-          <path d="M99 81 Q88 77 80 62 L73 70 Q83 78 85 81Z"/>
-        </g>
-        <path d="M10 81 Q19 74 20 58 L21 24 H79 L80 58 Q81 74 90 81Z" fill="#93633f" stroke="#5e3d26" stroke-width="1.6" stroke-linejoin="round"/>
-        <g stroke="#6f4a2f" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8">
-          <path d="M28 30 Q26 40 29 52 M72 31 Q75 42 71 56 M35 29 V37 M65 29 Q63 34 65 39 M25 60 Q24 68 19 75 M76 60 Q78 68 83 75"/>
-        </g>
-        <ellipse class="stump-top" cx="50" cy="24" rx="29" ry="7.5" stroke="#5e3d26" stroke-width="1.6"/>
-        <g fill="none" stroke="#b98c58" stroke-width="1">
-          <ellipse cx="50" cy="24" rx="21" ry="5.2"/><ellipse cx="50" cy="24" rx="13" ry="3.2"/><ellipse cx="50" cy="24" rx="5" ry="1.2"/>
-        </g>
-        <path d="M21 26 Q23 19 33 21.5 Q31 27 25 29 Q22 29 21 26Z" fill="#7fb35c"/>
-        <path d="M20 40 Q23 36 24 44 Q21 47 20 44Z" fill="#7fb35c" opacity=".85"/>
-        <path d="M70 21 Q72 14 76 11" stroke="#4f8a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="78" cy="10.5" rx="3.6" ry="1.8" fill="#6bab4c" transform="rotate(-25 78 10.5)"/>
-        <ellipse cx="72" cy="15" rx="3" ry="1.5" fill="#6bab4c" transform="rotate(30 72 15)"/>
-        <path d="M37 82 V54 A13 13 0 0 1 63 54 V82Z" fill="url(#holeg)" stroke="#5e3d26" stroke-width="1.6"/>
-        <path d="M39 80 V54.5 A11 11 0 0 1 61 54.5 V80" fill="none" stroke="#c99a68" stroke-width="1" opacity=".5"/>
-        <path d="M27 82 Q33 76.4 50 76.4 Q67 76.4 73 82Z" fill="#87593a" stroke="#5e3d26" stroke-width="1.4" stroke-linejoin="round"/>
-        <g stroke="#7a2d22" stroke-width=".8">
-          <rect x="84" y="71" width="3" height="7" rx="1.2" fill="#f3e6d2"/>
-          <path d="M80.5 72.5 Q85.5 63.5 90.5 72.5Z" fill="#d9483b"/>
-          <rect x="90.6" y="75.5" width="2" height="4.5" rx=".9" fill="#f3e6d2"/>
-          <path d="M88.6 76.4 Q91.6 71 94.6 76.4Z" fill="#d9483b"/>
-        </g>
-        <g fill="#fff"><circle cx="83.5" cy="69.5" r=".9"/><circle cx="87" cy="68" r=".8"/><circle cx="85.6" cy="71" r=".6"/><circle cx="91.5" cy="74.4" r=".6"/></g>
-        <g stroke="#6e5130" stroke-width=".7">
-          <rect x="11" y="74" width="1.8" height="5" rx=".8" fill="#efe1c8"/><path d="M8.6 75 Q11.9 70.5 15.2 75Z" fill="#b08a5a"/>
-          <rect x="15.8" y="76" width="1.5" height="4" rx=".7" fill="#efe1c8"/><path d="M14 76.8 Q16.6 73.4 19.2 76.8Z" fill="#b08a5a"/>
-        </g>`,
-      lights: `
-        <defs>${GLOW_GRAD("mg", "#b8ffd9")}</defs>
-        <circle class="lt flk" cx="85.5" cy="70" r="8" fill="url(#mg)"/>
-        <circle class="lt flk" cx="91.6" cy="75" r="5" fill="url(#mg)"/>
-        <circle class="lt flk" cx="12" cy="75" r="5.5" fill="url(#mg)"/>`
-    },
-    alpin: {
-      name: "Geröllhalde",
-      w: 0.78,
-      left: -0.1,
-      vh: 64,
-      sink: 4,
-      rand: { b: 1, l: 1 },
-      hay: 0.84,
-      mountains: true,
-      perches: [[55, 11.5], [21, 30], [81, 30.2]],
-      flowers: ["#ffffff", "#3d6fd6", "#ffffff", "#f6c945", "#b99cf0"],
-      hole: { x1: 39, x2: 61, top: 34, lip: 55.3 },
-      svg: `
-        <defs>${HOLE_GRAD}</defs>
-        <g stroke="#565b61" stroke-width="1.4" stroke-linejoin="round">
-          <path d="M28 42 L37 17 L56 11 L73 21 L72 42Z" fill="#adb3b9"/>
-          <path d="M0 62 L3 42 L14 29 L31 31 L39 46 L37 62Z" fill="#9aa1a8"/>
-          <path d="M63 62 L61 44 L72 29 L89 31 L99 46 L98 62Z" fill="#8e959c"/>
-        </g>
-        <g fill="#fff" opacity=".22"><path d="M37 17 L56 11 L49 24Z"/><path d="M14 29 L31 31 L21 37Z"/><path d="M72 29 L89 31 L80 36Z"/></g>
-        <g fill="#000" opacity=".12"><path d="M56 11 L73 21 L72 42 L62 30Z"/><path d="M31 31 L39 46 L37 62 L30 50Z"/><path d="M89 31 L99 46 L98 62 L90 48Z"/></g>
-        <g fill="#c9c86a" opacity=".8"><ellipse cx="45" cy="20" rx="2.4" ry="1.2"/><ellipse cx="10" cy="40" rx="2" ry="1"/><ellipse cx="84" cy="36" rx="2.2" ry="1"/></g>
-        <path d="M38 64 V45 A12 12 0 0 1 62 45 V64Z" fill="url(#holeg)" stroke="#565b61" stroke-width="1.4"/>
-        <path d="M30 56 L51 54.9 L70 56.3 L72 63 L28 63Z" fill="#a3a9ae" stroke="#565b61" stroke-width="1.3" stroke-linejoin="round"/>
-        <g fill="#9aa1a8" stroke="#565b61" stroke-width="1">
-          <path d="M18 63 L21 58.5 L26 59 L27 63Z"/><path d="M74 63 L76 59.5 L80 59.2 L82 63Z"/><path d="M2 63 L4 60 L8 60.4 L9 63Z"/>
-        </g>`
-    }
-  };
 
   // src/grafik/szene.js
   var STASH_MAX = 12;
@@ -5843,10 +6042,14 @@
 
   /* Schätze in der Szene */
   .gt { position: absolute; }
+  .gifts .gt:not(.away, .a2out, .a2hid, .fold) svg > *, .gifts .a2plf:not(.a2out) svg > *,
+  .gpar:not(.fade) svg > * { pointer-events: visiblePainted; }
   .held { position: absolute; inset: 0; pointer-events: none; }
   .held > * { z-index: ${BZ.arm}; }
   .gt.new { animation: grow .7s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
   .gt-wheel { width: calc(var(--H) * .14); bottom: calc(var(--gb) - 2px); margin-left: calc(var(--H) * -.07); }
+  .gt-wheel > svg { ${randStil({ b: 0.9 }, 24)}; }
+  .gt-can > svg { ${randStil({ r: 0.8 }, 24)}; }
   .gt-wheel .gwhl { transform-box: view-box; transform-origin: 12px 12px; animation: gspin var(--gws, 3s) linear infinite; }
   .wind-w .gt-wheel .gwhl { animation-direction: reverse; }
   @keyframes gspin { to { transform: rotate(360deg); } }
@@ -6348,6 +6551,14 @@
 
   // src/stil/signale.js
   var STYLE_SIG = `
+  /* Auf der kleinen Scheibe zieht er die Pfoten unter den Bauch. */
+  .pika.reitet .bfoot { translate: 12px 0; }
+  .pika.reitet .ffoot { translate: -13px 0; }
+  .pika.reitet .ffoot:last-child { translate: -17px 0; }
+  .pika.reitet .shadow { scale: .46 1; opacity: .58; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pika.reitet .feet ellipse { transition: translate .22s ease-out; }
+  }
   /* Tonne und Saugroboter stehen vorn wie die Haushaltsgeräte (vor dem Pika), die Garderobe hängt an der Tür */
   .sig-bin, .sig-vac { position: absolute; left: 0; top: 0; }
   .sig-bin { z-index: ${BZ.tonne}; }
@@ -6358,8 +6569,11 @@
   .sig-bin.out { opacity: 0; pointer-events: none; }
   .sig-bin.boop > svg { animation: hb-boop .45s ease-out; }
   .sig-vac { pointer-events: none; transition: opacity .6s; }
+  .sig-vac:not(.out) svg > * { pointer-events: visiblePainted; }
   .sig-vac.out { opacity: 0; }
   .sig-vac > i { display: block; transform-origin: 50% 100%; }
+  /* Der rotierende Besen schwingt im Nachtfilter über die linke untere Ecke. */
+  .sig-vac svg { ${randStil({ l: 1.6, b: 3.1 }, 44)}; }
   .sig-vac.flip > i { transform: scaleX(-1); }
   .sig-vac.drive .sig-brush { animation: sig-brush .25s linear infinite; transform-box: fill-box; transform-origin: 100% 0; }
   .sig-vac.stuck .sig-led { fill: #e8584e; animation: sig-blink .8s steps(2) infinite; }
@@ -6456,6 +6670,7 @@
   /* Bei Wolken und in der Dämmerung dämmert der Fensterflügel mit dem Bau (Licht wie .burrow); nachts nicht, da
      leuchtet das Zimmer, und Flügel und Vorhänge haben ihre warme Kopie (.lt) */
   .fen-in, .fen-fl { transition: filter 2.5s; }
+  .fen-in > svg { ${randStil({ b: 0.6 }, 2 * FEN.box)}; }
   .shade:not(.night) .fenster > .fen-in, .shade:not(.night) .fenster > .fen-fl { filter: ${LICHT}; }
 
   /* Licht, das nachts aus dem offenen Fenster auf den Hügel fällt */
@@ -7122,6 +7337,88 @@
   // src/stil/album2.js
   var STYLE_A2 = [STYLE_A2_FEEDER, STYLE_A2_LANTERN, STYLE_A2_SLED, STYLE_A2_CAMERA, STYLE_A2_RADIO, STYLE_A2_TRAMP, STYLE_A2_PICNIC, STYLE_A2_POOL].join("");
 
+  // src/stil/bach.js
+  var STYLE_BACH = `
+  .bach-h, .bach-v, .bach-busch { position: absolute; inset: 0; overflow: hidden; }
+  .bach-h { z-index: var(--z-st); background: linear-gradient(#91cef3, #e1f4ff 56%); }
+  .bach-v { z-index: var(--z-stv); pointer-events: none; }
+  .bach-bild { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+  .bach-v :is(.bach-mitte, .bach-bucht, .bach-nah) { pointer-events: visiblePainted; }
+  .bach-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
+  .bach-busch svg { display: block; width: 100%; height: 100%; }
+  .scene.am-bach :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
+  .bach-holz :is(.st-ab1, .st-ab2, .st-dach1) { display: inline; }
+  .wendet .bach-holz :is(.st-ab2, .st-dach1 > :last-child) { transform-origin: 11px 0; scale: var(--segel, 1) 1; }
+  .bach-boot, .bach-welle {
+    position: absolute; left: 0; top: calc(100% - var(--H)); transform-origin: 0 0; pointer-events: none;
+  }
+  /* Das Schilf steht vor dem Wanderer, aber am anderen Ufer hinter dem Boot. */
+  .bach-boot { z-index: 1; }
+  .bach-boot svg { position: absolute; width: 34px; height: 66px; left: -17px; top: -38px; overflow: visible; }
+  .bach-linie, .bach-pfote { opacity: 0; }
+  .treibt .bach-linie { opacity: 1; }
+  .greift .bach-pfote { animation: bach-pfote .64s ease-in-out; }
+  @keyframes bach-pfote { 18%, 84% { opacity: 1; } }
+  .bach-spiegel { opacity: 0; transition: opacity .32s; }
+  .treibt .bach-spiegel { opacity: .46; }
+  .treibt .bach-wiegt { transform-origin: 11px -5px; animation: bach-bob 2.8s ease-in-out infinite alternate; }
+  .bach-glanz { animation: bach-fluss 4.7s ease-in-out alternate infinite; }
+  .bach-welle i { position: absolute; left: -30px; top: -8px; width: 60px; height: 16px;
+    box-sizing: border-box; border: 2px solid #fffef4; border-radius: 50%; }
+  .bach-welle i + i { left: -21px; width: 42px; top: -4px; height: 10px; opacity: .68; }
+  .bach-wasser { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--H) * .28);
+    cursor: pointer; touch-action: manipulation; }
+  .bach-wasser:focus-visible { outline: 2px dashed #215683; outline-offset: -5px; border-radius: 11px; }
+  .pika.bach-blick .face { transform: translate(2px, 3.5px) rotate(3deg); transform-origin: 90px 50px; }
+  .pika.bach-neigt .hop { transform: scale(1.025, .88) rotate(7deg); }
+  .pika.bach-neigt .hop, .pika.bach-auf .hop { transition: transform .36s ease-in-out; }
+  @keyframes bach-bob { from { transform: rotate(3deg); } to { transform: translateY(1px) rotate(-4deg); } }
+  @keyframes bach-fluss { from { transform: translateX(-6px); opacity: .56; } to { transform: translateX(13px); opacity: .94; } }
+  @media (prefers-reduced-motion: reduce) {
+    .treibt .bach-wiegt, .bach-glanz { animation: none; }
+    .pika.bach-neigt .hop { transform: none; }
+    .pika.bach-auf .hop, .pika.bach-neigt .hop, .bach-spiegel { transition: none; }
+  }
+`;
+
+  // src/stil/winterlied.js
+  var STYLE_WINTERLIED = `
+  .winterton { position: absolute; pointer-events: none; margin: calc(-.417 * var(--ton)) 0 0 calc(-.5 * var(--ton));
+    width: var(--ton); animation: winterton var(--dauer) ease-in-out both; }
+  .winterton svg { width: 100%; display: block; }
+  @keyframes winterton {
+    0% { opacity: 0; transform: scale(.2); }
+    19% { opacity: .94; transform: translate(calc(.39 * var(--tx)), calc(.12 * var(--ty))) scale(.48); }
+    46% { opacity: 1; }
+    79% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.05); }
+  }
+  .winterton.akkord { animation-name: winterklang; }
+  @keyframes winterklang {
+    0% { opacity: 0; transform: scale(.55); }
+    16% { opacity: 1; transform: scale(1.07); }
+    35%, 75% { opacity: 1; transform: translateY(-4px); }
+    100% { opacity: 0; transform: translateY(-12px) scale(.93); }
+  }
+  .winterton .vor-frost { animation: vorton 1s both; }
+  .winterton .eisblume { transform-origin: 21px 17px; animation: kristall 1.36s ease-out both; }
+  @keyframes vorton { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes kristall {
+    0%, 57% { opacity: 0; transform: scale(.38) rotate(-17deg); }
+    80% { opacity: 1; transform: scale(1.09) rotate(4deg); }
+    100% { opacity: 1; transform: none; }
+  }
+  .bird.zugabe .bb { animation: bhop .38s ease-out; }
+  .bird.singt .bh { transform: rotate(-12deg); }
+  .bird .bw[aria-disabled="true"] { cursor: default; }
+  @media (prefers-reduced-motion: reduce) {
+    .winterton, .winterton.akkord, .winterton .eisblume, .bird.zugabe .bb { animation: none; }
+    .winterton .vor-frost { display: none; animation: none; }
+    .winterton:not(.akkord) { transform: translate(var(--tx), var(--ty)); }
+    .bird.singt .bh { transform: none; }
+  }
+`;
+
   // src/stil/stube.js
   var STYLE_STUBE = `
   /* Die Schichten füllen die Bühne (die unteren H px der Karte; auf hohen Karten bleibt darüber der Himmel). Der
@@ -7137,8 +7434,13 @@
     visibility: visible; clip-path: circle(150% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .95s ease-out, visibility 0s;
   }
-  /* Der Raum fängt Tipps ab: Was draußen unter ihm liegt (Häufchen, Blumen, Geräte), ist nicht zu sehen */
+  /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
   .raum.on { pointer-events: auto; }
+  /* Nur der gemalte Vordergrund verdeckt auch die Berührung. Lampenschein
+     und Leselicht lassen Kopf und Buch durch die vordere Schicht erreichbar. */
+  .raumv.on :is(.st-bettv > path:first-child, .st-bettv > rect, .st-napf, .st-m-plv) {
+    pointer-events: visiblePainted;
+  }
   .raum.cut, .raumv.cut { transition: none; }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
@@ -7198,6 +7500,7 @@
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
   .sun-low .st-dunkel { opacity: .16; }
   .sun-down .st-dunkel { opacity: .3; }
+  .sun-low:not(.sun-down) .pika.inroom .pk { ${PK_DIM(0.94, 0.94)} }
   .st-lampe { opacity: .35; transition: opacity 1.2s; }
   .sun-low .st-lampe { opacity: .7; }
   .sun-down .st-lampe, .raumv.t-bedread .st-lampe { opacity: .8; }
@@ -7215,8 +7518,25 @@
 
   /* Kochen: rührt im Topf; t-taste: der Löffel geht zum Maul */
   .cooking .paws { display: inline; }
-  .raumv.t-cook .st-loeffel { animation: st-ruehr 1.1s ease-in-out infinite alternate; }
-  .raumv.t-cook.t-taste .st-loeffel { animation: none; transform: rotate(38deg) translate(-6%, -2%); transition: transform .35s ease-out; }
+  /* Löffel und Pfote fahren in denselben Einheiten. Die Figur schaut nach links,
+     daher sind die Vorzeichen bei x entgegengesetzt. Prozent bezöge sich aufs ganze Zimmer. */
+  .cooking.probiert .paws ellipse:last-child { transform: translate(12px,16px); }
+  .raumv.t-cook.t-taste .st-loeffel { transform: translate(var(--st-griff)); }
+  .raumv.t-cook.t-taste .st-gelenk { transform: rotate(var(--st-dreh)) scale(var(--st-weg)); }
+  /* Zu heiß: zurück an den Topf, dann um die Kelle drehen und loslassen. */
+  .raumv.t-cook.t-heiss .st-ablage { transform: rotate(-105deg); }
+  .raumv.t-heiss .st-griff { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Erst den Griff senken, dann drehen. Der Löffel schwenkt unter den Augen vorbei. */
+    .raumv.t-cook .st-loeffel, .cooking .paws ellipse:last-child { transition: transform .24s .1s ease-in; }
+    .raumv.t-cook.t-taste .st-loeffel, .cooking.probiert .paws ellipse:last-child { transition: transform .24s ease-out; }
+    .st-gelenk { transition: transform .33s ease-in-out; }
+    .st-ablage { transition: transform .25s ease-in-out; }
+    .st-griff { transition: visibility 0s .25s; }
+    .raumv.t-heiss .st-ablage, .raumv.t-heiss .st-griff { transition-delay: .35s; }
+    .raumv.t-cook.t-taste .st-gelenk { transition-delay: .065s; }
+    .raumv.t-cook:not(.t-taste):not(.t-heiss) .st-ruehr { animation: st-ruehr 1.1s ease-in-out infinite alternate; }
+  }
   @keyframes st-ruehr { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
 
   @media (prefers-reduced-motion: reduce) {
@@ -7253,6 +7573,21 @@
   .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
   .werkz { position: absolute; pointer-events: none; }
   .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* Das Werkstück behält die Farbe des Raums, wenn es sich von der Werkbank hebt.
+     Der kleine Arm kommt hinter dem Stück hervor, die Pfote fasst es von vorn. */
+  .sun-low .werkz svg { filter: brightness(.87) saturate(.94); }
+  .sun-down .werkz svg { filter: brightness(.76) saturate(.9); }
+  .werkz::before, .werkz::after {
+    content: ''; position: absolute; box-sizing: border-box; border: 1.15px solid #5a4030;
+    border-radius: 50%; pointer-events: none; animation: stb-halten 5.4s both;
+  }
+  .werkz::before { width: 39%; height: 17%; left: -7%; top: 76%; background: #ad8566; rotate: -13deg; }
+  .werkz svg { position: relative; }
+  .werkz::after { width: 23%; height: 18%; left: 10%; top: 73%; background: #ecdcc6; rotate: -15deg; }
+  @keyframes stb-halten {
+    0%, 10%, 90%, 100% { opacity: 0; scale: .5; }
+    19%, 81% { opacity: 1; scale: 1; }
+  }
   .werkz .st-ab1, .werkz .st-ab2, .werkz .st-dach1 { display: inline; animation: none; }
   .werkz .st-bis2, .werkz .st-dach0 { display: none; }
   @keyframes stb-neu { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } }
@@ -7264,7 +7599,7 @@
   .st-fl, .st-zs, .st-fd, .raumv.t-ohne .st-hm, .raumv.t-leim .st-hm, .raumv.t-mass .st-hm, .raumv.t-bind .st-hm { display: none; }
   .raumv.t-leim .st-fl, .raumv.t-mass .st-zs, .raumv.t-bind .st-fd { display: inline; }
   /* Der Hammer ist so gezeichnet, wie er das Werkstück trifft: In der Pfote hält er ihn zum Ausholen angehoben */
-  .st-hm { transform: rotate(-42deg); transition: transform .3s ease-out; }
+  .st-hm { transform: rotate(-23deg); transition: transform .3s ease-out; }
   .raumv.t-hit .st-hm { transform: none; transition: transform .11s ease-in; }
   .raumv.t-leim .st-fl { animation: stb-drueck .45s ease-in-out infinite alternate; }
   .raumv.t-leim .st-tropf { animation: stb-tropf .9s ease-in infinite; }
@@ -7289,13 +7624,19 @@
   /* Blasen, zzz und Zeichen über dem Kopf rücken mit hoch: Die Sprech-Ebene kennt nur die Lage des Pikas, nicht die
      Höhe der Matratze (der Anker steht sonst bei 20 % von --ph) */
   .pika.inbed ~ .psay .anchor { top: 6%; }
-  /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett. Nur solange er drin
-     sitzt, liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm; im Sprung hinein und heraus (bedhop) noch nicht
-     bzw. nicht mehr. (.raumv folgt im DOM auf den Pika, wie die Sprech-Ebene.) */
+  /* Wenn die Figur die Höchstgröße erreicht, aber das Bett weiter wächst: beide um
+     denselben Zusatz anheben. Die Bewegung der Sprechblase bleibt unabhängig. */
+  .pika.inbed .depth, .pika.inbed ~ .psay .anchor { translate: 0 calc(-1 * var(--st-bett-extra, 0px)); }
+  /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett.
+     Im Bett liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm. */
   .st-bettv { visibility: hidden; }
   .pika.inbed:not(.bedhop) ~ .raumv .st-bettv { visibility: visible; }
+  /* Am Scheitel ist noch Platz zwischen Füßen und Bettkante. Dort wechselt
+     die Decke die Seite, bevor die Pfoten auf der Matratze aufsetzen. */
+  .pika.inbed.bedhop ~ .raumv .st-bettv { visibility: visible; transition: visibility 0s .05s; }
   /* Sprung ins Bett und heraus (_bedHop): Die Höhe der Matratze kommt und geht am Scheitel weich */
-  .pika.bedhop .depth { transition: transform .24s ease-out; }
+  .pika.bedhop .jump { --bett-schwung: var(--st-bett-extra, 0px); }
+  .pika.bedhop .depth { transition: transform .24s ease-out, translate .24s ease-out; }
   /* Die Lampe flackert: Er schaut vom Buch auf, über die Schulter zu ihr */
   .pika.bedauf .face { animation: none; transform: translate(-3px, -1.6px); transition: transform .25s; }
   /* Mütze ab: Sie hebt sich und verblasst (die Weihnachtsmütze bleibt, sie gehört zum Fest) */
@@ -7350,6 +7691,110 @@
   .pika.tvsit .shadow { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
     .raum.t-an .st-tvbild, .raumv.t-an .st-tvschein { animation: none; }
+  }
+`;
+
+  // src/stil/igel.js
+  var STYLE_IGEL = `
+  .igel { position: absolute; z-index: ${buehneZ(0.02, "mausVorn")}; pointer-events: none; }
+  .igel svg { display: block; width: 100%; height: auto; }
+  .ig-weg, .ig-bild { position: absolute; inset: 0; transform-origin: 50% 89%; }
+  .ig-gras { position: absolute; right: var(--ig-rand); width: 74%; bottom: 10%; transform-origin: 50% 100%; transition: opacity .55s; }
+  .igel.fort .ig-gras { opacity: 0; }
+  .ig-blatt { position: absolute; left: 45.54%; top: -3%; width: 36%; transform-origin: 50% 50%; }
+  .igel .ig-weg.bereit { pointer-events: auto; cursor: pointer; }
+  .ig-weg:not(.bereit) .ig-bild svg > * { pointer-events: visiblePainted; }
+  .ig-weg.bereit:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 48%; }
+  .shade .ig-bild svg, .shade .ig-blatt svg { filter: ${LICHT}; }
+  .ig-kopf, .ig-nase, .ig-augen, .ig-ruecken, .ig-pfote-a, .ig-pfote-b {
+    transform-box: fill-box; transform-origin: 50% 100%;
+  }
+  .ig-kopf { transform-origin: 80% 75%; transition: transform .45s ease-out; }
+  .ig-blick { transition: transform .24s; }
+  .igel.raschelt:not(.heim) .ig-kopf, .igel.blickhoch .ig-kopf { transform: rotate(12deg) translateY(-1px); }
+  .igel.blickhoch .ig-blick { transform: translate(-1px, -1.6px); }
+  .igel.blickrunter .ig-kopf { transform: rotate(-8deg); }
+  .igel.blickrunter .ig-blick { transform: translate(-1px, 1.4px); }
+  .ig-froh, .igel.freut .ig-augen { display: none; }
+  .igel.freut .ig-froh { display: inline; }
+  .igel.heim .ig-bild { transform: scaleX(-1); }
+  .pika.ig-blick .face { transform: translate(2px, 3.2px); }
+  .pika.ig-blick .hd { transform: rotate(6deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .igel.raschelt .ig-gras { animation: ig-raschel .75s ease-out 3; }
+    @keyframes ig-raschel { 24% { transform: skewX(-14deg); } 54% { transform: skewX(9deg); } 81% { transform: skewX(-5deg); } }
+    .igel .ig-ruecken { animation: ig-atmen 3.1s ease-in-out infinite alternate; }
+    @keyframes ig-atmen { to { transform: scale(1.015, .973); } }
+    .igel .ig-augen { transform-origin: 50% 50%; animation: ig-blinzeln 5.3s infinite; }
+    @keyframes ig-blinzeln { 0%, 46%, 50%, 100% { transform: none; } 48% { transform: scaleY(.1); } }
+    .igel.tapst .ig-ruecken { animation: ig-schritt .42s ease-in-out infinite; }
+    .igel.tapst .ig-pfote-a { animation: ig-fuss .42s linear infinite; }
+    .igel.tapst .ig-pfote-b { animation: ig-fuss .42s -.21s linear infinite; }
+    .igel.tapst .ig-blatt svg { animation: ig-wiege .42s ease-in-out infinite; }
+    @keyframes ig-schritt { 25%, 75% { transform: translateY(-1.6px); } 50% { transform: rotate(-1.8deg); } }
+    @keyframes ig-fuss { 0%, 100% { transform: translate(-4px,0); } 50% { transform: translate(4px,0); } 75% { transform: translate(0,-3px); } }
+    @keyframes ig-wiege { 40% { transform: translateY(-1.6px) rotate(6deg); } }
+    .igel.kitzelt .ig-ruecken { animation: ig-schuetteln .85s ease-in-out; }
+    .igel.kitzelt .ig-blatt svg { animation: ig-zittern 1.15s ease-out; }
+    @keyframes ig-schuetteln {
+      18% { transform: scale(1.04,.91); }
+      38%, 66% { transform: rotate(4deg); }
+      51%, 77% { transform: rotate(-4deg); }
+    }
+    @keyframes ig-zittern {
+      18% { transform: translateY(3px); }
+      40% { transform: translateY(-10px) rotate(-23deg); }
+      70% { transform: rotate(11deg); }
+    }
+    .igel .ig-nase, .pika.ig-freund .nose { transform-origin: center; animation: ig-schnuppern 3.8s var(--ig-t) infinite; }
+    @keyframes ig-schnuppern {
+      0%, 6%, 13%, 20%, 100% { transform: none; }
+      3%, 10%, 16% { transform: translateY(-1.2px) scale(1.18); }
+    }
+    .igel.winkt .ig-pfote-a { animation: ig-winke .45s ease-in-out 2; }
+    @keyframes ig-winke { 50% { transform: translateY(-2px) rotate(13deg); } }
+    .igel.heim .ig-bild { animation: ig-kehre .36s ease-in-out; }
+    @keyframes ig-kehre { from { transform: none; } 49.9% { transform: scale(.88,.9); } 50% { transform: scale(-.88,.9); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ig-kopf, .ig-blick { transition: none; }
+  }
+`;
+
+  // src/stil/regenscheibe.js
+  var STYLE_REGENSCHEIBE = `
+  .st-sprossen { transition: opacity .65s; }
+  .raum.t-scheibe .st-sprossen { opacity: .38; }
+  .regenscheibe {
+    position: absolute; transform: translate(-50%, -50%); width: max(44px, calc(var(--glas) * 1.27));
+    height: max(44px, calc(var(--glas) * 1.27)); display: grid; place-items: center;
+    cursor: pointer; border-radius: 50%; pointer-events: auto; touch-action: manipulation;
+  }
+  .regenscheibe.fertig { pointer-events: none; }
+  .regenscheibe:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .regenscheibe svg { width: var(--glas); height: var(--glas); border-radius: 50%; overflow: hidden; }
+  .rg-welle { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .pika.glasblick .hd { transform: rotate(-13deg); }
+  .pika.glasblick .face { transform: translate(2px,-3px); }
+  .pika.glasblick.rg-folgt .hd { transform: rotate(-6deg); }
+  .pika.glasblick.rg-folgt .face { transform: translate(2.6px,0); }
+  .pika.glasblick.rg-sinkt .hd { transform: rotate(2deg); }
+  .pika.glasblick.rg-sinkt .face { transform: translate(2px,2.2px); }
+  .pika.glasblick ~ .psay .anchor { left: 18%; top: 16%; }
+  @media (prefers-reduced-motion: reduce) {
+    .regenscheibe.klopf .rg-welle { opacity: .6; }
+    .pika.glasblick .hd, .pika.glasblick .face, .st-sprossen { transition: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .regenscheibe.klopf .rg-welle { animation: rg-kreis .83s ease-out; }
+    @keyframes rg-kreis { 0% { opacity: .9; transform: scale(.15); } 100% { opacity: 0; transform: scale(1.3); } }
+    .pika.glasblick .hd, .pika.glasblick .face { transition: transform 1.4s ease-in-out; }
+    .pika.glasblick:not(.pressed) .eye { animation: rg-blick 12.4s ease-in-out forwards; }
+    @keyframes rg-blick {
+      0%, 36% { translate: 1.35px -1.6px; }
+      68% { translate: 1.15px -.4px; }
+      100% { translate: .4px .6px; }
+    }
   }
 `;
 
@@ -8188,6 +8633,11 @@
   <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
   var halm = (d, c = "#f6d77a", b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
+  var HOLZBOOT = `<path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g class="st-ab1">${halm("M11 -17 V-39", "#b8834f", 1.8)}</g>
+    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`;
   var WERK = {
     haus: `<rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
     <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
@@ -8198,11 +8648,7 @@
     <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
     <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>`,
     boot: `<path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
-    <g class="st-ab1">${halm("M11 -17 V-39", "#b8834f", 1.8)}</g>
-    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
-    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`,
+    ${HOLZBOOT}`,
     stern: `<rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
     ${halm("M-1 -18 H23")}${halm("M11 -30 V-6")}
     <g class="st-ab1">${halm("M2.5 -26.5 L19.5 -9.5")}${halm("M19.5 -26.5 L2.5 -9.5")}</g>
@@ -8418,6 +8864,7 @@
   };
   var roomFront = (G) => {
     const c = G.spots.cook.hand;
+    const [lx, ly] = G.loeffel.laffe;
     const h = G.spots.craft.hand;
     const lampX = G.bed + G.bedW - 15;
     return `${kopf(G, "st st-v")}
@@ -8428,10 +8875,17 @@
   </defs>
   <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}<g class="st-m-plv"></g></g>
   ${napf(G.napf)}
+  <g class="st-ablage" style="transform-origin:${r1(lx)}px ${ly}px">
   <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
-    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
-  </g>
+    <g class="st-gelenk" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
+    <g class="st-ruehr" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(lx)} ${ly}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(lx)} ${ly}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="${r1(lx)}" cy="${ly}" rx="4.3" ry="3" fill="#d2a46c" stroke="${O}" stroke-width="1.3"/>
+    </g>
+    </g>
+    <path class="st-griff" d="M${r1(c[0] - 3)} ${r1(c[1] + 1)} q.5 4 4 3.2 q3-.6 2-4.1 q-3-3-6 .9" fill="#ecdcc6" stroke="${O}" stroke-width="1.2"/>
+  </g></g>
   ${hammer(G, h)}
   <g clip-path="url(#st-hkv)">
     <circle class="st-lampe" cx="${r1(lampX)}" cy="${132 + DY}" r="62" fill="url(#st-lampe)"/>
@@ -9743,7 +10197,7 @@
         [18, 0.95, 120, -95]
       ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join("");
       this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_STUBE_BASTELN}${STYLE_STUBE_BETT}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_BACH}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -9958,6 +10412,7 @@
         this._flowers = [];
         this._asleep = this._inside = false;
         this._lift = 0;
+        this._lane = 0;
         this._poseName = null;
         this._el.pika.classList.remove("sleeping", "inside");
         this._pikaZ();
@@ -9965,6 +10420,21 @@
         this._layout();
         this._restartCritters();
       }
+    }
+    // Tiefe im Editor oder in der Vorschau ausgeschaltet. _x ist im Lauf schon das Ziel:
+    // Am sichtbaren Ort anhalten und auch Pino samt Blase und die kleinen Gäste zurückholen.
+    _spurenAus() {
+      this._laneNext = this._laneX = this._frLaneNext = this._critLaneNext = null;
+      const laeuft = this._el.pika.classList.contains("walking");
+      const hinten = this._lane || laeuft && this._laneZT != null;
+      if (hinten) {
+        this._lane = 0;
+        this._setX(laeuft ? this._liveX() : this._x, true);
+      }
+      if (hinten && laeuft || this._action === "chaseFriend" || this._action === "wander") this._interrupt();
+      const fr = this._fr;
+      if (fr && !fr.drin && (fr.lane || fr.mv?.dy)) this._layoutFriend(false);
+      if (CRIT_KINDS.some((k) => this["_" + k]?.lane)) this._restartCritters();
     }
     // Futter- und Päckchen-Knopf oben rechts nebeneinander (Päckchen-Knopf links, 36 px, 8 px Abstand). Stoßen sie an
     // die Statusleiste (schmale Karte, langer Name), stehen sie untereinander.
@@ -9986,8 +10456,23 @@
       if (!W || !Hs) return;
       const first = !this._g;
       if (!first && W === this._W && Hs === this._Hs) return;
+      if (this._ufer) {
+        this._interrupt();
+        this._bachEnde();
+      }
       const H = sceneUnit(W, Hs);
-      const liveX = !first && !this._inside && !(this._lift > 0) && this._el.pika.classList.contains("walking") ? this._liveX() : null;
+      const fahrt = !first && this._sigVac?.hold && this._action === "sigRide";
+      const lauf = !first && !this._inside && !(this._lift > 0) && this._el.pika.classList.contains("walking");
+      const flug = !first && this._steinFlug;
+      const liveX = fahrt || lauf || flug ? this._liveX() : null;
+      const oben = flug ? clamp(this._liveLift() / this._g.rock.lift, 0, 1) : 0;
+      if (lauf && !fahrt && this._cfg.depth && this._laneZT != null) {
+        this._lane = this._liveLift() > this._H * LANE_DY / 2 ? 1 : 0;
+      }
+      if (fahrt) {
+        this._reiter = false;
+        this._lift = 0;
+      }
       const ratio = first ? 1 : W / this._W;
       this._W = W;
       this._H = H;
@@ -10070,11 +10555,20 @@
         this._renderStats();
         this._blindAt = Date.now();
         this._blindFirst = true;
-        this._start();
         this._messung().catch((e) => console.warn("pika-pet-card: Messung", e));
       } else if (this._inside) {
         this._setX(this._g.home, true);
         this._pose(this._poseName, 0);
+      } else if (flug) {
+        const [x, lift] = flug.ziel();
+        const rest = Math.ceil(flug.bis - performance.now());
+        if (rest > 0) {
+          this._lift = rock.lift * oben;
+          this._setX(clamp(liveX * ratio, pW * 0.45, this._g.xR), true, 1 - 0.1 * oben);
+          this._el.pika.style.transition = `transform ${rest}ms ease-out`;
+        }
+        this._lift = lift;
+        this._setX(x, rest <= 0);
       } else if (this._lift > 0) {
         this._onHam = false;
         this._lift = rock.lift;
@@ -10082,7 +10576,7 @@
       } else {
         const [lo, hi] = this._cfg.depth && this._lane ? this._laneRange() : [pW * 0.45, this._g.xR];
         this._setX(clamp((liveX ?? this._x) * ratio, lo, hi), true);
-        if (liveX != null) this._interrupt();
+        if (lauf && !fahrt) this._interrupt();
       }
       for (const p of this._planes.values()) p.tw = 0;
       this._layoutSky(first);
@@ -10101,6 +10595,8 @@
       } else {
         this._flowerFromPlan();
         this._foodFromPlan();
+        this._start();
+        this._startCritters();
       }
     }
   };
@@ -10367,6 +10863,10 @@
         this._seenFort();
         this._flush();
         this._stop();
+        if (this._planStale && this._getrennt()) {
+          clearTimeout(this._staleT);
+          this._staleT = null;
+        }
         this._jumpOn = null;
         for (const el of [this._el.jump, this._el.shadow]) el.classList.remove("hop1", "binky");
         this._stopCritters();
@@ -10375,7 +10875,11 @@
         return;
       }
       const long = !!this._hidAt && Date.now() - this._hidAt > 3e4;
-      if (long && !fresh) this._planStaleArm();
+      if (!fresh && (long || this._getrennt())) this._planStaleArm();
+      else if (this._planStale && !this._staleT) {
+        if (fresh && !this._getrennt()) this._planFresh();
+        else this._planStaleArm();
+      }
       this._hidAt = null;
       this._blindAt = Date.now();
       this._blindFirst = false;
@@ -10415,12 +10919,23 @@
         this._fxPaused = null;
       }
     }
+    // Eine abgehängte Karte hat noch das letzte hass, auch wenn die Verbindung längst getrennt ist.
+    _getrennt() {
+      return this._hass?.connected === false || this._hass?.connection?.connected === false;
+    }
+    // Die Schleife darf nach einigen Sekunden wieder spielen. Ein gemeinsamer Besuch oder eine alte
+    // Mahlzeit muss aber warten, bis der Stand auch wirklich vom anderen Gerät stammen kann.
+    _bildAlt() {
+      if (this._planStale || this._getrennt() || this._stDoubt() !== 0) return true;
+      if (!this._cfg.plan_entity) return false;
+      return !this._planOk || !!this._planKnown && [void 0, "unknown", "unavailable"].includes(this._planSt);
+    }
     _planStaleArm(ms = 4e3) {
       this._planStale = true;
       this._staleStates = this._hass?.states;
       clearTimeout(this._staleT);
       const check = () => {
-        if (this._hass?.connected === false) this._staleT = setTimeout(check, 2e3);
+        if (this._getrennt()) this._staleT = this._away() ? null : setTimeout(check, 2e3);
         else this._planFresh();
       };
       this._staleT = setTimeout(check, ms);
@@ -10436,10 +10951,14 @@
       if (!this._planStale) return;
       this._planStale = false;
       clearTimeout(this._staleT);
-      if (this._running && (this._planWaiting || ACT_SMALL.includes(this._action) && this._slotNow())) this._interrupt();
+      this._staleT = null;
+      if (this._running && !this._fr && !this._frT) this._friendPlan();
+      if (this._running && (this._planWaiting || ACT_SMALL.includes(this._action) && (this._foods.some((f3) => f3.wartet) || this._slotNow()))) this._interrupt();
     }
     _start() {
       if (this._running || !this.isConnected || this._away() || !this._g) return;
+      if (this._foods.length) this._foodWieder();
+      if (this._gb) this._giftWieder();
       this._running = true;
       this._slotArm();
       const run = ++this._runId;
@@ -10479,16 +10998,20 @@
     }
     _stop() {
       this._running = false;
+      clearTimeout(this._donnerT);
+      this._donnerT = null;
       this._waitDue = 0;
       this._planWaiting = false;
       clearTimeout(this._slotT);
       this._slotT = null;
       this._runId++;
       this._ac?.abort();
+      this._sigAbstieg?.();
       clearTimeout(this._pressT);
       this._press = null;
       this._kraulOn = false;
       if (this._el) {
+        this._wende(this._el.pika, 0);
         this._pressFx(null);
         this._cleanup();
         this._roomShut();
@@ -10511,9 +11034,18 @@
     // hold: Die nächste Streichel-Reaktion steht schon an. Dann bleiben geschlossene Augen, Lächeln und Haltung
     // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
     _cleanup(hold = false) {
+      this._steinFlug = null;
+      if (this._ufer) this._bachEnde();
+      if (this._lied) this._liedAus();
       const p = this._el.pika;
       this._shyEnd();
-      if (p.classList.contains("walking") || p.classList.contains("purzel")) this._freeze();
+      if (p.classList.contains("bedhop")) {
+        this._freeze();
+        this._wende(p, 0);
+        clearTimeout(this._jumpT);
+        this._jumpOn = null;
+        for (const el of [this._el.jump, this._el.shadow]) el.classList.remove("hop1");
+      } else if (p.classList.contains("walking") || p.classList.contains("purzel")) this._freeze();
       const all = [
         "walking",
         "eating",
@@ -10522,6 +11054,7 @@
         "look-f",
         "look-b",
         "look-up",
+        "lauscht",
         "happy",
         "calling",
         "crouch",
@@ -10574,6 +11107,8 @@
         this._el.pika.classList.remove(...PET_HOLD);
       }
       if (!this._g) return this._wait(500);
+      if (this._foods.some((f3) => f3.wartet) && !this._bildAlt()) this._foodWieder();
+      if (this._gb?.wartet) this._giftWieder();
       const ur = this._urlaubNext();
       if (this._roomOn && (ur || !this._roomStay())) return this._run("roomLeave");
       if (ur) {
@@ -10595,8 +11130,8 @@
       }
       if (!sleepy && this._asleep) return this._run("wakeUp");
       if (this._asleep) return this._run("dream");
-      const food = this._foods.find((f3) => f3.landed);
-      if (ROOM_SET.has(this._next) && !this._roomOk()) this._next = null;
+      const food = this._foods.find((f3) => f3.landed && !f3.wartet);
+      if ((ROOM_SET.has(this._next) || this._next === "rainWindow") && !this._roomOk()) this._next = null;
       const next = this._next;
       this._slot = null;
       this._slotArm();
@@ -10625,7 +11160,7 @@
         if (Date.now() - this._showAt < 3e4) return this._run("greet");
       }
       const wx = this._wx;
-      const stayIn = next ? next === "burrow" || next === "tv" || ROOM_SET.has(next) : wx.shelter && !food;
+      const stayIn = next ? next === "burrow" || next === "tv" || this._roomAct(next) : wx.shelter && !food;
       if (this._inside && !stayIn) return this._run("comeOut");
       if (next) {
         this._next = null;
@@ -10644,6 +11179,9 @@
       const gd = this._giftDue();
       if (gd) return this._run(gd);
       if (wx.shelter) return this._run(this._inside ? "hideout" : "shelter");
+      if (this._igel && this._igelFrei()) return this._run("watchIgel");
+      if (this._bird?.liedBis && this._liedFrei(this._bird)) return this._run("winterLied");
+      if (this._bachDran()) return this._run("bachAusflug");
       const s = this._get("s");
       const g = this._get("g");
       const { piles, clean } = this._poops();
@@ -10734,6 +11272,7 @@
       this._renderStats();
       this._seenMark();
       this._roomDenk();
+      this._igelCheck();
       if (this._plan) this._hayFromPlan();
       if (this._roomOn) this._roomMemSync();
       if (this._fort) this._urlaubSchlaf();
@@ -10764,10 +11303,24 @@
       const n = 1 + Math.floor(rnd(0, 3));
       for (let i = 0; i < n; i++) {
         const c = pick(["look-f", "look-b", "look-up"]);
-        this._el.pika.classList.add(c);
+        this._el.pika.classList.add(c, "lauscht");
         await this._wait(rnd(700, 1700));
-        this._el.pika.classList.remove(c);
+        this._el.pika.classList.remove(c, "lauscht");
         await this._wait(rnd(200, 600));
+      }
+    }
+    // Beim Schlendern entdeckt er das Ziel erst mit den Augen. Das nähere Ohr dreht
+    // sich hin, dann erst setzt er die Pfoten um. Eilige Wege warten darauf nicht.
+    async _losblick(dir) {
+      const um = dir !== this._dir;
+      const blick = um ? "look-b" : "look-f";
+      const p = this._el.pika.classList;
+      p.add(blick, "lauscht");
+      await this._wait(um ? 380 : 330);
+      p.remove(blick, "lauscht");
+      if (um) {
+        this._face(dir);
+        await this._wait(140);
       }
     }
     async _wander() {
@@ -10798,8 +11351,7 @@
         this._bird.scare();
         await this._wait(600);
       }
-      await this._hopTo(rock.cx, rock.lift);
-      this._puff(rock.cx, this._g.gy - rock.lift, 2);
+      await this._steinHoch();
       await this._wait(rnd(400, 900));
       const n = 3 + Math.floor(rnd(0, 3));
       for (let i = 0; i < n; i++) {
@@ -10830,8 +11382,17 @@
       }
       await this._wait(300);
     }
+    // Der Stein kann während der Pause oder beim Ducken an eine andere
+    // Stelle rücken. Auch der Landestaub gehört an die aktuelle Position.
+    async _steinHoch() {
+      const ziel = () => [this._g.rock.cx, this._g.rock.lift];
+      await this._hopTo(...ziel(), true, ziel);
+      this._puff(this._x, this._g.gy - this._lift, 2);
+    }
     async _hopDown() {
-      await this._hopTo(Math.random() < 0.5 && this._footX(1) || this._footX(-1), 0);
+      const rechts = Math.random() < 0.5;
+      const ziel = () => [rechts && this._footX(1) || this._footX(-1), 0];
+      await this._hopTo(...ziel(), true, ziel);
       this._puff(this._x, this._g.gy, 3);
     }
     // Staubwölkchen bei der Landung
@@ -10855,9 +11416,8 @@
       if (side2 > 0) return x > this._g.xR ? null : x;
       return Math.max(x, pW * 0.45);
     }
-    async _hopTo(x, lift, crouch = true) {
-      const { pW } = this._g;
-      x = clamp(x, pW * 0.45, lift > 0 ? this._W - pW * 0.45 : this._g.xR);
+    async _hopTo(x, lift, crouch = true, neu = null) {
+      const ort2 = this._g;
       if (Math.abs(x - this._x) > 2) this._face(x > this._x ? 1 : -1);
       const p = this._el.pika;
       p.classList.remove("lnd");
@@ -10865,13 +11425,26 @@
         p.classList.add("crouch");
         await this._wait(180);
         p.classList.remove("crouch");
+        if (ort2 !== this._g) {
+          if (!neu) throw new Cancel();
+          [x, lift] = neu();
+          if (Math.abs(x - this._x) > 2) this._face(x > this._x ? 1 : -1);
+        }
       }
+      const { pW } = this._g;
+      x = clamp(x, pW * 0.45, lift > 0 ? this._W - pW * 0.45 : this._g.xR);
       p.style.transition = "transform .55s cubic-bezier(.3, .6, .4, 1)";
       this._lift = lift;
       this._lane = 0;
       this._setX(x);
       this._jump("hop1", true);
-      await this._wait(620);
+      const flug = neu && { ziel: neu, bis: performance.now() + 550 };
+      if (flug) this._steinFlug = flug;
+      try {
+        await this._wait(620);
+      } finally {
+        if (flug && this._steinFlug === flug) this._steinFlug = null;
+      }
       this._bubbleRefit();
     }
     // ---------- Bau ----------
@@ -11131,9 +11704,12 @@
       await this._approach(food.napf && this._roomG ? this._roomNapfX() : food.xf * this._W, 1.6);
       if (!this._foods.includes(food)) return;
       this._removeFood(food);
-      if (food.t != null) {
+      if (food.nachtrag) {
+        food.nachtrag.e = true;
+        this._foodKuerzen();
+      } else if (food.t != null) {
         (this._foodDone ??= /* @__PURE__ */ new Set()).add(food.t);
-        this._planOp({ t: "fate", ft: food.t });
+        this._planOp({ t: "fate", ft: food.t, art: food.art });
       }
       await this._eat(FOOD[food.kind].color, 3800);
       this._memo(food.kind);
@@ -11146,7 +11722,7 @@
     }
     _onFeed() {
       if (!this._g) return;
-      if (this._foods.length >= 3 || this._urlaubOn()) {
+      if (this._foods.filter((f4) => !f4.wartet).length >= FOOD_MAX || this._urlaubOn()) {
         if (this._urlaubOn()) this._urlaubPeep();
         const b = this._el.feed;
         b.classList.remove("no");
@@ -11160,9 +11736,152 @@
       const { fMin, fMax } = this._g;
       let xf = rnd(fMin, fMax);
       if (Math.abs(xf * this._W - this._x) < this._g.pW * 0.6) xf = clamp(xf + 0.25 * pick([-1, 1]), fMin, fMax);
-      const t = Math.max(sec(this._haNow()), ...(this._plan.fd || []).map((f3) => f3.t + 1e3));
+      const t = Math.max(
+        sec(this._haNow()),
+        ...(this._plan.fd || []).map((f4) => f4.t + 1e3),
+        ...(this._foodNachtrag || []).map((f4) => f4.t + 1e3)
+      );
       const x = clamp(Math.round((xf - fMin) / Math.max(1e-6, fMax - fMin) * 99), 0, 99);
-      this._planOp({ t: "feed", f: { t, x, k: Math.random() < 0.6 ? 0 : 1, e: false } });
+      const f3 = { t, x, k: Math.random() < 0.6 ? 0 : 1, e: false };
+      if (this._foodPlatz()) this._planOp({ t: "feed", f: f3 });
+      else {
+        this._foodMerken(f3);
+        this._foodAdd(f3, true, true);
+      }
+    }
+    // Beim Wiedersehen können drei Stücke unberührt im Plan stehen, aber noch auf die
+    // Bestätigung warten. Ein vierter Eintrag würfe das älteste vorzeitig hinaus.
+    _foodPlatz(P = this._plan) {
+      const fd = P.fd || [];
+      return fd.length < FOOD_MAX || fd[0].e || this._foodDone?.has(fd[0].t) || this._haNow() - fd[0].t > 864e5;
+    }
+    // Solange nichts davon herausging, konnte es auch keine andere Karte
+    // fressen. Wie in _planCompose gelten offene Eingaben höchstens 30 Minuten.
+    _foodOffen() {
+      const now2 = this._haNow();
+      return (this._planOps || []).filter((o) => o.t === "feed" && !o.out && !o.folge && o.at > this._planAck && now2 - o.at < 30 * 6e4);
+    }
+    // Hat die andere Karte ihr Stück ebenfalls schon gesendet? Die Zuordnung
+    // wird nur an der offenen Änderung vermerkt. Bei einem echten Folgetipp
+    // können bis zu drei verschiedene Stücke ihre Plätze tauschen.
+    _foodGleich(fd, now2) {
+      const meins = this._plan.fd;
+      if (!fd?.length || !meins?.length) return;
+      for (const o of this._planOps) {
+        if (o.t !== "feed" || !o.out || now2 - o.at >= 15e3) continue;
+        for (const f3 of o.folge || []) {
+          const fertig = (g) => g.e && g.t === f3.t && foodArt(g) === foodArt(f3);
+          if (meins.some(fertig) || fd.some(fertig)) f3.e = true;
+        }
+        const t = o.folge?.[0].t ?? o.f.t;
+        const folge = foodFolge(meins, fd, t);
+        if (!folge) continue;
+        for (const a of this._planOps) {
+          if (a.t === "feed" && a.f.t >= t && a.f.t <= folge.at(-1).t) a.folge = folge;
+        }
+        this._foodNummern(folge);
+        return true;
+      }
+    }
+    _foodNummern(fd) {
+      const da = new Map((this._plan.fd || []).filter((f3) => f3.e && this._foodDone?.has(f3.t)).map((f3) => [f3.t, foodArt(f3)]));
+      const bissen = this._planOps.filter((o) => o.t === "fate" && o.art != null);
+      for (const o of bissen) da.set(o.ft, o.art);
+      for (const f3 of this._foods) if (!f3.nachtrag) da.set(f3.t, f3.art);
+      const nummer = /* @__PURE__ */ new Map();
+      for (const [t, art] of da) {
+        if (!fd.some((f3) => f3.t === t && foodArt(f3) !== art)) continue;
+        const ziel = fd.filter((f3) => foodArt(f3) === art && Math.abs(f3.t - t) <= 2e3);
+        if (!ziel.length && !bissen.some((o) => o.ft === t)) this._foodDone?.delete(t);
+        if (ziel.length !== 1 || [...da.values()].filter((k) => k === art).length !== 1) continue;
+        nummer.set(t, ziel[0].t);
+      }
+      for (let i = 0; i < FOOD_MAX && nummer.size; i++) {
+        for (const [von, zu] of nummer) if (da.has(zu) && !nummer.has(zu)) nummer.delete(von);
+      }
+      if (!nummer.size) return;
+      const fertig = [...nummer.keys()].filter((t) => this._foodDone?.delete(t));
+      for (const t of fertig) this._foodDone.add(nummer.get(t));
+      for (const f3 of this._foods) if (!f3.nachtrag && nummer.has(f3.t)) f3.t = nummer.get(f3.t);
+      for (const a of this._planOps) if (a.t === "fate" && nummer.has(a.ft)) a.ft = nummer.get(a.ft);
+    }
+    // Hat eine andere Karte inzwischen in derselben Sekunde gefüttert oder sind
+    // die letzten Plätze besetzt? Nur eigene, noch nie gesendete Tipps lassen sich
+    // sicher umnummerieren. Ihr „gefressen“ gehört ausschließlich zu diesem Stück.
+    _foodFremd(fd) {
+      if (!fd?.length) return;
+      const neu = this._foodOffen();
+      if (!neu.length) return;
+      const ersetzt = Math.max(0, fd.length + neu.length - FOOD_MAX);
+      if (neu.every((o) => o.f.t > fd.at(-1).t) && !fd.slice(0, ersetzt).some((o) => !o.e)) return;
+      for (const o of neu) {
+        const t = o.f.t;
+        const stueck = this._foods.find((f4) => !f4.nachtrag && f4.t === t);
+        const gegessen = this._foodDone?.delete(t);
+        const f3 = { ...o.f, e: !!(o.f.e || gegessen) };
+        if (stueck) stueck.nachtrag = f3;
+        this._foodMerken(f3);
+        this._planOps = this._planOps.filter((a) => a !== o && !(a.t === "fate" && a.ft === t && !a.out));
+      }
+    }
+    _foodMerken(f3) {
+      const liste = this._foodNachtrag ??= [];
+      liste.push(f3);
+      liste.sort((a, b) => a.t - b.t);
+      if (f3.e) this._foodKuerzen();
+    }
+    // Wie im Plan höchstens die drei letzten gegessenen Stücke behalten. Auch
+    // offline wächst die Liste damit nur um die gerade sichtbaren Portionen.
+    _foodKuerzen() {
+      const liste = this._foodNachtrag;
+      const alt = liste.filter((f3) => f3.e).slice(0, -FOOD_MAX);
+      if (alt.length) this._foodNachtrag = liste.filter((f3) => !alt.includes(f3));
+    }
+    _foodNachholen(P, now2) {
+      const liste = this._foodNachtrag;
+      while (liste.length && now2 - liste[0].t > 864e5) liste.shift();
+      if (!liste.length || !this._foodPlatz(P)) return null;
+      const f3 = liste.shift();
+      const t = Math.max(f3.t, ...(P.fd || []).map((o) => o.t + 1e3));
+      const stueck = this._foods.find((o) => o.nachtrag === f3);
+      if (stueck) {
+        stueck.t = t;
+        stueck.nachtrag = null;
+      }
+      return { t: "feed", f: { ...f3, t }, at: now2 };
+    }
+    // Ein Stück, zu dem er beim Wegsehen erst unterwegs war, kann inzwischen woanders gefressen sein.
+    // Nur alte Stücke warten auf den Abgleich. Ein neuer Tipp bleibt währenddessen möglich.
+    _foodWieder() {
+      this._foodAbgleich();
+      const warten = !!this._cfg.plan_entity && !!this._bildAlt();
+      const eigen = warten ? this._foodOffen() : [];
+      let frei = FOOD_MAX - this._foods.filter((f3) => !f3.wartet).length;
+      for (const f3 of this._foods) {
+        if (warten && !f3.nachtrag && !eigen.some((o) => o.f.t === f3.t)) f3.wartet = true;
+        if (!warten && f3.wartet && frei > 0) {
+          f3.wartet = false;
+          frei--;
+          if (f3.napf) this._foodNapfPlatz(f3);
+        }
+        f3.el.hidden = !!f3.wartet;
+      }
+    }
+    // Solange man zusieht, darf er eine begonnene Mahlzeit selbst zu Ende spielen. Nach einer Pause gilt
+    // der gemeinsame Stand. Nach drei neueren Portionen ist die alte schon aus der Liste gefallen.
+    _foodAbgleich() {
+      const fd = this._plan?.fd || [];
+      for (const f3 of this._foods) {
+        if (f3.nachtrag) {
+          if (this._haNow() - f3.t > 864e5) this._removeFood(f3);
+          continue;
+        }
+        if (this._running && !this._asleep && !f3.wartet) continue;
+        const fehlt = this._planKnown && !this._bildAlt() && !fd.some((o) => o.t === f3.t);
+        if (fehlt || this._foodDone?.has(f3.t) || this._haNow() - f3.t > 864e5 || fd.some((o) => o.t === f3.t && o.e) || fd.length === FOOD_MAX && fd.every((o) => o.t > f3.t)) {
+          this._removeFood(f3);
+        }
+      }
     }
     // Futter aus dem Tagesplan auf die Wiese: gerade gefüttert (auch auf einem anderen Gerät) fällt es herunter, sonst
     // liegt es schon da (Neuladen, Bildschirm war aus). Was dieses Gerät schon fressen sah, kommt nicht wieder.
@@ -11170,18 +11889,19 @@
       if (!this._el || !this._g) return;
       const now2 = this._haNow();
       const done = this._foodDone ??= /* @__PURE__ */ new Set();
+      if (this._foods.length) this._foodAbgleich();
       for (const t of done) if (now2 - t > 864e5) done.delete(t);
       for (const f3 of this._plan?.fd || []) {
-        const have = this._foods.find((o) => o.t === f3.t);
         if (f3.e) {
-          if (have && (this._asleep || !this._running)) this._removeFood(have);
+          done.add(f3.t);
           continue;
         }
-        if (have || done.has(f3.t) || now2 - f3.t > 864e5) continue;
+        if (done.has(f3.t) || now2 - f3.t > 864e5 || this._foods.some((o) => !o.nachtrag && o.t === f3.t)) continue;
         this._foodAdd(f3, now2 - f3.t < 2500);
       }
     }
-    _foodAdd(f3, drop) {
+    _foodAdd(f3, drop, vormerken = false) {
+      if (this._ufer) this._interrupt();
       const { fMin, fMax } = this._g;
       const xf = fMin + f3.x / 99 * (fMax - fMin);
       const kind = FOOD_KINDS[f3.k] || "lz";
@@ -11190,19 +11910,19 @@
       el.style.setProperty("--xf", xf.toFixed(4));
       el.innerHTML = FOOD[kind].svg;
       const napf2 = !!this._roomOn && !!this._roomPk && !!this._roomG && this._action !== "roomLeave";
-      let platz = null;
+      const food = { xf, kind, el, landed: !drop, t: f3.t, art: foodArt(f3), napf: napf2, platz: null };
+      if (vormerken) food.nachtrag = f3;
+      if (this._foods.filter((o) => !o.wartet).length >= FOOD_MAX) food.wartet = el.hidden = true;
       if (napf2) {
         el.classList.add("napf");
-        const belegt = this._foods.filter((o) => o.napf).map((o) => o.platz);
-        platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
-        el.style.setProperty("--nx", `${(this._roomNapfX() + [0, -0.028, 0.028][platz] * this._H).toFixed(1)}px`);
+        if (!food.wartet) this._foodNapfPlatz(food);
         this._el.scene.appendChild(el);
       } else this._el.foods.appendChild(el);
-      const food = { xf, kind, el, landed: !drop, t: f3.t, napf: napf2, platz };
       this._foods.push(food);
       const land = () => {
         food.landed = true;
         el.classList.remove("drop");
+        if (food.wartet) return;
         if (this._asleep) {
           if (!drop) return;
           this._el.pika.classList.add("peek");
@@ -11213,7 +11933,7 @@
       };
       if (!drop) return land();
       if (!this._asleep) this._cls("sparkle", 2600);
-      setTimeout(land, 800);
+      food.landT = setTimeout(land, 800);
     }
     _initFlowers() {
       for (let i = 0; i < 5; i++) this._addFlower(false);
@@ -11294,6 +12014,12 @@
       f3.el.classList.add("picked");
       setTimeout(() => f3.el.remove(), 400);
     }
+    // Erst beim Sichtbarwerden ist klar, welcher Platz im Napf frei ist.
+    _foodNapfPlatz(food) {
+      const belegt = this._foods.filter((o) => o !== food && o.napf && !o.wartet).map((o) => o.platz);
+      food.platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
+      food.el.style.setProperty("--nx", `${(this._roomNapfX() + [0, -0.028, 0.028][food.platz] * this._H).toFixed(1)}px`);
+    }
     // Die Ansicht des Raums schließt: Was im Napf lag, liegt wieder auf der Wiese, an seiner Stelle aus dem Tagesplan
     // (gefressen ist es nicht: Er frisst es draußen, oder es bleibt liegen, bis er aufwacht)
     _foodNapfAus() {
@@ -11307,6 +12033,7 @@
       }
     }
     _removeFood(food) {
+      clearTimeout(food.landT);
       this._foods = this._foods.filter((o) => o !== food);
       food.el.classList.add("gone");
       setTimeout(() => food.el.remove(), 350);
@@ -11777,7 +12504,7 @@
     // Besucher laufen neben der Pika-Schleife her und sind reine Zierde. Wann sie kommen, folgt aus der Uhrzeit
     // (seedRnd), darum sehen alle Geräte dieselben Besuche.
     _startCritters() {
-      if (!this._attached || this._away() || this._critOn) return;
+      if (!this._attached || !this._g || this._away() || this._critOn) return;
       this._critOn = true;
       const id = ++this._critId;
       this._critLast ??= {};
@@ -11790,6 +12517,10 @@
           this._critT[kind] = null;
           const late = this._visitNow() - nx.at;
           if (late < -500) return plan(kind, after);
+          if (kind === "igel" && late < critJoin(kind, nx.pick) && this._bildAlt()) {
+            this._critT[kind] = setTimeout(() => id === this._critId && plan(kind, after), 750);
+            return;
+          }
           this._critLast[kind] = nx.at;
           if (late <= critJoin(kind, nx.pick)) await this._visit(kind, id, false, nx.pick, Math.max(0, late));
           if (id === this._critId) plan(kind, nx.at);
@@ -11797,26 +12528,33 @@
       };
       this._critPlan = plan;
       for (const k of CRIT_KINDS) plan(k, this._critLast[k]);
+      if (this._dbgIgel) {
+        const seit = this._visitNow() - this._dbgIgel.at;
+        if (seit >= 0 && seit <= critJoin("igel", this._dbgIgel)) this._visit("igel", id, true, this._dbgIgel, seit);
+        else this._dbgIgel = null;
+      }
     }
     // Uhr der Besuche: Uhr von HA (Vorschau: um _dbgShiftMs vorgestellt). Nicht _dbgDate, das steht fest.
     _visitNow() {
       return this._haNow() + this._dbgShiftMs;
     }
-    // Nächster Besuch von kind (bird, mouse, frog, snail), der noch läuft (critJoin) und nach after liegt:
+    // Nächster Besuch von kind, der noch läuft (critJoin) und nach after liegt:
     // { at: Startzeit, pick: feste Entscheidungen }. Gleiche Uhr → gleiches Ergebnis auf allen Geräten.
     _critNext(kind, now2, after = -Infinity) {
-      const { win, p, room } = CRIT[kind];
+      const { win, p, room, ab = 0 } = CRIT[kind];
       for (let k = Math.floor(Math.max(now2 - CRIT_BACK, after + 1) / win); ; k++) {
         if (seedRnd(kind, k, 0) >= p) continue;
-        const at = k * win + Math.floor(seedRnd(kind, k, 1) * (win - room));
+        const at = k * win + ab + Math.floor(seedRnd(kind, k, 1) * (win - room - ab));
         if (at <= after) continue;
         const pick2 = this._critPick(kind, (n) => seedRnd(kind, k, n));
+        if (kind === "igel") pick2.at = at;
         if (at < now2 - critJoin(kind, pick2)) continue;
         return { at, pick: pick2 };
       }
     }
     // Was beim Besuch feststeht; r(n) liefert Zahlen in [0, 1) (seedRnd fürs Fenster, Vorschau-Knöpfe: Math.random)
     _critPick(kind, r) {
+      if (kind === "igel") return { gold: r(2) < 0.55 };
       if (kind === "bird") {
         return {
           bird: Math.floor(r(2) * BIRDS.length),
@@ -11836,7 +12574,10 @@
     }
     _stopCritters() {
       this._critOn = false;
+      if (this._action === "watchIgel" || this._action === "winterLied") this._interrupt();
+      if (this._lied) this._liedAus();
       this._critId++;
+      this._critWait?.forEach((weiter) => weiter());
       Object.values(this._critT).forEach((t) => clearTimeout(t));
       this._critT = {};
       for (const k of CRIT_KINDS) {
@@ -11857,6 +12598,7 @@
     _critterWeather(kind) {
       const wx = this._wx;
       if (!this._g) return false;
+      if (kind === "igel") return this._igelZeit();
       if (kind === "frog" || kind === "snail") return wx.rain > 0 && !wx.snow && !wx.flash && !wx.cold && !wx.hail;
       if (wx.wet || wx.storm) return false;
       if (kind === "mouse") return true;
@@ -11888,13 +12630,17 @@
     }
     // Besucher-Objekt mit scare(): Antippen oder der Pika verscheucht ihn
     _critter(props) {
-      const c = { ...props, scared: false };
-      c.scaredP = new Promise((r) => c.scare = () => (c.scared = true, r()));
+      const c = { ...props, scared: false, wecker: /* @__PURE__ */ new Set() };
+      c.scare = () => {
+        c.scared = true;
+        c.wecker.forEach((weiter) => weiter());
+      };
       return c;
     }
     // Warten; endet früher, wenn c verscheucht wird. Bricht ab, wenn die Besucher gestoppt wurden.
     async _cw(id, ms, c) {
-      await (c ? Promise.race([pause(ms), c.scaredP]) : pause(ms));
+      if (id !== this._critId) throw new Cancel();
+      if (!c?.scared) await pauseBis(ms, this._critWait ??= /* @__PURE__ */ new Set(), c?.wecker);
       if (id !== this._critId) throw new Cancel();
     }
     // Pika schaut kurz hin, wenn er gerade nichts vorhat
@@ -11961,23 +12707,30 @@
     }
     // Vögelchen: fliegt im Bogen an, sitzt 15–45 s (Kopf schief, picken, hüpfen, zwitschern), fliegt weg
     async _birdVisit(id, force, pk2, late = 0) {
-      const { rock, bur } = this._g;
-      const spots = this._areal().perches.map(([x, y], i) => ({ id: `p${i}`, x: bur.l + x * bur.u, y: bur.base + y * bur.u }));
-      const si = Math.floor(pk2.spot * (spots.length + 1));
-      const rockBusy = () => this._lift !== 0 || this._action === "lookout";
+      const plaetze = this._areal().perches;
+      const si = Math.floor(pk2.spot * (plaetze.length + 1));
+      const rockBusy = () => !this._ufer?.h && (this._lift !== 0 || this._action === "lookout");
       let waited = 0;
-      if (si >= spots.length) {
+      if (si >= plaetze.length) {
         for (; waited < 6e3 && rockBusy(); waited += 500) await this._cw(id, 500);
       }
+      const { rock, bur } = this._g;
+      const spots = plaetze.map(([x, y], i) => ({ id: `p${i}`, x: bur.l + x * bur.u, y: bur.base + y * bur.u }));
       const spot = si < spots.length ? spots[si] : !rockBusy() ? { id: "rock", x: rock.l + pk2.rockX * rock.ku, y: rock.top0 + 13 * rock.ku } : spots[Math.floor(pk2.alt * spots.length)];
       const v = BIRDS[pk2.bird];
       const el = document.createElement("div");
       el.className = "bird flying";
+      el.inert = true;
       el.innerHTML = `<div class="bw" role="button" aria-label="${v.name}"><div class="bf"><div class="bb">${BIRD_SVG(v)}</div></div></div>`;
       el.style.left = `${spot.x}px`;
       el.style.top = `${spot.y}px`;
       const b = this._critter({ el, perch: spot.id, x: spot.x, y: spot.y, sitting: false, dir: 1 });
-      el.querySelector(".bw").addEventListener("click", (e) => (e.stopPropagation(), this._found("visitor"), b.scare()));
+      el.querySelector(".bw").addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (this._liedTipp(b)) return;
+        this._found("visitor");
+        b.scare();
+      });
       this._keyTap(el.querySelector(".bw"));
       this._bird = b;
       this._el.birds.appendChild(el);
@@ -12004,8 +12757,13 @@
         fly.cancel();
         if (!b.scared) {
           el.classList.remove("flying");
+          el.inert = false;
           el.classList.add("land");
           b.sitting = true;
+          if (v.name === "Rotkehlchen" && spot.id === "rock") {
+            b.termin = force ? null : this._critLast?.bird;
+            if (b.termin == null || b.termin !== this._liedZuletzt) b.liedBis = Date.now() + pk2.stay - late - waited;
+          }
           if (Math.abs(this._x - spot.x) > 4) this._birdFace(b, this._x > spot.x ? 1 : -1);
           this._noticeCritter(spot.x, true);
           await this._cw(id, 350, b);
@@ -12015,6 +12773,7 @@
         while (!b.scared && Date.now() < until && (force || this._critterWeather("bird"))) {
           await this._cw(id, rnd(900, 2600), b);
           if (b.scared) break;
+          if (this._lied?.b === b) continue;
           const act = weighted([[3, "tilt"], [3, "peck"], [2, "hop"], [2, "tweet"], [1, "fluff"], [2, "turn"]]);
           if (act === "tweet") this._tweet(b);
           else if (act === "turn") this._birdFace(b, -b.dir);
@@ -12030,6 +12789,8 @@
           }
         }
         b.sitting = false;
+        if (this._lied?.b === b) this._interrupt();
+        el.inert = true;
         el.classList.remove("tilt", "peck", "hop", "fluff");
         el.classList.add("flying");
         const out = b.scared ? this._x > spot.x ? -1 : 1 : pk2.out;
@@ -12076,6 +12837,7 @@
       const mh = mw * (18 / 32);
       const el = document.createElement("div");
       el.className = "mouse";
+      el.inert = true;
       el.innerHTML = `<div class="mw" role="button" aria-label="Maus"><div class="mf"><div class="mb">${MOUSE_SVG}</div></div></div>`;
       const yG = gy - this._H * 0.022;
       const m = this._critter({ el, x: 0, y: 0, dir: 1, visible: false, out: false, lane: 0, yG });
@@ -12106,7 +12868,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, m);
-        if (m.out && !this._roomPk && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+        if (m.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
         if (m.scared) throw FLEE;
       };
       const run = async (x, speed = 1, y = yG) => {
@@ -12151,10 +12913,12 @@
             move(x, topY + mh * 1.1);
             await step(60);
             move(x, topY + mh * 0.2, 450);
+            el.inert = false;
             m.visible = true;
             await step(450);
             await lookAround(4 + Math.floor(rnd(0, 4)));
             m.visible = false;
+            el.inert = true;
             move(x, topY + mh * 1.1, 260, "ease-in");
             await step(300);
           } else {
@@ -12162,6 +12926,7 @@
             move(hideX, yG);
             await step(60);
             move(peekX, yG, 500);
+            el.inert = false;
             m.visible = true;
             await step(500);
             await lookAround(kind === "run" ? 1 + Math.floor(rnd(0, 2)) : 4 + Math.floor(rnd(0, 4)));
@@ -12190,6 +12955,7 @@
               await step(rnd(300, 900));
             }
             m.visible = false;
+            el.inert = true;
             face2(1);
             move(hideX, yG, 350);
             await step(400);
@@ -12198,7 +12964,8 @@
           if (e !== FLEE) throw e;
           const at = this._critLive(m);
           const x = at.x;
-          move(x, m.lane ? at.y : m.y);
+          el.inert = true;
+          move(x, at.y);
           pose("run", false);
           pose("stand", false);
           m.out = m.visible = false;
@@ -12232,6 +12999,7 @@
       const fw = this._H * 0.13;
       const el = document.createElement("div");
       el.className = "frog left";
+      el.inert = true;
       el.innerHTML = `<div class="cw" role="button" aria-label="Frosch"><div class="cf"><div class="cb">${FROG_SVG}</div></div></div>`;
       const yG = gy - this._H * 0.02;
       const f3 = this._critter({ el, x: 0, y: yG, w: fw, dir: -1, out: false, lane: 0, yG });
@@ -12263,7 +13031,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, f3);
-        if (f3.out && !this._roomPk && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
+        if (f3.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
         if (f3.scared) throw FLEE;
       };
       const hop = async (x, fast = false, y = f3.y) => {
@@ -12295,6 +13063,7 @@
           await step(60);
           await hop(door, false, yW);
           this._critZ(f3, true);
+          el.inert = false;
           f3.out = true;
           const spot = (x) => free(this._festClear(x, fw, minX, maxX, f3.lane));
           await hop(spot(maxX - pk2.x * Math.min(maxX - minX, this._H * 0.7)));
@@ -12320,12 +13089,14 @@
             gap = rnd(900, 2400);
           }
           await hop(door);
+          el.inert = true;
           f3.out = false;
           this._critZ(f3, false);
           await hop(hideX, false, yG);
         } catch (e) {
           if (e !== FLEE) throw e;
           const at = this._critLive(f3);
+          el.inert = true;
           move(at.x, 0, f3.lane ? at.y : f3.y);
           el.classList.remove("leap", "croak", "zap");
           f3.out = false;
@@ -12339,6 +13110,7 @@
           await this._cw(id, 200);
         }
       } finally {
+        clearTimeout(f3.croakT);
         if (this._frog === f3) this._frog = null;
         el.remove();
       }
@@ -12367,6 +13139,7 @@
       el.innerHTML = `<div class="cw" role="button" aria-label="Schnecke"><div class="cf"><div class="cb">${SNAIL_SVG(SNAILS[pk2.shell])}</div></div></div>`;
       const yG = gy - this._H * 0.02;
       const s = { el, x: 0, y: yG, dir: -1, out: false, hidden: false, poked: false, lane: 0, yG };
+      el.inert = true;
       const wob = () => {
         el.classList.remove("wob");
         void el.offsetWidth;
@@ -12405,7 +13178,7 @@
       };
       let shy = true;
       const near = () => {
-        const n = s.out && !this._roomPk && Math.abs(this._liveX() - s.x) < pW * 0.6;
+        const n = s.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
         const hit = n && shy;
         shy = !n;
         return hit;
@@ -12460,17 +13233,900 @@
         await this._cw(id, 60);
         await crawl(door, yW);
         this._critZ(s, true);
+        el.inert = false;
         s.out = true;
         this._noticeCritter(s.x, false);
         await crawl(this._festClear(door - (0.3 + 0.6 * pk2.far) * Math.min(door - minX, this._H * 0.7), sw, minX, door, s.lane));
         await rest(Math.max(1500, rnd(5e3, 9e3) - late));
         await crawl(door);
+        el.inert = true;
         s.out = false;
         this._critZ(s, false);
         await crawl(hideX, yG);
       } finally {
         if (this._snail === s) this._snail = null;
         el.remove();
+      }
+    }
+  };
+
+  // src/grafik/igel.js
+  var igelBild = `
+<svg viewBox="0 0 96 72" aria-hidden="true">
+  <ellipse cx="49" cy="64" rx="38" ry="3.3" fill="#573e2c" opacity=".19"/>
+  <g stroke="${OUT}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <g class="ig-pfote-b" fill="#bb8460">
+      <path d="M37 53q8 6 2 11h-8q-5-3 2-6Z"/><path d="M78 52q6 8 1 11h-9q-4-4 3-6Z"/>
+    </g>
+    <g class="ig-ruecken">
+      <path fill="#78503e" d="M22 33Q24 24 33 17L33 23Q39 15 46 12L45 18Q54 11 61 11L58 17
+        Q67 13 73 15L69 19Q78 18 83 22L77 25Q86 26 89 32L83 32Q89 36 91 42L86 41Q91 47 89 51L85 49
+        Q85 58 76 60Q59 65 34 57Z"/>
+      <path fill="#926349" stroke="none" d="M34 30Q44 19 67 22Q84 25 84 44Q80 52 65 53L40 46Z"/>
+      <path d="M47 25l4-4m7 6 6-3m5 7 6-1m-21 7 5-4m5 8 5-3m7 4 5-2m-11 9 5-1m-22-1 5-3"
+        fill="none" stroke="#e0b683" stroke-width="2.5"/>
+      <path d="M39 52q6-13 13-9t11 6q11 6 20 1-3 10-17 11T28 60Z" fill="#ecc494" stroke="none"/>
+      <path d="M37 60q24 6 39 0" fill="none"/>
+      <g class="ig-kopf">
+        <path d="M7 46Q13 43 15 37C18 27 26 23 36 25Q41 25 44 31Q51 33 49 40L46 39Q51 46 47 49L45 47
+          Q46 57 37 60Q29 62 22 59Q14 57 7 51Z" fill="#edc492"/>
+        <path d="M9 49Q17 44 21 45Q29 46 33 52Q37 58 44 53Q41 60 31 60Q17 59 9 51Z" stroke="none" fill="#fff0d4"/>
+        <path d="M34 35Q32 24 42 25C51 26 49 37 41 37" fill="#e7b480"/>
+        <path d="M37 34q-1-7 5-6t0 7Z" stroke="none" fill="#cb806a"/>
+        <ellipse cx="32.5" cy="48.6" rx="4.3" ry="2.5" fill="#d87962" opacity=".63" stroke="none"/>
+        <g class="ig-blick" fill="#2f201c" stroke="none">
+          <g class="ig-augen">
+            <ellipse cx="17.5" cy="41.5" rx="2.3" ry="3.1"/><ellipse cx="29.2" cy="41.5" rx="3.2" ry="3.8"/>
+            <g fill="#fff"><circle cx="18.2" cy="40.3" r="1"/><circle cx="30" cy="40.2" r="1.25"/></g>
+          </g>
+          <path class="ig-froh" d="M15 42q2-4 5 0m6 0q3-5 6 0" stroke="${OUT}" fill="none"/>
+        </g>
+        <path d="M11 52q5 3 8-1" stroke-width="1.5" fill="none"/>
+        <g class="ig-nase" stroke="none">
+          <path d="M4 45Q6 42 11 45Q13 47 10 51Q6 53 4 49Q3 47 4 45Z" fill="#372623"/>
+          <ellipse cx="6.4" cy="46" rx="1.5" ry=".9" fill="#fff0dd"/>
+        </g>
+      </g>
+    </g>
+    <g class="ig-pfote-a" fill="#f3ce9f">
+      <path d="M32 58Q34 64 30 65H21Q16 62 24 59L26 58"/><path d="M67 58Q68 65 63 65H55Q51 62 57 59L60 57"/>
+    </g>
+  </g>
+</svg>`;
+  var igelBlatt = (gold) => `
+<svg viewBox="0 0 32 26" aria-hidden="true">
+  <path d="M6 20Q2 12 10 6Q16 1 29 4C24 10 28 17 18 21Q11 24 6 20Z"
+    stroke="#784527" stroke-width="1.8" fill="${gold ? "#f5ae3f" : "#dc7440"}" stroke-linejoin="round"/>
+  <path d="M8 16Q11 5 25 6Q16 8 8 16Z" fill="#ffdd86"/>
+  <path d="M2 24Q11 14 24 8M12 15l1-5m3 3 5 1" stroke="#98522c" stroke-width="1.45" fill="none" stroke-linecap="round"/>
+</svg>`;
+  var igelGras = `
+<svg viewBox="0 0 64 32" aria-hidden="true">
+  <path fill="var(--h3)" d="M0 32Q2 27 14 21L11 29Q15 22 24 17L21 27Q26 20 36 16L31 27Q44 12 51 8L46 24Q56 16 64 14V32Z"/>
+  <path fill="var(--h2)" d="M4 32Q12 25 19 26L17 31Q25 23 29 21L25 31Q30 24 42 20L37 29Q48 23 57 24L52 32Z"/>
+</svg>`;
+  var igelWeg = (rand, w, T) => {
+    const bei = (ms, x) => ({ offset: ms / T.ende, transform: `translateX(${x}px)`, easing: "ease-in-out" });
+    const aus = rand + w * 0.6;
+    const nase = rand + w * 0.12;
+    return [
+      bei(0, aus),
+      bei(T.rascheln, aus),
+      bei(T.rascheln + 650, nase),
+      bei(T.tapsen - 180, nase),
+      bei(T.da, 0),
+      bei(T.heim, 0),
+      bei(T.ende - 330, aus),
+      bei(T.ende, aus)
+    ];
+  };
+  var igelFlug = (w, dx, dy, wind) => {
+    const bei = (offset, x, y, d, opacity = 1) => ({
+      offset,
+      transform: `translate(${x}px, ${y}px) rotate(${d}deg)`,
+      opacity,
+      easing: "ease-in-out"
+    });
+    return [
+      bei(0, 0, 0, 0),
+      ...wind ? [
+        bei(0.13, dx * 0.34, -w * 0.54, -78),
+        bei(0.245, dx * 0.87, dy - w * 0.27, -138),
+        bei(0.35, dx, dy, -166),
+        bei(0.49, dx, dy + 1, -154),
+        bei(0.56, dx, dy, -162),
+        bei(0.67, dx * 0.73, dy - w * 0.24, -45)
+      ] : [
+        bei(0.14, -w * 0.035, -w * 0.03, -19),
+        bei(0.31, -w * 0.24, w * 0.035, -72),
+        bei(0.52, -w * 0.61, w * 0.25, -124),
+        bei(0.68, -w * 0.58, w * 0.38, -160)
+      ],
+      bei(0.84, -w * 0.78, w * 0.48, -142),
+      bei(0.93, -w * 0.78, w * 0.48, -142),
+      bei(1, -w * 0.78, w * 0.52, -152, 0)
+    ];
+  };
+
+  // src/karte/igel.js
+  var Igel = class {
+    _igelZeit() {
+      const t = this._visitNow();
+      return !this._asleep && !this._sleepTime() && !this._fort && !this._urlaubOn() && igelAbend(t, this._dbgElev ?? this._elev, seasonKey(t, this._viewN()), this._wx, this._wxRaw?.temp);
+    }
+    _igelCheck() {
+      if (!this._igel) return;
+      const w = this._wx;
+      if (w.wet || w.snow || w.snowcover || w.storm || w.windy || this._sleepTime() || this._fort || this._urlaubOn()) {
+        this._dbgIgel = null;
+        this._igel.scare();
+      }
+    }
+    _igelFrei() {
+      const i = this._igel;
+      return !!i && !i.scared && !i.bemerkt && i.zeit() < (i.wieder ? IGEL.tschuss : IGEL.blatt - 1500) && !this._fr && !this._gb && !this._roomOn && !this._inside && !this._asleep;
+    }
+    // Ein Windstoß gilt nur hier. Der Zeitstempel übersteht eine Größenänderung und kurzes
+    // Wegscrollen, damit derselbe Gast sein Blatt auf dieser Karte nicht zweimal verliert.
+    _igelTipp(i) {
+      if (this._igel !== i || i.scared || i.tipp || this._away() || this._roomOn) return;
+      const t = i.zeit();
+      if (t < IGEL.da || t >= IGEL.blatt) return;
+      i.tipp = i.merk.tipp = { t, fang: !!i.dabei };
+      i.wecker.forEach((weiter) => weiter());
+    }
+    _igelFlug(i, ab) {
+      const { w, x, y, blatt: blatt2 } = i;
+      const wind = !!i.tipp;
+      i.fang = !!i.tipp?.fang;
+      const n = i.fang ? { x: i.px + this._g.pW * 31 / 120, y: this._g.gy - this._g.pH * 0.43 } : { x: x - w * 0.42, y: y - w * 0.2 };
+      const dx = n.x + w * (i.fang ? 0.15 : -0.11) - (x + w * 13 / 96);
+      const dy = n.y + w * (i.fang ? 0.04 : -0.095) - (y - w * 52 / 96);
+      const bilder = igelFlug(w, dx, dy, wind);
+      if (ab >= IGEL.flug || i.tipp?.fort) blatt2.hidden = true;
+      else if (i.ruhig) {
+        blatt2.style.transform = wind ? bilder[3].transform : bilder.at(-2).transform;
+      } else {
+        i.flug = blatt2.animate(bilder, { duration: IGEL.flug, fill: "both" });
+        i.flug.currentTime = ab;
+      }
+    }
+    // Futter oder eine andere Aktion ruft Pika mitten im Fang weg. Das Blatt fällt
+    // vom aktuellen Ort ins Gras, statt auf eine Nase zu warten, die längst woanders ist.
+    _igelLos(i) {
+      if (this._igel !== i || !i.fang || i.zeit() - i.tipp.t >= IGEL.niesen) return;
+      i.fang = false;
+      i.tipp.fang = false;
+      i.tipp.fort = true;
+      if (i.ruhig || !i.flug) {
+        i.blatt.hidden = true;
+        return;
+      }
+      const hier = getComputedStyle(i.blatt).transform || "none";
+      i.flug.cancel();
+      i.flug = i.blatt.animate(
+        [
+          { transform: hier },
+          { transform: `translate(${-i.w * 0.76}px, ${i.w * 0.52}px) rotate(-160deg)`, opacity: 0 }
+        ],
+        { duration: 1050, easing: "ease-in-out", fill: "forwards" }
+      );
+    }
+    // Nur bei einem Szenenwechsel rechnen. Dazwischen bewegen sich die SVG-Teile im Browser.
+    _igelBild(i, t) {
+      const { el, weg, blatt: blatt2 } = i;
+      const ab = t - (i.tipp?.t ?? IGEL.blatt);
+      const bereit = t >= IGEL.da && ab < 0;
+      if (bereit !== i.bereit) {
+        i.bereit = bereit;
+        weg.classList.toggle("bereit", bereit);
+        weg.tabIndex = bereit ? 0 : -1;
+        weg.setAttribute("aria-disabled", String(!bereit));
+        if (!bereit) weg.blur();
+      }
+      const cl = el.classList;
+      cl.toggle("raschelt", t < IGEL.tapsen || t >= IGEL.ende - 2400);
+      cl.toggle("fort", t >= IGEL.ende - 680);
+      cl.toggle("tapst", !i.ruhig && (t >= IGEL.tapsen && t < IGEL.da || t >= IGEL.heim));
+      cl.toggle("heim", t >= IGEL.heim);
+      cl.toggle("winkt", t >= IGEL.tschuss && t < IGEL.heim);
+      cl.toggle("kitzelt", t >= 16400 && t < 17650 && ab < 0);
+      cl.toggle("blickhoch", ab >= 0 && ab < IGEL.niesen && !!i.tipp || ab < 0 && t >= IGEL.da && t < 11500);
+      cl.toggle("blickrunter", ab >= (i.tipp ? IGEL.niesen + 770 : 1e3) && ab < IGEL.flug + 600);
+      cl.toggle("freut", ab >= IGEL.niesen && ab < IGEL.niesen + 920 || t >= IGEL.tschuss && t < IGEL.heim);
+      if (ab >= 0 && !i.gefallen) {
+        i.gefallen = true;
+        this._igelFlug(i, ab);
+      }
+      if (ab >= IGEL.flug || i.ruhig && ab >= IGEL.niesen) blatt2.hidden = true;
+      if (!i.dabei) {
+        if (i.fang && ab >= IGEL.nase && t >= i.neu + 250) this._igelLos(i);
+        return;
+      }
+      const p = this._el.pika.classList;
+      const himmel = i.fang && ab < IGEL.nase;
+      const schielt = i.fang && ab >= IGEL.nase && ab < IGEL.niesen;
+      p.toggle("ig-blick", !himmel && !schielt && t >= IGEL.da && t < IGEL.tschuss);
+      p.toggle("look-f", t >= IGEL.heim);
+      p.toggle("look-up", !!himmel);
+      p.toggle("crosseye", !!schielt);
+      if (t >= IGEL.da && t < 15500 && ab < 0 && !i.merk.erkannt) {
+        i.merk.erkannt = true;
+        this._say("Wie im Buch!", 2200);
+        this._blush(2400);
+      }
+      if (i.fang && ab >= IGEL.niesen && ab < IGEL.niesen + 750 && !i.merk.niest) {
+        i.merk.niest = true;
+        if (!i.ruhig) this._cls("sneezing", 510, true);
+        this._say("Hatschi!", 1150);
+      }
+      if (t >= IGEL.tschuss && t < IGEL.heim && !i.merk.gruss) {
+        i.merk.gruss = true;
+        if (!i.ruhig) this._cls("waving", 1250, true);
+        this._say("Bis bald!", 1500);
+      }
+    }
+    async _igelVisit(id, force, pk2, late = 0) {
+      const at = pk2.at ?? this._visitNow() - late;
+      if (this._igelMerk?.at !== at) this._igelMerk = { at, start: Date.now() - Math.max(0, this._visitNow() - at) };
+      const merk = this._igelMerk;
+      const zeit = () => Date.now() - merk.start;
+      if (zeit() >= IGEL.ende) return;
+      if (this._ufer) this._interrupt();
+      const w = Math.max(54, this._H * 0.32);
+      const x = this._festClear(this._W - Math.min(this._W * 0.31, this._H * 0.71), w, this._W * 0.62, this._W - w * 0.65);
+      const px = x - Math.max(this._H * 0.32, w / 2 + this._g.pW * 0.36);
+      const y = this._g.gy + this._H * 0.02;
+      const el = document.createElement("div");
+      el.className = "igel";
+      el.style.cssText = `left:${x - w / 2}px;top:${y - w * 64 / 96}px;width:${w}px;height:${w * 0.75}px;--ig-rand:${x + w / 2 - this._W}px;--ig-t:${-zeit()}ms`;
+      el.innerHTML = `<div class="ig-weg" role="button" aria-label="Blatt vom Igel pusten">
+      <div class="ig-bild">${igelBild}</div><div class="ig-blatt">${igelBlatt(pk2.gold)}</div>
+      </div><div class="ig-gras">${igelGras}</div>`;
+      const weg = el.querySelector(".ig-weg");
+      const blatt2 = el.querySelector(".ig-blatt");
+      const i = this._critter({
+        at,
+        zeit,
+        el,
+        weg,
+        blatt: blatt2,
+        x,
+        y,
+        w,
+        px,
+        ruhig: calmMotion(),
+        force,
+        merk,
+        neu: zeit(),
+        wieder: !!merk.dabei,
+        tipp: merk.tipp
+      });
+      this._igel = i;
+      try {
+        weg.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this._igelTipp(i);
+        });
+        this._keyTap(weg);
+        this._el.mice.appendChild(el);
+        const wegBilder = i.ruhig ? [{ opacity: 0 }, { offset: 0.08, opacity: 1 }, { offset: 0.91, opacity: 1 }, { opacity: 0 }] : igelWeg(this._W - x, w, IGEL);
+        const anim = weg.animate(wegBilder, { duration: IGEL.ende, fill: "both" });
+        anim.currentTime = Math.max(0, zeit());
+        if (this._igelFrei() && ["idle", "look", "wander", "groom", "squeak"].includes(this._action)) this._interrupt();
+        while (!i.scared && zeit() < IGEL.ende) {
+          const t = zeit();
+          this._igelBild(i, t);
+          const fall = i.tipp?.t ?? IGEL.blatt;
+          const naechstes = Math.min(...[
+            i.neu + 250,
+            IGEL.tapsen,
+            IGEL.da,
+            11500,
+            16400,
+            17650,
+            fall,
+            fall + 1e3,
+            fall + IGEL.nase,
+            fall + IGEL.niesen,
+            fall + IGEL.niesen + 770,
+            fall + IGEL.niesen + 920,
+            fall + IGEL.flug,
+            fall + IGEL.flug + 600,
+            IGEL.tschuss,
+            IGEL.heim,
+            IGEL.ende - 2400,
+            IGEL.ende - 680,
+            IGEL.ende
+          ].filter((ms) => ms > t));
+          await this._cw(id, naechstes - t, i);
+        }
+      } finally {
+        if (this._igel === i) {
+          this._igel = null;
+          if (force) this._dbgIgel = null;
+          if (this._action === "watchIgel") this._interrupt();
+        }
+        el.getAnimations?.({ subtree: true }).forEach((a) => a.cancel());
+        el.remove();
+      }
+    }
+    async _watchIgel() {
+      const i = this._igel;
+      if (!this._igelFrei()) return;
+      i.bemerkt = true;
+      const p = this._el.pika;
+      if (i.wieder) {
+        this._lane = 0;
+        this._setX(i.px, true);
+      } else {
+        this._face(i.x >= this._x ? 1 : -1);
+        p.classList.add("look-f", "lauscht");
+        await this._wait(680);
+        p.classList.remove("look-f", "lauscht");
+        await this._walkTo(i.px, 1.2, true);
+      }
+      if (this._igel !== i || i.scared || i.zeit() >= IGEL.tschuss) return;
+      this._face(1, i.wieder);
+      i.dabei = i.merk.dabei = true;
+      p.style.setProperty("--ig-t", `${-i.zeit()}ms`);
+      p.classList.add("ig-freund");
+      i.wecker.forEach((weiter) => weiter());
+      try {
+        await this._wait(IGEL.ende - 550 - i.zeit());
+      } finally {
+        i.dabei = false;
+        if (this._igel === i) i.merk.dabei = false;
+        this._igelLos(i);
+        p.classList.remove("ig-freund", "ig-blick", "look-up", "look-f", "crosseye");
+        p.style.removeProperty("--ig-t");
+      }
+    }
+  };
+
+  // src/logik/bach.js
+  var bachWetter = (licht, wx, temperatur) => (licht == null || licht >= 15) && temperatur >= 12 && temperatur <= 26 && !(wx.wet || wx.snow || wx.snowcover || wx.hail || wx.windy || wx.storm || wx.shelter || wx.flash || wx.fog);
+  var bachZeit = (t) => {
+    const block = 30 * 6e4;
+    const h = new Date(t).getHours();
+    return h >= 10 && h < 16 && t % block >= 26.5 * 6e4 && t % block < 29 * 6e4 && seedRnd("holzboot", Math.floor(t / block)) < 0.28;
+  };
+  var bachGeo = (W, H, pW, Hs = H) => {
+    const u = H / 248;
+    const w = W / u;
+    const pw = pW / u;
+    const ab = Math.max(0.22 * w, 0.63 * pw);
+    const an = w * 0.835 - pw * 0.27;
+    const mast = pw * 0.27;
+    return { u, w, oben: (Hs - H) / u, pw, ab, an, mast, links: pw * 0.46, rechts: w - pw * 0.46, weg: 162 };
+  };
+  var BACH_FAHRZEIT = 13200;
+  var bachKurs = (g, f3) => {
+    const a = (x2, y) => ({
+      x: (g.ab + g.mast + (g.an - g.ab) * x2) * g.u,
+      y: y * g.u
+    });
+    const x = f3 + 0.055 * Math.sin((f3 - 0.5) * 2 * Math.PI) + 0.12 * f3 * (1 - f3);
+    return a(x, 183 + 23 * Math.sin(f3 * Math.PI) + 3 * Math.sin(f3 * 3 * Math.PI));
+  };
+
+  // src/grafik/bach.js
+  var bootImMaul = `<g class="bach-holz" transform="translate(2 5) scale(1.38) translate(-11 39)">${HOLZBOOT}</g>`;
+  var bootImBach = `<svg class="bach-holz" viewBox="-6 -43 34 66" aria-hidden="true">
+  <g class="bach-spiegel" fill="none" stroke-linecap="round">
+    <path d="M4 -2h14 M1 1h20 M3 4h15 M8 8h7 M11 12h1 M10 15h1" stroke="#547c82" stroke-width="1.8"/>
+    <path d="M13 7h8 M14 10h4 M13 13h3 M13 16h1" stroke="#fff9db" stroke-width="2"/>
+    <path d="M6 17h4" stroke="#e38d67" stroke-width="1.8"/>
+  </g>
+  <g class="bach-wiegt">${HOLZBOOT}</g>
+  <ellipse class="bach-pfote" cx="9.5" cy="-29" rx="4" ry="5" fill="#ecdcc6" stroke="${OUT}" stroke-width="1.4"/>
+  <path class="bach-linie" d="M-5 -6 Q2 -4 10 -5 T27 -6" stroke="#e1fff6" fill="none" stroke-width="1.5" stroke-linecap="round"/>
+</svg>`;
+  var kies = (x, y, s, hell = false) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cx="0" cy="-1" rx="32" ry="4" fill="#435a49" opacity=".21"/>
+  <path d="M-28 -1 Q-30 -13 -20 -21 Q-16 -25 6 -26 Q21 -27 26 -15 L29 -4 Q25 2 14 2 H-21Z"
+    fill="${hell ? "#c1c1af" : "#9da7a4"}" stroke="#626962" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M-21 -17 Q-16 -24 7 -23 L-10 -20Z" fill="#eef0d3" opacity=".66"/>
+  <path d="M15 0 L26 -13 L28 -5 L21 0Z" fill="#616c68" opacity=".38"/>
+  <path d="M-3 -14 l3 5 -2 4" stroke="#747d73" stroke-width="1" fill="none"/>
+  <path d="M8 -19 l5 1 M-16 -10h3" stroke="#d9da90" stroke-width="2.4" stroke-linecap="round"/>
+</g>`;
+  var schilf = (x, y, s) => `<g class="bach-schilf" transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cy="-1" rx="36" ry="4" fill="#406a61" opacity=".23"/>
+  <g stroke-linecap="round" fill="none">
+    <path d="M-6 0 Q-8 -36 -13 -49 M5 0 Q7 -41 5 -65 M11 0 Q16 -22 22 -41" stroke="#62843f" stroke-width="2"/>
+    <path d="M-13 -45l-3 -12 M5 -60l-1 -13 M21 -38l4 -11" stroke="#825634" stroke-width="5.6"/>
+    <path d="M-14 -47l-2.1 -9 M4 -62l-.8 -10 M20.7 -40l3 -8" stroke="#c08d56" stroke-width="1.9"/>
+  </g>
+  <path fill="#608643" d="M-18 0Q-25 -20 -33 -25Q-24 -24 -15 -10Q-21 -36 -28 -43Q-15 -37 -11 -9L-4 -46L-1 -11Q4 -34 17 -54L7 -13Q20 -34 34 -30Q22 -28 15 -7L34 -18L21 0Z"/>
+  <path fill="#97b851" d="M-23 0l-10 -13L-14 -4L-18 -31Q-8 -26 -7 -3L-2 -37L3 -5Q7 -18 17 -24L10 -5L25 -16L18 0Z"/>
+  <path d="M-18 -1l-9 -6 M0 -2l-2 -18 M7 -2l4 -10" fill="none" stroke="#ced87e" stroke-width="2" stroke-linecap="round"/>
+</g>`;
+  var blueten = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M0 0 L-2 -14 M8 0 L11 -9 M-11 0l-4 -7" stroke="#639348" stroke-width="1.6"/>
+  <path d="M-18 0Q-22 -8 -20 -9L-12 -3L-9 -10L0 -2Q1 -10 8 -12L5 -2L17 -6L13 0Z" fill="#78a944"/>
+  <path d="M-4 -17a2.4 2.4 0 0 1 4 0a2.4 2.4 0 0 1 2 4a2.4 2.4 0 0 1 -4 2a2.4 2.4 0 0 1 -4 -2a2.4 2.4 0 0 1 2 -4" fill="#fffdf3"/>
+  <circle cx="-2" cy="-14" r="1.8" fill="#efa74b"/>
+  <circle cx="11" cy="-9" r="3.3" fill="#ba93cf"/><circle cx="-15" cy="-7" r="2.2" fill="#ffe5ab"/>
+</g>`;
+  var ufer = (w, oben, inhalt) => `<svg class="bach-bild" viewBox="0 ${-oben} ${w} ${248 + oben}" aria-hidden="true">${inhalt}</svg>`;
+  var bachHinten = ({ w, oben }) => ufer(w, oben, `
+  <defs>
+    <linearGradient id="bach-blau" x2="0" y2="1">
+      <stop stop-color="#6fb9c2"/><stop offset=".46" stop-color="#8ed8de"/><stop offset="1" stop-color="#63b3c9"/>
+    </linearGradient>
+    <linearGradient id="bach-gruen" x2="0" y2="1">
+      <stop stop-color="#c3d985"/><stop offset="1" stop-color="#9abd60"/>
+    </linearGradient>
+  </defs>
+  <g fill="#fff" opacity=".86">
+    <path transform="translate(${w * 0.36} 69)" d="M-31 0a9 9 0 1 1 2 -18a13 13 0 0 1 25 -5a11 11 0 0 1 18 5h9a9 9 0 0 1 0 18Z"/>
+    <path transform="translate(${w * 0.74} 47) scale(.71)" d="M-29 0a9 9 0 1 1 3 -18a14 14 0 0 1 26 -2a10 10 0 0 1 18 4a8 8 0 1 1 1 16Z"/>
+  </g>
+  <g transform="scale(${w / 100} 1)">
+    <path d="M0 90Q16 72 33 99T65 96T100 94V173H0Z" fill="#b9d8bf"/>
+    <path d="M0 105Q13 85 34 107T72 105T100 99V181H0Z" fill="#aac77e"/>
+    <path d="M0 115Q16 126 36 118T70 122T100 124V192H0Z" fill="url(#bach-gruen)"/>
+    <path d="M0 152Q27 143 52 153T100 151V173H0Z" fill="#dbe08b" opacity=".62"/>
+    <path d="M0 173Q12 178 22 172T46 175T71 174T91 166L100 163V248H0Z" fill="#876d49"/>
+    <path d="M0 179Q12 184 22 179T46 182T71 181T91 173L100 169V248H0Z" fill="url(#bach-blau)"/>
+    <path d="M0 171Q12 176 22 170T46 173T71 172T91 164L100 161V166Q94 168 91 169T71 177T46 178T22 175T0 176Z" fill="#769e49"/>
+  </g>
+  <g transform="translate(27 144)">
+    <path d="M-19 0Q-6 -20 -13 -63L-40 -93L-35 -102L-12 -86L-6 -149L9 -153L4 -78Q18 -93 20 -110L42 -113Q33 -87 5 -60Q1 -13 14 0Z" fill="#ac794e" stroke="#765638" stroke-width="2.2"/>
+    <path d="M-10 -1Q1 -38 -8 -72 M-4 -122L-5 -96" stroke="#885d40" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M-28 -58Q-12 -44 4 -61Q19 -50 30 -69Q53 -61 63 -84Q92 -73 93 -97Q119 -94 116 -119Q138 -132 139 -147Q145 -171 114 -178Q81 -216 -28 -198Z" fill="#79ac59"/>
+    <path d="M-27 -80Q-9 -61 12 -84Q42 -72 48 -103Q73 -91 87 -112Q106 -108 110 -126Q138 -134 134 -157Q98 -204 45 -184Q16 -199 -27 -183Z" fill="#a2c864"/>
+    <path d="M61 -83 Q58 -71 47 -65Q44 -81 61 -83 M88 -103Q97 -99 96 -87Q84 -89 88 -103" fill="#93b954"/>
+  </g>
+  ${kies(w * 0.61, 144, 1.33)}
+  ${kies(w * 0.61 - 30, 147, 0.58, true)}
+  ${kies(w * 0.61 + 38, 148, 0.38)}
+  ${kies(22, 151, 0.95, true)}
+  ${blueten(48, 150, 1.03)}
+  ${blueten(w * 0.32, 139, 0.83)}
+  ${blueten(w * 0.61 + 22, 149, 0.87)}
+  ${blueten(w - 18, 147, 1.2)}
+  <path d="M0 156l23 1 M${w * 0.34} 152h13 M${w * 0.72} 157h6 M${w * 0.79} 158h16" stroke="#e3e596" stroke-width="3" stroke-linecap="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M5 186 Q24 188 42 186 M${w * 0.37} 186h34 M${w * 0.62} 186 h20 M${w * 0.91} 179h23" stroke="#dffbef" stroke-width="2" opacity=".76"/>
+    <path d="M0 198h21 M31 199h14 M${w * 0.26} 226h30 M${w * 0.52} 235h17 M${w * 0.71} 222h45 M${w - 58} 212h18" stroke="#56a9bd" stroke-width="3"/>
+    <path class="bach-glanz" d="M54 213h23 m7 0h8 M${w * 0.36} 219h29 M${w * 0.47} 191h21 M${w * 0.6} 226h13 M${w * 0.72} 198h23 m7 0h8" stroke="#e6fffa" stroke-width="2.2"/>
+  </g>
+
+`);
+  var bachVorn = ({ w, oben }) => ufer(w, oben, `
+  <g class="bach-bucht" transform="translate(${w} 0)">
+    <path d="M0 178Q-22 174 -34 190Q-59 197 -65 215Q-34 233 0 204Z" fill="#8a774c"/>
+    <path d="M0 163Q-59 170 -64 214Q-32 222 0 201Z" fill="#95b954"/>
+    ${kies(-17, 200, 0.83)}
+    ${kies(-46, 209, 0.48, true)}
+    ${schilf(-10, 178, 0.8)}
+  </g>
+  <g class="bach-mitte">
+    ${schilf(w * 0.43, 178, 0.96)}
+    ${kies(w * 0.43 - 19, 179, 0.28, true)}
+    ${kies(w * 0.43 + 21, 179, 0.39)}
+  </g>
+  <g class="bach-nah">
+    <path d="M0 222Q41 209 87 234L142 249H0Z" fill="#759849"/>
+    ${kies(48, 247, 0.94, true)}
+    ${schilf(8, 236, 1.18)}
+    ${blueten(84, 248, 1.12)}
+    <path d="M${w} 225q-41 -2 -67 13l-60 12h127Z" fill="#6e9244"/>
+    ${schilf(w - 24, 248, 0.7)}
+    ${blueten(w - 57, 245, 0.91)}
+  </g>
+`);
+  var bachBusch = `<svg viewBox="0 0 600 248" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M22 0H580Q600 28 570 67Q610 109 574 153Q606 192 578 248H21Q-13 216 27 169Q-16 146 20 85Q-11 38 22 0" fill="#87b459"/>
+  <path d="M22 0H580Q592 46 542 46Q520 87 456 72Q401 118 352 67Q311 102 265 65Q224 95 176 70Q145 103 86 69Q41 87 19 66Q0 41 22 0" fill="#a5cb6a"/>
+  <path d="M58 129Q124 127 119 95Q81 85 58 129 M240 144Q182 125 205 97Q238 107 240 144 M333 120Q370 78 394 114Q385 141 333 120 M459 130Q490 100 526 123Q522 163 459 130" fill="#739e4b"/>
+  <path d="M21 248Q8 176 87 184Q124 135 181 178Q230 140 263 191Q297 134 347 165Q400 118 439 179Q490 159 514 193Q577 173 578 248" fill="#659447"/>
+</svg>`;
+
+  // src/karte/bach.js
+  var ort = ({ x, y }, s, r = 0) => `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+  var teil = (parent, klasse, bild = "") => {
+    const el = document.createElement("div");
+    el.className = klasse;
+    if (bild) el.innerHTML = bild;
+    parent.appendChild(el);
+    return el;
+  };
+  var Bach = class {
+    _bachMild(wx = this._wx) {
+      return bachWetter(this._dbgElev ?? this._elev, wx, this._dbgWeather?.temp ?? this._wxRaw?.temp);
+    }
+    _bachMeldung() {
+      return this._winL?.open || this._sigVac?.mode === "stuck" || this._bote?.list?.some((a) => a.phase === "done" || a.live || a.phase === "run" && (a.st === "error" || a.st === "actionrequired"));
+    }
+    _bachDran() {
+      if (!this._bachMild() || this._fr || this._igel || this._gb || this._roomOn || this._inside || this._foods.length || this._bachMeldung()) return false;
+      const t = this._visitNow();
+      if (!bachZeit(t) || this._bachTag === localDay(t) || this._bildAlt()) return false;
+      const jetzt = this._planNow();
+      return this._slotNext - jetzt > 6e4 && this._wakeLeft(jetzt) > 6e4;
+    }
+    async _bachAusflug() {
+      if (!this._bachMild() || this._foods.length || this._roomOn || this._inside || this._fr || this._igel || this._gb) return;
+      if (!this._forced) this._bachTag = localDay(this._visitNow());
+      const g = bachGeo(this._W, this._H, this._g.pW, this._Hs);
+      const s = this._ufer = {
+        g,
+        rand: g.rechts * g.u,
+        ruhig: calmMotion(),
+        animationen: [],
+        // Die Größe des Boots richtet sich wie sein Platz im Maul nach der Figur.
+        mass: this._g.pH / 100
+      };
+      try {
+        await this._enterBurrow(this._bachTempo(this._g.home, 1.35));
+        await this._wait(540);
+        this._face(1, true);
+        this._bachTragen(true);
+        await this._to("door", 460);
+        this._inside = false;
+        await this._to("out", 410);
+        await this._bachGang(s.rand, 1.28);
+        await this._bachWechsel(s, true);
+        await this._bachGang(g.ab * g.u);
+        await this._bachGreifen(s, false);
+        await this._bachFahrt(s);
+        await this._bachGreifen(s, true);
+        await this._wait(490);
+        this._face(-1);
+        await this._wait(350);
+        await this._bachGang(g.links * g.u, 1.23);
+        await this._bachWechsel(s, false);
+        await this._enterBurrow(this._bachTempo(this._g.home, 1.28));
+        this._bachTragen(false);
+        await this._wait(500);
+        await this._comeOut();
+      } finally {
+        if (this._ufer === s) this._bachEnde();
+      }
+    }
+    _bachTempo(x, min) {
+      return Math.max(min, Math.abs(x - this._x) / (this._g.pW * 2.85));
+    }
+    _bachGang(x, tempo = 0.94) {
+      return this._walkTo(x, this._bachTempo(x, tempo), true);
+    }
+    _bachTragen(an) {
+      const k = this._el.pika.classList;
+      if (an) {
+        this._mouth("#c49762", bootImMaul);
+        k.add("carry");
+      } else {
+        k.remove("carry");
+        const it = this._el.mfood.querySelector(".mf-item");
+        if (it?._svg === bootImMaul) {
+          it.innerHTML = "";
+          it._svg = null;
+        }
+        this._mouth(null);
+      }
+    }
+    // Der vordere Busch verdeckt genau den Augenblick, in dem der Weg am
+    // anderen Rand der Karte weitergeht. Hin- und Rückweg sind spiegelbildlich.
+    async _bachWechsel(s, hin) {
+      this._roomLock(true);
+      s.gesperrt = true;
+      const { scene, pika } = this._el;
+      const kante = `translateX(${hin ? 100 : -100}%)`;
+      const mitte = "translateX(0%)";
+      if (!s.ruhig) {
+        s.busch = teil(scene, "bach-busch", bachBusch);
+        s.animationen.push(s.busch.animate([{ transform: kante }, { transform: mitte }], 510));
+        await this._wait(565);
+      }
+      const g = s.g;
+      if (hin) {
+        s.h = teil(scene, "bach-h", bachHinten(g));
+        s.v = teil(scene, "bach-v");
+        s.boot = teil(s.v, "bach-boot", bootImBach);
+        s.boot.hidden = true;
+        teil(s.v, "bach-vorn", bachVorn(g));
+        scene.classList.add("am-bach");
+        this._lift = this._H * (0.9 - g.weg / 248);
+        this._setX(g.links * g.u, true);
+      } else this._bachWiese(s);
+      if (s.busch) {
+        const weg = `translateX(${hin ? -100 : 100}%)`;
+        s.animationen.push(s.busch.animate([{ transform: mitte }, { transform: weg }], { duration: 510, fill: "forwards" }));
+        await this._wait(510);
+        s.busch.remove();
+        s.busch = null;
+      }
+      if (!hin) {
+        this._roomLock(false);
+        s.gesperrt = false;
+      }
+      pika.inert = false;
+    }
+    _bachWiese(s) {
+      if (!s.h) return;
+      this._el.scene.classList.remove("am-bach");
+      s.h.remove();
+      s.v.remove();
+      s.h = null;
+      this._el.pika.classList.remove("walking");
+      this._lift = 0;
+      this._lane = 0;
+      this._setX(s.rand, true);
+    }
+    // Auch synchron bei _stop und vor einer neuen Größenberechnung. Sonst
+    // hielte _layout die Uferhöhe für einen Sitz auf dem Aussichtsstein.
+    _bachEnde() {
+      const s = this._ufer;
+      if (!s) return;
+      this._ufer = null;
+      s.animationen.forEach((a) => a.cancel());
+      s.busch?.remove();
+      this._bachWiese(s);
+      if (s.gesperrt) this._roomLock(false);
+      this._bachTragen(false);
+      this._el.pika.classList.remove("bach-blick", "bach-neigt", "bach-auf");
+      if (s.besuch && this._running) this._friendPlan();
+    }
+    // Die Übergabe folgt dem tatsächlich gezeichneten Rumpf, einschließlich
+    // des Vorbeugens, der Atmung und einer möglichen äußeren Skalierung.
+    _bachKiel(s) {
+      const r = this._el.mfood.querySelector(".bach-holz > path").getBoundingClientRect();
+      const b = s.h.getBoundingClientRect();
+      return {
+        x: (r.left + r.width / 2 - b.left) * this._W / b.width,
+        y: this._H + (r.bottom - b.bottom) * this._Hs / b.height,
+        mass: r.width * this._W / b.width / 28
+      };
+    }
+    async _bachGreifen(s, holen) {
+      const k = this._el.pika.classList;
+      k.remove("lnd", "bach-auf");
+      k.add("bach-blick");
+      await this._wait(420);
+      k.add("bach-neigt");
+      await this._wait(420);
+      const wasser = bachKurs(s.g, holen ? 1 : 0);
+      if (holen) this._bachTragen(true);
+      const kiel = this._bachKiel(s);
+      this._bachTragen(false);
+      const weg = [
+        { transform: ort(kiel, kiel.mass) },
+        { transform: ort({ x: (kiel.x + wasser.x) / 2 + 5, y: (kiel.y + wasser.y) / 2 }, s.mass, 8), offset: 0.5 },
+        { transform: ort(wasser, s.mass) }
+      ];
+      const b = s.boot;
+      b.hidden = false;
+      b.classList.remove("treibt");
+      b.style.transform = weg[holen ? 0 : 2].transform;
+      if (!s.ruhig) {
+        b.classList.add("greift");
+        s.animationen.push(b.animate(holen ? weg.reverse() : weg, { duration: 640, easing: "ease-in-out" }));
+        await this._wait(640);
+        b.classList.remove("greift");
+      }
+      if (holen) {
+        this._bachTragen(true);
+        b.hidden = true;
+      } else b.classList.add("treibt");
+      k.remove("bach-neigt");
+      k.add("bach-auf");
+      await this._wait(410);
+      k.remove("bach-auf");
+      if (holen) k.remove("bach-blick");
+    }
+    async _bachFahrt(s) {
+      const g = s.g;
+      const kurs = (f3) => ort(bachKurs(g, f3), s.mass);
+      s.start = performance.now();
+      s.wasser = teil(s.h, "bach-wasser");
+      s.wasser.setAttribute("role", "button");
+      s.wasser.setAttribute("aria-label", "Eine kleine Welle zum Holzboot schicken");
+      s.wasser.addEventListener("click", (e) => this._bachWelle(s, e));
+      this._keyTap(s.wasser, () => this._bachWelle(s));
+      if (!s.ruhig) {
+        const weg = Array.from({ length: 25 }, (_, i) => ({ transform: kurs(i / 24) }));
+        s.boot.style.transform = kurs(1);
+        s.animationen.push(s.boot.animate(weg, BACH_FAHRZEIT));
+      }
+      for (let n = 1; n <= 4; n++) {
+        await this._wait(1140);
+        if (s.ruhig) {
+          s.boot.style.transform = kurs(n / 4);
+          if (s.tipp && performance.now() - s.tipp > 1e3) s.welle.remove();
+        }
+        const x = bachKurs(g, n / 4).x - g.mast * g.u;
+        await this._bachGang(x, 0.88);
+        if (n === 2 && !s.ruhig) this._twitch();
+        await this._wait(Math.max(80, s.start + BACH_FAHRZEIT * n / 4 - performance.now()));
+      }
+      s.wasser?.remove();
+      s.wasser = null;
+      await this._wait(Math.max(510, (s.tipp || 0) + 1850 - performance.now()));
+      s.welle?.remove();
+      this._el.pika.classList.remove("bach-blick");
+      this._say(s.tipp ? "hui!" : "da bist du!", 1370);
+      await this._wait(940);
+    }
+    _bachWelle(s, e) {
+      if (s !== this._ufer || !s.wasser || this._away()) return;
+      const b = s.h.getBoundingClientRect();
+      const { u } = s.g;
+      const start = e?.detail ? {
+        x: (e.clientX - b.left) * this._W / b.width,
+        y: this._H + (e.clientY - b.bottom) * this._Hs / b.height
+      } : { x: this._W * 0.51, y: u * 228 };
+      s.tipp = performance.now();
+      s.wasser.remove();
+      s.wasser = null;
+      const ziel = bachKurs(s.g, Math.min(1, (s.tipp - s.start + 860) / BACH_FAHRZEIT));
+      const w = s.welle = teil(s.h, "bach-welle", "<i></i><i></i>");
+      if (s.ruhig) {
+        w.style.transform = ort(start, u * 0.9);
+        return;
+      }
+      w.style.opacity = "0";
+      this._twitch();
+      s.animationen.push(w.animate([
+        { transform: ort(start, u * 0.22), opacity: 0 },
+        { transform: ort(start, u * 0.75), opacity: 0.96, offset: 0.16 },
+        { transform: ort(ziel, u), opacity: 0.8, offset: 0.64 },
+        { transform: ort(ziel, u * 1.45), opacity: 0 }
+      ], 1350));
+      s.animationen.push(s.boot.firstElementChild.animate([
+        { transform: "none" },
+        { transform: "translateY(-5px) rotate(10deg)" },
+        { transform: "translateY(1px) rotate(-6deg)" },
+        { transform: "translateY(-1px) rotate(3deg)" },
+        { transform: "none" }
+      ], { delay: 710, duration: 1080, easing: "ease-in-out" }));
+    }
+  };
+
+  // src/grafik/winterlied.js
+  var atemTon = (art) => {
+    const blau = "#36768a";
+    const rost = "#b34f2c";
+    const note = (x, y, farbe, fahne = false) => `<g transform="translate(${x} ${y})" fill="${farbe}">
+    <ellipse rx="3.7" ry="2.8" transform="rotate(-24)"/>
+    <path d="M1.5 0v-13h2v13Z"/>
+    ${fahne ? '<path d="M1.5 -13q8 1 7 8-2 -4 -7 -3Z"/>' : ""}
+  </g>`;
+    const paar = `${note(15, 23, rost)}${note(25, 21, blau)}
+    <path d="M16.5 10 28.5 8v3l-12 2Z" fill="#775961"/>`;
+    const ton = art === "eis" ? `<g class="vor-frost">${paar}</g>
+    <g class="eisblume" stroke="${blau}" stroke-width="1.7" stroke-linecap="round" fill="none">
+      ${[0, 60, 120].map((r) => `<path transform="rotate(${r} 21 17)" d="M21 7v20 M18 10l3 3 3-3 M18 24l3-3 3 3"/>`).join("")}
+      <circle cx="21" cy="17" r="2.4" fill="#c6eef7"/></g>` : art === "beide" ? paar : note(18, 23, art === "vogel" ? blau : rost, true);
+    return `<svg viewBox="0 0 42 35" aria-hidden="true">
+    <path d="M10 28Q0 24 6 16Q4 8 14 8Q20 -1 28 7Q37 6 36 15Q43 23 32 27Q27 34 21 30Q13 34 10 28Z"
+      fill="#fff" fill-opacity=".92" stroke="#90b5c5" stroke-width="1.2"/>
+    ${ton}
+  </svg>`;
+  };
+
+  // src/karte/winterlied.js
+  var Winterlied = class {
+    _liedFrei(b) {
+      return !!b && b === this._bird && b.sitting && !b.scared && b.liedBis - Date.now() >= 18e3 && !b.gesungen && frostTag(this._wx, this._dbgElev ?? this._elev) && !this._asleep && !this._inside && !this._roomOn && !this._fr && !this._gb && !this._igel && !this._foods.length;
+    }
+    _liedTipp(b) {
+      const s = this._lied;
+      if (!s || s.b !== b) return false;
+      if (!s.schluss && !s.zugabe && !this._away()) {
+        s.zugabe = true;
+        this._liedZu(s);
+        b.el.classList.add("zugabe");
+        if (!s.ruhig) this._twitch();
+      }
+      return true;
+    }
+    _liedZu(s) {
+      s.taste.tabIndex = -1;
+      s.taste.setAttribute("aria-disabled", "true");
+      s.taste.setAttribute("aria-label", "Rotkehlchen singt mit Pika");
+    }
+    _liedAus() {
+      const s = this._lied;
+      if (!s) return;
+      this._lied = null;
+      s.el.remove();
+      s.b.el.classList.remove("singt", "zugabe");
+      s.taste.setAttribute("aria-label", "Rotkehlchen");
+      s.taste.removeAttribute("aria-disabled");
+      s.taste.tabIndex = 0;
+      this._el.pika.classList.remove("tilt", "calling", "look-up");
+    }
+    // Abwechselnd aus dem Schnabel und aus dem Mäulchen, dann treffen
+    // sich die beiden kleinen Wölkchen über der Mitte zwischen den Sängern.
+    _liedTon(s, art, von, bis, dauer) {
+      const el = document.createElement("span");
+      const zusammen = art === "eis" || art === "beide";
+      el.className = "winterton" + (zusammen ? " akkord" : "");
+      const w = clamp(this._H * 0.15, 26, 48) * (zusammen ? 1.24 : 1);
+      el.style.cssText = `left:${von.x}px;top:${von.y}px;--ton:${w}px;--dauer:${dauer}ms;--tx:${bis.x - von.x}px;--ty:${bis.y - von.y}px`;
+      el.innerHTML = atemTon(art);
+      s.el.appendChild(el);
+    }
+    async _winterLied() {
+      if (this._forced && this._dbgLied) {
+        this._startCritters();
+        this._visit("bird", this._critId, true, this._dbgLied);
+        this._dbgLied = null;
+      }
+      const b = this._bird;
+      if (this._forced && b && !b.sitting) await this._wait(2200);
+      if (!this._liedFrei(b)) return;
+      b.gesungen = true;
+      if (b.termin != null) this._liedZuletzt = b.termin;
+      const s = this._lied = {
+        b,
+        ruhig: calmMotion(),
+        el: document.createElement("div"),
+        taste: b.el.querySelector(".bw")
+      };
+      const p = this._el.pika.classList;
+      const { pW, pH, gy } = this._g;
+      try {
+        s.el.setAttribute("aria-hidden", "true");
+        this._el.fx.appendChild(s.el);
+        s.taste.setAttribute("aria-label", "Rotkehlchen um eine Zugabe bitten");
+        const x = b.x - 1.16 * pW;
+        await this._walkTo(x, Math.max(1, Math.abs(x - this._x) / (pW * 2.45)), true);
+        this._face(1);
+        this._birdFace(b, -1);
+        p.add("look-up");
+        await this._wait(520);
+        const mund = { x: this._x + 0.35 * pW, y: gy - 0.39 * pH };
+        const schnabel = { x: b.x - 0.047 * this._H, y: b.y - 0.057 * this._H };
+        const mitte = (mund.x + schnabel.x) / 2;
+        const ton = { x: mitte, y: Math.min(mund.y, schnabel.y) - 0.17 * this._H };
+        for (let i = 0; i < 2; i++) {
+          const weiter = i ? 0.8 : 0.48;
+          const ziel = (von) => ({ x: von.x + (mitte - von.x) * weiter, y: ton.y });
+          b.el.classList.add("singt");
+          this._liedTon(s, "vogel", schnabel, ziel(schnabel), 1850);
+          await this._wait(850);
+          b.el.classList.remove("singt");
+          if (!s.ruhig) this._twitch();
+          await this._wait(1050);
+          s.el.replaceChildren();
+          if (!s.ruhig) p.add("calling");
+          this._liedTon(s, "pika", mund, ziel(mund), 1850);
+          await this._wait(650);
+          p.remove("calling");
+          await this._wait(1350);
+          s.el.replaceChildren();
+          await this._wait(360);
+        }
+        s.schluss = true;
+        this._liedZu(s);
+        b.el.classList.add("singt");
+        if (!s.ruhig) {
+          p.add("calling");
+          this._liedTon(s, "vogel", schnabel, ton, 1490);
+          this._liedTon(s, "pika", mund, ton, 1490);
+          await this._wait(1270);
+          s.el.replaceChildren();
+        }
+        this._liedTon(s, s.zugabe ? "eis" : "beide", ton, ton, 2650);
+        b.el.classList.remove("singt");
+        p.remove("calling");
+        const frost = s.zugabe && !s.ruhig ? 940 : 0;
+        if (frost) await this._wait(frost);
+        if (s.zugabe) this._mimik("awe");
+        else p.add("tilt");
+        await this._wait(2650 - frost);
+        p.remove("tilt", "look-up");
+        s.el.replaceChildren();
+        this._mimik(null);
+        p.add("happy");
+        await this._wait(1050);
+        p.remove("happy");
+      } finally {
+        if (this._lied === s) this._liedAus();
       }
     }
   };
@@ -13160,6 +14816,7 @@
     // Läuft jetzt eine Beschäftigung aus dem Plan, die dieses Gerät noch nicht gezeigt hat? Groß vor klein.
     _slotNow() {
       if (!this._g || this._asleep || !this._watched() || !this._plan || !this._planOk || this._planStale) return null;
+      if (this._cfg?.plan_entity && this._bildAlt() || this._foods?.some((f3) => f3.wartet)) return null;
       this._slotsDone ??= /* @__PURE__ */ new Set();
       const now2 = this._planNow();
       for (const S of [this._bigAt(now2), this._miniAt(now2)]) {
@@ -14101,6 +15758,433 @@
     }
   };
 
+  // src/grafik/schuechtern.js
+  var mix = (a, b, u) => a + (b - a) * u;
+  var smooth = (t, a, b) => {
+    const u = clamp((t - a) / (b - a), 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+  var arc = (t, start, ms) => {
+    const u = clamp((t - start) / ms, 0, 1);
+    return 4 * u * (1 - u);
+  };
+  var front = [
+    32,
+    90,
+    15,
+    87,
+    14,
+    60,
+    27,
+    47,
+    37,
+    36,
+    49,
+    32,
+    55,
+    28,
+    63,
+    20,
+    86,
+    19,
+    97,
+    32,
+    107,
+    45,
+    108,
+    66,
+    100,
+    79,
+    96,
+    87,
+    90,
+    91,
+    82,
+    92,
+    63,
+    94,
+    46,
+    94,
+    32,
+    90
+  ];
+  var frontC = [
+    38,
+    91,
+    29,
+    88,
+    28,
+    66,
+    32,
+    49,
+    34,
+    35,
+    39,
+    28,
+    47,
+    25,
+    55,
+    21,
+    65,
+    21,
+    73,
+    25,
+    83,
+    29,
+    88,
+    43,
+    89,
+    61,
+    90,
+    78,
+    88,
+    88,
+    82,
+    91,
+    71,
+    94,
+    49,
+    94,
+    38,
+    91
+  ];
+  var NAH = {
+    A: {
+      ms: 5400,
+      h: 158,
+      cut: 94.5,
+      bot: 17 / 210,
+      center: 64,
+      face: 91,
+      tilt: -7,
+      look: -2,
+      front: null,
+      ears: [0, 0],
+      feet: [0, 0, 0],
+      belly: 0,
+      scarf: 0,
+      hats: 0,
+      shades: [0, 0],
+      paw: null,
+      lim: 0.87
+    },
+    B: {
+      ms: 6400,
+      h: 218,
+      cut: 82,
+      bot: 0.1,
+      center: 68,
+      face: 76,
+      tilt: -11,
+      look: 0,
+      front,
+      ears: [-15, -12],
+      feet: [2, -9, -9],
+      belly: -6,
+      scarf: -13,
+      hats: -14,
+      shades: [-15, -12],
+      paw: { y: 6, auf: 11, zu: 4.4, grad: 22, neigt: 1 },
+      lim: 0.74
+    },
+    C: {
+      ms: 6400,
+      h: 286,
+      cut: 70,
+      bot: 0.1,
+      center: 60,
+      face: 60,
+      tilt: 4,
+      look: 0,
+      front: frontC,
+      ears: [-29, -27],
+      feet: [10, -18, -19],
+      belly: -22,
+      scarf: -27,
+      hats: -29,
+      shades: [-31, -12],
+      paw: { y: 6.75, auf: 15, zu: 15, grad: 8, neigt: 0 },
+      lim: 0.62
+    }
+  };
+  var NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms };
+  var NAH_RUHIG = 2400;
+  function shyPose(t) {
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    return {
+      near: pulse(650, 2100, 4700, 6120),
+      turn: pulse(700, 1940, 4880, 6100),
+      air: arc(t, 650, 640) + arc(t, 1420, 670) + arc(t, 4700, 630) + arc(t, 5480, 640),
+      hands: pulse(1700, 2470, 4420, 4870),
+      lean: pulse(2180, 2800, 3540, 4170),
+      twitch: 14 * pulse(2570, 2720, 2760, 3010),
+      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
+      bob: 0.45 * Math.sin(t / 500)
+    };
+  }
+  var geste = (t) => {
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    return {
+      lean: pulse(2180, 2800, 3540, 4170),
+      twitch: 14 * pulse(2570, 2720, 2760, 3010),
+      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
+      bob: 0.45 * Math.sin(t / 500)
+    };
+  };
+  function nahPose(k, t) {
+    if (k === "B") return shyPose(t);
+    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
+    if (k === "A") {
+      return { ...geste(t + 600), near: pulse(200, 1050, 4400, 5230), turn: 0, air: arc(t, 200, 850) + arc(t, 4400, 830), hands: 0 };
+    }
+    return {
+      ...geste(t),
+      near: pulse(650, 2100, 4700, 6120),
+      turn: pulse(700, 1940, 4880, 6100),
+      air: arc(t, 650, 640) + arc(t, 4700, 630) + arc(t, 5480, 640),
+      hands: pulse(1920, 2160, 4550, 4980),
+      lift: 158 * pulse(1320, 1890, 2130, 2860) - 5 * arc(t, 2850, 320)
+    };
+  }
+  var nahStill = (k) => ({ ...nahPose(k, k === "A" ? 2350 : 2950), near: 0, twitch: 0, lift: 0 });
+  function nahMass(k, near, H, Hs, pH, hat = false) {
+    const v = NAH[k];
+    const voll = H * v.h / 210;
+    const ziel = Math.min(voll, (Hs - 39) / (hat ? v.lim + 0.16 : v.lim));
+    const height = mix(pH, ziel, near);
+    return {
+      height,
+      kurz: ziel / voll,
+      dx: (H * 11 / 210 + (60 - v.center) / 100 * height) * near,
+      dy: (H * v.bot + (94.5 - v.cut) / 100 * height) * near
+    };
+  }
+  function nahRand(k, x, dir, W, H, Hs, pH, hat = false) {
+    const M = nahMass(k, 1, H, Hs, pH, hat);
+    const m = Math.min(W / 2, M.height * 0.48);
+    const cx = x + dir * M.dx;
+    return clamp(cx, m, W - m) - cx;
+  }
+  var side = BODY.match(/[\d.]+/g).map(Number);
+  var contourOf = (ziel, turn) => {
+    let i = 0;
+    return BODY.replace(/[\d.]+/g, () => mix(side[i], ziel[i++], turn).toFixed(2));
+  };
+  var contour = (turn) => contourOf(front, turn);
+  var WENDE_MS = 260;
+  function drehung(root, dir, ganz, pino) {
+    const $ = (s) => root.querySelector(s);
+    const flip = $(".flip");
+    const body2 = ganz && $(".body > path");
+    const mask = ganz && $(pino ? "#bodyclip2 path" : "#bodyclip path");
+    const fur = ganz && $(pino ? "#fur2" : "#fur");
+    const teile = [];
+    let muetze, bommel, schirm, stiel, hinten, pfote, dach, ader, maul, boot;
+    if (ganz) {
+      const add = (s, x, ab = 0.1) => teile.push([$(s), x, ab]);
+      add(".face", -31, 0);
+      add(".ear-l", -29, 0.06);
+      add(".ear-r", -27, 0.12);
+      add(".body ellipse:not(.blaze)", -22);
+      if (pino) {
+        add(".blaze", -29);
+        add(".bandana", -27);
+      }
+      const kl = root.classList;
+      if (kl.contains("cold")) {
+        add(".scarf", -28.5);
+        add(".scarf > path:nth-child(3)", 13);
+        add(".scarf > path:nth-child(4)", 13);
+      }
+      if (!pino && kl.contains("wet") && !kl.contains("inroom")) {
+        schirm = $(".brolly");
+        stiel = $(".brolly > path");
+        dach = $(".brolly > path:nth-child(2)");
+        ader = $(".brolly > path:nth-child(3)");
+        pfote = $(".brolly > ellipse");
+        hinten = stiel.cloneNode(false);
+        hinten.setAttribute("class", "schirm-hinten");
+        $(".all").prepend(hinten);
+        teile.push([schirm, -13.5, 0.1]);
+      }
+      if (kl.contains("carry")) {
+        maul = $(".mfood");
+        boot = maul.classList.contains("item");
+        const x = boot ? 96.16 : 92;
+        teile.push([maul, 60 - x, 0]);
+        maul.style.transformOrigin = `${x}px 58px`;
+      }
+      if (kl.contains("cool")) add(".shades", -31, 0);
+      const weihnachten = kl.contains("fest-xmas") || pino && root.parentElement?.classList.contains("fest-xmas");
+      const hut = weihnachten ? ".hat-xmas" : !pino && kl.contains("rcap") ? ".cap" : null;
+      if (hut) {
+        add(hut, -30);
+        muetze = $(hut + " > path");
+        bommel = $(hut + " > circle:last-child");
+      } else if (kl.contains("fest-witch") || kl.contains("fest-party")) add(".hats", -29);
+    }
+    const pfoten = ganz && [...root.querySelectorAll(".feet ellipse")];
+    if (ganz) [27, -31, -28].forEach((x, i) => teile.push([pfoten[i], x, 0.1]));
+    let seite = -dir;
+    let dx = 0;
+    const draw = (t) => {
+      const ms = clamp(t, 0, WENDE_MS);
+      seite = ms < WENDE_MS / 2 ? -dir : dir;
+      const halb = Math.min(ms, WENDE_MS - ms) / WENDE_MS;
+      const m = smooth(halb, 0.1, 0.46);
+      flip.style.transform = `scale(${seite * (ganz ? 1 : 1 - 0.12 * m)},${1 - 0.04 * m})`;
+      if (!ganz) return;
+      dx = -31 * smooth(halb, 0, 0.46);
+      const d = contourOf(frontC, m);
+      body2.setAttribute("d", d);
+      mask.setAttribute("d", d);
+      fur.setAttribute("cx", mix(88, 60, m));
+      for (const [el, x, ab] of teile) el.style.translate = `${x * smooth(halb, ab, 0.46)}px`;
+      pfoten[0].style.opacity = String(1 - m);
+      if (schirm) {
+        const x = mix(105, 73.5, m), y = mix(63, 67, m);
+        const weg = schirmStiel(m);
+        stiel.setAttribute("d", weg);
+        hinten.setAttribute("d", weg);
+        hinten.style.translate = schirm.style.translate;
+        hinten.style.display = m > 0.12 && root.classList.contains("wet") ? "" : "none";
+        stiel.style.strokeDasharray = `${100 - 93 * smooth(m, 0.12, 0.32)} 110`;
+        dach.setAttribute("d", schirmDach(m));
+        ader.setAttribute("d", schirmAder(m));
+        pfote.setAttribute("cx", x);
+        pfote.setAttribute("cy", y);
+        schirm.style.transformOrigin = `${x}px ${y}px`;
+        schirm.style.setProperty("--pendel", `${3 * (1 - smooth(m, 0, 0.12))}deg`);
+      }
+      if (maul) {
+        if (boot) {
+          maul.style.scale = `${1 - 0.39 * m} 1`;
+          maul.style.setProperty("--segel", String(1 - m));
+        } else maul.style.rotate = `${80 * m}deg`;
+      }
+      if (muetze) {
+        muetze.setAttribute("d", zipfelPfad(m));
+        bommel.setAttribute("cx", mix(62, 90, m));
+        bommel.setAttribute("cy", mix(9, 7, m));
+      }
+    };
+    const clear = () => {
+      flip.style.removeProperty("transform");
+      if (!ganz) return;
+      body2.setAttribute("d", BODY);
+      mask.setAttribute("d", BODY);
+      fur.setAttribute("cx", 88);
+      for (const [el] of teile) el.style.removeProperty("translate");
+      pfoten[0].style.removeProperty("opacity");
+      if (schirm) {
+        hinten.remove();
+        stiel.setAttribute("d", schirmStiel());
+        dach.setAttribute("d", schirmDach());
+        ader.setAttribute("d", schirmAder());
+        stiel.style.removeProperty("stroke-dasharray");
+        pfote.setAttribute("cx", 105);
+        pfote.setAttribute("cy", 63);
+        schirm.style.removeProperty("transform-origin");
+        schirm.style.removeProperty("--pendel");
+      }
+      if (maul) {
+        maul.style.removeProperty("transform-origin");
+        maul.style.removeProperty(boot ? "scale" : "rotate");
+        if (boot) maul.style.removeProperty("--segel");
+      }
+      if (muetze) {
+        muetze.setAttribute("d", zipfelPfad());
+        bommel.setAttribute("cx", 62);
+        bommel.setAttribute("cy", 9);
+      }
+    };
+    return { draw, clear, get dir() {
+      return seite;
+    }, get dx() {
+      return dx;
+    } };
+  }
+  function shyDrawing(pika, anchor, k = "B") {
+    const v = NAH[k];
+    const $ = (sel) => pika.querySelector(sel);
+    const clip = $(".clipw"), shadow = $(".shadow");
+    const body2 = $(".body > path"), mask = $("#bodyclip path"), fur = $("#fur"), belly = $(".body ellipse");
+    const head = [...pika.querySelectorAll(".all > .hd:not(.fear)")];
+    const face2 = $(".face"), nose = $(".nose"), ears = [$(".ear-l"), $(".ear-r")];
+    const scarf = $(".scarf"), hats = $(".hats"), shades = $(".shades");
+    const feet = [...pika.querySelectorAll(".feet ellipse")];
+    const paws = $(".paws"), tips = [...paws.querySelectorAll("ellipse")];
+    const translate = (x, y = 0) => `translate(${x}px, ${y}px)`;
+    let lastTurn;
+    function draw(pose, H, Hs, pH, dir, sx = 0) {
+      const { near, turn, air, hands, lean, twitch, sniff, blink, bob } = pose;
+      const c = pika.classList;
+      const hat = c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
+      const M = nahMass(k, near, H, Hs, pH, hat);
+      const { height } = M;
+      const scale = height / pH;
+      const jump = H * (16 / 210) * air;
+      const duck = (pose.lift || 0) * (H / 210) * M.kurz;
+      const dx = dir * M.dx + sx * near;
+      const dy = M.dy - jump + duck;
+      const drehX = (v.face - 91) * turn;
+      clip.style.transform = `${translate(dx, dy)} scale(${scale})`;
+      shadow.style.opacity = String((1 - 0.6 * air) * (v.paw ? 1 - near : 1));
+      shadow.style.transform = `translateY(${jump / scale}px) scale(${1 - 0.3 * air})`;
+      anchor.style.transform = translate(dx + dir * (height * (0.3 + drehX / 100) - 0.3 * pH), dy - (height - pH) * 0.745);
+      if (turn !== lastTurn) {
+        lastTurn = turn;
+        if (v.front) {
+          const d = contourOf(v.front, turn);
+          body2.setAttribute("d", d);
+          mask.setAttribute("d", d);
+          fur.setAttribute("cx", mix(88, v.face, turn));
+        }
+        belly.style.transform = translate(v.belly * turn);
+        feet.forEach((foot, j) => {
+          foot.style.transform = translate(v.feet[j] * turn);
+        });
+        scarf.style.transform = translate(v.scarf * turn);
+        hats.style.transform = translate(v.hats * turn);
+        shades.style.transform = translate(v.shades[0] * turn, v.shades[1] * turn);
+      }
+      for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${v.tilt * lean}deg)`;
+      face2.style.transform = translate(drehX + v.look * lean, -1.7 * lean);
+      ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
+      ears[1].style.transform = `${translate(v.ears[1] * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
+      nose.style.transform = `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
+      c.toggle("shy-red", k === "B" && lean > 0.55);
+      c.toggle("shy-blink", blink > 0.5);
+      const P = v.paw;
+      paws.style.opacity = String(P ? hands : 0);
+      if (k === "C") paws.style.setProperty("pointer-events", hands > 0.4 ? "visiblePainted" : "none");
+      if (P) {
+        const hoch = duck / (height / 100);
+        tips.forEach((paw, j) => {
+          const sign = j ? 1 : -1;
+          const x = drehX + sign * (mix(P.auf, P.zu, hands) - 7);
+          const y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * 0.6;
+          paw.style.transform = `${translate(x, y)} rotate(${sign * P.grad}deg)`;
+        });
+      }
+    }
+    function clear() {
+      body2.setAttribute("d", BODY);
+      mask.setAttribute("d", BODY);
+      fur.setAttribute("cx", 88);
+      for (const el of [clip, shadow, anchor, belly, scarf, hats, shades, face2, nose, ...head, ...ears, ...feet, ...tips]) {
+        el.style.removeProperty("transform");
+      }
+      for (const el of [paws, shadow]) el.style.removeProperty("opacity");
+      paws.style.removeProperty("pointer-events");
+    }
+    return { draw, clear, nose, k, get faceX() {
+      return 90 + (v.face - 91) * (lastTurn || 0);
+    } };
+  }
+
   // src/karte/bausteine.js
   var Bausteine = class {
     // lane (Tiefe): 1 = hintere Spur. Alle anderen Wege führen auf die vordere Spur zurück.
@@ -14108,8 +16192,31 @@
     async _walkTo(x, speed = 1, steady = false, lane = 0, back = false) {
       const { pW, xR } = this._g;
       x = clamp(x, pW * 0.45, xR);
-      const dx = x - this._x;
       lane = this._cfg.depth ? lane : 0;
+      const vor = this._lane || 0;
+      if (lane === vor && Math.abs(x - this._x) < 4) return;
+      const bogen = lane !== vor ? spurBogen(this._g, this._x, x, pW, lane) : null;
+      if (!steady && !back && this._action === "wander" && !calmMotion()) {
+        const erstes = bogen?.find((ort2) => Math.abs(ort2 - this._x) >= 4);
+        const dx = (erstes ?? x) - this._x;
+        if (Math.abs(dx) >= pW * 0.55) {
+          const ort2 = this._g;
+          await this._losblick(dx > 0 ? 1 : -1);
+          if (this._g !== ort2) return;
+        }
+      }
+      if (bogen) {
+        const tempo = Math.max(speed, 1.3);
+        await this._walkTeil(bogen[0], tempo, true, vor, back, true);
+        await this._walkTeil(bogen[1], tempo, true, lane, back, true);
+        return this._walkTeil(x, tempo, true, lane, back);
+      }
+      return this._walkTeil(x, speed, steady, lane, back);
+    }
+    async _walkTeil(x, speed, steady, lane, back, weiter = false) {
+      const { pW } = this._g;
+      if (!this._cfg.depth) lane = 0;
+      const dx = x - this._x;
       const vor = this._lane || 0;
       const dl = lane !== vor;
       if (Math.abs(dx) < 4 && !dl) return;
@@ -14147,13 +16254,17 @@
         if (gait) p.classList.remove(gait);
       }
       p.classList.remove("walking");
-      this._cls("lnd", 600, true);
+      if (!weiter) this._cls("lnd", 600, true);
       this._bubbleRefit();
     }
     async _approach(x, speed) {
       const dir = Math.abs(x - this._x) < 2 ? this._dir : Math.sign(x - this._x);
-      await this._walkTo(x - dir * this._g.pW * 0.36, speed);
+      const ziel = x - dir * this._g.pW * 0.36;
+      const zurueck = !this._lane && (ziel - this._x) * dir < 0;
+      if (zurueck) this._face(dir);
+      await this._walkTo(ziel, speed, false, 0, zurueck);
       this._face(x >= this._x ? 1 : -1);
+      if (this._el.pika._dreht) await this._ausdrehen();
     }
     // svg: Grafik des Futters (24 × 24), wenn es keine Blüte ist
     async _eat(color, ms, svg = null) {
@@ -14169,18 +16280,19 @@
       p.classList.remove("eating");
       this._mouth(null);
     }
-    _setX(x, instant) {
+    _setX(x, instant, mass = null) {
       const p = this._el.pika;
       this._x = x;
       if (instant) p.style.transition = "none";
       const ly = this._laneDy();
-      const s = (this._lift > 0 && !this._reiter ? 0.9 : 1) * (ly ? LANE_S : 1);
+      const s = mass ?? (this._lift > 0 && !this._reiter ? 0.9 : 1) * (ly ? LANE_S : 1);
       p.style.transform = `translate(${(x - this._g.pW / 2).toFixed(1)}px, ${(-this._lift - ly).toFixed(1)}px)` + (s !== 1 ? ` scale(${s.toFixed(3)})` : "");
       const t = this._el.psay.style;
       t.transition = p.style.transition;
       t.transform = p.style.transform;
       p.classList.toggle("lane1", !!ly);
       clearTimeout(this._laneZT);
+      this._laneZT = null;
       this._pikaZ();
       if (this._cfg.depth && this._W) this._el.scene.style.setProperty("--plx", clamp(x / this._W * 2 - 1, -1, 1).toFixed(3));
       if (instant) void p.offsetWidth;
@@ -14202,7 +16314,7 @@
     _pikaZ(lane = this._lane) {
       const p = this._el.pika;
       const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-      p.style.zIndex = this._roomPk ? this._shyState ? "var(--z-stn)" : "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
+      p.style.zIndex = this._roomPk || this._ufer?.h ? this._shyState ? "var(--z-stn)" : "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
     }
     // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
     // alles in der Luft, das zum Pika gehört (Drachen, Ballon, Funkeln am Himmel). Auf normalen Karten H · f.
@@ -14233,10 +16345,81 @@
       }
       this._setX(x, true);
     }
-    _face(dir) {
+    _face(dir, sofort = false) {
+      if (dir !== this._dir || sofort) this._wende(this._el.pika, sofort ? 0 : dir);
       this._dir = dir;
       this._el.pika.classList.toggle("left", dir < 0);
       this._bubbleRefit();
+    }
+    // Blattschirm, Blüten und Holzboot können sich mitdrehen. Ein Werkzeug,
+    // das an einem eigenen Platz steht, bleibt in der seitlichen Haltung.
+    _wende(el, dir) {
+      if (!el) return;
+      const ab = dir && el._dreht?.ziel === -dir ? WENDE_MS - el._dreht.zeit : 0;
+      if (el._dreht) {
+        cancelAnimationFrame(el._dreht.raf);
+        el._dreht.clear();
+        el.classList.remove("wendet");
+        el._dreht = null;
+      }
+      if (!dir || ab >= WENDE_MS || !this._running || typeof requestAnimationFrame !== "function" || !el.querySelector?.(".flip") || calmMotion()) return;
+      const pika = el === this._el.pika;
+      if (pika && (this._inside || this._shyState || this._a2LanternCarry)) return;
+      const k = el.classList;
+      const frei = ![
+        "eating",
+        "reading",
+        "cooking",
+        "crafting",
+        "coffee",
+        "gaming",
+        "rout",
+        "rin",
+        "spy",
+        "wcan",
+        "sling",
+        "tablet",
+        "boating",
+        "painting",
+        "crowned"
+      ].some((c) => k.contains(c)) && (!k.contains("carry") || !el.querySelector(".mfood.item") || !!el.querySelector(".bach-holz"));
+      const pino = k.contains("fr-pino");
+      const ganz = (pika || pino) && frei && "translate" in el.style;
+      const bild = drehung(el, dir, ganz, pino);
+      if (ganz) k.add("wendet");
+      el._dreht = bild;
+      const jetzt = performance.now();
+      const start = jetzt - ab;
+      bild.ziel = dir;
+      bild.ende = start + WENDE_MS;
+      let zuletzt = -Infinity;
+      const frame = (jetzt2) => {
+        if (el._dreht !== bild) return;
+        const t = jetzt2 - start;
+        if (t >= WENDE_MS) {
+          bild.clear();
+          k.remove("wendet");
+          el._dreht = null;
+          return;
+        }
+        if (jetzt2 - zuletzt >= 14) {
+          bild.zeit = Math.max(0, t);
+          bild.draw(bild.zeit);
+          zuletzt = jetzt2;
+        }
+        bild.raf = requestAnimationFrame(frame);
+      };
+      frame(jetzt);
+    }
+    // Am Ende der Bewegung sitzt die Pfote am Griff und das Futter am Maul.
+    // Nur die noch fehlende Zeit abwarten, auch bei einer kurzen Gegenwende.
+    async _ausdrehen() {
+      const p = this._el.pika;
+      const d = p._dreht;
+      if (!d) return;
+      const rest = d.ende - performance.now();
+      if (rest > 0) await this._wait(Math.ceil(rest));
+      if (p._dreht === d) this._wende(p, 0);
     }
     // Was er im Maul hat: eine Blüte in color, oder mit svg (24 × 24) genau dieses Futter. null: nichts mehr.
     _mouth(color, svg = null) {
@@ -14318,8 +16501,8 @@
       el.classList.toggle("on", on);
       if (!on) return;
       const fr = this._fr?.say === el ? this._fr : null;
-      if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), 1, this._frLive(fr).x);
-      else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1, this._g ? this._liveX() : null);
+      if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), this._frLaneDy(fr) ? LANE_S : 1, this._frLive(fr).x);
+      else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : this._laneDy() ? LANE_S : 1, this._g ? this._liveX() : null);
     }
     // Blase el so verschieben (--bx), dass sie 4 px vom Rand bleibt. cx: Mitte der Hülle (Ziel, beim Laufen schon dort),
     // w0: deren Breite, s: Verkleinerung um die Mitte. Gemessen wird nur, wenn sie gerade zu sehen ist.
@@ -14336,9 +16519,11 @@
       let R2 = this._W - 4;
       const sr = this._el.scene.getBoundingClientRect();
       const er = el.getBoundingClientRect();
+      const hoch = (el.offsetHeight || er.height || 0) * 1.1 + w0 / 2.4;
+      const oben = Math.min(er.top, er.bottom - hoch * s);
       for (const b of [this._el.feed, this._el.gbtn]) {
         const r = b?.getBoundingClientRect();
-        if (r?.width && er.bottom > r.top && er.top < r.bottom) R2 = Math.min(R2, r.left - sr.left - 4);
+        if (r?.width && er.bottom > r.top && oben < r.bottom) R2 = Math.min(R2, r.left - sr.left - 4);
       }
       const fit = (a, b) => {
         const lo = 4 - (Math.min(a, b) + off);
@@ -14347,27 +16532,38 @@
       };
       const bx = fit(cx, now2) ?? fit(now2, now2) ?? 4 - (now2 + off);
       el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
+      el.style.setProperty("--bs", (1 / s).toFixed(4));
+      const anker = el.parentElement;
+      const stats = this._el.stats?.getBoundingClientRect();
+      if (anker.parentElement && stats?.width) {
+        const y = anker.parentElement.getBoundingClientRect().top + (anker.offsetTop + el.offsetTop) * s;
+        const rand = Math.min(cx, now2) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;
+        anker.style.setProperty("--wort-frei", Math.min(0, Math.ceil((rand + 5 - y) / s)) + "px");
+      }
     }
     // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
     _bubbleRefit() {
       if (!this._g) return;
       const on = [this._el.say, this._el.think].filter((el) => el.classList.contains("on"));
       if (!on.length) return;
-      const s = this._lift > 0 ? 0.9 : 1;
+      const s = this._lift > 0 ? 0.9 : this._laneDy() ? LANE_S : 1;
       const live = this._liveX();
       for (const el of on) this._bubbleFit(el, this._x, this._g.pW, s, live);
     }
     _hearts(n) {
       const { pW, pH, gy, hole } = this._g;
-      let x = this._liveX() + this._dir * pW * 0.25;
-      let y = gy - pH * 0.945 + pH * 0.25 - this._liveLift();
+      const lift = this._liveLift();
+      const s = this._liveScale(lift);
+      const dreh = this._el.pika._dreht;
+      let x = this._liveX() + (dreh?.dir ?? this._dir) * pW * (0.25 + (dreh?.dx || 0) / 120) * s;
+      let y = gy - pH * (0.945 - 0.25) * s - lift;
       if (this._shyState) {
         ({ x, y } = this._nosePos());
       } else if (this._inside) {
         x = hole.cx;
         y = hole.top + (hole.lip - hole.top) * 0.2;
       } else if (this._el.pika.classList.contains("inbed")) {
-        y -= pH * ROOM_BED_UP;
+        y -= pH * ROOM_BED_UP + this._roomPx(this._roomG?.bettExtra || 0);
       }
       for (let i = 0; i < n; i++) {
         const h = document.createElement("span");
@@ -14445,7 +16641,12 @@
       a.appendChild(el);
       setTimeout(() => el.remove(), ms + 60);
     }
-    // Wo die Nase gerade ist (Szene-Pixel). Auf dem Stein steht er um 0,9 verkleinert (Ursprung: Füße).
+    _liveScale(lift) {
+      if (this._steinFlug) return 1 - 0.1 * clamp(lift / this._g.rock.lift, 0, 1);
+      if (this._lift > 0) return 0.9;
+      return this._cfg.depth ? 1 - (1 - LANE_S) * clamp(lift / (this._H * LANE_DY), 0, 1) : 1;
+    }
+    // Wo die Nase gerade ist (Szene-Pixel), auch auf der hinteren Spur und mitten in der Wende.
     _nosePos() {
       if (this._shyState) {
         const n = this._shyState.view.nose.getBoundingClientRect();
@@ -14457,19 +16658,20 @@
       }
       const { pW, pH, gy } = this._g;
       const lift = this._liveLift();
-      const s = lift > 0 ? 0.9 : 1;
-      return { x: this._liveX() + this._dir * pW * 0.258 * s, y: gy - lift - pH * 0.43 * s };
+      const s = this._liveScale(lift);
+      const dreh = this._el.pika._dreht;
+      return { x: this._liveX() + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
     }
     // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
     // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
     _fxEl() {
-      return this._roomPk && this._el.fxr || this._el.fx;
+      return (this._roomPk || this._ufer?.h) && this._el.fxr || this._el.fx;
     }
     // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
     // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
     // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
     _peep(x, y, text, drin = false) {
-      if (this._roomOn && !drin) return;
+      if (this._ufer?.h || this._roomOn && !drin) return;
       const s = document.createElement("span");
       s.className = "squeak";
       s.textContent = text;
@@ -14536,6 +16738,7 @@
         return;
       }
       this._happy();
+      if (this._ufer || this._lied) return;
       if (this._shyState) return;
       if (this._ritOn) return this._interrupt();
       if (p.classList.contains("tv")) p.classList.remove("tv");
@@ -14547,6 +16750,7 @@
         if (e && ["hidden", "ears"].includes(this._poseName)) this._knock();
         return this._pose("peek", 300);
       }
+      if (this._roomPk && (this._roomAct(this._action) || ["cooking", "crafting", "inbed", "bedhop"].some((k) => p.classList.contains(k)))) return;
       if (!p.classList.contains("walking")) this._jump(Math.random() < 0.25 ? "binky" : "hop1");
       if (Math.random() < 0.35) this._say(pick(["iiep!", "mip!", "♥"]));
     }
@@ -14590,13 +16794,15 @@
       const r = this._el.pika.querySelector(".pk")?.getBoundingClientRect();
       if (!e || !r?.width || !Number.isFinite(e.clientX)) return null;
       const x = (e.clientX - r.left) / r.width * 120;
-      return { x: this._dir < 0 ? 120 - x : x, y: (e.clientY - r.top) / r.height * 100, r };
+      const dir = this._el.pika._dreht?.dir ?? this._dir;
+      return { x: dir < 0 ? 120 - x : x, y: (e.clientY - r.top) / r.height * 100, r };
     }
     // Wo wurde er angetippt? In Koordinaten der Pika-Grafik (120 × 100, Blick nach rechts)
     _petZone(e) {
       const P = this._pkPoint(e);
       if (!P) return "body";
-      const { x, y, r } = P;
+      const { y, r } = P;
+      const x = P.x - (this._el.pika._dreht?.dx || 0);
       const d = (ax, ay) => Math.hypot(x - ax, y - ay);
       const m = 20 / r.width * 120;
       if (d(91, 53) < Math.max(9, m * 0.5)) return "nose";
@@ -14831,7 +17037,7 @@
       }
       const at = this._pkPoint(e);
       if (at) {
-        const faceX = this._shyState?.view.faceX ?? 90;
+        const faceX = this._shyState?.view.faceX ?? 90 + (this._el.pika._dreht?.dx || 0);
         p.style.setProperty("--ex", `${(clamp((at.x - faceX) / 34, -1, 1) * 1.2).toFixed(2)}px`);
         p.style.setProperty("--ey", `${(clamp((at.y - 48) / 34, -1, 1) * 0.9).toFixed(2)}px`);
       }
@@ -14928,13 +17134,13 @@
     }
     // Tastatur: Was sich antippen lässt (role="button"), lässt sich mit Tab anwählen und mit Enter oder Leertaste
     // auslösen. fn: was dann geschieht; sonst ein Klick auf el, den dessen eigener Klick-Handler bekommt.
-    _keyTap(el, fn = null) {
+    _keyTap(el, fn = null, treffer = null) {
       el.tabIndex = 0;
       el.classList.add("ktap");
       el.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
-        if (e.repeat || getComputedStyle(el).pointerEvents === "none") return;
+        if (e.repeat || getComputedStyle(el, treffer).pointerEvents === "none") return;
         if (fn) fn();
         else el.click();
       });
@@ -14967,6 +17173,7 @@
       const Z = [];
       const halo = [];
       const add = (k, el, pad) => {
+        if (el.inert || el.style?.opacity === "0") return;
         const r = el.getBoundingClientRect();
         if (!r.width && !r.height) return;
         Z.push({ k, el, l: r.left - sr.left - pad, t: r.top - sr.top - pad, r: r.right - sr.left + pad, b: r.bottom - sr.top + pad, pad });
@@ -15349,12 +17556,16 @@
     // Klick in die Szene, den kein Tippziel abgefangen hat: Die Welt antwortet (Blume, Wolke, Stern, Tür, Windrad,
     // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
     _onLookAt(e) {
-      if (!this._g || this._roomOn) return;
+      if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
       const p = this._el.pika;
       const sr = this._el.scene.getBoundingClientRect();
       const x = e.clientX - sr.left;
       const y = e.clientY - sr.top;
-      const hit = e.target?.closest?.(".stats, button, .ptag") ? null : worldPick(x, y, this._worldZones(this._skyAt(e)));
+      if (e.target?.closest?.(".stats, button, .ptag, .food, .grass, .fest-f, .gpar")) return;
+      const direkt = e.target?.closest?.(".hay, .lookout, .flower, .gt, .a2plf, .sig-vac");
+      const ziele = this._worldZones(this._skyAt(e));
+      const hit = direkt ? ziele.find((z) => (z.teil || z.el) === direkt) : worldPick(x, y, ziele);
+      if (direkt && !hit) return;
       if (hit) this._worldTap(hit);
       if (this._fort) return;
       if (this._asleep || this._action === "eatFood" || this._inside || p.classList.contains("tv")) return;
@@ -16207,298 +18418,6 @@
     }
   };
 
-  // src/grafik/schuechtern.js
-  var mix = (a, b, u) => a + (b - a) * u;
-  var smooth = (t, a, b) => {
-    const u = clamp((t - a) / (b - a), 0, 1);
-    return u * u * (3 - 2 * u);
-  };
-  var arc = (t, start, ms) => {
-    const u = clamp((t - start) / ms, 0, 1);
-    return 4 * u * (1 - u);
-  };
-  var front = [
-    32,
-    90,
-    15,
-    87,
-    14,
-    60,
-    27,
-    47,
-    37,
-    36,
-    49,
-    32,
-    55,
-    28,
-    63,
-    20,
-    86,
-    19,
-    97,
-    32,
-    107,
-    45,
-    108,
-    66,
-    100,
-    79,
-    96,
-    87,
-    90,
-    91,
-    82,
-    92,
-    63,
-    94,
-    46,
-    94,
-    32,
-    90
-  ];
-  var frontC = [
-    38,
-    91,
-    29,
-    88,
-    28,
-    66,
-    32,
-    49,
-    34,
-    35,
-    39,
-    28,
-    47,
-    25,
-    55,
-    21,
-    65,
-    21,
-    73,
-    25,
-    83,
-    29,
-    88,
-    43,
-    89,
-    61,
-    90,
-    78,
-    88,
-    88,
-    82,
-    91,
-    71,
-    94,
-    49,
-    94,
-    38,
-    91
-  ];
-  var NAH = {
-    A: {
-      ms: 5400,
-      h: 158,
-      cut: 94.5,
-      bot: 17 / 210,
-      center: 64,
-      face: 91,
-      tilt: -7,
-      look: -2,
-      front: null,
-      ears: [0, 0],
-      feet: [0, 0, 0],
-      belly: 0,
-      scarf: 0,
-      hats: 0,
-      shades: [0, 0],
-      paw: null,
-      lim: 0.87
-    },
-    B: {
-      ms: 6400,
-      h: 218,
-      cut: 82,
-      bot: 0.1,
-      center: 68,
-      face: 76,
-      tilt: -11,
-      look: 0,
-      front,
-      ears: [-15, -12],
-      feet: [2, -9, -9],
-      belly: -6,
-      scarf: -13,
-      hats: -14,
-      shades: [-15, -12],
-      paw: { y: 6, auf: 11, zu: 4.4, grad: 22, neigt: 1 },
-      lim: 0.74
-    },
-    C: {
-      ms: 6400,
-      h: 286,
-      cut: 70,
-      bot: 0.1,
-      center: 60,
-      face: 60,
-      tilt: 4,
-      look: 0,
-      front: frontC,
-      ears: [-29, -27],
-      feet: [10, -18, -19],
-      belly: -22,
-      scarf: -27,
-      hats: -29,
-      shades: [-31, -12],
-      paw: { y: 6.75, auf: 15, zu: 15, grad: 8, neigt: 0 },
-      lim: 0.62
-    }
-  };
-  var NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms };
-  var NAH_RUHIG = 2400;
-  function shyPose(t) {
-    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
-    return {
-      near: pulse(650, 2100, 4700, 6120),
-      turn: pulse(700, 1940, 4880, 6100),
-      air: arc(t, 650, 640) + arc(t, 1420, 670) + arc(t, 4700, 630) + arc(t, 5480, 640),
-      hands: pulse(1700, 2470, 4420, 4870),
-      lean: pulse(2180, 2800, 3540, 4170),
-      twitch: 14 * pulse(2570, 2720, 2760, 3010),
-      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
-      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
-      bob: 0.45 * Math.sin(t / 500)
-    };
-  }
-  var geste = (t) => {
-    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
-    return {
-      lean: pulse(2180, 2800, 3540, 4170),
-      twitch: 14 * pulse(2570, 2720, 2760, 3010),
-      sniff: t > 3100 && t < 3720 ? Math.sin((t - 3100) * Math.PI * 6 / 620) : 0,
-      blink: pulse(310, 380, 430, 510) + pulse(3970, 4050, 4130, 4220),
-      bob: 0.45 * Math.sin(t / 500)
-    };
-  };
-  function nahPose(k, t) {
-    if (k === "B") return shyPose(t);
-    const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
-    if (k === "A") {
-      return { ...geste(t + 600), near: pulse(200, 1050, 4400, 5230), turn: 0, air: arc(t, 200, 850) + arc(t, 4400, 830), hands: 0 };
-    }
-    return {
-      ...geste(t),
-      near: pulse(650, 2100, 4700, 6120),
-      turn: pulse(700, 1940, 4880, 6100),
-      air: arc(t, 650, 640) + arc(t, 4700, 630) + arc(t, 5480, 640),
-      hands: pulse(1920, 2160, 4550, 4980),
-      lift: 158 * pulse(1320, 1890, 2130, 2860) - 5 * arc(t, 2850, 320)
-    };
-  }
-  var nahStill = (k) => ({ ...nahPose(k, k === "A" ? 2350 : 2950), near: 0, twitch: 0, lift: 0 });
-  function nahMass(k, near, H, Hs, pH, hat = false) {
-    const v = NAH[k];
-    const voll = H * v.h / 210;
-    const ziel = Math.min(voll, (Hs - 39) / (hat ? v.lim + 0.16 : v.lim));
-    const height = mix(pH, ziel, near);
-    return {
-      height,
-      kurz: ziel / voll,
-      dx: (H * 11 / 210 + (60 - v.center) / 100 * height) * near,
-      dy: (H * v.bot + (94.5 - v.cut) / 100 * height) * near
-    };
-  }
-  function nahRand(k, x, dir, W, H, Hs, pH, hat = false) {
-    const M = nahMass(k, 1, H, Hs, pH, hat);
-    const m = Math.min(W / 2, M.height * 0.48);
-    const cx = x + dir * M.dx;
-    return clamp(cx, m, W - m) - cx;
-  }
-  var side = BODY.match(/[\d.]+/g).map(Number);
-  var contourOf = (ziel, turn) => {
-    let i = 0;
-    return BODY.replace(/[\d.]+/g, () => mix(side[i], ziel[i++], turn).toFixed(2));
-  };
-  var contour = (turn) => contourOf(front, turn);
-  function shyDrawing(pika, anchor, k = "B") {
-    const v = NAH[k];
-    const $ = (sel) => pika.querySelector(sel);
-    const clip = $(".clipw"), shadow = $(".shadow");
-    const body2 = $(".body > path"), mask = $("#bodyclip path"), fur = $("#fur"), belly = $(".body ellipse");
-    const head = [...pika.querySelectorAll(".all > .hd:not(.fear)")];
-    const face2 = $(".face"), nose = $(".nose"), ears = [$(".ear-l"), $(".ear-r")];
-    const scarf = $(".scarf"), hats = $(".hats"), shades = $(".shades");
-    const feet = [...pika.querySelectorAll(".feet ellipse")];
-    const paws = $(".paws"), tips = [...paws.querySelectorAll("ellipse")];
-    const translate = (x, y = 0) => `translate(${x}px, ${y}px)`;
-    let lastTurn;
-    function draw(pose, H, Hs, pH, dir, sx = 0) {
-      const { near, turn, air, hands, lean, twitch, sniff, blink, bob } = pose;
-      const c = pika.classList;
-      const hat = c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
-      const M = nahMass(k, near, H, Hs, pH, hat);
-      const { height } = M;
-      const scale = height / pH;
-      const jump = H * (16 / 210) * air;
-      const duck = (pose.lift || 0) * (H / 210) * M.kurz;
-      const dx = dir * M.dx + sx * near;
-      const dy = M.dy - jump + duck;
-      const drehX = (v.face - 91) * turn;
-      clip.style.transform = `${translate(dx, dy)} scale(${scale})`;
-      shadow.style.opacity = String((1 - 0.6 * air) * (v.paw ? 1 - near : 1));
-      shadow.style.transform = `translateY(${jump / scale}px) scale(${1 - 0.3 * air})`;
-      anchor.style.transform = translate(dx + dir * (height * (0.3 + drehX / 100) - 0.3 * pH), dy - (height - pH) * 0.745);
-      if (turn !== lastTurn) {
-        lastTurn = turn;
-        if (v.front) {
-          const d = contourOf(v.front, turn);
-          body2.setAttribute("d", d);
-          mask.setAttribute("d", d);
-          fur.setAttribute("cx", mix(88, v.face, turn));
-        }
-        belly.style.transform = translate(v.belly * turn);
-        feet.forEach((foot, j) => {
-          foot.style.transform = translate(v.feet[j] * turn);
-        });
-        scarf.style.transform = translate(v.scarf * turn);
-        hats.style.transform = translate(v.hats * turn);
-        shades.style.transform = translate(v.shades[0] * turn, v.shades[1] * turn);
-      }
-      for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${v.tilt * lean}deg)`;
-      face2.style.transform = translate(drehX + v.look * lean, -1.7 * lean);
-      ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
-      ears[1].style.transform = `${translate(v.ears[1] * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
-      nose.style.transform = `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
-      c.toggle("shy-red", k === "B" && lean > 0.55);
-      c.toggle("shy-blink", blink > 0.5);
-      const P = v.paw;
-      paws.style.opacity = String(P ? hands : 0);
-      if (P) {
-        const hoch = duck / (height / 100);
-        tips.forEach((paw, j) => {
-          const sign = j ? 1 : -1;
-          const x = drehX + sign * (mix(P.auf, P.zu, hands) - 7);
-          const y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * 0.6;
-          paw.style.transform = `${translate(x, y)} rotate(${sign * P.grad}deg)`;
-        });
-      }
-    }
-    function clear() {
-      body2.setAttribute("d", BODY);
-      mask.setAttribute("d", BODY);
-      fur.setAttribute("cx", 88);
-      for (const el of [clip, shadow, anchor, belly, scarf, hats, shades, face2, nose, ...head, ...ears, ...feet, ...tips]) {
-        el.style.removeProperty("transform");
-      }
-      for (const el of [paws, shadow]) el.style.removeProperty("opacity");
-    }
-    return { draw, clear, nose, k, get faceX() {
-      return 90 + (v.face - 91) * (lastTurn || 0);
-    } };
-  }
-
   // src/karte/momente.js
   var Momente = class {
     _cuteActs({ s, g, wx, elev, hasFlowers, clean }) {
@@ -16546,6 +18465,7 @@
     async _nah(k, szene) {
       const calm = calmMotion();
       const p = this._el.pika;
+      this._wende(p, 0);
       const S = { k, view: shyDrawing(p, this._el.anchor, k), foot: null, raf: null, sx: 0 };
       this._shyState = S;
       this._shyAgain = Date.now() + 9e4;
@@ -16641,7 +18561,8 @@
           const r = el.getBoundingClientRect();
           const f3 = sc.width ? this._W / sc.width : 1;
           const halb = r.width * f3 * gross2 / 2 + 4;
-          const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * 0.6), halb, this._W - halb);
+          const abstand = this._roomPk ? 0.65 : 0.6;
+          const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * abstand), halb, this._W - halb);
           const zy = gy + M1.dy - M1.height * 0.54;
           const dx = zx - (r.left + r.width / 2 - sc.left) * f3;
           const dy = zy - (r.top + r.height / 2 - sc.top) * f3;
@@ -17266,6 +19187,8 @@
   var FEST_CANDLES = [[15.5, 15.6], [28.5, 15.6], [9, 21.6], [35, 21.6]];
   var FEST_WREATH = (n, neu = false) => ({
     vb: [44, 28],
+    rand: { b: 2.8, l: 0.2, r: 0.2 },
+    // die beiden Enden der Schleife
     b: `<ellipse cx="22" cy="19.6" rx="18.6" ry="6.2" fill="none" stroke="${OUT}" stroke-width="7"/>
       <ellipse cx="22" cy="19.6" rx="18.6" ry="6.2" fill="none" stroke="#2f6b33" stroke-width="5.4"/>
       <path d="M5 18 l2.2 -1 M9 15.4 l2.4 -.5 M16 13.8 l2.4 .1 M26 13.8 l2.4 -.1 M33 15 l2.4 .6 M37.4 18.4 l1.6 1.4
@@ -17286,6 +19209,7 @@
   });
   var FEST_BOOT = (full) => ({
     vb: [30, 38],
+    rand: { t: 0.6 },
     b: `${full ? `
       <path d="M10 14 V4.6 Q10 1.2 13 1.2 Q16 1.2 16 4.2" stroke="${OUT}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
       <path d="M10 14 V4.6 Q10 1.2 13 1.2 Q16 1.2 16 4.2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -17310,6 +19234,7 @@
     const star = "M0 -5 L1.5 -1.6 L5 -1.5 L2.3 .8 L3.1 4.4 L0 2.4 L-3.1 4.4 L-2.3 .8 L-5 -1.5 L-1.5 -1.6Z";
     return {
       vb: [50, 66],
+      rand: { b: 0.6 },
       b: `<rect x="21.5" y="56" width="7" height="10" fill="#8a5a3b" stroke="${OUT}" stroke-width="1"/>
         <path d="M3 58 Q25 63 47 58 L31 35 Q25 36.4 19 35Z" fill="#3f8a4a" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
         <path d="M8 42.5 Q25 47 42 42.5 L29.5 22 Q25 23 20.5 22Z" fill="#46944f" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
@@ -17351,6 +19276,7 @@
   };
   var FEST_CAKE = {
     vb: [32, 32],
+    rand: { b: 1.2 },
     b: `<ellipse cx="16" cy="30.4" rx="15" ry="2.2" fill="#f4f1ea" stroke="${OUT}" stroke-width=".9"/>
       <path d="M4.5 18 V27 Q16 31 27.5 27 V18Z" fill="#f3d7a6" stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/>
       <path d="M4.6 23.2 Q16 26.6 27.4 23.2" stroke="#fff6ea" stroke-width="1.6" fill="none"/>
@@ -17672,7 +19598,7 @@
       const item = (cls, x, bottom, w, art, name, style = "") => {
         const h = w * art.vb[1] / art.vb[0];
         if (name) pos[name] = { x, l: x - w / 2, top: bottom - h, w, h };
-        return `<div class="fi ${cls}" style="left:${festF1(x - w / 2)}px;top:${festF1(bottom - h)}px;width:${festF1(w)}px;height:${festF1(h)}px${style}">${festSvg(art.vb, art.b, "b")}${art.g ? festSvg(art.vb, art.g, "g") : ""}</div>`;
+        return `<div class="fi ${cls}" style="left:${festF1(x - w / 2)}px;top:${festF1(bottom - h)}px;width:${festF1(w)}px;height:${festF1(h)}px${style}">${festSvg(art.vb, art.b, "b", RAND_SVG(art.rand, art.vb[0]))}${art.g ? festSvg(art.vb, art.g, "g") : ""}</div>`;
       };
       const onBur = (cls, art) => `<div class="fi ${cls}" style="left:${festF1(bur.l)}px;top:${festF1(bur.base)}px;width:${festF1(100 * bur.u)}px;height:${festF1(A.vh * bur.u)}px">${festSvg([100, A.vh], art.b, "b", RAND_SVG(A.rand))}${art.g ? festSvg([100, A.vh], art.g, "g", RAND_SVG(A.rand)) : ""}</div>`;
       const edge = FEST_EDGE[this._arealKey] || FEST_EDGE.huegel;
@@ -18875,6 +20801,8 @@
 
   // src/karte/pino.js
   var FRIEND_ART = { pino: FRIEND_SVG, kirby: KIRBY_SVG, rufus: RUFUS_SVG, katzumi: KATZUMI_SVG };
+  var FR_HOP = [0.3, 0.6, 0.4, 1];
+  var FR_LEAN = [0, 0, 0.58, 1];
   var Pino = class {
     // Pino, ein Freund-Pika, kommt ein paarmal am Tag zu Besuch. Er lebt in der Ebene .friends hinter dem Pika
     // und hat einen eigenen Ablauf (_friendVisit: hereinhoppeln, Eigenleben, verabschieden, hinaus). Die
@@ -18906,9 +20834,7 @@
     _layoutFriend(first) {
       const g = this._g;
       if (!g) return;
-      const s = this._el.friends.style;
-      s.setProperty("--ph", `${g.pH * this._frSc()}px`);
-      s.setProperty("--pw", `${g.pW * this._frSc()}px`);
+      this._frMass(this._fr);
       const ratio = this._frLW ? this._W / this._frLW : 1;
       this._frLW = this._W;
       const fr = this._fr;
@@ -19008,6 +20934,23 @@
     _friendDue() {
       this._frT = null;
       if (!this._friendOn() || this._fr) return;
+      if (this._forced && this._action === "winterLied") {
+        this._frT = setTimeout(() => this._friendDue(), 19e3);
+        return;
+      }
+      if (this._ufer && this._forced) {
+        this._ufer.besuch = true;
+        return;
+      }
+      if (this._igel?.force) {
+        this._frT = setTimeout(() => this._friendDue(), Math.max(100, IGEL.ende - this._igel.zeit() + 100));
+        return;
+      }
+      if (this._bildAlt()) {
+        const rest = this._stDoubt();
+        if (rest > 0 && !this._planStale) this._frT = setTimeout(() => this._friendDue(), rest);
+        return;
+      }
       const s = this._friendSchedule();
       if (s.nextInMs > 1e3) return this._friendPlan();
       const end = this._visitNow() + s.nextInMs + s.stayMs;
@@ -19076,7 +21019,14 @@
     }
     // Größe des Freunds, der gerade da ist, gegenüber dem Pika
     _frSc(fr = this._fr) {
-      return FRIENDS[fr?.kind]?.scale ?? FRIEND_SCALE;
+      const s = FRIENDS[fr?.kind]?.scale ?? FRIEND_SCALE;
+      const g = this._roomG;
+      return fr?.drin && g?.spots.craft ? Math.min(s, Math.max(0.64, (g.spots.craft.x / g.pw - 0.42) / 0.92)) : s;
+    }
+    _frMass(fr) {
+      const s = this._el.friends.style;
+      s.setProperty("--ph", `${this._g.pH * this._frSc(fr)}px`);
+      s.setProperty("--pw", `${this._g.pW * this._frSc(fr)}px`);
     }
     // ---------- Besuch ----------
     // Pino (oder wer laut Plan dran ist, kind) kommt (force: sofort, bei jedem Wetter und jeder Tageszeit, für die Vorschau)
@@ -19085,6 +21035,7 @@
     _friendCome(side2, stayMs, force = false, kind = null, drin = null) {
       if (!this._g || this._fr || !this._cfg?.friend) return;
       if (drin && !this._roomOk()) return;
+      if (this._ufer || this._lied) this._interrupt();
       if (side2 == null || stayMs == null || !kind) {
         const s = this._friendSchedule();
         kind ??= s.kind;
@@ -19121,6 +21072,7 @@
       this._frWho = FRIENDS[kind].name || this._frName();
       const el = document.createElement("div");
       el.className = `friend fr-${kind}`;
+      el.inert = !!this._roomOn;
       el.setAttribute("role", "button");
       el.setAttribute("aria-label", `${this._frWho} streicheln`);
       el.innerHTML = `<div class="clipw"><div class="shadow"></div><div class="depth"><div class="flip"><div class="jump"><div class="hop"><div class="br">${FRIEND_ART[kind]}</div></div></div></div></div></div>`;
@@ -19147,19 +21099,18 @@
         busy: false,
         want: null
       };
-      fr.kickP = new Promise((r) => fr.kick = r);
+      fr.wecker = /* @__PURE__ */ new Set();
       el.addEventListener("click", (e) => (e.stopPropagation(), this._frPet(fr)));
       this._keyTap(el);
       el.classList.toggle("cold", !!this._wx.cold);
       this._frZ(fr);
-      const fs = this._el.friends.style;
-      fs.setProperty("--ph", `${this._g.pH * this._frSc(fr)}px`);
-      fs.setProperty("--pw", `${this._g.pW * this._frSc(fr)}px`);
+      this._frMass(fr);
       this._el.friends.append(el, sw);
       return fr;
     }
     // Ohne Abschied entfernen (Tab unsichtbar, Größenänderung, abgeschaltet, Ende des Besuchs)
     _friendGone(fr) {
+      this._wende(fr.el, 0);
       if (this._fr === fr) this._fr = null;
       this._frTake(fr);
       for (const t of ["sayT", "callT", "jumpT", "happyT", "lookT", "untilT", "laneZT"]) clearTimeout(fr[t]);
@@ -19212,12 +21163,19 @@
     // in den Besuch, fr.sofort aus _roomVisit), sitzt er schon dort, und nach 20 s Besuch ist auch schon begrüßt.
     async _friendArriveDrin(fr) {
       const w = (ms) => this._fw(fr, ms, fr.tok);
+      fr.el.inert = true;
       this._frSetX(fr, -this._g.pW * 3);
       while (!(this._roomOn && this._roomPk && this._roomAuf && this._roomG) || this._action === "roomLeave") {
         if (Date.now() > fr.until - 2e4) throw new Cancel();
         await w(200);
       }
+      this._frMass(fr);
       const sitz = this._roomGastX(fr);
+      const tuer2 = this._roomPx(this._roomG.spots.door.x);
+      if (!fr.sofort) {
+        for (let n = 0; n < 12 && this._liveX() < tuer2 + this._g.pW * 0.52; n++) await w(120);
+      }
+      fr.el.inert = false;
       if (fr.sofort) {
         this._frSetX(fr, sitz);
         this._frFace(fr, 1);
@@ -19225,7 +21183,7 @@
         fr.greeted = (fr.seit || 0) > 2e4;
         return;
       }
-      this._frSetX(fr, this._roomPx(this._roomG.spots.door.x));
+      this._frSetX(fr, tuer2);
       this._frFace(fr, 1);
       if (!calmMotion()) {
         fr.el.classList.add("rin");
@@ -19239,6 +21197,10 @@
       this._frCall(fr, pick(["iiep!", "mip!", "iiiep!"]));
       await w(800);
     }
+    // Beide Wangen bleiben sichtbar. Dabei zählt die aktuelle Größe des Besuchers.
+    _frAbstand(fr) {
+      return this._g.pW * 0.45 * (1 + this._frSc(fr));
+    }
     // Vom Rand herein hoppeln, piepsen
     async _friendArrive(fr) {
       if (fr.drin) return this._friendArriveDrin(fr);
@@ -19248,18 +21210,26 @@
       const w = (ms) => this._fw(fr, ms, fr.tok);
       this._frFace(fr, -fr.side);
       this._frSetX(fr, fr.side < 0 ? -fW * 0.7 : W + fW * 0.7);
-      const tx = this._frKeepX(clamp(W * (fr.side < 0 ? rnd(0.3, 0.42) : rnd(0.6, 0.75)), lo, hi), lo, hi);
+      const frei = (x) => this._frKeepX(clamp(x, lo, hi), lo, hi);
+      let tx = frei(W * (fr.side < 0 ? rnd(0.3, 0.42) : rnd(0.6, 0.75)));
+      const platz = this._frAbstand(fr);
+      if (!this._inside && Math.abs(tx - this._x) < platz) {
+        const nah = frei(this._x + fr.side * platz);
+        const fern = frei(this._x - fr.side * platz);
+        tx = Math.abs(nah - this._x) >= platz - 1 || Math.abs(nah - this._x) >= Math.abs(fern - this._x) ? nah : fern;
+      }
       await this._friendWalkTo(fr, tx, 0.9, w, true);
       this._frFace(fr, this._x >= fr.x ? 1 : -1);
       fr.arrived = true;
       this._giftBell();
+      if (!this._inside && Math.abs(fr.x - this._x) < platz - 4) return;
       this._frCall(fr, pick(["iiep!", "mip!", "iiiep!"]));
       await w(800);
     }
     // Der Pika bemerkt ihn: aus Nebensächlichem herausholen, dann wählt _step die Begrüßung
     _frNotice() {
       if (this._asleep || this._inside || this._lift > 0) return;
-      if (["idle", "look", "wander", "groom", "binky", "sniff", "roomIdle"].includes(this._action)) this._interrupt();
+      if (["idle", "look", "wander", "groom", "binky", "sniff", "roomIdle"].includes(this._action) || this._action === "rainWindow" && this._fr?.drin) this._interrupt();
     }
     // Pino verabschiedet sich. now: gleich (Pika geht schlafen, Wetter schlägt um, Vorschau-Knopf).
     // sleep: der Pika geht schlafen und schaut ihm nicht nach.
@@ -19281,7 +21251,7 @@
       this._frTake(fr);
       if (!sleep && !this._asleep) {
         this._frBye = { x: fr.x, until: Date.now() + 15e3, done: false, drin: !!fr.drin };
-        if (FRIEND_ACTS.has(this._action) || ["idle", "look", "wander", "groom", "roomIdle"].includes(this._action)) this._interrupt();
+        if (FRIEND_ACTS.has(this._action) || ["idle", "look", "wander", "groom", "roomIdle", "rainWindow"].includes(this._action)) this._interrupt();
       } else if (FRIEND_ACTS.has(this._action)) {
         this._interrupt();
       }
@@ -19386,15 +21356,13 @@
         if (tok != null && (tok !== fr.tok || fr.leaving)) throw FRIEND_YIELD;
       };
       check();
-      await Promise.race([pause(ms), fr.kickP]);
+      await pauseBis(ms, fr.wecker);
       check();
     }
     // Kontrolle übernehmen: Pinos laufender eigener Schritt endet
     _frTake(fr) {
       fr.tok++;
-      const k = fr.kick;
-      fr.kickP = new Promise((r) => fr.kick = r);
-      k();
+      fr.wecker?.forEach((weiter) => weiter());
     }
     // Gemeinsames Spiel: Pino gehört solange der Aktion des Pikas. w(ms) wartet wie _wait und bricht ab,
     // wenn Pino weg ist oder gehen will. keepLane: Pino bleibt auf seiner Spur (Fangen wechselt sie selbst).
@@ -19466,6 +21434,21 @@
         x = clamp(x, lo, hi);
         if (!lane) x = this._frKeepX(x, lo, hi);
       }
+      const vor = fr.lane || 0;
+      if (lane !== vor) {
+        const bogen = spurBogen(this._g, fr.x, x, pW * this._frSc(fr), lane);
+        if (bogen) {
+          speed = Math.max(speed, 1.3);
+          await this._frWalkTeil(fr, bogen[0], speed, w, vor);
+          await this._frWalkTeil(fr, bogen[1], speed, w, lane);
+        }
+      }
+      await this._frWalkTeil(fr, x, speed, w, lane);
+      if (fr.say?.classList.contains("on")) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
+    }
+    async _frWalkTeil(fr, x, speed, w, lane) {
+      const { pW } = this._g;
+      if (!this._cfg.depth) lane = 0;
       const dx = x - fr.x;
       const dl = lane !== (fr.lane || 0);
       if (Math.abs(dx) < 4 && !dl) return;
@@ -19476,14 +21459,13 @@
       fr.el.classList.add("walking");
       await w(dur * 1e3);
       fr.el.classList.remove("walking");
-      if (fr.say?.classList.contains("on")) this._bubbleFit(fr.say, fr.x, pW * this._frSc(), this._frLaneDy(fr) ? LANE_S : 1);
     }
     async _frHop(fr, x, lift, w) {
       if (Math.abs(x - fr.x) > 2) this._frFace(fr, x > fr.x ? 1 : -1);
       fr.el.classList.add("crouch");
       await w(180);
       fr.el.classList.remove("crouch");
-      this._frSetX(fr, x, 550, "cubic-bezier(.3, .6, .4, 1)", lift, 0);
+      this._frSetX(fr, x, 550, FR_HOP, lift, 0);
       this._frJump(fr, "hop1", true);
       await w(620);
     }
@@ -19503,9 +21485,10 @@
       fr.lane = lane;
       const dy = this._frLaneDy(fr);
       const sc = dy ? LANE_S : 1;
-      fr.mv = ms > 0 ? { ...from, x1: x, l1: lift, dy1: dy, t0: performance.now(), ms } : null;
+      const kurve = Array.isArray(ease) ? ease : null;
+      fr.mv = ms > 0 ? { ...from, x1: x, l1: lift, dy1: dy, H: this._H, t0: performance.now(), ms, kurve } : null;
       for (const s of [fr.el.style, fr.sw.style]) {
-        s.transition = ms > 0 ? `transform ${Math.round(ms)}ms ${ease}` : "none";
+        s.transition = ms > 0 ? `transform ${Math.round(ms)}ms ${kurve ? `cubic-bezier(${kurve.join(",")})` : ease}` : "none";
         s.transform = `translate(${(x - this._g.pW * this._frSc() / 2).toFixed(1)}px, ${(-lift - dy).toFixed(1)}px)` + (sc !== 1 ? ` scale(${sc.toFixed(3)})` : "");
       }
       fr.el.classList.toggle("lane1", !!dy);
@@ -19534,7 +21517,8 @@
     _frLive(fr) {
       const m = fr.mv;
       if (!m) return { x: fr.x, lift: fr.lift, dy: this._frLaneDy(fr) };
-      const k = clamp((performance.now() - m.t0) / m.ms, 0, 1);
+      const t = clamp((performance.now() - m.t0) / m.ms, 0, 1);
+      const k = m.kurve ? bezAt(...m.kurve, t) : t;
       const dy0 = m.dy || 0;
       return { x: m.x + (m.x1 - m.x) * k, lift: m.lift + (m.l1 - m.lift) * k, dy: dy0 + ((m.dy1 || 0) - dy0) * k };
     }
@@ -19543,12 +21527,13 @@
     _friendSettle(fr) {
       const live = this._frLive(fr);
       const lift = live.lift < 1 ? 0 : live.lift;
-      const lane = this._cfg.depth && !(lift > 0) && live.dy > this._H * LANE_DY / 2 ? 1 : 0;
-      this._frSetX(fr, live.x, 0, "linear", lift, lane);
+      const lane = this._cfg.depth && !(lift > 0) && live.dy > (fr.mv?.H ?? this._H) * LANE_DY / 2 ? 1 : 0;
+      if (!fr.busy || fr.mv || fr.lift !== lift || fr.lane !== lane) this._frSetX(fr, live.x, 0, "linear", lift, lane);
       fr.el.classList.remove(...FRIEND_CLS);
       fr.mfood?.classList.remove("shrink", "item");
     }
     _frFace(fr, dir) {
+      if (fr.arrived && dir !== fr.dir) this._wende(fr.el, dir);
       fr.dir = dir;
       fr.el.classList.toggle("left", dir < 0);
       fr.sw.classList.toggle("left", dir < 0);
@@ -19602,7 +21587,8 @@
       const fH = pH * this._frSc();
       const live = this._frLive(fr);
       const s = live.dy ? 1 - (1 - LANE_S) * Math.min(1, live.dy / (this._H * LANE_DY)) : 1;
-      const x = live.x + fr.dir * fW * 0.25 * s;
+      const dreh = fr.el._dreht;
+      const x = live.x + (dreh?.dir ?? fr.dir) * fW * (0.25 + (dreh?.dx || 0) / 120) * s;
       const y = gy - fH * 0.945 * s + fH * 0.25 * s - live.lift - live.dy;
       for (let i = 0; i < n; i++) {
         const h = document.createElement("span");
@@ -19659,16 +21645,21 @@
     }
     // ---------- Gemeinsame Spiele (Aktionen des Pikas) ----------
     // Der Pika hoppelt zu Pino, bis sie Nase an Nase stehen. Ist auf seiner Seite kein Platz, rückt Pino.
-    // gap: Abstand der beiden (für die eigenen Spiele etwas mehr, damit ein kleiner Gast nicht hinter dem Pika steht)
-    async _frMeet(fr, w, speed = 1, gap = this._g.pW * 0.5) {
+    // Die Wangen sind etwas weiter vorn als die gezeichneten Nasen. Erst beim
+    // kurzen Vorlehnen berührt sich das Fell. Bei den Spielen gilt ihr eigener Abstand.
+    async _frMeet(fr, w, speed = 1, gap = this._frAbstand(fr)) {
       const { pW } = this._g;
       if (fr.drin) {
-        await this._walkTo(fr.x + pW * (0.28 + 0.3 * this._frSc(fr)), speed);
+        await this._walkTo(fr.x + gap, speed);
         this._face(-1);
         this._frFace(fr, 1);
         return;
       }
-      const d = fr.x >= this._x ? 1 : -1;
+      let d = fr.x >= this._x ? 1 : -1;
+      if (d < 0 && this._lane && this._cfg.depth) {
+        const weg = spurBogen(this._g, this._x, fr.x + gap, pW, 0);
+        if (weg && weg[1] < fr.x) d = 1;
+      }
       const min = pW * 0.45;
       const max = Math.max(min, d > 0 ? Math.min(this._g.xR, this._frRange()[1] - gap) : this._g.xR);
       const tx = fr.x - d * gap;
@@ -19704,9 +21695,10 @@
       this._memo(this._fr?.kind || "pino");
       await this._withFriend(async (fr, w) => {
         const P = this._el.pika.classList;
+        if (Math.abs(fr.x - this._x) < this._frAbstand(fr) - 4) await this._frMeet(fr, w, 1.3);
         this._face(fr.x >= this._x ? 1 : -1);
         P.add("look-f");
-        this._say(`${this._frGuest()}!`, 1600);
+        this._say(`${this._frGuest()}!`, 820);
         this._jump("hop1");
         this._frFace(fr, this._x >= fr.x ? 1 : -1);
         await w(900);
@@ -19725,74 +21717,94 @@
         }
       });
     }
-    // Fangen: abwechselnd hoppelt einer davon, der andere hinterher, mit Staubwölkchen. Tiefe (depth): Sie spielen
-    // umeinander herum. Der Läufer nimmt die andere Spur als der Fänger; der folgt ihm mal auf seine Spur, mal bleibt
-    // er auf seiner. Stehen sie so auf verschiedenen Spuren, schlüpft der nächste Läufer manchmal mitten an ihm vorbei,
-    // vor oder hinter ihm. Zum Schluss kommen beide wieder nach vorn.
+    // Fangen. Wo zwei Bahnen Platz haben, flitzen die beiden wirklich aneinander vorbei.
+    // Auf einer schmalen Wiese wenden sie am Rand und tauschen die Rollen, ohne sich zu kreuzen.
     async _chaseFriend() {
       await this._withFriend(async (fr, w) => {
-        const { pW, gy } = this._g;
+        const { pW, gy, rock, xR, home } = this._g;
         const front2 = this._frRange();
-        const back = this._cfg.depth ? this._laneRange(pW) : front2;
-        const deep = !!this._cfg.depth && back[1] - back[0] > pW * 2;
-        const range = (l) => l ? back : front2;
-        const lyOf = (l) => deep && l ? this._H * LANE_DY : 0;
+        const back = this._laneRange(pW);
+        const deep = this._cfg.depth && back[1] - back[0] > pW * 2;
+        back[1] = Math.min(back[1], rock.l + 0.12 * pW);
+        front2[1] = Math.min(front2[1], xR);
+        const range = (lane) => lane ? back : front2;
         this._frFace(fr, this._x >= fr.x ? 1 : -1);
         this._frSay(fr, "fang mich!", 1400);
         this._frJump(fr, "hop1");
         await w(800);
-        const pino = (x, speed, delay, lane) => (async () => {
+        const pino = async (x, lane, speed, delay = 0) => {
           if (delay) await w(delay);
           await this._friendWalkTo(fr, x, speed, w, true, lane);
-        })();
-        const pika = (x, speed, delay, lane) => (async () => {
+        };
+        const pika = async (x, lane, speed, delay = 0) => {
           if (delay) await w(delay);
-          await this._walkTo(x, speed, false, lane);
-        })();
+          await this._walkTo(x, speed, true, lane);
+        };
+        const zurueck = async () => {
+          if (fr.lane && this._lane) {
+            const links2 = fr.x < this._x ? pino : pika;
+            await links2(front2[0], 0, 1.5);
+          }
+          if (!fr.lane && !this._lane) return;
+          const [hinten, vorn] = fr.lane ? [pino, pika] : [pika, pino];
+          const h = Math.max(back[0], Math.min(this._W * 0.47, rock.l - pW * 0.68));
+          const v = Math.min(front2[1], h + pW * 0.89);
+          await Promise.all([hinten(h, 1, 1.7), vorn(v, 0, 1.7)]);
+          await hinten(Math.max(front2[0], v - pW * 0.95), 0, 1.25);
+        };
+        if (!deep) await zurueck();
+        else if (!!fr.lane === !!this._lane) {
+          const [links2, rechts2] = fr.x < this._x ? [pino, pika] : [pika, pino];
+          const l = fr.lane ? 0 : 1;
+          const rand = Math.max(fr.x, this._x, range(1 - l)[1]);
+          await Promise.all([rechts2(rand, 1 - l, 1.8), links2(range(l)[0] + pW * 0.12, l, 1.8, 120)]);
+        }
+        const pinoLinks = fr.x < this._x;
+        const rechts = front2[1];
+        const platz = rechts - (pinoLinks ? front2[0] : home + pW * 0.25);
+        const luecke = Math.min(platz * 0.85, clamp(platz * 0.62, pW * 0.56, pW * 0.75));
+        const links = pinoLinks ? front2[0] : Math.max(home + pW * 0.25, front2[0] - luecke);
+        let rechtsrum = (fr.x + this._x) / 2 < (links + rechts) / 2;
         const rounds = 3 + Math.floor(rnd(0, 3));
         for (let i = 0; i < rounds; i++) {
-          const pinoRuns = i % 2 === 0;
+          const pinoRuns = deep ? i % 2 === 0 : pinoLinks !== rechtsrum;
           const rx = pinoRuns ? fr.x : this._x;
           const cx = pinoRuns ? this._x : fr.x;
-          const rl0 = deep ? (pinoRuns ? fr.lane : this._lane) || 0 : 0;
-          const cl0 = deep ? (pinoRuns ? this._lane : fr.lane) || 0 : 0;
-          let rl = deep ? 1 - cl0 : 0;
-          let [lo, hi] = range(rl);
-          let far = chaseFar(rx, cx, lo, hi, pW);
-          const via = (f3) => f3 ? cx > rx : cx < rx;
-          if (rl !== rl0 && via(far)) {
-            rl = rl0;
-            [lo, hi] = range(rl);
-            far = chaseFar(rx, cx, lo, hi, pW);
+          const rl = (pinoRuns ? fr.lane : this._lane) || 0;
+          const cl = (pinoRuns ? this._lane : fr.lane) || 0;
+          let ziel, folgt;
+          if (deep) {
+            const [lo, hi] = range(rl);
+            let far = chaseFar(rx, cx, lo, hi, pW);
+            if (Math.random() < 0.45 && (rx < cx ? hi - cx : cx - lo) >= pW) far = rx < cx;
+            const ref = far ? Math.max(rx, cx) : Math.min(rx, cx);
+            const rand = (hi - lo) * 0.24;
+            ziel = far ? rnd(Math.min(hi, Math.max(ref + pW, hi - rand)), hi) : rnd(lo, Math.max(lo, Math.min(ref - pW, lo + rand)));
+            folgt = clamp(ziel + (far ? -1 : 1) * pW * 0.78, ...range(cl));
+          } else {
+            ziel = rechtsrum ? rechts : links;
+            folgt = ziel + (rechtsrum ? -luecke : luecke);
+            rechtsrum = !rechtsrum;
           }
-          const around = rl0 !== cl0 && !via(far) && Math.random() < 0.5 && (rx < cx ? hi - cx : cx - lo) >= pW;
-          if (around) far = rx < cx;
-          const past = around || via(far);
-          const cl = past || !deep || Math.random() < 0.5 ? cl0 : rl;
-          const mid = (lo + hi) / 2;
-          const ref = around ? cx : rx;
-          const T = clamp(far ? rnd(Math.max(ref + pW, mid + (hi - mid) * 0.4), hi) : rnd(lo, Math.min(ref - pW, mid - (mid - lo) * 0.4)), lo, hi);
-          const d = T > rx ? 1 : -1;
-          const C2 = clamp(T - d * pW * 0.7, ...range(cl));
           const speed = rnd(1.9, 2.4);
           this._puff(fr.x, gy - this._frLaneDy(fr), 2);
           this._puff(this._x, gy - this._laneDy(), 2);
-          await Promise.all(pinoRuns ? [pino(T, speed, 0, rl), pika(C2, speed, 280, cl)] : [pika(T, speed, 0, rl), pino(C2, speed, 280, cl)]);
-          this._puff(T, gy - lyOf(rl), 2);
+          const [laeufer, faenger] = pinoRuns ? [pino, pika] : [pika, pino];
+          await Promise.all([laeufer(ziel, rl, speed), faenger(folgt, cl, speed, deep ? 280 : 180)]);
+          this._puff(ziel, gy - (rl ? this._H * LANE_DY : 0), 2);
+          const d = folgt > ziel ? 1 : -1;
           if (pinoRuns) {
-            this._frFace(fr, -d);
+            this._frFace(fr, d);
             this._frSay(fr, pick(["hihi!", "iiep!", "du!"]), 900);
             this._jump("hop1");
           } else {
-            this._face(-d);
+            this._face(d);
             this._say(pick(["hihi!", "iiep!", "du!"]), 900);
             this._frJump(fr, "hop1");
           }
-          await w(rnd(450, 800));
+          await w(rnd(500, 800));
         }
-        if (deep && (fr.lane || this._lane)) {
-          await Promise.all([this._walkTo(this._x, 1.2), this._friendWalkTo(fr, fr.x, 1.2, w)]);
-        }
+        if (deep) await zurueck();
         this._face(fr.x >= this._x ? 1 : -1);
         this._frFace(fr, this._x >= fr.x ? 1 : -1);
         this._jump("binky");
@@ -19881,7 +21893,7 @@
         this._face(D);
       } else {
         this._frFace(fr, -d);
-        this._frSetX(fr, fr.x - d * lean, 350, "ease-out");
+        this._frSetX(fr, fr.x - d * lean, 350, FR_LEAN);
         await w(380);
         F.classList.add("groom");
         P.classList.add("happy");
@@ -19889,7 +21901,7 @@
         F.classList.remove("groom");
         P.classList.remove("happy");
         this._hearts(1);
-        this._frSetX(fr, fr.x + d * lean, 350, "ease-out");
+        this._frSetX(fr, fr.x + d * lean, 350, FR_LEAN);
         await w(400);
         this._frFace(fr, D);
       }
@@ -19909,8 +21921,7 @@
           this._bird.scare();
           await w(600);
         }
-        await this._hopTo(rock.cx, rock.lift);
-        this._puff(rock.cx, gy - rock.lift, 2);
+        await this._steinHoch();
         const F = fr.el.classList;
         const both = Math.random() < 0.45;
         await w(rnd(300, 600));
@@ -20625,7 +22636,9 @@
     }
     _updateSky() {
       if (!this._el) return;
+      if (this._ufer && !this._bachMild()) this._interrupt();
       const e = this._dbgElev ?? this._elev;
+      if (this._lied && e != null && e <= 3) this._interrupt();
       let mode;
       if (e == null) mode = this._asleep ? "night" : "day";
       else if (e > 4) mode = this._asleep ? "dusk" : "day";
@@ -20780,17 +22793,21 @@
       this._cloudWind();
       this._wxHistAsk(15 * 6e4, false);
     }
-    _detachSky() {
+    // Auch eine weggescrollte Karte soll nicht bis zu 90 Sekunden lang weiterzeichnen.
+    _skyPause() {
       for (const el of [this._el.sun, this._el.moon]) {
         el?._glide?.anim?.cancel();
         if (el) el._glide = null;
       }
       this._meteorStop();
+    }
+    _detachSky() {
+      this._skyPause();
       clearTimeout(this._ffRestT);
       this._el.meteors.textContent = "";
     }
     _hiddenSky(hidden) {
-      if (hidden) this._meteorStop();
+      if (hidden) this._skyPause();
       else {
         this._meteorPlan();
         this._skyState();
@@ -21225,12 +23242,16 @@
       this._wind = raw.wind;
       this._windDir = fromWest ? -1 : 1;
       const key = JSON.stringify([fx, Math.round(raw.wind / 5), fromWest]);
+      if (this._ufer && !this._bachMild(fx)) this._interrupt();
+      if (this._lied && !frostTag(fx, this._dbgElev ?? this._elev)) this._interrupt();
       if (key === this._wxKey) return;
       this._wxKey = key;
       const wasShelter = this._wx.shelter;
       const wasWet = this._wx.wet;
       const wasSnow = this._wx.snowcover;
       this._wx = fx;
+      if (this._igel) this._igelCheck();
+      if (this._action === "rainWindow" && !this._glasWetter()) this._interrupt();
       const sc = this._el.scene.classList;
       sc.toggle("overcast", cover >= 70);
       sc.toggle("dense", fx.dense);
@@ -21261,6 +23282,7 @@
       if (fx.shelter && !wasShelter && !this._asleep && this._action !== "eatFood" && !(this._action === "tv" && this._inside) && !this._roomOn) this._interrupt();
       else if ((fx.wet !== wasWet || fx.snowcover !== wasSnow) && !this._asleep && WX_STOP.includes(this._action) && !this._actOk(this._action)) this._interrupt();
       else if (fx.wet && !wasWet && this._action === "greet" && this._shyState) this._interrupt();
+      if (wasShelter && !fx.shelter && this._gb) this._giftRuft();
     }
     // Regen und Schnee je als eigener Satz von Teilchen. Ändert sich die Stärke, blendet der neue Satz ein und der alte
     // aus, statt hart umzuschalten. Die Teilchen stehen fest (seeded, nach ihrer Nummer): Von Regen auf Starkregen
@@ -21350,8 +23372,11 @@
       f3.classList.remove("go");
       void f3.offsetWidth;
       f3.classList.add("go");
-      if (!this._asleep && this._g) {
-        setTimeout(() => {
+      clearTimeout(this._donnerT);
+      if (!this._asleep && this._g && !this._roomOn) {
+        this._donnerT = setTimeout(() => {
+          this._donnerT = null;
+          if (!this._running || this._away() || this._asleep || this._roomOn || !this._wx.flash) return;
           this._jump("hop1");
           this._say("!", 900);
         }, 250);
@@ -21453,6 +23478,8 @@
       if (view === "empty") return { vb: [0, 0, 84, 112], ground: 110, vt: 8, part: [6, 78], back: true, svg: BOTE_CLOTHESLINE };
       const done = view === "done";
       return {
+        // Die Tropfen der nassen Wäsche fallen bis y = 49, der Korb selbst endet bei 42.
+        rand: { t: 0.4, b: done ? 5.3 : 0.5 },
         vb: [0, 0, done ? 64 : 46, 44],
         ground: 42,
         vt: 2,
@@ -21484,6 +23511,7 @@
             <path d="M39.6 30.2 H56.6" stroke="#e6c97a" stroke-width=".8" stroke-dasharray="1.4 1.6"/></g>
         </g>${BOTE_WAVES("hb-steam", [42, 48, 54], 24, 0.9, true)}` : "";
       return {
+        rand: { b: 1.3 },
         vb: [0, -12, done ? 64 : 46, 62],
         ground: 48,
         vt: 7,
@@ -21515,7 +23543,7 @@
           <path d="M5 33 H17 V43 L14.6 41.6 L12.2 43 L9.8 41.6 L7.4 43 L5 41.6Z" fill="#fff" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
           <path d="M5 36 H17 M5 39 H17 M8 33 V42 M11 33 V42.4 M14 33 V42" stroke="#e8584e" stroke-width=".8" opacity=".75"/>`;
       } else top = BOTE_BASIN(true);
-      return { vb: [0, -6, 52, 56], ground: 50, vt: view === "done" ? 12 : 8, part: [2, 50], svg: table + top };
+      return { vb: [0, -6, 52, 56], rand: { b: 2.8 }, ground: 50, vt: view === "done" ? 12 : 8, part: [2, 50], svg: table + top };
     }
   };
 
@@ -21748,7 +23776,10 @@
           if (live && (from === "done" || from === "run") && ph === "empty") this._boteLive(a);
         }
       }
-      if (!replay) this._boteRender(a);
+      if (!replay) {
+        if (this._ufer && this._bachMeldung()) this._interrupt();
+        this._boteRender(a);
+      }
     }
     _botePhase(a, now2) {
       if (a.deadAt != null && now2 - a.deadAt > 30 * 6e4) return null;
@@ -21966,7 +23997,7 @@
       if (view !== a.view) {
         a.view = view;
         a.spec = BOTE_SVG[a.type](view, a.idx);
-        el.firstElementChild.innerHTML = `<svg viewBox="${a.spec.vb.join(" ")}" aria-hidden="true">${a.spec.svg}</svg>`;
+        el.firstElementChild.innerHTML = `<svg viewBox="${a.spec.vb.join(" ")}" aria-hidden="true"${RAND_SVG(a.spec.rand, a.spec.vb[2])}>${a.spec.svg}</svg>`;
         el.classList.remove("hb-in", "hb-emptied", "hb-boop");
         void el.offsetWidth;
         el.classList.add("hb-in");
@@ -22784,8 +24815,7 @@
             this._bird.scare();
             await this._wait(600);
           }
-          await this._hopTo(rock.cx, rock.lift);
-          this._puff(rock.cx, this._g.gy - rock.lift, 2);
+          await this._steinHoch();
         } else await this._walkTo(stand + pW * 0.16, 0.7);
         this._face(P.rock ? P.faceR < 0.5 ? -1 : 1 : 1);
         P.stage = "drink";
@@ -23095,6 +25125,15 @@
     _giftItem(i) {
       return giftItem(i);
     }
+    // Ein vor der Pause wartendes Päckchen kann inzwischen auf der anderen Karte
+    // ausgepackt sein. Erst mit sicherem Stand wieder zeigen und beim Pika anmelden.
+    _giftWieder() {
+      const B = this._gb;
+      if (!B || B.stage === "open") return;
+      const warten = !!this._cfg.plan_entity && this._bildAlt();
+      if (!!B.wartet === warten) return;
+      B.el.hidden = B.wartet = warten;
+    }
     // Plan geändert: Knopf, Ballon und Schätze nachziehen
     _giftFromPlan() {
       if (!this._el) return;
@@ -23109,7 +25148,7 @@
       const B = this._gb;
       const k = G ? giftKind(G.i) : null;
       const mine = !!B && this._giftOn() && !!G && B.z === G.z && B.item === k.t && B.alb === 2 === (k.alb === 2);
-      const watch = this._running && !this._asleep && !this._away();
+      const watch = this._running && !this._asleep && !this._away() && !B?.wartet;
       if (B && B.stage !== "open" && !(mine && (pend || watch))) this._giftDrop();
       if (pend && !this._gb) this._giftBalloon(G);
       this._giftScene();
@@ -23154,9 +25193,10 @@
       this._el.gifts.appendChild(el);
       const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: "hover" };
       this._gb = B;
-      if (this._roomOn && this._roomGift()) this._interrupt();
+      if (this._action === "watchIgel" || this._ufer || this._lied) this._interrupt();
+      this._giftRuft();
       const left = G.x + GIFT.arrive - this._haNow();
-      const calm = ["idle", "look", "wander", "groom", "squeak", "curious", "nibble"];
+      const calm = ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "watchIgel"];
       if (left > 0) {
         B.stage = "fly";
         const dx = this._windDir < 0 ? this._W - x + w : -(x + w);
@@ -23181,9 +25221,14 @@
         }
       } else if (!this._asleep && calm.includes(this._action)) this._interrupt();
     }
+    // Auch auf dem Weg zur Tür umkehren: Nach dem Öffnen läge der Ballon bis zum Ende der Station hinter der Wand.
+    _giftRuft() {
+      const a = this._action;
+      if (a !== "roomLeave" && (this._roomOn || a === "roomVisit" || this._roomAct(a)) && this._roomGift()) this._interrupt();
+    }
     _giftDue() {
       const B = this._gb;
-      if (!B || this._asleep || this._wx.shelter || this._next || !this._giftOn()) return null;
+      if (!B || B.wartet || this._asleep || this._wx.shelter || this._next || !this._giftOn()) return null;
       if (B.stage === "ground") return "giftOpen";
       return B.stage === "hover" ? "giftShoot" : null;
     }
@@ -23206,8 +25251,7 @@
         this._bird.scare();
         await this._wait(600);
       }
-      await this._hopTo(rock.cx, rock.lift);
-      this._puff(rock.cx, this._g.gy - rock.lift, 2);
+      await this._steinHoch();
       this._face(B.x >= rock.cx ? 1 : -1);
       await this._wait(500);
       p.classList.add("sling");
@@ -23425,6 +25469,7 @@
       const from = ie.getBoundingClientRect();
       let to;
       if (tgt) {
+        tgt.inert = true;
         tgt.style.opacity = "0";
         to = tgt.getBoundingClientRect();
       } else {
@@ -23442,7 +25487,10 @@
       try {
         await this._wait(750);
       } finally {
-        if (tgt) tgt.style.opacity = "";
+        if (tgt) {
+          tgt.inert = false;
+          tgt.style.opacity = "";
+        }
       }
       ie.remove();
       if (tgt) {
@@ -23610,6 +25658,7 @@
         if (this._action === "giftOpen") this._interrupt();
       }
       this._giftFromPlan();
+      if (B?.wartet) this._giftWieder();
     }
     // Karte aus dem DOM (anderes Dashboard): Zeitgeber abräumen. Ein fliegender Ballon wird beim Wiederkommen nach
     // seiner Zeitleiste neu angelegt (sonst bliebe er ohne Ankunfts-Zeitgeber im Flug).
@@ -23631,6 +25680,7 @@
     }
     _attachGift() {
       this._giftFromPlan();
+      this._giftWieder();
       this._flowerFromPlan();
     }
     _tickGift() {
@@ -23975,8 +26025,7 @@
         this._bird.scare();
         await this._wait(600);
       }
-      await this._hopTo(rock.cx, rock.lift);
-      this._puff(rock.cx, this._g.gy - rock.lift, 2);
+      await this._steinHoch();
       await this._wait(500);
       p.classList.add("spy");
       const stars = giftLvs(this._plan?.gift)[4] >= 2 && this._el.scene.classList.contains("dusk");
@@ -24459,7 +26508,7 @@
     }
     // Golden: ab und zu ein Funkeln (auch an der goldenen Blume der Gießkanne)
     _giftGlint() {
-      if (this._asleep || !this._gtEls || Math.random() > 0.2) return;
+      if (this._asleep || this._roomOn || this._ufer?.h || !this._gtEls || Math.random() > 0.2) return;
       const gl = [...this._gtEls.values(), ...this._a2Els?.values() || []].filter((el2) => el2.classList.contains("gilt") && el2.isConnected);
       for (const f3 of this._flowers || []) if (this._goldIsBloom(f3) && f3.el.isConnected) gl.push(f3.el);
       if (!gl.length) return;
@@ -24485,6 +26534,9 @@
       this._planSeen = false;
       this._planNewer = false;
       this._planOps = [];
+      this._foodNachtrag = [];
+      this._foodDone?.clear();
+      for (const f3 of this._foods || []) this._removeFood(f3);
       this._planSent = [];
       this._planVs = [];
       this._planAck = 0;
@@ -24558,13 +26610,18 @@
         const alt = this._planKnown;
         const old = !!alt && (planOld(P, alt) || sent < 0 && this._planMend());
         const now2 = this._haNow();
+        const gemeinsam = sent < 0 && P.fd?.length && this._foodGleich(P.fd, now2);
         const Q = this._planOps.filter((o) => o.at <= this._planAck && this._planNear(o, now2)).reduce((X, o) => planApply(X, o, o.at), P);
         const K2 = planKeep(Q, alt, old);
         this._planKnown = planKeep(P, alt, old);
         if (K2 !== Q && !this._planMend()) this._planHealAt = now2;
         this._planHeal = K2 !== Q;
         this._planBase = this._planHeal ? K2 : P;
-        if (sent < 0) this._planOps = planRebase(this._planOps, K2);
+        if (sent < 0) {
+          this._foodFremd(K2.fd);
+          if (!gemeinsam && K2.fd?.length) this._foodNummern(K2.fd);
+          this._planOps = planRebase(this._planOps, K2);
+        }
         const last = this._planOps.at(-1);
         if (last && last.at > this._planAck && planSer(this._planOps.reduce((Q2, o) => planApply(Q2, o, o.at), P)) === planSer(P)) {
           this._planAck = last.at;
@@ -24579,8 +26636,9 @@
       }
       clearTimeout(this._planFreshT);
       if (st !== "unknown" && st !== "unavailable") this._planReady();
-      else if (st === "unknown" && !this._planOk) {
-        this._planFreshT = setTimeout(() => this._planSt === "unknown" && this._planReady(), 2e4);
+      else if (st === "unknown") {
+        this._planOk = false;
+        if (!this._planKnown) this._planFreshT = setTimeout(() => this._planSt === "unknown" && this._planReady(), 2e4);
       } else if (st === "unavailable" && !this._planOk) {
         this._planFreshT = setTimeout(() => {
           if (this._planSt !== "unavailable") return;
@@ -24641,6 +26699,12 @@
       this._planOps = this._planOps.filter((o) => now2 - o.at < 30 * 6e4 && (this._planNear(o, now2) || o.at > this._planAck && o.t !== "gdbg" && o.t !== "gbad"));
       let P = this._planBase;
       for (const o of this._planOps) P = planApply(P, o, o.at);
+      while (this._foodNachtrag?.length) {
+        const o = this._foodNachholen(P, now2);
+        if (!o) break;
+        this._planOps.push(o);
+        P = planApply(P, o, o.at);
+      }
       const keep = this._giftKeep && this._planKeyGift === this._planKey ? this._giftKeep : null;
       let lost = !P.gift && !!keep;
       if (lost) P = { ...P, gift: { ...keep } };
@@ -24712,8 +26776,10 @@
         this._planDoubt = { states: hass.states, at: Date.now(), fed: false };
         this._echoTxt(this._planSent);
       } else if (D && fresh) {
-        if (hass.states !== D.states) this._planDoubt = null;
-        else if (!D.fed) Object.assign(D, { fed: true, at: Date.now() });
+        if (hass.states !== D.states) {
+          this._planDoubt = null;
+          if (this._cfg.plan_entity && this._running && ACT_SMALL.includes(this._action) && this._slotNow()) this._interrupt();
+        } else if (!D.fed) Object.assign(D, { fed: true, at: Date.now() });
       }
       const pv = this.preview === true;
       if (this._planPv && !pv && !this._planRT && !this._planOff && (this._planMend() || this._planOps.some((o) => o.at > this._planAck))) this._planRetry(PLAN_HOLD);
@@ -25257,7 +27323,7 @@
     // sie blenden am Rand ein und aus (Stil).
     _twRing(n, far, u) {
       const { pW, pH } = this._g;
-      const c = this._svgPt(89.5, 6);
+      const c = this._svgPt(73.5, 4);
       const rx = pW * 0.3;
       for (let i = 0; i < n; i++) {
         const a = (i % 2 ? Math.PI : 0) + (u(i) - 0.5) * 1.7;
@@ -25302,6 +27368,7 @@
       }
       await this._goSpot(S, x, 0.9);
       this._face(dir);
+      if (p._dreht) await this._ausdrehen();
       p.classList.add("twirl");
       const T0 = S.start + ACT_WALK;
       const tEnd = T0 + TWIRL_T.grip + TWIRL_T.slow + TWIRL_T.mid + twirlFast(S.r);
@@ -26662,7 +28729,7 @@
       this._winDetach();
     }
     _hiddenSig(hidden) {
-      if (hidden) return void clearTimeout(this._sigVacT);
+      if (hidden) return this._sigVacPause();
       this._sigDoorExpire();
       this._sigVacSync(true);
     }
@@ -27025,20 +29092,36 @@
         void el.offsetWidth;
         relayout = true;
       }
+      const versetzt = relayout && V.breite && (V.breite !== this._W || V.w !== w);
+      if (versetzt) {
+        const mitte = (this._sigVacNow(V) + V.w / 2) * this._W / V.breite;
+        this._sigVacPos(V, mitte - w / 2, 0);
+      }
+      V.breite = this._W;
       V.w = w;
       V.dead = dead;
       V.top = this._sigGround() - h * 0.95;
       V.el.style.width = `${w.toFixed(1)}px`;
       V.el.style.top = `${V.top.toFixed(1)}px`;
+      if (versetzt) void V.el.offsetWidth;
       const changed = V.mode !== mode;
       V.mode = mode;
+      if (this._ufer && mode === "stuck") this._interrupt();
       for (const m of ["drive", "home", "stop", "stuck"]) V.el.classList.toggle(m, m === mode);
-      if ((changed || relayout) && !V.hold) this._sigVacMove();
+      if (changed || relayout) {
+        if (V.hold) this._interrupt();
+        else this._sigVacMove();
+      }
+    }
+    _sigVacPause() {
+      clearTimeout(this._sigVacT);
+      const V = this._sigVac;
+      if (V) this._sigVacPos(V, V.mode === "home" && !V.hold ? -V.w - 4 : this._sigVacNow(V), 0);
     }
     // Wo der Roboter gerade ist (mitten in einer Fahrt aus der Zeit gerechnet)
     _sigVacNow(V) {
-      if (!V.to) return V.x;
-      const k = Math.min(1, (Date.now() - V.at) / Math.max(1, V.ms));
+      if (V.to == null || !V.ms) return V.x;
+      const k = clamp((Date.now() - V.at) / V.ms, 0, 1);
       return V.from + (V.to - V.from) * k;
     }
     _sigVacPos(V, x, ms) {
@@ -27077,7 +29160,7 @@
       } else if (V.mode === "home") {
         V.dir = -1;
         const to = -V.w - 4;
-        this._sigVacPos(V, to, Math.abs(to - cur) / speed);
+        this._sigVacPos(V, to, this._attached && !this._away() ? Math.abs(to - cur) / speed : 0);
       } else this._sigVacPos(V, cur, 0);
     }
     // Mitfahren: Der Roboter hält an, er hoppelt hin, springt auf, beide fahren ein Stück, er springt ab
@@ -27089,18 +29172,41 @@
       const { pW, gy } = this._g;
       V.hold = true;
       clearTimeout(this._sigVacT);
-      this._sigVacPos(V, this._sigVacNow(V), 0);
       let on = false;
+      const absteigen = () => {
+        if (this._sigAbstieg !== absteigen) return;
+        this._sigAbstieg = null;
+        if (on || this._lift !== 0) {
+          const x = on && (this._away() || this.isConnected === false) ? this._sigVacNow(V) + V.w / 2 : this._liveX();
+          this._reiter = false;
+          this._lift = 0;
+          this._setX(x, true);
+        } else {
+          this._reiter = false;
+          this._pikaZ();
+        }
+        p.classList.remove("happy", "reitet");
+        V.hold = false;
+        if (this._sigVac === V) this._sigVacMove();
+      };
+      this._sigAbstieg = absteigen;
       try {
-        const vx = V.x + V.w / 2;
+        const mitte = this._sigVacNow(V) + V.w / 2;
+        const vx = clamp(mitte, pW * 0.5, this._g.xR - pW * 0.05);
+        const anfahrt = Math.abs(vx - mitte) / (this._H * 0.2 / 1e3);
+        if (anfahrt) V.dir = vx > mitte ? 1 : -1;
+        this._sigVacPos(V, vx - V.w / 2, anfahrt);
         const side2 = this._x < vx ? -1 : 1;
         await this._walkTo(vx + side2 * pW * 0.7, 1.4);
         this._face(-side2);
+        const rest = anfahrt - (Date.now() - V.at);
+        if (rest > 0) await this._wait(rest);
         this._say(pick(["hopp!", "mitfahren!", "oh!"]), 1e3);
         await this._wait(500);
         this._reiter = !!this._cfg.depth;
         await this._hopTo(vx, this._reiter ? gy - (V.top + V.w * (18 / 44) * (7 / 18)) : Math.max(0, gy - V.top) + this._H * 0.02);
         on = true;
+        if (this._reiter) p.classList.add("reitet");
         this._say(pick(["juhu!", "wiii!", "brumm brumm!"]), 1600);
         const to = vx < this._W / 2 ? this._W * 0.7 : this._W * 0.3;
         const ms = Math.abs(to - vx) / (this._H * 0.2 / 1e3);
@@ -27111,7 +29217,7 @@
         this._setX(to);
         p.classList.add("happy");
         await this._wait(ms);
-        p.classList.remove("happy");
+        p.classList.remove("happy", "reitet");
         this._bubbleRefit();
         await this._hopTo(to + V.dir * pW * 0.8, 0);
         on = false;
@@ -27120,18 +29226,7 @@
         this._say(pick(["nochmal!", "lustig!", "hihi"]), 1200);
         await this._wait(900);
       } finally {
-        if (on || this._lift !== 0) {
-          const x = this._liveX();
-          this._reiter = false;
-          this._lift = 0;
-          this._setX(x, true);
-        } else {
-          this._reiter = false;
-          this._pikaZ();
-        }
-        p.classList.remove("happy");
-        V.hold = false;
-        if (this._sigVac === V) this._sigVacMove();
+        absteigen();
       }
     }
     // Steckt fest: hinhoppeln und anschieben
@@ -27160,7 +29255,7 @@
       this._sigDoorAt = now2;
       if (this._away()) return;
       if (this._asleep) return void this._cls("stw", 550, true);
-      if (this._running && !this._next && ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "lookout"].includes(this._action)) {
+      if (this._running && !this._next && ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "lookout", "bachAusflug"].includes(this._action)) {
         this._next = "sigDoor";
         this._sigDoorDue = Date.now();
         this._interrupt();
@@ -27236,6 +29331,7 @@
       const was = this._winL;
       const L = winLage(rows, now2, was);
       this._winL = L;
+      if (this._ufer && L.open && !was?.open) this._interrupt();
       if (L.due != null) this._winT = setTimeout(() => this._winEval(), clamp(L.due - now2 + 60, 60, 2 ** 31 - 1));
       this._winTagSync();
       if (!this._g || !this._el) return;
@@ -27287,7 +29383,7 @@
         e.stopPropagation();
         this._winTag(!this._winTagEl?.classList.contains("open"));
       });
-      this._keyTap(E);
+      this._keyTap(E, null, "::after");
       this._el.props.appendChild(E);
       this._el.fen = E;
       this._winLayout();
@@ -27328,6 +29424,7 @@
     // zeigen Bau und Lichter das geschlossene Fenster wie immer.
     _winShow(open, anim) {
       clearTimeout(this._winHideT);
+      if (open && this._action === "rainWindow") this._interrupt();
       this._el?.scene.classList.toggle("fen-auf", !!open);
       if (!open && !this._el?.fen) {
         this._winShown = false;
@@ -27344,6 +29441,7 @@
         void E.offsetWidth;
       }
       E.classList.toggle("auf", open);
+      E.inert = !open;
       E.setAttribute("aria-label", open && this._winL?.open ? `Fenster: ${winText(this._winL, this._haNow())}` : "Fenster zu");
       if (!open) {
         E.classList.remove("kopf", "schnupper");
@@ -27949,13 +30047,13 @@
       const pad = 4;
       for (const [key, el] of this._a2Els || []) {
         if (typeof this[`_a2${cap(key)}Tap`] !== "function" || !el.isConnected) continue;
-        if (el.classList?.contains("a2out") || el.classList?.contains("a2hid")) continue;
+        if (el.inert || el.style?.opacity === "0" || el.classList?.contains("a2out") || el.classList?.contains("a2hid")) continue;
         const r = el.getBoundingClientRect();
         if (!r.width && !r.height) continue;
         const parts = [el, ...this[`_a2${cap(key)}Parts`]?.() || []].filter((e) => e?.isConnected);
-        const F = parts.flatMap((e) => [...e.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []]).filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => f3.getBoundingClientRect()).filter((q) => q.width >= 0.5 || q.height >= 0.5);
-        for (const q of F.length ? F : [r]) {
-          Z.push({ k: key, a2: true, el, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
+        const F = parts.flatMap((teil2) => [...teil2.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []].filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => ({ teil: teil2, q: f3.getBoundingClientRect() })).filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
+        for (const { teil: teil2, q } of F.length ? F : [{ teil: el, q: r }]) {
+          Z.push({ k: key, a2: true, el, teil: teil2, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
         }
       }
     }
@@ -27988,6 +30086,7 @@
       const from = ie.getBoundingClientRect();
       let to;
       if (tgt) {
+        tgt.inert = true;
         tgt.style.opacity = "0";
         to = tgt.getBoundingClientRect();
       } else {
@@ -28003,7 +30102,10 @@
       try {
         await this._wait(750);
       } finally {
-        if (tgt) tgt.style.opacity = "";
+        if (tgt) {
+          tgt.inert = false;
+          tgt.style.opacity = "";
+        }
       }
       ie.remove();
       if (tgt) {
@@ -32454,6 +34556,8 @@
           this._roomTool("cook", "taste");
           await this._wait(650);
           if (Math.random() < 0.3) {
+            this._roomTool("cook", "heiss");
+            await this._wait(380);
             this._say("heiß!", 900);
             if (!calmMotion()) this._jump("hop1");
             this._mimik("sad", 900);
@@ -32822,8 +34926,8 @@
       } else await this._bedHop(vor, false);
     }
     // Der Sprung ins Bett (rein) und wieder heraus: ein Bogen zwischen dem Platz vor dem Fußende und der Matratze.
-    // Solange bleibt er vor Decke und Fußende (bedhop); am Scheitel wechselt die Höhe (inbed), und hinein dreht er sich
-    // in der Luft um: Er landet mit dem Rücken am Kopfende, dann erst liegt die Decke über seinen Beinen. Die Höhe hängt
+    // Am Scheitel wechselt die Höhe (inbed), und hinein dreht er sich in der Luft um. Bei der Landung mit
+    // dem Rücken am Kopfende liegt die Decke bereits über seinen Beinen. Die Höhe hängt
     // nur an der Klasse (nicht an _lift): Nach einem Abbruch steht er damit von selbst am Boden, vor dem Bett.
     async _bedHop(x, rein) {
       const p = this._el.pika;
@@ -32977,6 +35081,11 @@
         el.style.setProperty("--ry", `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
       }
       raum.style.setProperty("--suppe", roomSoup(mo).c);
+      this._el.scene.style.setProperty("--st-bett-extra", `${this._roomPx(G.bettExtra)}px`);
+      const L = G.loeffel;
+      raumv.style.setProperty("--st-griff", `${L.dx}px, ${L.dy}px`);
+      raumv.style.setProperty("--st-dreh", `${L.grad}deg`);
+      raumv.style.setProperty("--st-weg", L.s);
       return G;
     }
     // Erinnerungen im Raum (seit 0.53): Bild des Tages, Blütenvorrat in den Gläsern, Schatzbrett, Plüsch-Pino. Alles
@@ -33017,9 +35126,21 @@
         if (g) g.innerHTML = S[platz];
       }
     }
+    // Der Kreis gibt die Wiese Stück für Stück frei. Solange er sich bewegt, sind auch später eingefügte
+    // Tippziele hinter der Wand für Finger und Tastatur gesperrt. Die Leiste und die Knöpfe bleiben bedienbar.
+    _roomLock(on) {
+      const E = this._el;
+      for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
+        if (el) el.inert = on;
+      }
+      if (this._fr && !this._fr.drin) this._fr.el.inert = on;
+      E.pika.inert = on && !this._roomPk;
+      if (E.pika.inert) this._pressEnd(null);
+    }
     // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
     _roomView(on, jetzt = false) {
       const { raum, raumv, scene } = this._el;
+      if (on || jetzt) this._roomLock(on);
       for (const el of [raum, raumv]) {
         el.classList.toggle("cut", jetzt);
         el.classList.toggle("on", on);
@@ -33039,6 +35160,7 @@
     // Der Pika steht im Raum, bei x (px), in voller Größe und ohne den Ausschnitt der Tür
     _roomPkIn(x, dir = 1) {
       const p = this._el.pika;
+      p.inert = false;
       this._roomPk = true;
       this._inside = false;
       this._lift = 0;
@@ -33046,11 +35168,14 @@
       p.classList.add("inroom");
       this._pose("out", 0);
       this._setX(x, true);
-      this._face(dir);
+      if (this._el.depth) this._el.depth.style.transition = "";
+      this._face(dir, true);
     }
     // … und wieder verborgen im Bau hinter der Tür des Hügels: Von dort geht es weiter wie nach dem Fernsehen
     _roomPkOut() {
       const p = this._el.pika;
+      p.inert = true;
+      this._pressEnd(null);
       this._roomPk = false;
       p.classList.remove("inroom", "rin", "rout");
       this._inside = true;
@@ -33070,6 +35195,8 @@
         this._roomOn = true;
         this._roomView(true, true);
         this._roomPkIn(door(), 1);
+        const fr = this._roomGast();
+        if (fr && this._roomGastSofort(fr)) fr.sofort = true;
         this._roomJump = true;
         this._roomDenkBald();
         return;
@@ -33099,7 +35226,8 @@
       const x = this._roomPx(sp.x);
       if (S && this._roomJump) this._setX(x, true);
       else await this._walkTo(x, S ? walkSpeed(Math.abs(x - this._x), this._g.pW, S.start + ACT_WALK - this._planNow(), 0.9) : 1);
-      this._face(sp.dir);
+      this._face(sp.dir, !!(S && this._roomJump));
+      if (name === "cook" || name === "craft") await this._ausdrehen();
     }
     // Mitte des Napfs (px)
     _roomNapfX() {
@@ -33108,6 +35236,7 @@
     // Werkzeug der Station name zeigen (Klassen t-<name> und t-<zusatz> an beiden Schichten); null: alles weg
     _roomTool(name, ...zusatz) {
       if (!this._el?.raum) return;
+      this._el.pika.classList.toggle("probiert", name === "cook" && zusatz.includes("taste"));
       const an = name ? [`t-${name}`, ...zusatz.map((z) => `t-${z}`)] : [];
       const weg = (this._roomTools || []).filter((c) => !an.includes(c));
       for (const el of [this._el.raum, this._el.raumv]) {
@@ -33119,6 +35248,7 @@
     // Aufräumen nach jeder Aktion (aus _cleanup): Haltungen der Stationen und Werkzeug weg. Die Ansicht bleibt.
     _roomTidy() {
       if (!this._el?.raum) return;
+      if (this._glas) this._glasAus();
       this._el.pika.classList.remove(...COOK_CLS, ...CRAFT_CLS, ...BED_CLS, ...TV_CLS, "rout");
       this._roomTool(null);
     }
@@ -33129,12 +35259,12 @@
     }
     // Läuft die Beschäftigung name auf dieser Karte im Raum? Die drei Stationen, und wo es den Raum gibt, das Fernsehen
     _roomAct(name) {
-      return ROOM_SET.has(name) || name === "tv" && this._roomOk();
+      return ROOM_SET.has(name) || (name === "tv" || name === "rainWindow") && this._roomOk();
     }
     // Wartet draußen ein Päckchen (am Ballon oder am Boden), das er jetzt holen könnte? Dann bleibt er nicht im Raum
     // und geht nicht hinein: Unter der Ansicht sähe es niemand. Bei Unwetter wartet es wie immer, bis er herauskommt.
     _roomGift() {
-      return !!this._gb && !this._wx.shelter && this._giftOn();
+      return !!this._gb && !this._gb.wartet && !this._wx.shelter && this._giftOn();
     }
     // Was ihn aus dem Raum ruft bzw. gar nicht erst hineinlässt, gleich was drinnen anstünde: Schlafenszeit, frischer
     // Kaffee, ein wartendes Päckchen. (Eine Frage für „hinein“ und „bleiben“: Sonst pendelte er durch die Tür.)
@@ -33153,7 +35283,7 @@
     }
     // Liegt (oder fällt) Futter auf der Wiese? Im Napf (seit 0.55) zählt nicht: Das frisst er im Raum.
     _foodDraussen() {
-      return this._foods.some((f3) => !f3.napf);
+      return this._foods.some((f3) => !f3.napf && !f3.wartet);
     }
     // Bleibt er im Raum, weil dort etwas ansteht? Nur dann überspringt _step das Hinausgehen. Eine Station, die gleich
     // drankommt; seit 0.55 auch Besuch drinnen (bis der Freund gegangen und verabschiedet ist) und Futter im Napf.
@@ -33161,9 +35291,9 @@
     _roomStay() {
       if (this._roomRaus() || this._foodDraussen()) return false;
       if (this._next) return this._roomAct(this._next);
-      if (this._roomGast() || this._roomBye() || this._foods.length) return true;
+      if (this._roomGast() || this._roomBye() || this._foods.some((f3) => !f3.wartet)) return true;
       const S = this._slotNow();
-      return !!S && this._roomAct(S.act);
+      return S ? this._roomAct(S.act) : this._glasDran();
     }
     // ---------- Besuch im Raum (seit 0.55) ----------
     // Soll er für den Besuch hinein? Der Freund wartet schon (er kommt erst, wenn der Pika drinnen ist).
@@ -33174,18 +35304,23 @@
     // Wo der Freund im Raum sitzt (px): links am Ofen; auf schmalen Karten ist das vor der Tür
     _roomGastX(fr) {
       const w = this._g.pW * this._frSc(fr);
-      return Math.max(w * 0.5 + 2, this._roomPx(this._roomG.stove) - w * 0.18);
+      const ofen2 = this._roomPx(this._roomG.stove) - w * 0.18;
+      const platz = this._roomPx(this._roomG.spots.craft.x) - this._g.pW * 0.4 - w * 0.42;
+      return Math.max(w * 0.5 + 2, Math.min(ofen2, platz));
     }
     // Sein eigener Platz beim Besuch: rechts vom Ofen (der Platz vom Kochen), Blick zum Ofen
     _roomSitzX() {
       return this._roomPx(this._roomG.spots.cook.x);
+    }
+    _roomGastSofort(fr) {
+      return jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst);
     }
     // Hinein für den Besuch (Aktion aus _step). Wird die Karte mitten im Besuch sichtbar (Bildschirm geht an, frisch
     // geladen), steht die Ansicht sofort, und beide sitzen schon (fr.sofort, wie _jumpIn bei den Stationen).
     async _roomVisit() {
       const fr = this._roomGast();
       if (!fr || fr.leaving) return;
-      if (!this._roomOn && jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst)) {
+      if (!this._roomOn && this._roomGastSofort(fr)) {
         this._roomDraw();
         this._roomOn = true;
         this._roomView(true, true);
@@ -33223,12 +35358,14 @@
     _roomNext(ctx) {
       const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
       if (acts.length && acts[0][0] >= 80) return acts[0][1];
+      if (this._glasDran()) return "rainWindow";
       return acts.length ? weighted([...acts, [4, "roomIdle"]]) : "roomIdle";
     }
     // Die Ansicht schließt (roomLeave, _roomShut): Was nur im Raum gilt, endet. Der Freund ist ohne Abschied weg (nur
     // hier: _friendLeave schriebe es in den Tagesplan, er ginge dann auf allen Geräten) und kommt, solange sein Fenster
     // läuft, wieder; Futter aus dem Napf liegt wieder auf der Wiese; die Denkblase ist zu.
     _roomAus() {
+      if (this._glas) this._glasAus();
       const fr = this._roomGast();
       if (fr) {
         this._friendGone(fr);
@@ -33255,7 +35392,7 @@
     // einmal je Uhr-Fenster (ROOM_DENK.alle; aus dem Takt, alle 20 s). Sagt er gerade etwas oder denkt er schon (Kaffee),
     // wartet sie auf den nächsten Takt.
     _roomDenk(jetzt = false) {
-      if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el) return;
+      if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el || this._glas) return;
       const w = Math.floor(this._haNow() / ROOM_DENK.alle);
       if (!jetzt && w === this._denkW) return;
       if (!this._roomDenkListe().length) {
@@ -33312,6 +35449,7 @@
       this._roomView(false);
       await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.close);
       this._roomMarksOff();
+      this._roomLock(false);
       this._roomOn = false;
     }
     // Sofort zu, ohne Weg und ohne Übergang (die Schleife hält an, Größe oder Areal ändern sich)
@@ -33323,6 +35461,185 @@
       this._el.pika.classList.remove("inroom", "rin", "rout");
       this._roomView(false, true);
       this._roomOn = false;
+    }
+  };
+
+  // src/logik/regenscheibe.js
+  var regenFenster = (zeit) => {
+    const k = Math.floor(zeit / 18e5);
+    return k % 3 === Math.floor(3 * seedRnd("scheibe", Math.floor(k / 3))) ? k : null;
+  };
+  var GLAS3 = { frei: 10400, zusammen: 12400, ablauf: 14400, ende: 16900 };
+  var weich = (t, a, b) => {
+    const f3 = clamp((t - a) / (b - a), 0, 1);
+    return f3 * f3 * (3 - 2 * f3);
+  };
+  var vonBis = (a, b, t) => a + t * (b - a);
+  var tropfenBild = (ms, tipp = null, ruhig = false) => {
+    const t = ruhig ? ms < GLAS3.zusammen ? 3200 : GLAS3.ablauf : ms;
+    const klopf = tipp != null;
+    const ab = klopf ? tipp : GLAS3.frei;
+    const weg = Math.min(ab, t);
+    const links = weich(weg, 450, 3200) * 0.66 + weich(weg, 5100, 8700) * 0.34;
+    const rechts = weich(weg, 900, 4100) * 0.32 + weich(weg, 6200, GLAS3.frei) * 0.68;
+    const zum = weich(t, ab, GLAS3.zusammen);
+    const bogen = klopf ? Math.sin(Math.PI * zum) : 0;
+    const da = t >= GLAS3.zusammen;
+    const x = klopf ? 19 : 14;
+    const y = klopf ? Math.max(20, 10 + 16 * links) : 26;
+    const fall = weich(t, GLAS3.ablauf, GLAS3.ende - 150);
+    return {
+      a: [vonBis(11 + 2 * links, x, zum) - bogen * 3, vonBis(8 + 16 * links, y, zum)],
+      b: [vonBis(24 - 1.5 * rechts, x, zum) + bogen * 2, vonBis(7 + 8.5 * rechts, y, zum) - bogen * 1.4],
+      gross: [x + 3 * fall, vonBis(y, 43, fall)],
+      da,
+      herz: da && klopf,
+      ein: ruhig ? 1 : weich(t, 0, 800),
+      puls: ruhig ? 1 : 1 + 0.12 * Math.sin(Math.PI * weich(t, GLAS3.zusammen, GLAS3.zusammen + 650))
+    };
+  };
+
+  // src/grafik/regenscheibe.js
+  var perle = (d, innen) => `<path d="${d}" stroke="#315979" stroke-width=".95" fill="#79c4e7" fill-opacity=".92" stroke-linejoin="round"/>
+  <path d="${innen}" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round"/>
+  <circle cx="1.35" cy="1.15" r=".65" fill="#eaffff"/>`;
+  var tropfen = perle("M0-5C-1.6-3-3.4-.9-3.4.8A3.4 3.4 0 0 0 3.4.8C3.4-.9 1.6-3 0-5Z", "M-1.9.4q0-1.2 1.65-3");
+  var herz = perle("M0 4Q-4.9.8-4.9-1.7C-4.9-4.8-1.5-5.3 0-3.1C1.5-5.3 4.9-4.8 4.9-1.7Q4.9.8 0 4Z", "M-3.4-1.4q-.1-1.7 1.6-1.6");
+  var regenscheibe = `<svg viewBox="0 0 36 36" aria-hidden="true">
+  <circle cx="18" cy="18" r="18" fill="#3e6680" opacity=".22"/>
+  <path d="M5 11 Q9 4 15 4" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.3" stroke-linecap="round"/>
+  <circle class="rg-welle" cx="18" cy="18" r="13" stroke="#fff7c0" stroke-width="1.4" fill="none"/>
+  <g class="rg-a">${tropfen}</g><g class="rg-b">${tropfen}</g>
+  <g class="rg-eins">${tropfen}</g><g class="rg-herz">${herz}</g>
+</svg>`;
+
+  // src/karte/stube-regen.js
+  var StubeRegen = class {
+    _glasWetter() {
+      const w = this._wx;
+      return w.rain > 0 && !w.snow && !w.flash && !w.hail && !this._winL?.open;
+    }
+    _glasDran() {
+      if (!this._roomPk || !this._roomAuf || !this._glasWetter() || this._greetDue || this._denkT || this._roomBye() || this._foods.some((f3) => !f3.wartet)) return false;
+      const k = regenFenster(this._planNow());
+      if (k == null || k === this._glasZuletzt || this._bildAlt()) return false;
+      const fr = this._roomGast();
+      return !fr || fr.arrived && fr.greeted && !fr.leaving && fr.until - Date.now() > 27e3;
+    }
+    _glasKlopf(s) {
+      if (s !== this._glas || !this._roomPk || !this._roomAuf || this._away() || s.tipp != null) return;
+      const zeit = s.zeit();
+      if (zeit >= GLAS3.frei) return;
+      s.tipp = zeit;
+      s.el.classList.add("klopf");
+      this._glasZu(s.el);
+      this._twitch();
+    }
+    _glasZu(el) {
+      el.classList.add("fertig");
+      el.tabIndex = -1;
+      el.setAttribute("aria-disabled", "true");
+      el.blur();
+    }
+    _glasBild(s, t) {
+      const b = tropfenBild(t, s.tipp, s.ruhig);
+      const set = (el, [x, y], groesse) => {
+        el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${groesse.toFixed(3)})`);
+      };
+      if (s.da !== b.da) {
+        s.da = b.da;
+        if (b.da) s.el.classList.remove("klopf");
+        s.a.style.display = s.b.style.display = b.da ? "none" : "";
+        s.eins.style.display = b.da && !b.herz ? "" : "none";
+        s.herz.style.display = b.herz ? "" : "none";
+      }
+      if (b.da) set(b.herz ? s.herz : s.eins, b.gross, b.puls * (b.herz ? 1.19 : 1.28));
+      else {
+        set(s.a, b.a, b.ein);
+        set(s.b, b.b, b.ein * 0.85);
+      }
+    }
+    _glasAus() {
+      const s = this._glas;
+      if (!s) return;
+      this._glas = null;
+      if (s.raf != null) cancelAnimationFrame(s.raf);
+      s.raf = null;
+      s.el.remove();
+      this._el.pika.classList.remove("glasblick", "rg-folgt", "rg-sinkt");
+      this._roomTool(null);
+    }
+    async _rainWindow() {
+      if (!this._roomOk() || !this._glasWetter() || this._roomRaus() || this._foods.some((f3) => !f3.wartet)) return;
+      this._glasZuletzt = regenFenster(this._planNow());
+      await this._roomIn({ k: -1 });
+      const [cx, cy] = this._roomG.fenster;
+      const x = this._roomPx(cx);
+      await this._walkTo(x - this._g.pW * 0.54, 1, true);
+      this._face(1);
+      await this._wait(430);
+      if (!this._glasWetter()) return;
+      const p = this._el.pika.classList;
+      const el = document.createElement("div");
+      el.className = "regenscheibe";
+      el.style.cssText = `left:${x}px;top:${this._roomPx(cy + DY)}px;--glas:${this._roomPx(2 * FEN_R)}px`;
+      el.innerHTML = regenscheibe;
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-label", "An die Scheibe klopfen");
+      const bilder = typeof requestAnimationFrame === "function";
+      const jetzt = bilder ? () => performance.now() : () => Date.now();
+      const start = jetzt();
+      const s = {
+        el,
+        tipp: null,
+        zeit: () => jetzt() - start,
+        ruhig: calmMotion() || !bilder,
+        a: el.querySelector(".rg-a"),
+        b: el.querySelector(".rg-b"),
+        eins: el.querySelector(".rg-eins"),
+        herz: el.querySelector(".rg-herz")
+      };
+      this._glas = s;
+      try {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this._glasKlopf(s);
+        });
+        this._keyTap(el);
+        this._roomTool("scheibe");
+        p.add("glasblick");
+        this._el.raum.appendChild(el);
+        this._glasBild(s, 0);
+        if (!s.ruhig) {
+          let zuletzt = 0;
+          const zeichnen = (stempel) => {
+            if (this._glas !== s) return;
+            const t = s.zeit();
+            if (stempel - zuletzt >= 40) {
+              zuletzt = stempel;
+              this._glasBild(s, t);
+            }
+            if (t < GLAS3.ende) s.raf = requestAnimationFrame(zeichnen);
+          };
+          s.raf = requestAnimationFrame(zeichnen);
+        }
+        const bis = (t) => this._wait(Math.max(0, t - s.zeit()));
+        await bis(1600);
+        if (!this._denkT) this._say("Zwei …", 1400);
+        await bis(5900);
+        p.add("rg-folgt");
+        await bis(GLAS3.frei);
+        this._glasZu(el);
+        await bis(GLAS3.zusammen);
+        this._glasBild(s, GLAS3.zusammen);
+        this._cls("sparkle", 1400, true);
+        this._say(s.tipp != null ? "Ein Herz!" : "… und eins!", 1650);
+        await bis(GLAS3.ablauf);
+        p.add("rg-sinkt");
+        await bis(GLAS3.ende);
+      } finally {
+        if (this._glas === s) this._glasAus();
+      }
     }
   };
 
@@ -33357,7 +35674,7 @@
       this._poopPending = null;
       this._critId = 0;
       this._critT = [];
-      this._bird = this._mouse = this._frog = this._snail = null;
+      this._bird = this._mouse = this._frog = this._snail = this._igel = null;
       this._planes = /* @__PURE__ */ new Map();
       this._planeT = null;
       this._sent = [];
@@ -33377,6 +35694,8 @@
       if (cfg.areal && !AREALE[cfg.areal]) console.warn(`pika-pet-card: areal "${cfg.areal}" gibt es nicht (${Object.keys(AREALE).join(", ")}), nehme huegel`);
       if (roh !== cfg.name) this._lsRename(roh, cfg.name, true);
       this._lsRename(this._cfg?.name, cfg.name);
+      const tiefeAus = this._cfg?.depth && !cfg.depth;
+      if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
       this._cfg = cfg;
       if (!this._el) this._build();
       this._applyAreal();
@@ -33388,10 +35707,7 @@
       this._el.scene.classList.toggle("tiefe", !!this._cfg.depth);
       if (!this._cfg.depth) {
         this._el.scene.style.removeProperty("--plx");
-        if (this._lane) {
-          this._lane = 0;
-          if (this._g) this._setX(this._x, true);
-        }
+        if ((tiefeAus || this._lane) && this._g) this._spurenAus();
       } else if (this._W) this._el.scene.style.setProperty("--plx", clamp(this._x / this._W * 2 - 1, -1, 1).toFixed(3));
       const ent = this._cfg.entity || "";
       if (ent !== this._entKey) {
@@ -33621,14 +35937,15 @@
       this._timers.push(setInterval(() => this._tick(), 2e4));
       this._timers.push(setInterval(() => this._regrow(), 15e4));
       this._layout();
+      const abgleich = Date.now() - this._detachAt > 2e3 || !!(this._cfg.plan_entity && (this._foods.length || this._gb));
       if (this._g && this._detachAt) {
         this._blindAt = Date.now();
         this._blindFirst = false;
-        if (this._hass && (this._planStale || Date.now() - this._detachAt > 2e3)) this._planStaleArm(600);
+        if (this._hass && (this._planStale || abgleich)) this._planStaleArm(600);
       }
       if (this._detachAt) {
         this._clkConn = false;
-        this._planWake(Date.now() - this._detachAt > 2e3);
+        this._planWake(abgleich);
         this._sentWake();
       }
       if (this._away0 && this._detachAt) this._hidAt ??= this._detachAt;
@@ -33672,6 +35989,7 @@
       this._layT = null;
       this._io?.disconnect();
       clearTimeout(this._staleT);
+      this._staleT = null;
       document.removeEventListener("visibilitychange", this._onVis);
       window.removeEventListener("pagehide", this._onHide);
       for (const t of WAKE_EVENTS) document.removeEventListener(t, this._onWake, { capture: true });
@@ -33743,6 +36061,9 @@
     Wiese,
     Haeufchen,
     Besucher,
+    Igel,
+    Bach,
+    Winterlied,
     Flugzeuge,
     Beschaeftigungen,
     BeschaeftigungenGross,
@@ -33781,7 +36102,8 @@
     StubeKochen,
     StubeBasteln,
     StubeBett,
-    StubeTv
+    StubeTv,
+    StubeRegen
   ];
   for (const Teil of TEILE) {
     for (const k of Reflect.ownKeys(Teil.prototype)) {
@@ -33793,7 +36115,7 @@
   }
 
   // src/index.js
-  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_STUBE_BASTELN, STYLE_STUBE_BETT].join("");
+  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_BACH, STYLE_WINTERLIED, STYLE_STUBE_BETT].join("");
   if (!customElements.get("pika-pet-card")) {
     customElements.define("pika-pet-card", PikaPetCard);
     window.customCards = window.customCards || [];

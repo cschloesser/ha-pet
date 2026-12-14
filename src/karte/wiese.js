@@ -5,7 +5,7 @@ import { GAIN, SELF, sec } from '../logik/zustand.js';
 import {
   FLOWER_COLORS, hexRgb, rgbHex, dimRgb, seasonKey, FLOWER_SEASON, FLOWER_SEASON_ALPIN, flowerMid,
 } from '../logik/wetter.js';
-import { HAY_MAX, FOOD_KINDS, hayNow } from '../logik/tagesplan.js';
+import { HAY_MAX, FOOD_KINDS, FOOD_MAX, foodArt, foodFolge, hayNow } from '../logik/tagesplan.js';
 import { STASH_MAX, FLOWER_SVG, HAY_BITE, FOOD } from '../grafik/szene.js';
 
 // Versatz des Schaukelns einer nachgewachsenen Blume, sobald .grow ab ist (src/stil/szene.js: mit .grow beginnt das
@@ -129,10 +129,14 @@ export class Wiese {
     await this._approach(food.napf && this._roomG ? this._roomNapfX() : food.xf * this._W, 1.6);
     if (!this._foods.includes(food)) return;
     this._removeFood(food);
-    // Gefressen gilt für alle Geräte: Wer später dazukommt (oder gerade schläft, nicht zu sehen ist), zeigt es nicht mehr
-    if (food.t != null) {
+    // Die vorgemerkte Portion steht noch nicht im gemeinsamen Plan. Ein
+    // gleichzeitiges Stück auf einer anderen Karte darf sie dort nicht abhaken.
+    if (food.nachtrag) {
+      food.nachtrag.e = true;
+      this._foodKuerzen();
+    } else if (food.t != null) {
       (this._foodDone ??= new Set()).add(food.t);
-      this._planOp({ t: 'fate', ft: food.t });
+      this._planOp({ t: 'fate', ft: food.t, art: food.art });
     }
     await this._eat(FOOD[food.kind].color, 3800);
     this._memo(food.kind);
@@ -147,7 +151,7 @@ export class Wiese {
 
   _onFeed() {
     if (!this._g) return;
-    if (this._foods.length >= 3 || this._urlaubOn()) {
+    if (this._foods.filter((f) => !f.wartet).length >= FOOD_MAX || this._urlaubOn()) {
       if (this._urlaubOn()) this._urlaubPeep();
       const b = this._el.feed;
       b.classList.remove('no');
@@ -166,9 +170,174 @@ export class Wiese {
     // nicht direkt auf den Pika fallen lassen
     if (Math.abs(xf * this._W - this._x) < this._g.pW * 0.6) xf = clamp(xf + 0.25 * pick([-1, 1]), fMin, fMax);
     // Das Futter steht im Tagesplan und fällt von dort auf allen Geräten (_foodFromPlan). t ist seine Kennung.
-    const t = Math.max(sec(this._haNow()), ...(this._plan.fd || []).map((f) => f.t + 1000));
+    const t = Math.max(sec(this._haNow()), ...(this._plan.fd || []).map((f) => f.t + 1000),
+      ...(this._foodNachtrag || []).map((f) => f.t + 1000));
     const x = clamp(Math.round(((xf - fMin) / Math.max(1e-6, fMax - fMin)) * 99), 0, 99);
-    this._planOp({ t: 'feed', f: { t, x, k: Math.random() < 0.6 ? 0 : 1, e: false } });
+    const f = { t, x, k: Math.random() < 0.6 ? 0 : 1, e: false };
+    if (this._foodPlatz()) this._planOp({ t: 'feed', f });
+    else {
+      this._foodMerken(f);
+      this._foodAdd(f, true, true);
+    }
+  }
+
+  // Beim Wiedersehen können drei Stücke unberührt im Plan stehen, aber noch auf die
+  // Bestätigung warten. Ein vierter Eintrag würfe das älteste vorzeitig hinaus.
+  _foodPlatz(P = this._plan) {
+    const fd = P.fd || [];
+    return fd.length < FOOD_MAX || fd[0].e || this._foodDone?.has(fd[0].t) || this._haNow() - fd[0].t > 864e5;
+  }
+
+  // Solange nichts davon herausging, konnte es auch keine andere Karte
+  // fressen. Wie in _planCompose gelten offene Eingaben höchstens 30 Minuten.
+  _foodOffen() {
+    const now = this._haNow();
+    return (this._planOps || []).filter((o) => o.t === 'feed' && !o.out && !o.folge && o.at > this._planAck && now - o.at < 30 * 6e4);
+  }
+
+  // Hat die andere Karte ihr Stück ebenfalls schon gesendet? Die Zuordnung
+  // wird nur an der offenen Änderung vermerkt. Bei einem echten Folgetipp
+  // können bis zu drei verschiedene Stücke ihre Plätze tauschen.
+  _foodGleich(fd, now) {
+    const meins = this._plan.fd;
+    if (!fd?.length || !meins?.length) return;
+    for (const o of this._planOps) {
+      if (o.t !== 'feed' || !o.out || now - o.at >= 15000) continue;
+      // Auch bei unveränderter Reihenfolge kann ein Bissen dazugekommen sein.
+      // Ein später eintreffendes Einzelbild darf ihn nicht wieder aufheben.
+      for (const f of o.folge || []) {
+        const fertig = (g) => g.e && g.t === f.t && foodArt(g) === foodArt(f);
+        if (meins.some(fertig) || fd.some(fertig)) f.e = true;
+      }
+      const t = o.folge?.[0].t ?? o.f.t;
+      const folge = foodFolge(meins, fd, t);
+      if (!folge) continue;
+      for (const a of this._planOps) {
+        if (a.t === 'feed' && a.f.t >= t && a.f.t <= folge.at(-1).t) a.folge = folge;
+      }
+      this._foodNummern(folge);
+      return true;
+    }
+  }
+
+  _foodNummern(fd) {
+    // Zwischen zwei Einzelmeldungen kann noch die erste Blüte zu sehen sein.
+    // Entscheidend ist deshalb, was gerade auf der Wiese oder im Maul steckt.
+    const da = new Map((this._plan.fd || []).filter((f) => f.e && this._foodDone?.has(f.t)).map((f) => [f.t, foodArt(f)]));
+    const bissen = this._planOps.filter((o) => o.t === 'fate' && o.art != null);
+    for (const o of bissen) da.set(o.ft, o.art);
+    for (const f of this._foods) if (!f.nachtrag) da.set(f.t, f.art);
+    const nummer = new Map();
+    for (const [t, art] of da) {
+      if (!fd.some((f) => f.t === t && foodArt(f) !== art)) continue;
+      const ziel = fd.filter((f) => foodArt(f) === art && Math.abs(f.t - t) <= 2000);
+      // Eine nur anderswo gefressene Blüte belegt ihre alte Nummer nicht
+      // länger, sobald dort eine andere steht. Ein eigener Bissen zieht mit.
+      if (!ziel.length && !bissen.some((o) => o.ft === t)) this._foodDone?.delete(t);
+      if (ziel.length !== 1 || [...da.values()].filter((k) => k === art).length !== 1) continue;
+      nummer.set(t, ziel[0].t);
+    }
+    // Bei Zwischenständen erst verschieben, wenn auch der Zielplatz frei
+    // wird. Ein gegenseitiger Tausch ist möglich, ein doppelter Platz nie.
+    for (let i = 0; i < FOOD_MAX && nummer.size; i++) {
+      for (const [von, zu] of nummer) if (da.has(zu) && !nummer.has(zu)) nummer.delete(von);
+    }
+    if (!nummer.size) return;
+    // Erst alle alten Nummern einsammeln, dann die neuen vergeben.
+    const fertig = [...nummer.keys()].filter((t) => this._foodDone?.delete(t));
+    for (const t of fertig) this._foodDone.add(nummer.get(t));
+    for (const f of this._foods) if (!f.nachtrag && nummer.has(f.t)) f.t = nummer.get(f.t);
+    for (const a of this._planOps) if (a.t === 'fate' && nummer.has(a.ft)) a.ft = nummer.get(a.ft);
+  }
+
+  // Hat eine andere Karte inzwischen in derselben Sekunde gefüttert oder sind
+  // die letzten Plätze besetzt? Nur eigene, noch nie gesendete Tipps lassen sich
+  // sicher umnummerieren. Ihr „gefressen“ gehört ausschließlich zu diesem Stück.
+  _foodFremd(fd) {
+    if (!fd?.length) return;
+    const neu = this._foodOffen();
+    if (!neu.length) return;
+    const ersetzt = Math.max(0, fd.length + neu.length - FOOD_MAX);
+    if (neu.every((o) => o.f.t > fd.at(-1).t) && !fd.slice(0, ersetzt).some((o) => !o.e)) return;
+    for (const o of neu) {
+      const t = o.f.t;
+      const stueck = this._foods.find((f) => !f.nachtrag && f.t === t);
+      // Auch einen bereits gegessenen Nachtrag wieder freigeben. Sonst bliebe
+      // die alte Nummer belegt und die fremde Portion mit dieser Nummer unsichtbar.
+      const gegessen = this._foodDone?.delete(t);
+      const f = { ...o.f, e: !!(o.f.e || gegessen) };
+      if (stueck) stueck.nachtrag = f;
+      this._foodMerken(f);
+      this._planOps = this._planOps.filter((a) => a !== o && !(a.t === 'fate' && a.ft === t && !a.out));
+    }
+  }
+
+  _foodMerken(f) {
+    const liste = this._foodNachtrag ??= [];
+    liste.push(f);
+    liste.sort((a, b) => a.t - b.t);
+    if (f.e) this._foodKuerzen();
+  }
+
+  // Wie im Plan höchstens die drei letzten gegessenen Stücke behalten. Auch
+  // offline wächst die Liste damit nur um die gerade sichtbaren Portionen.
+  _foodKuerzen() {
+    const liste = this._foodNachtrag;
+    const alt = liste.filter((f) => f.e).slice(0, -FOOD_MAX);
+    if (alt.length) this._foodNachtrag = liste.filter((f) => !alt.includes(f));
+  }
+
+  _foodNachholen(P, now) {
+    const liste = this._foodNachtrag;
+    while (liste.length && now - liste[0].t > 864e5) liste.shift();
+    if (!liste.length || !this._foodPlatz(P)) return null;
+    const f = liste.shift();
+    const t = Math.max(f.t, ...(P.fd || []).map((o) => o.t + 1000));
+    const stueck = this._foods.find((o) => o.nachtrag === f);
+    if (stueck) {
+      stueck.t = t;
+      stueck.nachtrag = null;
+    }
+    return { t: 'feed', f: { ...f, t }, at: now };
+  }
+
+  // Ein Stück, zu dem er beim Wegsehen erst unterwegs war, kann inzwischen woanders gefressen sein.
+  // Nur alte Stücke warten auf den Abgleich. Ein neuer Tipp bleibt währenddessen möglich.
+  _foodWieder() {
+    this._foodAbgleich();
+    const warten = !!this._cfg.plan_entity && !!this._bildAlt();
+    // Sichtbare Stücke bleiben liegen. Erst wenn ein Platz frei wird, rückt das
+    // nächste nach. So verschwindet keine eben erst gefallene Blüte beim Abgleich.
+    const eigen = warten ? this._foodOffen() : [];
+    let frei = FOOD_MAX - this._foods.filter((f) => !f.wartet).length;
+    for (const f of this._foods) {
+      if (warten && !f.nachtrag && !eigen.some((o) => o.f.t === f.t)) f.wartet = true;
+      if (!warten && f.wartet && frei > 0) {
+        f.wartet = false;
+        frei--;
+        if (f.napf) this._foodNapfPlatz(f);
+      }
+      f.el.hidden = !!f.wartet;
+    }
+  }
+
+  // Solange man zusieht, darf er eine begonnene Mahlzeit selbst zu Ende spielen. Nach einer Pause gilt
+  // der gemeinsame Stand. Nach drei neueren Portionen ist die alte schon aus der Liste gefallen.
+  _foodAbgleich() {
+    const fd = this._plan?.fd || [];
+    for (const f of this._foods) {
+      if (f.nachtrag) {
+        if (this._haNow() - f.t > 864e5) this._removeFood(f);
+        continue;
+      }
+      if (this._running && !this._asleep && !f.wartet) continue;
+      // Auch bei einer kurzen Pause kann inzwischen ein neuer leerer Plan angekommen sein.
+      const fehlt = this._planKnown && !this._bildAlt() && !fd.some((o) => o.t === f.t);
+      if (fehlt || this._foodDone?.has(f.t) || this._haNow() - f.t > 864e5 || fd.some((o) => o.t === f.t && o.e)
+        || (fd.length === FOOD_MAX && fd.every((o) => o.t > f.t))) {
+        this._removeFood(f);
+      }
+    }
   }
 
   // Futter aus dem Tagesplan auf die Wiese: gerade gefüttert (auch auf einem anderen Gerät) fällt es herunter, sonst
@@ -177,22 +346,21 @@ export class Wiese {
     if (!this._el || !this._g) return;
     const now = this._haNow();
     const done = (this._foodDone ??= new Set());
+    if (this._foods.length) this._foodAbgleich();
     // (älter als ein Tag fällt ohnehin heraus, siehe unten: Die Liste wüchse sonst, solange die Seite offen ist)
     for (const t of done) if (now - t > 864e5) done.delete(t);
     for (const f of this._plan?.fd || []) {
-      const have = this._foods.find((o) => o.t === f.t);
       if (f.e) {
-        // Woanders gefressen, hier sah keiner zu (schläft, Karte nicht zu sehen): dann ist es auch hier weg.
-        // Schaut man zu, frisst er es gleich selbst.
-        if (have && (this._asleep || !this._running)) this._removeFood(have);
+        done.add(f.t);
         continue;
       }
-      if (have || done.has(f.t) || now - f.t > 864e5) continue;
+      if (done.has(f.t) || now - f.t > 864e5 || this._foods.some((o) => !o.nachtrag && o.t === f.t)) continue;
       this._foodAdd(f, now - f.t < 2500);
     }
   }
 
-  _foodAdd(f, drop) {
+  _foodAdd(f, drop, vormerken = false) {
+    if (this._ufer) this._interrupt(); // Das Stück fällt schon sichtbar auf die eigene Wiese.
     const { fMin, fMax } = this._g;
     const xf = fMin + (f.x / 99) * (fMax - fMin);
     const kind = FOOD_KINDS[f.k] || 'lz';
@@ -203,20 +371,19 @@ export class Wiese {
     // Steht er im Raum (und ist nicht schon auf dem Weg hinaus), fällt es dort in den Napf: dasselbe Stück aus dem
     // Tagesplan, nur an anderer Stelle gezeigt. Ein Gerät, das gerade die Wiese zeigt, lässt es dort fallen.
     const napf = !!this._roomOn && !!this._roomPk && !!this._roomG && this._action !== 'roomLeave';
-    let platz = null;
+    const food = { xf, kind, el, landed: !drop, t: f.t, art: foodArt(f), napf, platz: null };
+    if (vormerken) food.nachtrag = f;
+    if (this._foods.filter((o) => !o.wartet).length >= FOOD_MAX) food.wartet = el.hidden = true;
     if (napf) {
       el.classList.add('napf');
-      // (der erste freie der drei Plätze: Ist ein Stück gefressen, legt sich das nächste nicht auf ein verbliebenes)
-      const belegt = this._foods.filter((o) => o.napf).map((o) => o.platz);
-      platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
-      el.style.setProperty('--nx', `${(this._roomNapfX() + [0, -0.028, 0.028][platz] * this._H).toFixed(1)}px`);
+      if (!food.wartet) this._foodNapfPlatz(food);
       this._el.scene.appendChild(el);
     } else this._el.foods.appendChild(el);
-    const food = { xf, kind, el, landed: !drop, t: f.t, napf, platz };
     this._foods.push(food);
     const land = () => {
       food.landed = true;
       el.classList.remove('drop');
+      if (food.wartet) return;
       if (this._asleep) {
         if (!drop) return;
         this._el.pika.classList.add('peek');
@@ -232,7 +399,7 @@ export class Wiese {
     if (!drop) return land();
     // Sternchenaugen, wenn Futter kommt
     if (!this._asleep) this._cls('sparkle', 2600);
-    setTimeout(land, 800);
+    food.landT = setTimeout(land, 800);
   }
 
   _initFlowers() {
@@ -328,6 +495,13 @@ export class Wiese {
     setTimeout(() => f.el.remove(), 400);
   }
 
+  // Erst beim Sichtbarwerden ist klar, welcher Platz im Napf frei ist.
+  _foodNapfPlatz(food) {
+    const belegt = this._foods.filter((o) => o !== food && o.napf && !o.wartet).map((o) => o.platz);
+    food.platz = [0, 1, 2].find((i) => !belegt.includes(i)) ?? 0;
+    food.el.style.setProperty('--nx', `${(this._roomNapfX() + [0, -0.028, 0.028][food.platz] * this._H).toFixed(1)}px`);
+  }
+
   // Die Ansicht des Raums schließt: Was im Napf lag, liegt wieder auf der Wiese, an seiner Stelle aus dem Tagesplan
   // (gefressen ist es nicht: Er frisst es draußen, oder es bleibt liegen, bis er aufwacht)
   _foodNapfAus() {
@@ -342,6 +516,7 @@ export class Wiese {
   }
 
   _removeFood(food) {
+    clearTimeout(food.landT);
     this._foods = this._foods.filter((o) => o !== food);
     food.el.classList.add('gone');
     setTimeout(() => food.el.remove(), 350);

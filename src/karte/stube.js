@@ -73,6 +73,11 @@ export class Stube {
       el.style.setProperty('--ry', `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
     }
     raum.style.setProperty('--suppe', roomSoup(mo).c);
+    this._el.scene.style.setProperty('--st-bett-extra', `${this._roomPx(G.bettExtra)}px`);
+    const L = G.loeffel;
+    raumv.style.setProperty('--st-griff', `${L.dx}px, ${L.dy}px`);
+    raumv.style.setProperty('--st-dreh', `${L.grad}deg`);
+    raumv.style.setProperty('--st-weg', L.s);
     return G;
   }
 
@@ -120,9 +125,22 @@ export class Stube {
     }
   }
 
+  // Der Kreis gibt die Wiese Stück für Stück frei. Solange er sich bewegt, sind auch später eingefügte
+  // Tippziele hinter der Wand für Finger und Tastatur gesperrt. Die Leiste und die Knöpfe bleiben bedienbar.
+  _roomLock(on) {
+    const E = this._el;
+    for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
+      if (el) el.inert = on;
+    }
+    if (this._fr && !this._fr.drin) this._fr.el.inert = on;
+    E.pika.inert = on && !this._roomPk;
+    if (E.pika.inert) this._pressEnd(null);
+  }
+
   // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
   _roomView(on, jetzt = false) {
     const { raum, raumv, scene } = this._el;
+    if (on || jetzt) this._roomLock(on);
     for (const el of [raum, raumv]) {
       el.classList.toggle('cut', jetzt);
       el.classList.toggle('on', on);
@@ -146,6 +164,7 @@ export class Stube {
   // Der Pika steht im Raum, bei x (px), in voller Größe und ohne den Ausschnitt der Tür
   _roomPkIn(x, dir = 1) {
     const p = this._el.pika;
+    p.inert = false;
     this._roomPk = true;
     this._inside = false;
     this._lift = 0;
@@ -153,12 +172,17 @@ export class Stube {
     p.classList.add('inroom');
     this._pose('out', 0);
     this._setX(x, true);
-    this._face(dir);
+    // Nach dem Öffnen braucht der Eingang seinen Sofortwechsel nicht mehr. Die
+    // Inline-Angabe „transform 0s“ überstimmte auch den Höhenwechsel beim Bettsprung.
+    if (this._el.depth) this._el.depth.style.transition = '';
+    this._face(dir, true);
   }
 
   // … und wieder verborgen im Bau hinter der Tür des Hügels: Von dort geht es weiter wie nach dem Fernsehen
   _roomPkOut() {
     const p = this._el.pika;
+    p.inert = true;
+    this._pressEnd(null);
     this._roomPk = false;
     p.classList.remove('inroom', 'rin', 'rout');
     this._inside = true;
@@ -182,6 +206,9 @@ export class Stube {
       this._roomOn = true;
       this._roomView(true, true);
       this._roomPkIn(door(), 1);
+      // Eine laufende Station geht in _step vor roomVisit. Auch dann sitzt ein früherer Gast schon am Ofen.
+      const fr = this._roomGast();
+      if (fr && this._roomGastSofort(fr)) fr.sofort = true;
       this._roomJump = true;
       this._roomDenkBald();
       return;
@@ -214,7 +241,10 @@ export class Stube {
     const x = this._roomPx(sp.x);
     if (S && this._roomJump) this._setX(x, true);
     else await this._walkTo(x, S ? walkSpeed(Math.abs(x - this._x), this._g.pW, S.start + ACT_WALK - this._planNow(), 0.9) : 1);
-    this._face(sp.dir);
+    this._face(sp.dir, !!(S && this._roomJump));
+    // Ein Werkzeug liegt in der vorderen Raumschicht. Erst greifen, wenn auch
+    // die Pfote nach dem Wenden auf der Seite von Löffel oder Hammer angekommen ist.
+    if (name === 'cook' || name === 'craft') await this._ausdrehen();
   }
 
   // Mitte des Napfs (px)
@@ -225,6 +255,7 @@ export class Stube {
   // Werkzeug der Station name zeigen (Klassen t-<name> und t-<zusatz> an beiden Schichten); null: alles weg
   _roomTool(name, ...zusatz) {
     if (!this._el?.raum) return;
+    this._el.pika.classList.toggle('probiert', name === 'cook' && zusatz.includes('taste'));
     const an = name ? [`t-${name}`, ...zusatz.map((z) => `t-${z}`)] : [];
     const weg = (this._roomTools || []).filter((c) => !an.includes(c));
     for (const el of [this._el.raum, this._el.raumv]) {
@@ -237,6 +268,7 @@ export class Stube {
   // Aufräumen nach jeder Aktion (aus _cleanup): Haltungen der Stationen und Werkzeug weg. Die Ansicht bleibt.
   _roomTidy() {
     if (!this._el?.raum) return;
+    if (this._glas) this._glasAus();
     this._el.pika.classList.remove(...COOK_CLS, ...CRAFT_CLS, ...BED_CLS, ...TV_CLS, 'rout');
     this._roomTool(null);
   }
@@ -249,13 +281,13 @@ export class Stube {
 
   // Läuft die Beschäftigung name auf dieser Karte im Raum? Die drei Stationen, und wo es den Raum gibt, das Fernsehen
   _roomAct(name) {
-    return ROOM_SET.has(name) || (name === 'tv' && this._roomOk());
+    return ROOM_SET.has(name) || ((name === 'tv' || name === 'rainWindow') && this._roomOk());
   }
 
   // Wartet draußen ein Päckchen (am Ballon oder am Boden), das er jetzt holen könnte? Dann bleibt er nicht im Raum
   // und geht nicht hinein: Unter der Ansicht sähe es niemand. Bei Unwetter wartet es wie immer, bis er herauskommt.
   _roomGift() {
-    return !!this._gb && !this._wx.shelter && this._giftOn();
+    return !!this._gb && !this._gb.wartet && !this._wx.shelter && this._giftOn();
   }
 
   // Was ihn aus dem Raum ruft bzw. gar nicht erst hineinlässt, gleich was drinnen anstünde: Schlafenszeit, frischer
@@ -278,7 +310,7 @@ export class Stube {
 
   // Liegt (oder fällt) Futter auf der Wiese? Im Napf (seit 0.55) zählt nicht: Das frisst er im Raum.
   _foodDraussen() {
-    return this._foods.some((f) => !f.napf);
+    return this._foods.some((f) => !f.napf && !f.wartet);
   }
 
   // Bleibt er im Raum, weil dort etwas ansteht? Nur dann überspringt _step das Hinausgehen. Eine Station, die gleich
@@ -287,9 +319,9 @@ export class Stube {
   _roomStay() {
     if (this._roomRaus() || this._foodDraussen()) return false;
     if (this._next) return this._roomAct(this._next);
-    if (this._roomGast() || this._roomBye() || this._foods.length) return true;
+    if (this._roomGast() || this._roomBye() || this._foods.some((f) => !f.wartet)) return true;
     const S = this._slotNow();
-    return !!S && this._roomAct(S.act);
+    return S ? this._roomAct(S.act) : this._glasDran();
   }
 
   // ---------- Besuch im Raum (seit 0.55) ----------
@@ -303,7 +335,9 @@ export class Stube {
   // Wo der Freund im Raum sitzt (px): links am Ofen; auf schmalen Karten ist das vor der Tür
   _roomGastX(fr) {
     const w = this._g.pW * this._frSc(fr);
-    return Math.max(w * 0.5 + 2, this._roomPx(this._roomG.stove) - w * 0.18);
+    const ofen = this._roomPx(this._roomG.stove) - w * 0.18;
+    const platz = this._roomPx(this._roomG.spots.craft.x) - this._g.pW * 0.4 - w * 0.42;
+    return Math.max(w * 0.5 + 2, Math.min(ofen, platz));
   }
 
   // Sein eigener Platz beim Besuch: rechts vom Ofen (der Platz vom Kochen), Blick zum Ofen
@@ -311,12 +345,16 @@ export class Stube {
     return this._roomPx(this._roomG.spots.cook.x);
   }
 
+  _roomGastSofort(fr) {
+    return jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst);
+  }
+
   // Hinein für den Besuch (Aktion aus _step). Wird die Karte mitten im Besuch sichtbar (Bildschirm geht an, frisch
   // geladen), steht die Ansicht sofort, und beide sitzen schon (fr.sofort, wie _jumpIn bei den Stationen).
   async _roomVisit() {
     const fr = this._roomGast();
     if (!fr || fr.leaving) return;
-    if (!this._roomOn && jumpInOk((fr.seit || 0) + Date.now() - fr.t0, this._sinceBlind(), this._blindFirst)) {
+    if (!this._roomOn && this._roomGastSofort(fr)) {
       this._roomDraw();
       this._roomOn = true;
       this._roomView(true, true);
@@ -357,6 +395,7 @@ export class Stube {
     // (ein Freund, der draußen auf der Wiese zu Besuch ist, zählt hier nicht)
     const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
     if (acts.length && acts[0][0] >= 80) return acts[0][1];
+    if (this._glasDran()) return 'rainWindow';
     return acts.length ? weighted([...acts, [4, 'roomIdle']]) : 'roomIdle';
   }
 
@@ -364,6 +403,7 @@ export class Stube {
   // hier: _friendLeave schriebe es in den Tagesplan, er ginge dann auf allen Geräten) und kommt, solange sein Fenster
   // läuft, wieder; Futter aus dem Napf liegt wieder auf der Wiese; die Denkblase ist zu.
   _roomAus() {
+    if (this._glas) this._glasAus();
     const fr = this._roomGast();
     if (fr) {
       this._friendGone(fr);
@@ -393,7 +433,7 @@ export class Stube {
   // einmal je Uhr-Fenster (ROOM_DENK.alle; aus dem Takt, alle 20 s). Sagt er gerade etwas oder denkt er schon (Kaffee),
   // wartet sie auf den nächsten Takt.
   _roomDenk(jetzt = false) {
-    if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el) return;
+    if (!this._roomOn || !this._roomPk || !this._roomAuf || this._asleep || !this._el || this._glas) return;
     const w = Math.floor(this._haNow() / ROOM_DENK.alle);
     if (!jetzt && w === this._denkW) return;
     // nichts steht an: für dieses Fenster erledigt (kein Nachfragen alle paar Sekunden)
@@ -457,6 +497,7 @@ export class Stube {
     this._roomView(false);
     await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.close);
     this._roomMarksOff();
+    this._roomLock(false);
     this._roomOn = false;
   }
 

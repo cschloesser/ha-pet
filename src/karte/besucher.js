@@ -1,6 +1,6 @@
 // Besucher: Vögelchen, Maus, Frosch und Schnecke nach der Uhr, und wie der Pika auf sie schaut
 
-import { Cancel, rnd, pick, clamp, pause, weighted, seedRnd, clearSpot } from '../logik/hilfen.js';
+import { Cancel, rnd, pick, clamp, pauseBis, weighted, seedRnd, clearSpot } from '../logik/hilfen.js';
 import { CRIT, CRIT_KINDS, CRIT_BACK, critJoin } from '../logik/besucher.js';
 import { BIRDS, BIRD_SVG, MOUSE_SVG, FROG_SVG, SNAILS, SNAIL_SVG } from '../grafik/besucher.js';
 import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
@@ -124,7 +124,7 @@ export class Besucher {
   // Besucher laufen neben der Pika-Schleife her und sind reine Zierde. Wann sie kommen, folgt aus der Uhrzeit
   // (seedRnd), darum sehen alle Geräte dieselben Besuche.
   _startCritters() {
-    if (!this._attached || this._away() || this._critOn) return;
+    if (!this._attached || !this._g || this._away() || this._critOn) return;
     this._critOn = true;
     const id = ++this._critId;
     // Start des letzten Besuchs je Art, über Neustarts hinweg (Display aus/an, Areal): kein Besuch kommt zweimal
@@ -141,6 +141,12 @@ export class Besucher {
         const late = this._visitNow() - nx.at;
         // Die Uhr wurde inzwischen zurückgestellt (Abgleich mit HA): noch nicht so weit, neu planen
         if (late < -500) return plan(kind, after);
+        // Ein gerade eingeschaltetes Gerät wartet noch auf Wetter und Tagesplan.
+        // Vorher weder den Igel zeigen noch sein angebrochenes Fenster verbrauchen.
+        if (kind === 'igel' && late < critJoin(kind, nx.pick) && this._bildAlt()) {
+          this._critT[kind] = setTimeout(() => id === this._critId && plan(kind, after), 750);
+          return;
+        }
         this._critLast[kind] = nx.at;
         if (late <= critJoin(kind, nx.pick)) await this._visit(kind, id, false, nx.pick, Math.max(0, late));
         if (id === this._critId) plan(kind, nx.at);
@@ -148,6 +154,13 @@ export class Besucher {
     };
     this._critPlan = plan;
     for (const k of CRIT_KINDS) plan(k, this._critLast[k]);
+    // Ein in der Vorschau gerufener Igel hat keinen regulären Termin. Auch er kann
+    // nach Drehen des Displays oder kurzem Wegscrollen mitten im Besuch wieder da sein.
+    if (this._dbgIgel) {
+      const seit = this._visitNow() - this._dbgIgel.at;
+      if (seit >= 0 && seit <= critJoin('igel', this._dbgIgel)) this._visit('igel', id, true, this._dbgIgel, seit);
+      else this._dbgIgel = null;
+    }
   }
 
   // Uhr der Besuche: Uhr von HA (Vorschau: um _dbgShiftMs vorgestellt). Nicht _dbgDate, das steht fest.
@@ -155,15 +168,16 @@ export class Besucher {
     return this._haNow() + this._dbgShiftMs;
   }
 
-  // Nächster Besuch von kind (bird, mouse, frog, snail), der noch läuft (critJoin) und nach after liegt:
+  // Nächster Besuch von kind, der noch läuft (critJoin) und nach after liegt:
   // { at: Startzeit, pick: feste Entscheidungen }. Gleiche Uhr → gleiches Ergebnis auf allen Geräten.
   _critNext(kind, now, after = -Infinity) {
-    const { win, p, room } = CRIT[kind];
+    const { win, p, room, ab = 0 } = CRIT[kind];
     for (let k = Math.floor(Math.max(now - CRIT_BACK, after + 1) / win); ; k++) {
       if (seedRnd(kind, k, 0) >= p) continue;
-      const at = k * win + Math.floor(seedRnd(kind, k, 1) * (win - room));
+      const at = k * win + ab + Math.floor(seedRnd(kind, k, 1) * (win - room - ab));
       if (at <= after) continue;
       const pick = this._critPick(kind, (n) => seedRnd(kind, k, n));
+      if (kind === 'igel') pick.at = at;
       if (at < now - critJoin(kind, pick)) continue;
       return { at, pick };
     }
@@ -171,6 +185,7 @@ export class Besucher {
 
   // Was beim Besuch feststeht; r(n) liefert Zahlen in [0, 1) (seedRnd fürs Fenster, Vorschau-Knöpfe: Math.random)
   _critPick(kind, r) {
+    if (kind === 'igel') return { gold: r(2) < 0.55 };
     if (kind === 'bird') {
       return { bird: Math.floor(r(2) * BIRDS.length), spot: r(3), rockX: 35 + r(4) * 30,
         side: r(5) < 0.5 ? -1 : 1, out: r(6) < 0.5 ? -1 : 1, stay: 15000 + r(7) * 30000, alt: r(8) };
@@ -186,7 +201,10 @@ export class Besucher {
 
   _stopCritters() {
     this._critOn = false;
+    if (this._action === 'watchIgel' || this._action === 'winterLied') this._interrupt();
+    if (this._lied) this._liedAus();
     this._critId++;
+    this._critWait?.forEach((weiter) => weiter());
     Object.values(this._critT).forEach((t) => clearTimeout(t));
     this._critT = {};
     for (const k of CRIT_KINDS) {
@@ -211,6 +229,7 @@ export class Besucher {
   _critterWeather(kind) {
     const wx = this._wx;
     if (!this._g) return false;
+    if (kind === 'igel') return this._igelZeit();
     if (kind === 'frog' || kind === 'snail') return wx.rain > 0 && !wx.snow && !wx.flash && !wx.cold && !wx.hail;
     if (wx.wet || wx.storm) return false;
     if (kind === 'mouse') return true;
@@ -246,14 +265,18 @@ export class Besucher {
 
   // Besucher-Objekt mit scare(): Antippen oder der Pika verscheucht ihn
   _critter(props) {
-    const c = { ...props, scared: false };
-    c.scaredP = new Promise((r) => (c.scare = () => ((c.scared = true), r())));
+    const c = { ...props, scared: false, wecker: new Set() };
+    c.scare = () => {
+      c.scared = true;
+      c.wecker.forEach((weiter) => weiter());
+    };
     return c;
   }
 
   // Warten; endet früher, wenn c verscheucht wird. Bricht ab, wenn die Besucher gestoppt wurden.
   async _cw(id, ms, c) {
-    await (c ? Promise.race([pause(ms), c.scaredP]) : pause(ms));
+    if (id !== this._critId) throw new Cancel();
+    if (!c?.scared) await pauseBis(ms, this._critWait ??= new Set(), c?.wecker);
     if (id !== this._critId) throw new Cancel();
   }
 
@@ -329,27 +352,36 @@ export class Besucher {
 
   // Vögelchen: fliegt im Bogen an, sitzt 15–45 s (Kopf schief, picken, hüpfen, zwitschern), fliegt weg
   async _birdVisit(id, force, pk, late = 0) {
-    const { rock, bur } = this._g;
-    const spots = this._areal().perches.map(([x, y], i) => ({ id: `p${i}`, x: bur.l + x * bur.u, y: bur.base + y * bur.u }));
+    const plaetze = this._areal().perches;
     // Platz fest aus dem Seed: Sitzplätze des Areals, dahinter der Stein. Ist der Pika gerade oben, wartet der
     // Vogel kurz; ist der Stein dann noch besetzt, nimmt er den Ersatzplatz, ebenfalls aus dem Seed.
-    const si = Math.floor(pk.spot * (spots.length + 1));
-    const rockBusy = () => this._lift !== 0 || this._action === 'lookout';
+    const si = Math.floor(pk.spot * (plaetze.length + 1));
+    const rockBusy = () => !this._ufer?.h && (this._lift !== 0 || this._action === 'lookout');
     let waited = 0;
-    if (si >= spots.length) {
+    if (si >= plaetze.length) {
       for (; waited < 6000 && rockBusy(); waited += 500) await this._cw(id, 500);
     }
+    // Während der Wartezeit hat der Vogel noch kein Element, das _layout
+    // versetzen könnte. Erst jetzt mit der aktuellen Größe rechnen.
+    const { rock, bur } = this._g;
+    const spots = plaetze.map(([x, y], i) => ({ id: `p${i}`, x: bur.l + x * bur.u, y: bur.base + y * bur.u }));
     const spot = si < spots.length ? spots[si]
       : !rockBusy() ? { id: 'rock', x: rock.l + pk.rockX * rock.ku, y: rock.top0 + 13 * rock.ku }
         : spots[Math.floor(pk.alt * spots.length)];
     const v = BIRDS[pk.bird];
     const el = document.createElement('div');
     el.className = 'bird flying';
+    el.inert = true;
     el.innerHTML = `<div class="bw" role="button" aria-label="${v.name}"><div class="bf"><div class="bb">${BIRD_SVG(v)}</div></div></div>`;
     el.style.left = `${spot.x}px`;
     el.style.top = `${spot.y}px`;
     const b = this._critter({ el, perch: spot.id, x: spot.x, y: spot.y, sitting: false, dir: 1 });
-    el.querySelector('.bw').addEventListener('click', (e) => (e.stopPropagation(), this._found('visitor'), b.scare()));
+    el.querySelector('.bw').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this._liedTipp(b)) return;
+      this._found('visitor');
+      b.scare();
+    });
     this._keyTap(el.querySelector('.bw'));
     this._bird = b;
     this._el.birds.appendChild(el);
@@ -379,8 +411,13 @@ export class Besucher {
       fly.cancel();
       if (!b.scared) {
         el.classList.remove('flying');
+        el.inert = false;
         el.classList.add('land');
         b.sitting = true;
+        if (v.name === 'Rotkehlchen' && spot.id === 'rock') {
+          b.termin = force ? null : this._critLast?.bird;
+          if (b.termin == null || b.termin !== this._liedZuletzt) b.liedBis = Date.now() + pk.stay - late - waited;
+        }
         // zum Pika schauen
         if (Math.abs(this._x - spot.x) > 4) this._birdFace(b, this._x > spot.x ? 1 : -1);
         this._noticeCritter(spot.x, true);
@@ -391,6 +428,7 @@ export class Besucher {
       while (!b.scared && Date.now() < until && (force || this._critterWeather('bird'))) {
         await this._cw(id, rnd(900, 2600), b);
         if (b.scared) break;
+        if (this._lied?.b === b) continue;
         const act = weighted([[3, 'tilt'], [3, 'peck'], [2, 'hop'], [2, 'tweet'], [1, 'fluff'], [2, 'turn']]);
         if (act === 'tweet') this._tweet(b);
         else if (act === 'turn') this._birdFace(b, -b.dir);
@@ -407,6 +445,8 @@ export class Besucher {
       }
       // Abflug, erschrocken schneller
       b.sitting = false;
+      if (this._lied?.b === b) this._interrupt();
+      el.inert = true;
       el.classList.remove('tilt', 'peck', 'hop', 'fluff');
       el.classList.add('flying');
       const out = b.scared ? (this._x > spot.x ? -1 : 1) : pk.out;
@@ -456,6 +496,7 @@ export class Besucher {
     const mh = mw * (18 / 32);
     const el = document.createElement('div');
     el.className = 'mouse';
+    el.inert = true;
     el.innerHTML = `<div class="mw" role="button" aria-label="Maus"><div class="mf"><div class="mb">${MOUSE_SVG}</div></div></div>`;
     const yG = gy - this._H * 0.022; // Laufweg knapp hinter dem Pika
     // lane: Spur auf der Wiese (depth, siehe unten), yG: Laufhöhe, an der die Größe hängt (_critS)
@@ -494,7 +535,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, m);
-      if (m.out && !this._roomPk && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+      if (m.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
       if (m.scared) throw FLEE;
     };
     // Laufen nach (x, y); schräg (Spurwechsel) zählt die ganze Strecke
@@ -543,10 +584,12 @@ export class Besucher {
           move(x, topY + mh * 1.1);
           await step(60);
           move(x, topY + mh * 0.2, 450);
+          el.inert = false;
           m.visible = true;
           await step(450);
           await lookAround(4 + Math.floor(rnd(0, 4)));
           m.visible = false;
+          el.inert = true;
           move(x, topY + mh * 1.1, 260, 'ease-in');
           await step(300);
         } else {
@@ -554,6 +597,7 @@ export class Besucher {
           move(hideX, yG);
           await step(60);
           move(peekX, yG, 500);
+          el.inert = false;
           m.visible = true;
           await step(500);
           await lookAround(kind === 'run' ? 1 + Math.floor(rnd(0, 2)) : 4 + Math.floor(rnd(0, 4)));
@@ -584,6 +628,7 @@ export class Besucher {
             await step(rnd(300, 900));
           }
           m.visible = false;
+          el.inert = true;
           face(1);
           move(hideX, yG, 350);
           await step(400);
@@ -591,10 +636,11 @@ export class Besucher {
       } catch (e) {
         if (e !== FLEE) throw e;
         // piep! und schnell zurück hinter den Stein
-        // mitten auf dem schrägen Weg zur Spur: dort stehen bleiben, wo sie ist (ohne Spur wie bis 0.38)
+        // Auch beim Hochlinsen über die Kuppe genau dort umkehren, wo sie gerade ist.
         const at = this._critLive(m);
         const x = at.x;
-        move(x, m.lane ? at.y : m.y);
+        el.inert = true;
+        move(x, at.y);
         pose('run', false);
         pose('stand', false);
         m.out = m.visible = false;
@@ -629,6 +675,7 @@ export class Besucher {
     const fw = this._H * 0.13;
     const el = document.createElement('div');
     el.className = 'frog left';
+    el.inert = true;
     el.innerHTML = `<div class="cw" role="button" aria-label="Frosch"><div class="cf"><div class="cb">${FROG_SVG}</div></div></div>`;
     const yG = gy - this._H * 0.02; // knapp hinter dem Pika
     const f = this._critter({ el, x: 0, y: yG, w: fw, dir: -1, out: false, lane: 0, yG });
@@ -664,7 +711,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, f);
-      if (f.out && !this._roomPk && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
+      if (f.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
       if (f.scared) throw FLEE;
     };
     // In Sätzen bis (x, y). fast: große, schnelle Sätze auf der Flucht (dann erschrickt er nicht noch einmal).
@@ -700,6 +747,7 @@ export class Besucher {
         await step(60);
         await hop(door, false, yW);
         this._critZ(f, true);
+        el.inert = false;
         f.out = true;
         // neue Ziele: neben der Festdeko statt dahinter
         const spot = (x) => free(this._festClear(x, fw, minX, maxX, f.lane));
@@ -728,6 +776,7 @@ export class Besucher {
           gap = rnd(900, 2400);
         }
         await hop(door);
+        el.inert = true;
         f.out = false;
         this._critZ(f, false);
         await hop(hideX, false, yG);
@@ -736,6 +785,7 @@ export class Besucher {
         // „quak!“ und mit großen Sätzen zurück hinter den Stein
         // mitten im Satz: dort bleiben, wo er ist (ohne Spur auf yG wie bis 0.38)
         const at = this._critLive(f);
+        el.inert = true;
         move(at.x, 0, f.lane ? at.y : f.y);
         el.classList.remove('leap', 'croak', 'zap');
         f.out = false;
@@ -749,6 +799,7 @@ export class Besucher {
         await this._cw(id, 200);
       }
     } finally {
+      clearTimeout(f.croakT);
       if (this._frog === f) this._frog = null;
       el.remove();
     }
@@ -779,6 +830,7 @@ export class Besucher {
     el.innerHTML = `<div class="cw" role="button" aria-label="Schnecke"><div class="cf"><div class="cb">${SNAIL_SVG(SNAILS[pk.shell])}</div></div></div>`;
     const yG = gy - this._H * 0.02;
     const s = { el, x: 0, y: yG, dir: -1, out: false, hidden: false, poked: false, lane: 0, yG };
+    el.inert = true;
     const wob = () => {
       el.classList.remove('wob');
       void el.offsetWidth;
@@ -824,7 +876,7 @@ export class Besucher {
     // Vor einem nahen Pika erschrickt sie einmal; erst wenn er wieder weg war, beim nächsten Mal wieder
     let shy = true;
     const near = () => {
-      const n = s.out && !this._roomPk && Math.abs(this._liveX() - s.x) < pW * 0.6;
+      const n = s.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
       const hit = n && shy;
       shy = !n;
       return hit;
@@ -881,12 +933,14 @@ export class Besucher {
       await this._cw(id, 60);
       await crawl(door, yW);
       this._critZ(s, true);
+      el.inert = false;
       s.out = true;
       this._noticeCritter(s.x, false);
       await crawl(this._festClear(door - (0.3 + 0.6 * pk.far) * Math.min(door - minX, this._H * 0.7), sw, minX, door, s.lane));
       // Fühler recken und umschauen (später eingestiegen: kürzer)
       await rest(Math.max(1500, rnd(5000, 9000) - late));
       await crawl(door);
+      el.inert = true;
       s.out = false;
       this._critZ(s, false);
       await crawl(hideX, yG);

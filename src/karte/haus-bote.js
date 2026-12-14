@@ -1,5 +1,6 @@
 // Haus-Bote: Geräte lesen, Requisiten am Bau, Fähnchen, Aktionen an den Geräten
 
+import { RAND_SVG } from '../grafik/areale.js';
 import { rnd, pick, clamp, esc } from '../logik/hilfen.js';
 import {
   BOTE_K, BOTE_EMPTY_MS, BOTE_AUTOOPEN_MS, BOTE_FRONT, BOTE_FRONT_DY, BOTE_TALL, boteRow, BOTE_RUN, BOTE_HALT,
@@ -271,7 +272,11 @@ export class HausBote {
         if (live && (from === 'done' || from === 'run') && ph === 'empty') this._boteLive(a);
       }
     }
-    if (!replay) this._boteRender(a);
+    if (!replay) {
+      // Auch „Störung“ und „Hilfe!“ gelten hier noch als laufendes Programm.
+      if (this._ufer && this._bachMeldung()) this._interrupt();
+      this._boteRender(a);
+    }
   }
 
   _botePhase(a, now) {
@@ -505,7 +510,7 @@ export class HausBote {
     if (view !== a.view) {
       a.view = view;
       a.spec = BOTE_SVG[a.type](view, a.idx);
-      el.firstElementChild.innerHTML = `<svg viewBox="${a.spec.vb.join(' ')}" aria-hidden="true">${a.spec.svg}</svg>`;
+      el.firstElementChild.innerHTML = `<svg viewBox="${a.spec.vb.join(' ')}" aria-hidden="true"${RAND_SVG(a.spec.rand, a.spec.vb[2])}>${a.spec.svg}</svg>`;
       el.classList.remove('hb-in', 'hb-emptied', 'hb-boop');
       void el.offsetWidth;
       el.classList.add('hb-in');

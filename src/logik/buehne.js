@@ -66,4 +66,32 @@ const BZ = Object.fromEntries(Object.entries(BUEHNE).map(([art, reihe]) => [art,
 const LICHT = 'brightness(var(--lb, 1)) saturate(var(--ls, 1))';
 const LICHT_P = 'brightness(var(--lbp, 1)) saturate(var(--ls, 1))';
 
-export { REIHE, RANG, RANG_N, buehneZ, BUEHNE_MAX, BUEHNE, BZ, LICHT, LICHT_P };
+// An welcher Stelle darf eine Figur beim Hoppeln die Spur wechseln? Normalerweise auf
+// halber Strecke. Schneidet dieser Punkt den Stein, läuft sie zuerst an dessen linker
+// Kante vorbei. Auf der Rückseite führt derselbe Bogen zurück. Die Zwischenpunkte
+// sind keine Ruheplätze. Der Weg darf kurz vor die Nische führen, aber nicht in die Tür.
+const spurBogen = (g, von, bis, w, nachHinten) => {
+  const { rock } = g;
+  if (!rock) return null;
+  // Platz für den halben Körper und die flachen Steine links vom großen.
+  const frei = rock.l - w * 0.46 - rock.w * 0.13;
+  if ((von + bis) / 2 <= frei) return null;
+  const vorn = nachHinten ? von : bis;
+  const hinten = nachHinten ? bis : von;
+  const links = g.stash ? g.hayR + w * 0.3 : g.hay;
+  // Nur so weit ausholen, dass auch auf schmalen Karten der hintere Schritt
+  // wieder auf die Spur trifft. Beginnt oder endet der Weg schon links, abkürzen.
+  const d = Math.max(w * 0.23, links - frei);
+  let v = Math.max(g.home + w * 0.5, frei - d);
+  let h = frei + d;
+  if (vorn < frei) {
+    v = vorn;
+    h = Math.min(hinten, 2 * frei - v, Math.max(links, v + w));
+  } else if (hinten < frei) {
+    h = hinten;
+    v = Math.min(vorn, 2 * frei - h, h + w);
+  }
+  return nachHinten ? [v, h] : [h, v];
+};
+
+export { REIHE, RANG, RANG_N, buehneZ, BUEHNE_MAX, BUEHNE, BZ, LICHT, LICHT_P, spurBogen };

@@ -11,6 +11,7 @@ const STYLE_FEST = `
   .fest-f > div { z-index: ${BZ.festVorn}; }
   .fi { position: absolute; }
   .fi > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .fest-f .fi .b > * { pointer-events: visiblePainted; }
   .fi .b { transition: filter 2.5s; }
   .shade .fi .b { filter: brightness(var(--lb, 1)) saturate(var(--ls, 1)); }
   .fi .nite { opacity: 0; transition: opacity 2.5s; }

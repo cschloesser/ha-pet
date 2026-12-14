@@ -13,7 +13,9 @@ const STYLE_BOTE = `
   .hb-bar { z-index: ${BZ.balken}; }
   .hb.hb-bye { opacity: 0; pointer-events: none; }
   /* Der Tageszeit-Filter liegt nur auf der Grafik: Das rote Ausrufezeichen (.hb-a) bleibt auch nachts rot */
-  .hb-i { transform-origin: 50% 100%; transition: filter 2.5s; }
+  /* Der negative SVG-Rand gehört zu dieser Hülle. So bleibt ihre Unterkante
+     auch beim Wippen der ursprüngliche Bodenpunkt. */
+  .hb-i { display: flow-root; transform-origin: 50% 100%; transition: filter 2.5s; }
   .hb svg { display: block; width: 100%; height: auto; overflow: visible; }
   .shade .hb-i, .shade .hb-carry, .shade .hb-stick, .shade .hb-dipw { filter: brightness(var(--lb, 1)) saturate(var(--ls, 1)); }
   /* Fertig: hüpft alle paar Sekunden kurz (Aufmerksamkeit), Antippen durch den Pika wackelt. Einblenden und

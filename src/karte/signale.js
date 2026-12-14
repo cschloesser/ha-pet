@@ -65,12 +65,13 @@ export class Signale {
 
   _detachSig() {
     this._sigFcStop();
+    // Aus dem DOM entfernt läuft kein CSS mehr. Beim Wiedereinhängen gilt die inzwischen erreichte Wand.
     clearTimeout(this._sigVacT);
     this._winDetach();
   }
 
   _hiddenSig(hidden) {
-    if (hidden) return void clearTimeout(this._sigVacT);
+    if (hidden) return this._sigVacPause();
     this._sigDoorExpire();
     this._sigVacSync(true);
   }
@@ -474,21 +475,39 @@ export class Signale {
       void el.offsetWidth;
       relayout = true;
     }
+    const versetzt = relayout && V.breite && (V.breite !== this._W || V.w !== w);
+    if (versetzt) {
+      // Wie beim Pika die sichtbare Stelle umrechnen, nicht das Ziel am alten Kartenrand.
+      const mitte = (this._sigVacNow(V) + V.w / 2) * this._W / V.breite;
+      this._sigVacPos(V, mitte - w / 2, 0);
+    }
+    V.breite = this._W;
     V.w = w;
     V.dead = dead;
     V.top = this._sigGround() - h * 0.95;
     V.el.style.width = `${w.toFixed(1)}px`;
     V.el.style.top = `${V.top.toFixed(1)}px`;
+    if (versetzt) void V.el.offsetWidth; // die neue Ausgangsstelle vor dem Weiterfahren festhalten
     const changed = V.mode !== mode;
     V.mode = mode;
+    if (this._ufer && mode === 'stuck') this._interrupt();
     for (const m of ['drive', 'home', 'stop', 'stuck']) V.el.classList.toggle(m, m === mode);
-    if ((changed || relayout) && !V.hold) this._sigVacMove();
+    if (changed || relayout) {
+      if (V.hold) this._interrupt(); // _sigRide gibt ihn an der jetzigen Stelle frei
+      else this._sigVacMove();
+    }
+  }
+
+  _sigVacPause() {
+    clearTimeout(this._sigVacT);
+    const V = this._sigVac;
+    if (V) this._sigVacPos(V, V.mode === 'home' && !V.hold ? -V.w - 4 : this._sigVacNow(V), 0);
   }
 
   // Wo der Roboter gerade ist (mitten in einer Fahrt aus der Zeit gerechnet)
   _sigVacNow(V) {
-    if (!V.to) return V.x;
-    const k = Math.min(1, (Date.now() - V.at) / Math.max(1, V.ms));
+    if (V.to == null || !V.ms) return V.x;
+    const k = clamp((Date.now() - V.at) / V.ms, 0, 1);
     return V.from + (V.to - V.from) * k;
   }
 
@@ -535,7 +554,7 @@ export class Signale {
     } else if (V.mode === 'home') {
       V.dir = -1;
       const to = -V.w - 4;
-      this._sigVacPos(V, to, Math.abs(to - cur) / speed);
+      this._sigVacPos(V, to, this._attached && !this._away() ? Math.abs(to - cur) / speed : 0);
     } else this._sigVacPos(V, cur, 0);
   }
 
@@ -548,13 +567,48 @@ export class Signale {
     const { pW, gy } = this._g;
     V.hold = true;
     clearTimeout(this._sigVacT);
-    this._sigVacPos(V, this._sigVacNow(V), 0);
     let on = false;
+    // Beim Anhalten der ganzen Karte kann noch vor dem finally ein neuer Weg beginnen.
+    // _stop darf den Abstieg daher vorziehen. Die alte Fahrt gibt die Figur nur einmal frei.
+    const absteigen = () => {
+      if (this._sigAbstieg !== absteigen) return;
+      this._sigAbstieg = null;
+      // Unterbrochen, während er oben saß oder im Sprung war (_hopTo setzt die Höhe gleich beim Absprung, „on“ gilt
+      // erst nach der Landung): auf den Boden, und zwar dort, wo er gerade wirklich ist. this._x ist während Fahrt
+      // und Sprung schon das Ziel (_liveX liest die laufende Überblendung): Sonst spränge er ans Ende der Fahrt,
+      // während der Roboter von seiner wirklichen Stelle weiterfährt. Blieb die Höhe stehen, stünde er mit depth
+      // ein paar Pixel unter der Bodenlinie (die Scheibe liegt tiefer, _step kennt nur Höhen über null), ohne depth
+      // schickte ihn _step mit hopDown von hier an den Fuß des Aussichtssteins.
+      if (on || this._lift !== 0) {
+        // Unter display:none bzw. nach dem Abhängen kennt der Browser nur noch das Ziel
+        // der Überblendung. Auf der Scheibe ist der aktuelle Platz auch aus ihrer Uhr bekannt.
+        const x = on && (this._away() || this.isConnected === false)
+          ? this._sigVacNow(V) + V.w / 2 : this._liveX();
+        this._reiter = false;
+        this._lift = 0;
+        this._setX(x, true);
+      } else {
+        this._reiter = false;
+        this._pikaZ();
+      }
+      p.classList.remove('happy', 'reitet');
+      V.hold = false;
+      if (this._sigVac === V) this._sigVacMove();
+    };
+    this._sigAbstieg = absteigen;
     try {
-      const vx = V.x + V.w / 2;
+      // Beim Einfahren ist die Scheibe noch halb außerhalb der Karte, an der rechten
+      // Wand kann sie dichter wenden als der Pika landen. Erst bis zum Treffpunkt rollen.
+      const mitte = this._sigVacNow(V) + V.w / 2;
+      const vx = clamp(mitte, pW * 0.5, this._g.xR - pW * 0.05);
+      const anfahrt = Math.abs(vx - mitte) / (this._H * 0.2 / 1000);
+      if (anfahrt) V.dir = vx > mitte ? 1 : -1;
+      this._sigVacPos(V, vx - V.w / 2, anfahrt);
       const side = this._x < vx ? -1 : 1;
       await this._walkTo(vx + side * pW * 0.7, 1.4);
       this._face(-side);
+      const rest = anfahrt - (Date.now() - V.at);
+      if (rest > 0) await this._wait(rest);
       this._say(pick(['hopp!', 'mitfahren!', 'oh!']), 1000);
       await this._wait(500);
       // Mit depth steht er vorn auf der Scheibe (Oberkante bei 7 von 18 der Grafik), vor dem Roboter und allem
@@ -563,6 +617,7 @@ export class Signale {
       // Die Scheibe liegt auf dem vorderen Wiesenstreifen, unter der Bodenlinie: dann ist die Höhe negativ (er steht tiefer)
       await this._hopTo(vx, this._reiter ? gy - (V.top + V.w * (18 / 44) * (7 / 18)) : Math.max(0, gy - V.top) + this._H * 0.02);
       on = true;
+      if (this._reiter) p.classList.add('reitet');
       this._say(pick(['juhu!', 'wiii!', 'brumm brumm!']), 1600);
       const to = vx < this._W / 2 ? this._W * 0.7 : this._W * 0.3;
       const ms = Math.abs(to - vx) / (this._H * 0.2 / 1000);
@@ -573,7 +628,7 @@ export class Signale {
       this._setX(to);
       p.classList.add('happy');
       await this._wait(ms);
-      p.classList.remove('happy');
+      p.classList.remove('happy', 'reitet');
       this._bubbleRefit();
       await this._hopTo(to + V.dir * pW * 0.8, 0);
       on = false;
@@ -583,24 +638,7 @@ export class Signale {
       this._say(pick(['nochmal!', 'lustig!', 'hihi']), 1200);
       await this._wait(900);
     } finally {
-      // Unterbrochen, während er oben saß oder im Sprung war (_hopTo setzt die Höhe gleich beim Absprung, „on“ gilt
-      // erst nach der Landung): auf den Boden, und zwar dort, wo er gerade wirklich ist. this._x ist während Fahrt
-      // und Sprung schon das Ziel (_liveX liest die laufende Überblendung): Sonst spränge er ans Ende der Fahrt,
-      // während der Roboter von seiner wirklichen Stelle weiterfährt. Blieb die Höhe stehen, stünde er mit depth
-      // ein paar Pixel unter der Bodenlinie (die Scheibe liegt tiefer, _step kennt nur Höhen über null), ohne depth
-      // schickte ihn _step mit hopDown von hier an den Fuß des Aussichtssteins.
-      if (on || this._lift !== 0) {
-        const x = this._liveX();
-        this._reiter = false;
-        this._lift = 0;
-        this._setX(x, true);
-      } else {
-        this._reiter = false;
-        this._pikaZ();
-      }
-      p.classList.remove('happy');
-      V.hold = false;
-      if (this._sigVac === V) this._sigVacMove();
+      absteigen();
     }
   }
 
@@ -632,7 +670,7 @@ export class Signale {
     this._sigDoorAt = now;
     if (this._away()) return;
     if (this._asleep) return void this._cls('stw', 550, true);
-    if (this._running && !this._next && ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'lookout'].includes(this._action)) {
+    if (this._running && !this._next && ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'lookout', 'bachAusflug'].includes(this._action)) {
       this._next = 'sigDoor';
       this._sigDoorDue = Date.now();
       this._interrupt();

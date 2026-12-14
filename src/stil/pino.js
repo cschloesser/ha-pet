@@ -36,7 +36,7 @@ const STYLE_FRIEND = `
   .day:not(.overcast) .friend.lane1 .br { filter: saturate(.85) brightness(1.05); }
   /* Nasenstupsen und Heranrücken: kurz nach vorn zum anderen lehnen (Pika und Pino) */
   .pika.nuzzle .hop, .friend.nuzzle .hop { animation: nuzzle .8s ease-in-out; }
-  @keyframes nuzzle { 35%, 60% { transform: translateX(8%) rotate(5deg) scale(1.03, .97); } }
+  @keyframes nuzzle { 35%, 60% { transform: translateX(2.4%) rotate(2.4deg) scale(1.015, .98); } }
   /* Ohrenwackeln beim Zusammensitzen */
   .pika.wiggle .ear-l, .friend.wiggle .ear-l { animation: fwiggle .3s ease-in-out 4 alternate; }
   .pika.wiggle .ear-r, .friend.wiggle .ear-r { animation: fwiggle .3s .12s ease-in-out 4 alternate-reverse; }

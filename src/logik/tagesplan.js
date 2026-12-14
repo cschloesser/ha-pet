@@ -235,6 +235,55 @@ const hayNow = (h, now) => {
   const n = clamp(h.n - Math.floor(Math.max(0, now - h.t) / 864e5) * 2, 1, HAY_MAX);
   return { n, c: h.c.slice(-n) };
 };
+// Mehrere bereits gesendete Tipps können auf zwei Karten dieselbe Sekunde
+// tragen. Unterschiedliche Plätze bzw. Sorten lassen sich auseinanderhalten.
+// Bei einer Kollision entscheidet auf beiden Geräten dieselbe Reihenfolge.
+const foodArt = (f) => 2 * f.x + f.k;
+const foodFolge = (da, neu, t) => {
+  const reihe = (fd) => fd.filter((f) => f.t >= t);
+  const a = reihe(da);
+  const b = reihe(neu);
+  // Nur direkt aufeinanderfolgende Kennungen, ohne doppeldeutige Blüten.
+  const klar = (r) => r.length && r.every((f, i) => f.t === t + i * 1000)
+    && new Set(r.map(foodArt)).size === r.length;
+  if (!klar(a) || !klar(b) || !a.some((f, i) => b[i] && foodArt(f) !== foodArt(b[i]))) return null;
+  const offen = new Map();
+  for (const f of [...a, ...b]) {
+    const g = offen.get(foodArt(f));
+    offen.set(foodArt(f), g ? { ...g, t: Math.min(f.t, g.t), e: f.e || g.e } : f);
+  }
+  if (offen.size > FOOD_MAX) return null;
+  const frei = (fd) => {
+    const davor = fd.filter((f) => f.t < t);
+    return davor.slice(0, Math.max(0, davor.length + offen.size - FOOD_MAX)).every((f) => f.e);
+  };
+  if (!frei(da) || !frei(neu)) return null;
+  // Ein echter Folgetipp darf erst ab seiner eigenen Sekunde drankommen.
+  const folge = [];
+  while (offen.size) {
+    const zeit = t + folge.length * 1000;
+    const [f] = [...offen.values()].filter((g) => g.t <= zeit).sort((x, y) => foodArt(x) - foodArt(y));
+    folge.push({ ...f, t: zeit });
+    offen.delete(foodArt(f));
+  }
+  return folge;
+};
+
+// Ein verspätetes Einzelecho darf die Zuordnung nicht aufheben. Inzwischen
+// gefressene Stücke bleiben erledigt, der Plan enthält nur normale Einträge.
+const foodVereinen = (fd, folge) => {
+  const t = folge[0].t;
+  const ende = folge.at(-1).t;
+  const hier = fd.filter((f) => f.t >= t && f.t <= ende);
+  if (hier[0]?.t !== t || new Set(hier.map(foodArt)).size !== hier.length
+    || hier.some((f) => !folge.some((g) => foodArt(f) === foodArt(g)))) return fd;
+  const davor = fd.filter((f) => f.t < t);
+  const danach = fd.filter((f) => f.t > ende);
+  const zuViel = Math.max(0, davor.length + folge.length + danach.length - FOOD_MAX);
+  if (zuViel > davor.length || davor.slice(0, zuViel).some((f) => !f.e)) return fd;
+  const stuecke = folge.map((f) => ({ ...f, e: f.e || hier.some((g) => g.e && foodArt(g) === foodArt(f)) }));
+  return [...davor.slice(zuViel), ...stuecke, ...danach];
+};
 // Änderung op auf den Plan P anwenden. Alle Änderungen sind wiederholbar (gleiches Ergebnis beim zweiten Mal), so
 // dürfen sie auf jeden neu eintreffenden Stand eines anderen Geräts noch einmal gelegt werden.
 const planApply = (P, op, now) => {
@@ -303,9 +352,10 @@ const planApply = (P, op, now) => {
     out.fu = Math.max(out.fu, op.u);
   } else if (op.t === 'feed') {
     // Jedes Futter einmal (t ist seine Kennung); mehr als FOOD_MAX liegen nie da, die ältesten fallen heraus
-    if (!out.fd.some((f) => f.t === op.f.t)) out.fd = [...out.fd, { ...op.f }].sort((a, b) => a.t - b.t).slice(-FOOD_MAX);
+    if (op.folge) out.fd = foodVereinen(out.fd, op.folge);
+    else if (!out.fd.some((f) => f.t === op.f.t)) out.fd = [...out.fd, { ...op.f }].sort((a, b) => a.t - b.t).slice(-FOOD_MAX);
   } else if (op.t === 'fate') {
-    out.fd = out.fd.map((f) => (f.t === op.ft ? { ...f, e: true } : f));
+    out.fd = out.fd.map((f) => (f.t === op.ft && (op.art == null || foodArt(f) === op.art) ? { ...f, e: true } : f));
   } else if (op.t === 'ftake') {
     if (out.fl?.t === op.ft) out.fl = { ...out.fl, k: true };
   } else if (op.t === 'pet' || op.t === 'mem') {
@@ -426,6 +476,6 @@ const planRebase = (ops, P) => {
 };
 
 export {
-  HAY_MAX, PLAN_MIN, planBlank, FOOD_KINDS, FLGIFT, PET_CLING, PET_CAP, MEM_BITS, MEM_GUT, pikaDay, planSer, planParse, hayNow,
-  planApply, urOn, MEM_TONNE, MEM_TONNE2, planOld, planKeep, planRebase,
+  HAY_MAX, PLAN_MIN, planBlank, FOOD_KINDS, FOOD_MAX, FLGIFT, PET_CLING, PET_CAP, MEM_BITS, MEM_GUT, pikaDay, planSer, planParse, hayNow,
+  planApply, urOn, MEM_TONNE, MEM_TONNE2, planOld, planKeep, planRebase, foodArt, foodFolge,
 };

@@ -4,12 +4,13 @@
 import { rnd, pick, clamp, hasKey } from '../logik/hilfen.js';
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
-import { buehneZ, REIHE } from '../logik/buehne.js';
+import { buehneZ, REIHE, spurBogen } from '../logik/buehne.js';
 import { MIMIK, MIMIK_CLS } from '../logik/interaktion.js';
 import { HOP_MS, hopRound, EAR_SWING, jumpBusy } from '../logik/beschaeftigungen.js';
 import { ROOM_BED_UP } from '../logik/stube.js';
 import { ICON_HEART, STAR } from '../grafik/szene.js';
 import { EMOTE } from '../grafik/momente.js';
+import { drehung, WENDE_MS } from '../grafik/schuechtern.js';
 
 export class Bausteine {
   // lane (Tiefe): 1 = hintere Spur. Alle anderen Wege führen auf die vordere Spur zurück.
@@ -17,8 +18,33 @@ export class Bausteine {
   async _walkTo(x, speed = 1, steady = false, lane = 0, back = false) {
     const { pW, xR } = this._g;
     x = clamp(x, pW * 0.45, xR);
-    const dx = x - this._x;
     lane = this._cfg.depth ? lane : 0;
+    const vor = this._lane || 0;
+    if (lane === vor && Math.abs(x - this._x) < 4) return;
+    const bogen = lane !== vor ? spurBogen(this._g, this._x, x, pW, lane) : null;
+    if (!steady && !back && this._action === 'wander' && !calmMotion()) {
+      const erstes = bogen?.find((ort) => Math.abs(ort - this._x) >= 4);
+      const dx = (erstes ?? x) - this._x;
+      if (Math.abs(dx) >= pW * 0.55) {
+        const ort = this._g;
+        await this._losblick(dx > 0 ? 1 : -1);
+        if (this._g !== ort) return; // Kartengröße geändert, das alte Ziel läge womöglich außerhalb
+      }
+    }
+    if (bogen) {
+      // Bis zur Kehre, um das Geröll und zum Ziel. Ein Abbruch an jeder Stelle hält ihn dort an.
+      const tempo = Math.max(speed, 1.3);
+      await this._walkTeil(bogen[0], tempo, true, vor, back, true);
+      await this._walkTeil(bogen[1], tempo, true, lane, back, true);
+      return this._walkTeil(x, tempo, true, lane, back);
+    }
+    return this._walkTeil(x, speed, steady, lane, back);
+  }
+
+  async _walkTeil(x, speed, steady, lane, back, weiter = false) {
+    const { pW } = this._g;
+    if (!this._cfg.depth) lane = 0;
+    const dx = x - this._x;
     const vor = this._lane || 0;
     const dl = lane !== vor;
     if (Math.abs(dx) < 4 && !dl) return;
@@ -61,14 +87,19 @@ export class Bausteine {
       if (gait) p.classList.remove(gait);
     }
     p.classList.remove('walking');
-    this._cls('lnd', 600, true);
+    if (!weiter) this._cls('lnd', 600, true);
     this._bubbleRefit(); // angekommen: eine Blase, die unterwegs nur für den Start passte, gilt jetzt fürs Ziel
   }
 
   async _approach(x, speed) {
     const dir = Math.abs(x - this._x) < 2 ? this._dir : Math.sign(x - this._x);
-    await this._walkTo(x - dir * this._g.pW * 0.36, speed);
+    const ziel = x - dir * this._g.pW * 0.36;
+    // Zu nah zum Zugreifen: einen Schritt zurücktreten, den Blick noch am Ziel.
+    const zurueck = !this._lane && (ziel - this._x) * dir < 0;
+    if (zurueck) this._face(dir);
+    await this._walkTo(ziel, speed, false, 0, zurueck);
     this._face(x >= this._x ? 1 : -1);
+    if (this._el.pika._dreht) await this._ausdrehen();
   }
 
   // svg: Grafik des Futters (24 × 24), wenn es keine Blüte ist
@@ -86,7 +117,7 @@ export class Bausteine {
     this._mouth(null);
   }
 
-  _setX(x, instant) {
+  _setX(x, instant, mass = null) {
     const p = this._el.pika;
     this._x = x;
     if (instant) p.style.transition = 'none';
@@ -94,7 +125,7 @@ export class Bausteine {
     // hinteren Spur höher und kleiner
     const ly = this._laneDy();
     // Beim Mitfahren mit depth steht er vorn auf dem Roboter (_reiter): nicht weiter hinten, also nicht kleiner
-    const s = (this._lift > 0 && !this._reiter ? 0.9 : 1) * (ly ? LANE_S : 1);
+    const s = mass ?? ((this._lift > 0 && !this._reiter ? 0.9 : 1) * (ly ? LANE_S : 1));
     p.style.transform = `translate(${(x - this._g.pW / 2).toFixed(1)}px, ${(-this._lift - ly).toFixed(1)}px)`
       + (s !== 1 ? ` scale(${s.toFixed(3)})` : '');
     // Die Sprech-Ebene läuft mit: gleiche Überblendung (gesetzt in _walkTo, _hopTo oder hier), gleiches Ziel
@@ -103,6 +134,7 @@ export class Bausteine {
     t.transform = p.style.transform;
     p.classList.toggle('lane1', !!ly);
     clearTimeout(this._laneZT);
+    this._laneZT = null;
     this._pikaZ();
     // Kulisse folgt dem Pika ein wenig (-1 links … 1 rechts), die Übergänge macht das CSS
     if (this._cfg.depth && this._W) this._el.scene.style.setProperty('--plx', clamp(x / this._W * 2 - 1, -1, 1).toFixed(3));
@@ -129,7 +161,7 @@ export class Bausteine {
     const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
     // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne; in der Nahaufnahme
     // (er zeigt sein Werkstück) vor beiden, wie draußen vor allem am Boden
-    p.style.zIndex = this._roomPk ? (this._shyState ? 'var(--z-stn)' : 'var(--z-stp)') : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
+    p.style.zIndex = this._roomPk || this._ufer?.h ? (this._shyState ? 'var(--z-stn)' : 'var(--z-stp)') : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
       : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(this._shyState?.foot ?? -hinten, 'pika'));
   }
 
@@ -171,10 +203,72 @@ export class Bausteine {
     this._setX(x, true);
   }
 
-  _face(dir) {
+  _face(dir, sofort = false) {
+    if (dir !== this._dir || sofort) this._wende(this._el.pika, sofort ? 0 : dir);
     this._dir = dir;
     this._el.pika.classList.toggle('left', dir < 0);
     this._bubbleRefit(); // der Anker wechselt die Seite
+  }
+
+  // Blattschirm, Blüten und Holzboot können sich mitdrehen. Ein Werkzeug,
+  // das an einem eigenen Platz steht, bleibt in der seitlichen Haltung.
+  _wende(el, dir) {
+    if (!el) return;
+    // Wenn es gleich wieder zurückgeht, genau vom letzten gezeichneten
+    // Zwischenbild in die entgegengesetzte Richtung laufen.
+    const ab = dir && el._dreht?.ziel === -dir ? WENDE_MS - el._dreht.zeit : 0;
+    if (el._dreht) {
+      cancelAnimationFrame(el._dreht.raf);
+      el._dreht.clear();
+      el.classList.remove('wendet');
+      el._dreht = null;
+    }
+    if (!dir || ab >= WENDE_MS || !this._running || typeof requestAnimationFrame !== 'function' || !el.querySelector?.('.flip') || calmMotion()) return;
+    const pika = el === this._el.pika;
+    if (pika && (this._inside || this._shyState || this._a2LanternCarry)) return;
+    const k = el.classList;
+    const frei = !['eating', 'reading', 'cooking', 'crafting', 'coffee', 'gaming', 'rout', 'rin',
+      'spy', 'wcan', 'sling', 'tablet', 'boating', 'painting', 'crowned'].some((c) => k.contains(c))
+      && (!k.contains('carry') || !el.querySelector('.mfood.item') || !!el.querySelector('.bach-holz'));
+    const pino = k.contains('fr-pino');
+    const ganz = (pika || pino) && frei && 'translate' in el.style;
+    const bild = drehung(el, dir, ganz, pino);
+    if (ganz) k.add('wendet');
+    el._dreht = bild;
+    const jetzt = performance.now();
+    const start = jetzt - ab;
+    bild.ziel = dir;
+    bild.ende = start + WENDE_MS;
+    let zuletzt = -Infinity;
+    const frame = (jetzt) => {
+      if (el._dreht !== bild) return;
+      const t = jetzt - start;
+      if (t >= WENDE_MS) {
+        bild.clear();
+        k.remove('wendet');
+        el._dreht = null;
+        return;
+      }
+      // Auch auf einer schnellen Anzeige genügen rund 16 Bilder für die kleine Drehung.
+      if (jetzt - zuletzt >= 14) {
+        bild.zeit = Math.max(0, t);
+        bild.draw(bild.zeit);
+        zuletzt = jetzt;
+      }
+      bild.raf = requestAnimationFrame(frame);
+    };
+    frame(jetzt);
+  }
+
+  // Am Ende der Bewegung sitzt die Pfote am Griff und das Futter am Maul.
+  // Nur die noch fehlende Zeit abwarten, auch bei einer kurzen Gegenwende.
+  async _ausdrehen() {
+    const p = this._el.pika;
+    const d = p._dreht;
+    if (!d) return;
+    const rest = d.ende - performance.now();
+    if (rest > 0) await this._wait(Math.ceil(rest));
+    if (p._dreht === d) this._wende(p, 0);
   }
 
   // Was er im Maul hat: eine Blüte in color, oder mit svg (24 × 24) genau dieses Futter. null: nichts mehr.
@@ -265,8 +359,8 @@ export class Bausteine {
     if (!on) return;
     // Am Kartenrand ins Bild schieben: der Pika (auf dem Stein 0,9 groß um die Füße) bzw. Pino an seinem Ziel
     const fr = this._fr?.say === el ? this._fr : null;
-    if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), 1, this._frLive(fr).x);
-    else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : 1, this._g ? this._liveX() : null);
+    if (fr) this._bubbleFit(el, fr.x, this._g.pW * this._frSc(fr), this._frLaneDy(fr) ? LANE_S : 1, this._frLive(fr).x);
+    else if (el.parentElement === this._el.anchor) this._bubbleFit(el, this._x, this._g?.pW, this._lift > 0 ? 0.9 : this._laneDy() ? LANE_S : 1, this._g ? this._liveX() : null);
   }
 
   // Blase el so verschieben (--bx), dass sie 4 px vom Rand bleibt. cx: Mitte der Hülle (Ziel, beim Laufen schon dort),
@@ -285,9 +379,13 @@ export class Bausteine {
     let R = this._W - 4;
     const sr = this._el.scene.getBoundingClientRect();
     const er = el.getBoundingClientRect();
+    // Beim Einblenden ist die Blase noch klein. Ein unmittelbar folgender
+    // Freudensprung trägt sie bis zu einer halben Figurenhöhe nach oben.
+    const hoch = (el.offsetHeight || er.height || 0) * 1.1 + w0 / 2.4;
+    const oben = Math.min(er.top, er.bottom - hoch * s);
     for (const b of [this._el.feed, this._el.gbtn]) {
       const r = b?.getBoundingClientRect();
-      if (r?.width && er.bottom > r.top && er.top < r.bottom) R = Math.min(R, r.left - sr.left - 4);
+      if (r?.width && er.bottom > r.top && oben < r.bottom) R = Math.min(R, r.left - sr.left - 4);
     }
     // Spielraum von --bx: mindestens lo (linker Rand), höchstens hi (rechter Rand, Knöpfe); am liebsten 0. Passt die
     // Blase gar nicht hinein, gewinnt der linke Rand (der Anfang des Texts bleibt lesbar).
@@ -298,6 +396,16 @@ export class Bausteine {
     };
     const bx = fit(cx, now) ?? fit(now, now) ?? 4 - (now + off);
     el.style.setProperty('--bx', `${bx.toFixed(1)}px`);
+    el.style.setProperty('--bs', (1 / s).toFixed(4)); // --bx in Kartenpixeln, auch auf dem Stein
+    // Von der ungesprungenen Lage aus messen, auch mitten im Sprung.
+    // Auf kleinen Karten bleibt unter der Statusleiste weniger Luft.
+    const anker = el.parentElement;
+    const stats = this._el.stats?.getBoundingClientRect();
+    if (anker.parentElement && stats?.width) {
+      const y = anker.parentElement.getBoundingClientRect().top + (anker.offsetTop + el.offsetTop) * s;
+      const rand = Math.min(cx, now) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;
+      anker.style.setProperty('--wort-frei', Math.min(0, Math.ceil((rand + 5 - y) / s)) + 'px');
+    }
   }
 
   // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
@@ -305,15 +413,19 @@ export class Bausteine {
     if (!this._g) return;
     const on = [this._el.say, this._el.think].filter((el) => el.classList.contains('on'));
     if (!on.length) return;
-    const s = this._lift > 0 ? 0.9 : 1;
+    const s = this._lift > 0 ? 0.9 : this._laneDy() ? LANE_S : 1;
     const live = this._liveX();
     for (const el of on) this._bubbleFit(el, this._x, this._g.pW, s, live);
   }
 
   _hearts(n) {
     const { pW, pH, gy, hole } = this._g;
-    let x = this._liveX() + this._dir * pW * 0.25;
-    let y = gy - pH * 0.945 + pH * 0.25 - this._liveLift();
+    const lift = this._liveLift();
+    // Beim Spurwechsel zählt die aktuelle Größe, nicht die Zielspur.
+    const s = this._liveScale(lift);
+    const dreh = this._el.pika._dreht;
+    let x = this._liveX() + (dreh?.dir ?? this._dir) * pW * (0.25 + (dreh?.dx || 0) / 120) * s;
+    let y = gy - pH * (0.945 - 0.25) * s - lift;
     if (this._shyState) {
       ({ x, y } = this._nosePos());
     } else if (this._inside) {
@@ -322,7 +434,7 @@ export class Bausteine {
     } else if (this._el.pika.classList.contains('inbed')) {
       // Im Bett sitzt er um die Höhe der Matratze höher, und die steckt nicht in _lift (sie hängt nur an der Klasse):
       // Bis 0.52.0 stiegen die Herzchen darum an seiner Brust auf statt am Kopf
-      y -= pH * ROOM_BED_UP;
+      y -= pH * ROOM_BED_UP + this._roomPx(this._roomG?.bettExtra || 0);
     }
     for (let i = 0; i < n; i++) {
       const h = document.createElement('span');
@@ -409,7 +521,13 @@ export class Bausteine {
     setTimeout(() => el.remove(), ms + 60);
   }
 
-  // Wo die Nase gerade ist (Szene-Pixel). Auf dem Stein steht er um 0,9 verkleinert (Ursprung: Füße).
+  _liveScale(lift) {
+    if (this._steinFlug) return 1 - 0.1 * clamp(lift / this._g.rock.lift, 0, 1);
+    if (this._lift > 0) return 0.9;
+    return this._cfg.depth ? 1 - (1 - LANE_S) * clamp(lift / (this._H * LANE_DY), 0, 1) : 1;
+  }
+
+  // Wo die Nase gerade ist (Szene-Pixel), auch auf der hinteren Spur und mitten in der Wende.
   _nosePos() {
     if (this._shyState) {
       const n = this._shyState.view.nose.getBoundingClientRect();
@@ -421,21 +539,22 @@ export class Bausteine {
     }
     const { pW, pH, gy } = this._g;
     const lift = this._liveLift();
-    const s = lift > 0 ? 0.9 : 1;
-    return { x: this._liveX() + this._dir * pW * 0.258 * s, y: gy - lift - pH * 0.43 * s };
+    const s = this._liveScale(lift);
+    const dreh = this._el.pika._dreht;
+    return { x: this._liveX() + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
   }
 
   // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
   // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
   _fxEl() {
-    return (this._roomPk && this._el.fxr) || this._el.fx;
+    return ((this._roomPk || this._ufer?.h) && this._el.fxr) || this._el.fx;
   }
 
   // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
   // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
   // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
   _peep(x, y, text, drin = false) {
-    if (this._roomOn && !drin) return;
+    if (this._ufer?.h || (this._roomOn && !drin)) return;
     const s = document.createElement('span');
     s.className = 'squeak';
     s.textContent = text;

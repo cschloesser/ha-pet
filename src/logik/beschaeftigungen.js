@@ -78,7 +78,7 @@ const miniHas = (m) => seedRnd('mini', m, 0) < ACT_WIN.miniP;
 const localDay = (t) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);
 // Kleinigkeiten, die der Beginn einer Beschäftigung aus dem Plan sofort abbricht
 const ACT_SMALL = ['idle', 'look', 'wander', 'groom', 'squeak', 'sniff', 'binky', 'hungry', 'lookout', 'burrow', 'nibble',
-  'haySnack', 'hideout', 'watchBird', 'watchMouse', 'watchFrog', 'watchSnail', 'watchPlane', ...CUTE_SMALL];
+  'haySnack', 'hideout', 'watchBird', 'watchMouse', 'watchFrog', 'watchSnail', 'watchIgel', 'winterLied', 'watchPlane', 'rainWindow', ...CUTE_SMALL];
 const ACT_BIG = ['read', 'game', 'tablet', 'kite', 'tv', 'music', 'paint', 'bubbles', 'sport', ...ROOM_ACTS];
 const ACT_MOOD = ['read', 'game', 'tablet', 'music', 'paint', 'bubbles'];
 // Ein fälliges Häufchen und das, was er gerade tut: 'go' = eine Kleinigkeit (ACT_SMALL) abbrechen und es gleich

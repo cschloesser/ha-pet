@@ -650,6 +650,26 @@ test('Tropfen fangen: Ablauf – Blatt weglegen, drei bis fünf Versuche im Takt
   klingeln();
 });
 
+// Dieselbe Blattform wie am Pika (Pinos Ausgangsgrafik, bevor _friendBuild
+// den Schirm entfernt). Der Rand hat weiter 73 Einheiten Breite, das Blatt
+// steht jetzt weiter über dem Rücken. Die Tropfen behalten alle Toleranzen.
+const BLATT_MITTE = (37 + 110) / 2;
+
+test('Seitliche Blattmitte und Drehachse entsprechen den gezeichneten Punkten', () => {
+  const match = T.FRIEND_SVG.match(/<g class="brolly">\s*<path d="([^"]+)"[^>]*\/>\s*<path d="([^"]+)"/);
+  assert.ok(match);
+  const zahlen = (d) => d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const spitze = zahlen(match[1]).slice(-2);
+  const blatt = zahlen(match[2]);
+  assert.equal(blatt[8] - blatt[0], 73);
+  assert.equal((blatt[8] + blatt[0]) / 2, BLATT_MITTE);
+  assert.deepEqual(spitze, [84, 1]);
+  for (const sel of ['.brolly > path + path', '.tw-off .brolly > path']) {
+    const regel = T.STYLES.split(sel + ' {')[1].split('}')[0];
+    assert.ok(regel.includes(`transform-origin: ${spitze[0]}px ${spitze[1]}px`), sel);
+  }
+});
+
 test('Blattschirm kreiseln: Ablauf – drei Stufen, Tropfenringe, anhalten; manchmal hebt das Blatt ab, bei Wind öfter', async () => {
   // Fenster, in denen das Blatt nie (r(6) ≥ 0,6), nur bei Wind (0,25 … 0,6) oder immer (< 0,25) abhebt
   const nie = suche((r) => r(6) >= 0.6);
@@ -691,7 +711,7 @@ test('Blattschirm kreiseln: Ablauf – drei Stufen, Tropfenringe, anhalten; manc
       assert.deepEqual(zeiten.slice(0, soll.length), soll, `${name}: Ringe`);
       assert.equal(tr.length, a * 4 + b * 5 + d * 6 + (hebt ? 0 : 8), `${name}: Tropfen`);
       // die Tropfen sitzen links und rechts am Blattrand und fliegen nach außen, schnelle Ringe weiter
-      const cx = c.log.find((e) => e[0] === 'x').slice(1) - 0 + dir * pW * (89.5 / 120 - 0.5);
+      const cx = c.log.find((e) => e[0] === 'x').slice(1) - 0 + dir * pW * (BLATT_MITTE / 120 - 0.5);
       for (const e of tr) {
         const dx = parseFloat(e.style.left) - cx;
         assert.ok(Math.abs(dx) > pW * 0.19 && Math.abs(dx) <= pW * 0.3 + 0.1, `${name}: Tropfen ${dx} px neben der Blattmitte`);

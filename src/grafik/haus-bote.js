@@ -116,6 +116,8 @@ const BOTE_SVG = {
     if (view === 'empty') return { vb: [0, 0, 84, 112], ground: 110, vt: 8, part: [6, 78], back: true, svg: BOTE_CLOTHESLINE };
     const done = view === 'done';
     return {
+      // Die Tropfen der nassen Wäsche fallen bis y = 49, der Korb selbst endet bei 42.
+      rand: { t: .4, b: done ? 5.3 : .5 },
       vb: [0, 0, done ? 64 : 46, 44], ground: 42, vt: 2, part: done ? [4, 63] : [4, 42],
       svg: BOTE_TUB(view === 'run') + (done ? `<g transform="translate(31 27.6)">${BOTE_BASKET}</g>` : ''),
     };
@@ -146,6 +148,7 @@ const BOTE_SVG = {
             <path d="M39.6 30.2 H56.6" stroke="#e6c97a" stroke-width=".8" stroke-dasharray="1.4 1.6"/></g>
         </g>${BOTE_WAVES('hb-steam', [42, 48, 54], 24, 0.9, true)}` : '';
     return {
+      rand: { b: 1.3 },
       vb: [0, -12, done ? 64 : 46, 62], ground: 48, vt: 7, part: done ? [6, 62] : [6, 40],
       svg: `${stand}<circle cx="23" cy="24" r="17" fill="#ad8664" stroke="${OUT}" stroke-width="1.6"/>
           <g class="hb-rot">${BOTE_DRUM_ROT}</g>
@@ -178,7 +181,7 @@ const BOTE_SVG = {
           <path d="M5 33 H17 V43 L14.6 41.6 L12.2 43 L9.8 41.6 L7.4 43 L5 41.6Z" fill="#fff" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>
           <path d="M5 36 H17 M5 39 H17 M8 33 V42 M11 33 V42.4 M14 33 V42" stroke="#e8584e" stroke-width=".8" opacity=".75"/>`;
     } else top = BOTE_BASIN(true);
-    return { vb: [0, -6, 52, 56], ground: 50, vt: view === 'done' ? 12 : 8, part: [2, 50], svg: table + top };
+    return { vb: [0, -6, 52, 56], rand: { b: 2.8 }, ground: 50, vt: view === 'done' ? 12 : 8, part: [2, 50], svg: table + top };
   },
 };
 

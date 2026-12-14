@@ -87,6 +87,11 @@ const halm = (d, c = '#f6d77a', b = 2) => `<path d="${d}" stroke="${O}" stroke-w
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
 // Die drei Werkstücke (Ursprung: links unten auf der Werkbank). Auf der Bank zeigt der Stil eins und davon so viel, wie
 // fertig ist; werkBild zeichnet eins fertig und für sich (er hält es in der Nahaufnahme hoch, seit 0.54).
+const HOLZBOOT = `<path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+    <g class="st-ab1">${halm('M11 -17 V-39', '#b8834f', 1.8)}</g>
+    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
+    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`;
 const WERK = {
   haus: `<rect x="0" y="-19" width="22" height="19" fill="#ecd3a6" stroke="${O}" stroke-width="1.3"/>
     <g class="st-ab1"><circle cx="11" cy="-10.5" r="4" fill="#3a2a1e"/>
@@ -97,11 +102,7 @@ const WERK = {
     <path class="st-dach0" d="M11 -30 L25 -18" stroke="${O}" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
     <path class="st-dach1" d="M11 -30 L25 -18" stroke="#c9534a" stroke-width="4.4" stroke-linecap="round"/>`,
   boot: `<path d="M4 0 v-5 h4 v5z M15 0 v-5 h4 v5z" fill="#b8834f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
-    <g class="st-ab1">${halm('M11 -17 V-39', '#b8834f', 1.8)}</g>
-    <path class="st-ab2" d="M13 -37 L24 -20 H13Z" fill="#fffaf0" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>
-    <g class="st-dach1"><path d="M-1.5 -13 H23.5" stroke="#7fb3d5" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M11 -39.5 l-7.5 2.6 l7.5 2.6z" fill="#d9534f" stroke="${O}" stroke-width="1" stroke-linejoin="round"/></g>`,
+    ${HOLZBOOT}`,
   stern: `<rect x="5" y="-5" width="12" height="5" rx="1" fill="#b8834f" stroke="${O}" stroke-width="1"/>
     ${halm('M-1 -18 H23')}${halm('M11 -30 V-6')}
     <g class="st-ab1">${halm('M2.5 -26.5 L19.5 -9.5')}${halm('M19.5 -26.5 L2.5 -9.5')}</g>
@@ -368,6 +369,7 @@ const roomBack = (G) => {
 
 const roomFront = (G) => {
   const c = G.spots.cook.hand;
+  const [lx, ly] = G.loeffel.laffe;
   const h = G.spots.craft.hand;
   const lampX = G.bed + G.bedW - 15;
   return `${kopf(G, 'st st-v')}
@@ -378,10 +380,17 @@ const roomFront = (G) => {
   </defs>
   <g transform="translate(0 ${DY})">${bettVorn(G.bed, G.bedW)}<g class="st-m-plv"></g></g>
   ${napf(G.napf)}
+  <g class="st-ablage" style="transform-origin:${r1(lx)}px ${ly}px">
   <g class="st-loeffel" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
-    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(G.pot + 2)} ${170 + DY}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
-  </g>
+    <g class="st-gelenk" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
+    <g class="st-ruehr" style="transform-origin:${r1(c[0])}px ${r1(c[1])}px">
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(lx)} ${ly}" stroke="${O}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${r1(c[0] + 4)} ${r1(c[1] + 3)} L${r1(lx)} ${ly}" stroke="#d2a46c" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="${r1(lx)}" cy="${ly}" rx="4.3" ry="3" fill="#d2a46c" stroke="${O}" stroke-width="1.3"/>
+    </g>
+    </g>
+    <path class="st-griff" d="M${r1(c[0] - 3)} ${r1(c[1] + 1)} q.5 4 4 3.2 q3-.6 2-4.1 q-3-3-6 .9" fill="#ecdcc6" stroke="${O}" stroke-width="1.2"/>
+  </g></g>
   ${hammer(G, h)}
   <g clip-path="url(#st-hkv)">
     <circle class="st-lampe" cx="${r1(lampX)}" cy="${132 + DY}" r="62" fill="url(#st-lampe)"/>
@@ -389,4 +398,4 @@ const roomFront = (G) => {
   </g></svg>`;
 };
 
-export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX, DENK };
+export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX, HOLZBOOT, DENK, FEN_R, DY };

@@ -7,6 +7,7 @@ import {
   wxLogMerge, SNOW, snowDepth, rainbow,
 } from '../logik/wetter.js';
 import { WX_STOP } from '../logik/beschaeftigungen.js';
+import { frostTag } from '../logik/besucher.js';
 
 export class Wetter {
   // Regenbogen nach dem Schauer (rainbow): gegenüber der Sonne, Scheitel umso tiefer, je höher sie steht
@@ -199,12 +200,17 @@ export class Wetter {
     this._wind = raw.wind;
     this._windDir = fromWest ? -1 : 1; // wohin der Wind im Bild weht (Drachen)
     const key = JSON.stringify([fx, Math.round(raw.wind / 5), fromWest]);
+    // Die genaue Temperatur ist kein Teil des Schlüssels für die Darstellung.
+    if (this._ufer && !this._bachMild(fx)) this._interrupt();
+    if (this._lied && !frostTag(fx, this._dbgElev ?? this._elev)) this._interrupt();
     if (key === this._wxKey) return;
     this._wxKey = key;
     const wasShelter = this._wx.shelter;
     const wasWet = this._wx.wet;
     const wasSnow = this._wx.snowcover;
     this._wx = fx;
+    if (this._igel) this._igelCheck();
+    if (this._action === 'rainWindow' && !this._glasWetter()) this._interrupt();
 
     const sc = this._el.scene.classList;
     sc.toggle('overcast', cover >= 70);
@@ -245,6 +251,8 @@ export class Wetter {
       && WX_STOP.includes(this._action) && !this._actOk(this._action)) this._interrupt();
     // … ebenso das Wiedersehen am Kartenrand (Begrüßung): Mit dem Blatt in der Pfote steht er wieder normal da
     else if (fx.wet && !wasWet && this._action === 'greet' && this._shyState) this._interrupt();
+    // Vom Unwetter zu leichtem Regen: Er darf sein Päckchen jetzt holen, auch wenn es noch nass ist.
+    if (wasShelter && !fx.shelter && this._gb) this._giftRuft();
   }
 
   // Regen und Schnee je als eigener Satz von Teilchen. Ändert sich die Stärke, blendet der neue Satz ein und der alte
@@ -348,9 +356,12 @@ export class Wetter {
     f.classList.remove('go');
     void f.offsetWidth;
     f.classList.add('go');
-    if (!this._asleep && this._g) {
-      // erschrickt kurz
-      setTimeout(() => {
+    clearTimeout(this._donnerT);
+    if (!this._asleep && this._g && !this._roomOn) {
+      // Bis es donnert, kann er schon im Bett liegen oder ein Werkzeug halten.
+      this._donnerT = setTimeout(() => {
+        this._donnerT = null;
+        if (!this._running || this._away() || this._asleep || this._roomOn || !this._wx.flash) return;
         this._jump('hop1');
         this._say('!', 900);
       }, 250);

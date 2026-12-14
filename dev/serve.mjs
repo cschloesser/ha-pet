@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(process.argv[2] || '.');
 const port = Number(process.argv[3] || 8765);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 // Ohne "npm install" (esbuild, acorn) gibt es keinen Bau: Dann liefert der Server die Dateien aus, wie sie sind.
 let bau = null;

@@ -98,6 +98,9 @@ export class StubeKochen {
         this._roomTool('cook', 'taste');
         await this._wait(650);
         if (Math.random() < 0.3) {
+          // Erst den Löffel im Topf abstellen, dann erschrocken hochhüpfen.
+          this._roomTool('cook', 'heiss');
+          await this._wait(380);
           this._say('heiß!', 900);
           if (!calmMotion()) this._jump('hop1');
           this._mimik('sad', 900);

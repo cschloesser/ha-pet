@@ -52,7 +52,9 @@ const ATTRAPPEN = {
 // einem gesperrten Browser.
 // haVersatz: um so viele ms geht die Uhr von HA vor der Uhr der Geräte (negativ: nach). HA stempelt seine Zustände
 // (last_changed, last_updated) mit seiner Uhr; die Karten leben in der Uhr der Welt, also der ihres Geräts.
-export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 20, alt = null, kontext = true, speicher = false, haVersatz = 0 } = {}) => {
+// bilder: Frame-Uhr im selben Takt wie vor(ms), alle 16 ms. ruhig: Systemeinstellung für reduzierte Bewegung.
+export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 20, alt = null, kontext = true, speicher = false,
+  haVersatz = 0, stil = null, bilder = false, ruhig = false } = {}) => {
   // ---------- Uhr und Zeitgeber ----------
   let jetzt = start;
   let lfd = 0;
@@ -95,8 +97,9 @@ export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 
   }
   const lager = new Map();
   const WELT = {
-    window: { matchMedia: () => ({ matches: false }), customCards: [], addEventListener: leer, removeEventListener: leer },
+    window: { matchMedia: (s) => ({ matches: ruhig && s.includes('prefers-reduced-motion') }), customCards: [], addEventListener: leer, removeEventListener: leer },
     document: dok,
+    ...(stil ? { getComputedStyle: stil } : {}),
     HTMLElement: class {
       attachShadow() {
         return new Att();
@@ -111,6 +114,8 @@ export const welt = ({ start = new Date(2026, 10, 21, 12).getTime(), laufzeit = 
     ResizeObserver: Beobachter,
     IntersectionObserver: Beobachter,
     queueMicrotask, Date: Uhr, Math, JSON, Promise, Intl, AbortController, performance,
+    ...(bilder ? { performance: { now: () => jetzt - start }, requestAnimationFrame: (fn) => stellen(() => fn(jetzt - start), 16),
+      cancelAnimationFrame: abstellen } : {}),
     ...(speicher ? { localStorage: { getItem: (k) => (lager.has(k) ? lager.get(k) : null), setItem: (k, v) => void lager.set(k, String(v)), removeItem: (k) => void lager.delete(k) } } : {}),
     __pikaTest: (x) => (T = x),
   };

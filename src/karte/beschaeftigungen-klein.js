@@ -418,7 +418,7 @@ export class BeschaeftigungenKlein {
   // sie blenden am Rand ein und aus (Stil).
   _twRing(n, far, u) {
     const { pW, pH } = this._g;
-    const c = this._svgPt(89.5, 6);
+    const c = this._svgPt(73.5, 4); // Mitte des Blattes in der seitlichen Haltung
     const rx = pW * 0.3;
     for (let i = 0; i < n; i++) {
       const a = (i % 2 ? Math.PI : 0) + (u(i) - 0.5) * 1.7;
@@ -465,6 +465,7 @@ export class BeschaeftigungenKlein {
     }
     await this._goSpot(S, x, 0.9);
     this._face(dir);
+    if (p._dreht) await this._ausdrehen();
     p.classList.add('twirl');
     // Alle Geräte beginnen zur selben Planzeit (wie beim Seil): Wer früh am Platz ist, hält das Blatt so lange bereit
     const T0 = S.start + ACT_WALK;

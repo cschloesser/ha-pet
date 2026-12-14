@@ -44,6 +44,7 @@ export class Fenster {
     const was = this._winL;
     const L = winLage(rows, now, was);
     this._winL = L;
+    if (this._ufer && L.open && !was?.open) this._interrupt();
     if (L.due != null) this._winT = setTimeout(() => this._winEval(), clamp(L.due - now + 60, 60, 2 ** 31 - 1));
     this._winTagSync();
     if (!this._g || !this._el) return;
@@ -105,7 +106,8 @@ export class Fenster {
       e.stopPropagation();
       this._winTag(!this._winTagEl?.classList.contains('open'));
     });
-    this._keyTap(E);
+    // Nur der runde Rahmen auf ::after ist antippbar, die rechteckige Hülle bleibt durchlässig.
+    this._keyTap(E, null, '::after');
     this._el.props.appendChild(E);
     this._el.fen = E;
     this._winLayout();
@@ -149,6 +151,7 @@ export class Fenster {
   // zeigen Bau und Lichter das geschlossene Fenster wie immer.
   _winShow(open, anim) {
     clearTimeout(this._winHideT);
+    if (open && this._action === 'rainWindow') this._interrupt();
     // (auch das runde Fenster im Raum folgt dem Haus: src/stil/stube.js)
     this._el?.scene.classList.toggle('fen-auf', !!open);
     if (!open && !this._el?.fen) {
@@ -167,6 +170,7 @@ export class Fenster {
       void E.offsetWidth;
     }
     E.classList.toggle('auf', open);
+    E.inert = !open;
     E.setAttribute('aria-label', open && this._winL?.open ? `Fenster: ${winText(this._winL, this._haNow())}` : 'Fenster zu');
     if (!open) {
       E.classList.remove('kopf', 'schnupper');

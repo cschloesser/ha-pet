@@ -93,6 +93,12 @@ test('P24: Sonne und Mond stehen sofort an ihrem Platz, kleine Schritte gleiten 
   assert.doesNotMatch(T.STYLES, /\.sun, \.moon \{[^}]*transition:[^;}]*\b(left|top)\b/);
 });
 
+test('Wegscrollen hält auch die Helligkeitsübergänge von Sonne und Mond an, unabhängig von der Tiefe', () => {
+  const regel = T.STYLES.match(/\.scene\.paused :is\(([^)]+)\) \{ transition: none; \}/);
+  assert.ok(regel, 'der Pausenstil gilt mit und ohne Tiefe');
+  for (const ziel of ['.sun', '.moon', '.mtn', '.clouds', '.h0', '.h1']) assert.ok(regel[1].split(', ').includes(ziel), ziel);
+});
+
 test('P24: ein Sprung gleitet 90 s lang über translate vom alten Platz zum neuen', () => {
   const c = karte({ _W: 500, _Hs: 250 });
   const el = element();
@@ -105,6 +111,22 @@ test('P24: ein Sprung gleitet 90 s lang über translate vom alten Platz zum neue
   const a = el.anims[0];
   assert.deepEqual(Array.from(a.frames.translate), ['250.0px -50.0px', '0px 0px'], '50 % von 500 px nach rechts, 20 % von 250 px nach oben');
   assert.deepEqual([a.opt.duration, a.opt.easing], [90000, 'linear']);
+});
+
+test('Bereits beim Wegscrollen enden beide Himmelsbewegungen, auch ohne Abhängen', () => {
+  const sun = element();
+  const moon = element();
+  const c = karte({ _W: 600, _Hs: 248, _el: { sun, moon }, _meteorStop: leer });
+  for (const el of [sun, moon]) {
+    c._place(el, { x: 25, y: 19 });
+    c._place(el, { x: 32, y: 24 });
+  }
+  vor(1000);
+  c._hiddenSky(true);
+  for (const el of [sun, moon]) {
+    assert.ok(el.anims[0].aus && !el._glide);
+    assert.deepEqual([el.style.left, el.style.top], ['32.00%', '24.00%']);
+  }
 });
 
 test('P24: ein Schritt mitten im Gleiten setzt von dort neu an, wo sie gerade zu sehen ist', () => {

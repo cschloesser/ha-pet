@@ -1,6 +1,7 @@
 // Aufbau: Schattenbaum bauen, Areal einsetzen, Knöpfe einpassen, Maße der Szene (_layout)
 
 import { rnd, clamp, sceneUnit } from '../logik/hilfen.js';
+import { LANE_DY } from '../logik/einstellungen.js';
 import { CRIT_KINDS } from '../logik/besucher.js';
 import { ACT_PX } from '../logik/beschaeftigungen.js';
 import { PIKA_SVG } from '../grafik/pika.js';
@@ -21,10 +22,14 @@ import { STYLE_URLAUB } from '../stil/urlaub.js';
 import { STYLE_SIG } from '../stil/signale.js';
 import { STYLE_FEN } from '../stil/fenster.js';
 import { STYLE_A2 } from '../stil/album2.js';
+import { STYLE_BACH } from '../stil/bach.js';
+import { STYLE_WINTERLIED } from '../stil/winterlied.js';
 import { STYLE_STUBE } from '../stil/stube.js';
 import { STYLE_STUBE_BASTELN } from '../stil/stube-basteln.js';
 import { STYLE_STUBE_BETT } from '../stil/stube-bett.js';
 import { STYLE_STUBE_TV } from '../stil/stube-tv.js';
+import { STYLE_IGEL } from '../stil/igel.js';
+import { STYLE_REGENSCHEIBE } from '../stil/regenscheibe.js';
 
 export class Aufbau {
   _build() {
@@ -39,7 +44,7 @@ export class Aufbau {
     ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join('');
 
     this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_STUBE_BASTELN}${STYLE_STUBE_BETT}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_BACH}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -217,6 +222,7 @@ export class Aufbau {
       this._flowers = [];
       this._asleep = this._inside = false;
       this._lift = 0;
+      this._lane = 0;
       this._poseName = null;
       this._el.pika.classList.remove('sleeping', 'inside');
       this._pikaZ();
@@ -224,6 +230,22 @@ export class Aufbau {
       this._layout();
       this._restartCritters();
     }
+  }
+
+  // Tiefe im Editor oder in der Vorschau ausgeschaltet. _x ist im Lauf schon das Ziel:
+  // Am sichtbaren Ort anhalten und auch Pino samt Blase und die kleinen Gäste zurückholen.
+  _spurenAus() {
+    this._laneNext = this._laneX = this._frLaneNext = this._critLaneNext = null;
+    const laeuft = this._el.pika.classList.contains('walking');
+    const hinten = this._lane || (laeuft && this._laneZT != null);
+    if (hinten) {
+      this._lane = 0;
+      this._setX(laeuft ? this._liveX() : this._x, true);
+    }
+    if ((hinten && laeuft) || this._action === 'chaseFriend' || this._action === 'wander') this._interrupt();
+    const fr = this._fr;
+    if (fr && !fr.drin && (fr.lane || fr.mv?.dy)) this._layoutFriend(false);
+    if (CRIT_KINDS.some((k) => this['_' + k]?.lane)) this._restartCritters();
   }
 
   // Futter- und Päckchen-Knopf oben rechts nebeneinander (Päckchen-Knopf links, 36 px, 8 px Abstand). Stoßen sie an
@@ -250,11 +272,28 @@ export class Aufbau {
     const first = !this._g;
     // Gleiche Größe (z. B. der erste Aufruf des ResizeObservers gleich nach _attach): nichts zu tun
     if (!first && W === this._W && Hs === this._Hs) return;
+    if (this._ufer) {
+      this._interrupt();
+      this._bachEnde();
+    }
     // H ist die Größeneinheit (this._H, --H), nicht immer die Höhe der Karte (this._Hs): siehe sceneUnit. Was am
     // Boden steht, rechnet von gy aus; nur der Himmel (Flugzeuge, Sternschnuppen, Raketen) nimmt die echte Höhe.
     const H = sceneUnit(W, Hs);
     // Beim Laufen ist this._x schon das Ziel: echte Stelle merken (noch mit der alten Pika-Breite)
-    const liveX = !first && !this._inside && !(this._lift > 0) && this._el.pika.classList.contains('walking') ? this._liveX() : null;
+    const fahrt = !first && this._sigVac?.hold && this._action === 'sigRide';
+    const lauf = !first && !this._inside && !(this._lift > 0) && this._el.pika.classList.contains('walking');
+    const flug = !first && this._steinFlug;
+    const liveX = fahrt || lauf || flug ? this._liveX() : null;
+    const oben = flug ? clamp(this._liveLift() / this._g.rock.lift, 0, 1) : 0;
+    // Wie beim Anhalten auf der näheren Spur bleiben, noch mit der alten Höhe gemessen.
+    if (lauf && !fahrt && this._cfg.depth && this._laneZT != null) {
+      this._lane = this._liveLift() > this._H * LANE_DY / 2 ? 1 : 0;
+    }
+    if (fahrt) {
+      // Absetzen, bevor eine positive Höhe als Sitz auf dem Stein gedeutet wird (ohne Tiefe).
+      this._reiter = false;
+      this._lift = 0;
+    }
     const ratio = first ? 1 : W / this._W;
     this._W = W;
     this._H = H;
@@ -344,12 +383,23 @@ export class Aufbau {
       // Frisch geladen: Noch hat ihn niemand gesehen, in eine laufende Beschäftigung steigt er ohne Hinlaufen ein
       this._blindAt = Date.now();
       this._blindFirst = true;
-      this._start();
       // Bildrate messen, nur mit pika_messung in der Adresse (src/karte/messung.js)
       this._messung().catch((e) => console.warn('pika-pet-card: Messung', e));
     } else if (this._inside) {
       this._setX(this._g.home, true);
       this._pose(this._poseName, 0);
+    } else if (flug) {
+      // Während des Sprungs sind _x und _lift schon das Ziel. Die übrigen
+      // Millisekunden ab dem sichtbaren Ort zum neu berechneten Ziel fliegen.
+      const [x, lift] = flug.ziel();
+      const rest = Math.ceil(flug.bis - performance.now());
+      if (rest > 0) {
+        this._lift = rock.lift * oben;
+        this._setX(clamp(liveX * ratio, pW * 0.45, this._g.xR), true, 1 - 0.1 * oben);
+        this._el.pika.style.transition = `transform ${rest}ms ease-out`;
+      }
+      this._lift = lift;
+      this._setX(x, rest <= 0);
     } else if (this._lift > 0) {
       this._onHam = false; // aus der Hängematte auf den Stein: von dort hüpft er herunter
       this._lift = rock.lift;
@@ -359,7 +409,7 @@ export class Aufbau {
       const [lo, hi] = this._cfg.depth && this._lane ? this._laneRange() : [pW * 0.45, this._g.xR];
       this._setX(clamp((liveX ?? this._x) * ratio, lo, hi), true);
       // Mitten im Laufen angehalten: Aktion neu wählen, sonst hoppelt er bis zum Ende auf der Stelle
-      if (liveX != null) this._interrupt();
+      if (lauf && !fahrt) this._interrupt(); // die Fahrt endet in _layoutSig
     }
     // Fähnchen neu messen (Schriftgröße hängt an --H)
     for (const p of this._planes.values()) p.tw = 0;
@@ -384,6 +434,10 @@ export class Aufbau {
     } else {
       this._flowerFromPlan(); // lag schon eins (anderes Gerät, Neuladen)
       this._foodFromPlan();
+      // _start wählt den ersten Schritt sofort. Vorher müssen die alten Gäste abgeräumt
+      // und die Portionen bekannt sein, sonst entfernt _layoutFriend den gerade angekommenen Freund.
+      this._start();
+      this._startCritters(); // erste echte Größe, ggf. erst nach dem Einhängen
     }
   }
 }

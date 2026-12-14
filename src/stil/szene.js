@@ -1,7 +1,9 @@
 // Stil der Szene: Karte, Ebenen (Bühne, darüber --z-wx bis --z-tag), Himmel, Wetter, Land, Pika, Besucher, Leiste, Knöpfe
 
+import { randStil } from '../grafik/areale.js';
 import { MIMIK_ON } from '../logik/interaktion.js';
 import { KITE_LEAN } from '../logik/beschaeftigungen.js';
+import { LANE_S } from '../logik/einstellungen.js';
 import { PK_DIM, PK_ACC } from '../grafik/pika.js';
 import { BZ, BUEHNE_MAX, LICHT, LICHT_P } from '../logik/buehne.js';
 
@@ -165,9 +167,12 @@ const STYLE = `
      Requisiten), nicht mehr auf ihrer Schicht; bei Vögeln und Besuchern auf der Grafik (.bw, .mw, .cw), die Hülle
      selbst ist 0 × 0 groß. */
   .burrow, .lookout, .food, .bw, .mw, .cw { transition: filter 2.5s; }
-  /* Blumen und Futter fangen keine Tipps: Wer dahinter steht (Pika auf der hinteren Spur), bekommt sie. Die Welt-Tipps
-     auf Blumen gehen über die Szene (_worldZones), wie bisher. */
+  /* Die Hüllen bleiben durchlässig. Wo tatsächlich etwas vor dem Pika gemalt ist,
+     endet der Tipp an der Form. Die Szene ordnet ihn zu (_onLookAt). */
   .flower, .food { pointer-events: none; }
+  .scene:not(.snowcover) .flower:not(.picked) svg > *, .food:not(.gone) svg > *,
+  .hay svg > *, .grass svg > * { pointer-events: visiblePainted; }
+  .grass::after { pointer-events: auto; }
   .shade .burrow, .shade .lookout, .shade .food, .shade .hay, .shade .bw, .shade .mw, .shade .cw, .shade .kite { filter: ${LICHT}; }
   .shade .poo { filter: ${LICHT_P}; }
   .burrow, .lights { position: absolute; }
@@ -176,6 +181,7 @@ const STYLE = `
   .burrow svg, .lights svg { display: block; width: 100%; height: auto; overflow: visible; }
   /* Die Box von Bau und Stein ist seit 0.40.1 so groß wie ihre Zeichnung (randStil, gegen das Abschneiden durch den
      Lichtfilter in Safari): Tipps fangen nur die gemalten Formen, nicht die leere Box drumherum. */
+  .lookout { pointer-events: none; }
   .burrow svg, .lookout svg { pointer-events: none; }
   .burrow svg > *, .lookout svg > * { pointer-events: visiblePainted; }
   .mound { fill: var(--mound, #94c873); stroke: var(--mound-s, #5f8f45); transition: fill 2.5s, stroke 2.5s; }
@@ -245,6 +251,10 @@ const STYLE = `
   .m1 { fill: var(--m1, #8b9bb1); transition: fill 2.5s; }
   .mcap { fill: var(--mcap, #f4f7fa); transition: fill 2.5s; }
   .hay svg, .flower svg, .food svg { display: block; width: 100%; height: auto; overflow: visible; }
+  /* Im Lichtfilter auch die unteren Strichenden einschließen. Der Bodenpunkt
+     und die Größe der Zeichnung bleiben gleich (randStil). */
+  .food > svg { ${randStil({ b: 1.1 }, 30)}; }
+  .hay > svg { ${randStil({ b: .8 }, 60)}; }
   /* Durchgehender Grasstreifen ganz vorn: Boden in Wiesenfarbe, davor Halme. Alles, was auf dem Boden
      steht, sinkt ein paar Pixel ein und verschwindet unten im Gras. */
   .grass {
@@ -407,8 +417,11 @@ const STYLE = `
     82% { transform: scale(1.05); opacity: 1; animation-timing-function: ease-out; }
   }
   .pika.inside .brolly { display: none; }
-  .flip { transition: transform .25s; }
+  /* Eine Wende läuft über die Frontalansicht (drehung). Kein Zusammendrücken auf Breite null. */
   .left .flip { transform: scaleX(-1); }
+  /* Kopf und Pfoten folgen während der kurzen Wende zusammen der Kontur. Ein noch
+     animierter Seitenblick darf die Nase nicht auf ihrer alten Seite festhalten. */
+  .wendet .face, .wendet .ear, .wendet .feet ellipse, .wendet .shades { transition: none !important; animation: none !important; }
   .pk { display: block; width: 100%; height: 100%; overflow: visible; }
   /* Nachts und im Bau dunklere Fellfarben statt filter (der atmende Pika müsste sonst jedes Bild neu gefiltert werden).
      Pino (aus PIKA_SVG, eigene Fellfarben als Rückfallwerte) behält vorerst den Nachtfilter. */
@@ -439,7 +452,7 @@ const STYLE = `
   .jump.hop1 { animation: jump .6s cubic-bezier(.3, .7, .4, 1); }
   @keyframes jump {
     15% { transform: scale(1.08, .9); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
-    45% { transform: translateY(-30%) scale(.95, 1.06); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+    45% { transform: translateY(calc(-30% - var(--bett-schwung, 0px))) scale(.95, 1.06); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
     75% { transform: translateY(0) scale(1.07, .93); animation-timing-function: ease-out; }
   }
   .jump.binky { animation: binky .9s ease-in-out; }
@@ -476,6 +489,15 @@ const STYLE = `
   .look-f .face { transform: translateX(3px); }
   .look-b .face { transform: translateX(-4px); }
   .look-up .face { transform: translate(1px, -2.5px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .lauscht { --blick-x: 1.3px; --blick-y: 0px; --ohr: 16deg; }
+    .lauscht.look-b { --blick-x: -1.6px; --ohr: -18deg; }
+    .lauscht.look-up { --blick-x: .3px; --blick-y: -1.4px; --ohr: -12deg; }
+    .lauscht .eye { animation: suchblick .33s ease-out; }
+    .lauscht.look-b .ear-l, .lauscht.look-f .ear-r, .lauscht.look-up .ear-r { animation: lauschen .23s .10s ease-in-out; }
+    @keyframes suchblick { 26%, 54% { translate: var(--blick-x) var(--blick-y); } }
+    @keyframes lauschen { 45% { rotate: var(--ohr); translate: 0 -1.6px; } }
+  }
 
   .eye { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .07s; }
   .blink .eye { transform: scaleY(.12); }
@@ -531,11 +553,15 @@ const STYLE = `
   }
   .cold .scarf, .wet .brolly { display: inline; }
   .sleeping .brolly { display: none; }
-  .brolly { transform-box: fill-box; transform-origin: 70% 100%; }
+  .brolly { transform-box: view-box; transform-origin: 105px 63px; }
+  /* Der Stiel hinter dem Kopf gehört zum Schirm, auch wenn gerade ein Foto,
+     der Pool oder der Wechsel in den Bau das Blatt ausblendet. */
+  .pika:is(:not(.wet), .a2cm-hold, .a2cm-carry, .a2pl-in, .drops, .sling, .spy, .wcan,
+    .inside, .inroom, .sleeping) .schirm-hinten { display: none; }
   /* In Stufen: das Blatt dreht nur ±3°, stufenweise sieht man keinen Unterschied, das Pika-SVG wird aber nur
      etwa viermal pro Sekunde neu gemalt statt in jedem Bild (Regen dauert oft Stunden). Im Bau und im Schlaf ruht es. */
   .wet:not(.inside):not(.sleeping) .brolly { animation: brolly 2.6s steps(10) infinite alternate; }
-  @keyframes brolly { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes brolly { from { transform: rotate(calc(-1 * var(--pendel, 3deg))); } to { transform: rotate(var(--pendel, 3deg)); } }
   .carry .mfood, .eating .mfood { display: inline; }
   /* Anderes Futter als eine Blüte (Leckerli aus dem Päckchen, Heu): dessen Grafik statt der Blüte */
   .mf-item, .mfood.item .mf-bloom { display: none; }
@@ -565,6 +591,7 @@ const STYLE = `
   .tilt-b .hd { transform: rotate(-9deg); }
   /* Ein bisschen schüchtern. Die Nahaufnahme bewegt die Teile des normalen Pikas selbst.
      Neben der größeren Silhouette bleibt die Wiese erreichbar, die Pfoten liegen vor dem Schal. */
+  .pika.shy { pointer-events: none; }
   .pika.shy .clipw { transform-origin: 50% 94.5%; pointer-events: none; }
   .pika.shy .all { pointer-events: visiblePainted; }
   .pika.shy .ear, .pika.shy .nose { animation: none; }
@@ -913,14 +940,50 @@ const STYLE = `
   /* Sprechblase: --bx (px, aus _bubbleFit) schiebt sie am Kartenrand ins Bild, die Spitze bleibt am Anker. Ist der
      Text länger, als die Karte breit ist, bricht er um. --bf: Anteil der Blase links vom Anker. */
   .bubble {
-    position: absolute; left: 0; bottom: 4px; --bf: 35%;
-    transform: translateX(calc(var(--bx, 0px) - var(--bf))) scale(.3); transform-origin: calc(var(--bf) - var(--bx, 0px)) 100%;
-    opacity: 0; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .2s;
+    /* Der Randabstand ist sofort gültig. Nur die Blase federt auf, sonst
+       schwingt sie nach einem Seitenwechsel über den Kartenrand hinaus. */
+    position: absolute; left: calc(var(--bx, 0px) * var(--bs, 1)); bottom: 4px; --bf: 35%;
+    transform: translateX(calc(-1 * var(--bf))) scale(.3);
+    transform-origin: clamp(8px, calc(var(--bf) - var(--bx, 0px)), calc(100% - 8px)) 100%;
+    opacity: 0; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .2s, translate .16s ease-out;
     background: #fff; color: #4a3a2c; border-radius: 999px; padding: .15em .6em;
     width: max-content; max-width: calc(var(--W, 300px) - 8px); box-sizing: border-box; text-align: center;
     font-size: calc(var(--ph) * .15); font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); pointer-events: none;
   }
-  .bubble.on { opacity: 1; transform: translateX(calc(var(--bx, 0px) - var(--bf))) scale(1); }
+  .bubble.on { opacity: 1; transform: translateX(calc(-1 * var(--bf))) scale(1); }
+  /* Die Blase bleibt über den Augen. Beim Laufen bleibt sie
+     ruhig stehen, den einzelnen Sprung macht ihr Anker ohne Drehung mit. */
+  .pika.walking ~ .psay .bubble.on, .friend.walking + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.145);
+  }
+  .pika.walking.trip ~ .psay .bubble.on, .friend.walking.trip + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.075);
+  }
+  .pika.walking.bighop ~ .psay .bubble.on, .friend.walking.bighop + .frsay .bubble.on {
+    translate: 0 calc(var(--ph) * -.225);
+  }
+  /* Mütze und Matratze haben ihren eigenen Abstand. Der zusätzliche Weg
+     bleibt hier kurz, damit der Text unterhalb der Knöpfe bleibt. */
+  .pika.inbed ~ .psay .anchor { --wort-hub: .235; }
+  .pika:has(.jump.hop1) ~ .psay .anchor, .friend:has(.jump.hop1) + .frsay .anchor {
+    animation: wort-hop .6s ease-in-out;
+  }
+  @keyframes wort-hop {
+    0%, 85%, 100% { transform: none; }
+    15% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
+    45% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .38) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+  }
+  .pika:has(.jump.binky) ~ .psay .anchor, .friend:has(.jump.binky) + .frsay .anchor {
+    animation: wort-binky .9s ease-in-out;
+  }
+  @keyframes wort-binky {
+    0%, 90%, 100% { transform: none; }
+    12% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
+    40% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .5) * -1), var(--wort-frei, -1000px))); }
+    60% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .39) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
+  }
+  /* Auch auf der hinteren Spur mindestens 10 px Schrift, wie beim Freund. */
+  .pika.lane1 ~ .psay .bubble { font-size: max(${+(10 / LANE_S).toFixed(2)}px, calc(var(--ph) * .15)); }
   .say::after {
     content: ''; position: absolute; left: clamp(6px, calc(30% - var(--bx, 0px)), calc(100% - 16px)); bottom: -5px;
     border: 5px solid transparent; border-top-color: #fff; border-bottom: 0;
@@ -1226,6 +1289,7 @@ const STYLE = `
     display: block; width: calc(var(--H) * .11 * var(--ps, 1)); height: auto; overflow: visible;
     transform-origin: 50% 100%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .18));
   }
+  .poo svg { ${randStil({ b: .8 }, 24)}; transform-box: content-box; }
   .poo.plop svg { animation: plop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
   @keyframes plop {
     from { transform: translateY(-60%) scale(.3); opacity: 0; }
@@ -1344,6 +1408,10 @@ const STYLE = `
   /* ---- Sparen ---- */
   /* Niemand sieht hin (Tab versteckt, Karte aus dem Bild): alle Animationen anhalten, sie laufen danach weiter */
   .scene.paused, .scene.paused *, .scene.paused *::before, .scene.paused *::after { animation-play-state: paused !important; }
+  /* Die Kulisse gleitet sonst bis zu vier Sekunden weiter. Bei Wetter- und
+     Lichtwechseln blenden auch ohne Tiefe Sonne, Mond und Hügel noch 2,5 s
+     um. Die Figur braucht ihren sichtbaren Ort zum Anhalten (_freeze). */
+  .scene.paused :is(.mtn, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
   /* Nachts ohne Wind stehen die Blumen still (man sieht es kaum, und das Tablet darf ruhen);
      eine nachwachsende wächst trotzdem fertig */
   .scene.night:not(.windy) .flower { animation-play-state: paused; }

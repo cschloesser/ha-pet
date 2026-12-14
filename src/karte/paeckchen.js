@@ -279,6 +279,16 @@ export class Paeckchen {
     return giftItem(i);
   }
 
+  // Ein vor der Pause wartendes Päckchen kann inzwischen auf der anderen Karte
+  // ausgepackt sein. Erst mit sicherem Stand wieder zeigen und beim Pika anmelden.
+  _giftWieder() {
+    const B = this._gb;
+    if (!B || B.stage === 'open') return;
+    const warten = !!this._cfg.plan_entity && this._bildAlt();
+    if (!!B.wartet === warten) return;
+    B.el.hidden = B.wartet = warten;
+  }
+
   // Plan geändert: Knopf, Ballon und Schätze nachziehen
   _giftFromPlan() {
     if (!this._el) return;
@@ -295,7 +305,7 @@ export class Paeckchen {
     // packt er es auch hier noch aus (sonst verschwände es vor den Augen), sonst ist es weg.
     const k = G ? giftKind(G.i) : null;
     const mine = !!B && this._giftOn() && !!G && B.z === G.z && B.item === k.t && (B.alb === 2) === (k.alb === 2);
-    const watch = this._running && !this._asleep && !this._away();
+    const watch = this._running && !this._asleep && !this._away() && !B?.wartet;
     if (B && B.stage !== 'open' && !(mine && (pend || watch))) this._giftDrop();
     if (pend && !this._gb) this._giftBalloon(G);
     this._giftScene();
@@ -345,10 +355,10 @@ export class Paeckchen {
     // item: Nummer in GIFT_ITEMS (Album 1, Leckerli), bei Album 2 (alb 2) die Nummer dort
     const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: 'hover' };
     this._gb = B;
-    // Im Raum (Bau von innen) sähe man den Ballon nicht, der Knopf wirkte tot: Er kommt dafür heraus (_roomGift)
-    if (this._roomOn && this._roomGift()) this._interrupt();
+    if (this._action === 'watchIgel' || this._ufer || this._lied) this._interrupt();
+    this._giftRuft();
     const left = G.x + GIFT.arrive - this._haNow();
-    const calm = ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble'];
+    const calm = ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'watchIgel'];
     if (left > 0) {
       B.stage = 'fly';
       const dx = this._windDir < 0 ? this._W - x + w : -(x + w);
@@ -376,9 +386,15 @@ export class Paeckchen {
     } else if (!this._asleep && calm.includes(this._action)) this._interrupt();
   }
 
+  // Auch auf dem Weg zur Tür umkehren: Nach dem Öffnen läge der Ballon bis zum Ende der Station hinter der Wand.
+  _giftRuft() {
+    const a = this._action;
+    if (a !== 'roomLeave' && (this._roomOn || a === 'roomVisit' || this._roomAct(a)) && this._roomGift()) this._interrupt();
+  }
+
   _giftDue() {
     const B = this._gb;
-    if (!B || this._asleep || this._wx.shelter || this._next || !this._giftOn()) return null;
+    if (!B || B.wartet || this._asleep || this._wx.shelter || this._next || !this._giftOn()) return null;
     if (B.stage === 'ground') return 'giftOpen';
     return B.stage === 'hover' ? 'giftShoot' : null;
   }
@@ -402,8 +418,7 @@ export class Paeckchen {
       this._bird.scare();
       await this._wait(600);
     }
-    await this._hopTo(rock.cx, rock.lift);
-    this._puff(rock.cx, this._g.gy - rock.lift, 2);
+    await this._steinHoch();
     this._face(B.x >= rock.cx ? 1 : -1);
     await this._wait(500);
     p.classList.add('sling');
@@ -638,6 +653,7 @@ export class Paeckchen {
     const from = ie.getBoundingClientRect();
     let to;
     if (tgt) {
+      tgt.inert = true;
       tgt.style.opacity = '0';
       to = tgt.getBoundingClientRect();
     } else {
@@ -657,7 +673,10 @@ export class Paeckchen {
       await this._wait(750);
     } finally {
       // auch bei Abbruch (Futter fällt, Bildschirm aus): sonst bliebe der Schatz bis zum Neuladen unsichtbar
-      if (tgt) tgt.style.opacity = '';
+      if (tgt) {
+        tgt.inert = false;
+        tgt.style.opacity = '';
+      }
     }
     ie.remove();
     if (tgt) {
@@ -842,6 +861,7 @@ export class Paeckchen {
       if (this._action === 'giftOpen') this._interrupt();
     }
     this._giftFromPlan();
+    if (B?.wartet) this._giftWieder();
   }
 
   // Karte aus dem DOM (anderes Dashboard): Zeitgeber abräumen. Ein fliegender Ballon wird beim Wiederkommen nach
@@ -866,6 +886,7 @@ export class Paeckchen {
 
   _attachGift() {
     this._giftFromPlan();
+    this._giftWieder();
     this._flowerFromPlan();
   }
 

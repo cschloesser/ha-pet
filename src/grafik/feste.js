@@ -135,7 +135,7 @@ const FEST_CARRY = `<svg viewBox="0 0 120 100" aria-hidden="true">
 // Flamme beim Anzünden aufspringen. Kerze und Docht stehen in .b und sind immer zu sehen.
 const FEST_CANDLES = [[15.5, 15.6], [28.5, 15.6], [9, 21.6], [35, 21.6]]; // Kerzenfuß; brennen in Reihenfolge 1–4
 const FEST_WREATH = (n, neu = false) => ({
-  vb: [44, 28],
+  vb: [44, 28], rand: { b: 2.8, l: .2, r: .2 }, // die beiden Enden der Schleife
   b: `<ellipse cx="22" cy="19.6" rx="18.6" ry="6.2" fill="none" stroke="${OUT}" stroke-width="7"/>
       <ellipse cx="22" cy="19.6" rx="18.6" ry="6.2" fill="none" stroke="#2f6b33" stroke-width="5.4"/>
       <path d="M5 18 l2.2 -1 M9 15.4 l2.4 -.5 M16 13.8 l2.4 .1 M26 13.8 l2.4 -.1 M33 15 l2.4 .6 M37.4 18.4 l1.6 1.4
@@ -157,7 +157,7 @@ const FEST_WREATH = (n, neu = false) => ({
 });
 // Nikolausstiefel (viewBox 30 × 38), am 6. 12. gefüllt
 const FEST_BOOT = (full) => ({
-  vb: [30, 38],
+  vb: [30, 38], rand: { t: .6 },
   b: `${full ? `
       <path d="M10 14 V4.6 Q10 1.2 13 1.2 Q16 1.2 16 4.2" stroke="${OUT}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
       <path d="M10 14 V4.6 Q10 1.2 13 1.2 Q16 1.2 16 4.2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -182,7 +182,7 @@ const FEST_TREE = (() => {
   const balls = [[16, 51, '#e8584e'], [34, 52, '#f6c945'], [25, 45.5, '#5fb9de'], [19, 37, '#f6c945'], [31, 36, '#e8584e'], [25, 20, '#5fb9de']];
   const star = 'M0 -5 L1.5 -1.6 L5 -1.5 L2.3 .8 L3.1 4.4 L0 2.4 L-3.1 4.4 L-2.3 .8 L-5 -1.5 L-1.5 -1.6Z';
   return {
-    vb: [50, 66],
+    vb: [50, 66], rand: { b: .6 },
     b: `<rect x="21.5" y="56" width="7" height="10" fill="#8a5a3b" stroke="${OUT}" stroke-width="1"/>
         <path d="M3 58 Q25 63 47 58 L31 35 Q25 36.4 19 35Z" fill="#3f8a4a" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
         <path d="M8 42.5 Q25 47 42 42.5 L29.5 22 Q25 23 20.5 22Z" fill="#46944f" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
@@ -230,7 +230,7 @@ const FEST_MAI = {
 };
 // Geburtstagskuchen (viewBox 32 × 32) mit einer Kerze; .out = ausgepustet, Rauchfaden steigt auf
 const FEST_CAKE = {
-  vb: [32, 32],
+  vb: [32, 32], rand: { b: 1.2 },
   b: `<ellipse cx="16" cy="30.4" rx="15" ry="2.2" fill="#f4f1ea" stroke="${OUT}" stroke-width=".9"/>
       <path d="M4.5 18 V27 Q16 31 27.5 27 V18Z" fill="#f3d7a6" stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/>
       <path d="M4.6 23.2 Q16 26.6 27.4 23.2" stroke="#fff6ea" stroke-width="1.6" fill="none"/>

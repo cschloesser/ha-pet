@@ -47,10 +47,24 @@ const roomGeo = (W, H, pW) => {
   // Kochen: rechts vom Ofen, Blick nach links; die vordere Pfote hält den Löffel 26 Einheiten rechts vom Topf
   const pot = stove + 43;
   const cookX = pot + 26 + pw * ROOM_PAW.vorn;
+  // Von der Pfote am Topf bis zur Laffe. Auf hohen Karten ist die Figur bei 170 px
+  // gedeckelt, der Raum wächst weiter. Fürs Probieren die Strecke in Raum-Einheiten
+  // neu bestimmen: Pfote von (98|61) nach (110|77), Löffelspitze an den Mund (91|57).
+  const laffe = [pot + 2, 170 + Math.round(ROOM_GY - 218)];
+  const vx = laffe[0] - (pot + 26);
+  const vy = laffe[1] - handY;
+  const loeffel = {
+    laffe, dx: -12 * ph / 100, dy: 16 * ph / 100,
+    grad: (Math.atan2(-20, 19) - Math.atan2(vy, vx)) * 180 / Math.PI,
+    s: Math.hypot(19, 20) * ph / 100 / Math.hypot(vx, vy),
+  };
   // Basteln: links an der Werkbank, Blick nach rechts; die vordere Pfote liegt über ihrem linken Ende
   const craftX = benchX + 12 - pw * ROOM_PAW.vorn;
   // Lesen im Bett: mit dem Rücken am Kopfende (rechts), Blick nach links
   const bedX = bed + ROOM_W.bed - 8 - pw / 2;
+  // Bei gedeckelter Pika-Größe reicht die proportionale Sitzhöhe nicht mehr:
+  // Auch das beim Einnicken sinkende Buch (y = 78,2) soll über der Decke bleiben.
+  const bettExtra = Math.max(0, top + (0.782 - ROOM_BED_UP) * ph - (190 + Math.round(ROOM_GY - 218) - 1));
   const haken = g[1] >= 44 ? doorL + ROOM_W.door + (g[1] - 40) / 2 : null;
   const tuerFrei = stove + 6 - (doorL + ROOM_W.door + 5); // Außenkante des Türrahmens bis zur Manschette des Ofenrohrs
   const brettN = Math.floor((benchX - 10 - (stove + 72) - 4) / ROOM_SHELF_W);
@@ -58,10 +72,10 @@ const roomGeo = (W, H, pW) => {
     key: `${Wu}:${Math.round(pw)}`,
     Wu, pw, ph, top, free,
     door: doorL + ROOM_W.door / 2,
-    stove, pot,
+    stove, pot, loeffel,
     potY: 167 + Math.round(ROOM_GY - 218), // Rand des Topfs (Einheiten ab der Oberkante des Raums): dorthin fallen die Zutaten
     bench: benchX, benchW: bench,
-    bed, bedW: ROOM_W.bed,
+    bed, bedW: ROOM_W.bed, bettExtra,
     fenster: [benchX + bench * 0.6, 108],
     // Fernseher auf einem Brett über der Tür (Mitte, in Möbel-Koordinaten): Dort ist auf jeder Karte Platz
     tv: [doorL + ROOM_W.door / 2, 131],

@@ -347,7 +347,7 @@ export class Feste {
       const h = (w * art.vb[1]) / art.vb[0];
       if (name) pos[name] = { x, l: x - w / 2, top: bottom - h, w, h };
       return `<div class="fi ${cls}" style="left:${festF1(x - w / 2)}px;top:${festF1(bottom - h)}px;width:${festF1(w)}px;height:${festF1(h)}px${style}">`
-        + `${festSvg(art.vb, art.b, 'b')}${art.g ? festSvg(art.vb, art.g, 'g') : ''}</div>`;
+        + `${festSvg(art.vb, art.b, 'b', RAND_SVG(art.rand, art.vb[0]))}${art.g ? festSvg(art.vb, art.g, 'g') : ''}</div>`;
     };
     // Grafik in Bau-Einheiten, genau über dem Bau
     const onBur = (cls, art) => `<div class="fi ${cls}" style="left:${festF1(bur.l)}px;top:${festF1(bur.base)}px;`

@@ -274,6 +274,20 @@ const GIFT_SHADES = `
 
 // Der Winterschal (.scarf) steht direkt vor den Pfoten: hinter Pfoten, Buch, Spielkonsole und Tablet, denn was er hält,
 // hält er vor dem Schal (bis 0.45.1 stand er weiter unten und lag darüber)
+// Schlaf- und Weihnachtsmütze sind aus demselben Schnitt. Bei der Wende
+// bleibt die Bommel einen Moment zurück, bis der Kopf frontal steht.
+const zipfelPfad = (u = 0) => `M77 28 Q${80 + 2 * u} 12 ${62 + 28 * u} ${9 - 2 * u} Q${91 + 7 * u} ${12 * u} 103 27 Z`;
+
+// Die Pfote bleibt bei (105|63). Das Blatt neigt sich weiter über den Rücken,
+// damit es auch am Rand unter der Tropfkante noch die Ohren bedeckt.
+const schirmStiel = (m = 0) => `M${105 - 31.5 * m} ${63 + 4 * m} Q${122 - 48.5 * m} 34 ${84 - 10.5 * m} 1`;
+
+// Aus der Frontalperspektive liegen die Blattspitzen auf gleicher Höhe.
+const schirmDach = (m = 0) => `M37 ${12 + 2 * m}
+  Q${53 - 9 * m} ${-18 + 6 * m} ${85 - 11.5 * m} -12 Q${112 - 9 * m} ${-6 - 6 * m} 110 ${16 - 2 * m}
+  Q${98 - 5 * m} ${4 - 2 * m} ${86 - 3.5 * m} 6 Q${78 - 4.5 * m} -2 ${69 - 4.5 * m} 6 Q${57 - 3 * m} ${2 * m} 37 ${12 + 2 * m}Z`;
+const schirmAder = (m = 0) => `M41 ${9 + 1.5 * m} Q${72 + 1.5 * m} -12 106 ${12 - 1.5 * m}`;
+
 const PIKA_SVG = `
   <svg class="pk" viewBox="0 0 120 100" aria-hidden="true">
     <defs>
@@ -407,7 +421,7 @@ const PIKA_SVG = `
       </g>
       <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK('paw')}" stroke="${OUT}" stroke-width="1.4"/>
       <g class="hd"><g class="cap">
-        <path d="M77 28 Q80 12 62 9 Q91 0 103 27 Z" fill="${PK('cap')}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="${zipfelPfad()}" fill="${PK('cap')}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="79" cy="17" r="1.3" fill="${PK('cpw')}" opacity=".8"/>
         <circle cx="88" cy="13" r="1.3" fill="${PK('cpw')}" opacity=".8"/>
         <circle cx="91" cy="22" r="1.3" fill="${PK('cpw')}" opacity=".8"/>
@@ -424,7 +438,7 @@ const PIKA_SVG = `
           <path d="M90.6 9.6 l.7 1.5 1.6 .2 -1.2 1.1 .3 1.6 -1.4 -.8 -1.4 .8 .3 -1.6 -1.2 -1.1 1.6 -.2Z" fill="#f6c945"/>
         </g>
         <g class="hat-xmas">
-          <path d="M77 28 Q80 12 62 9 Q91 0 103 27 Z" fill="#d9483b" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="${zipfelPfad()}" fill="#d9483b" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
           <path d="M80 16 Q86 9 94 13" stroke="#f08a7e" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
           <path d="M76 28 Q90 22 104 27" stroke="${OUT}" stroke-width="7.4" fill="none" stroke-linecap="round"/>
           <path d="M76 28 Q90 22 104 27" stroke="#f6f1ea" stroke-width="5.6" fill="none" stroke-linecap="round"/>
@@ -441,10 +455,10 @@ const PIKA_SVG = `
       ${GIFT_FRONT}
       ${CUP_SVG}
       <g class="brolly">
-        <path d="M105 63 Q115 34 99 3" stroke="#4f8a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path d="M52 14 Q68 -16 100 -10 Q127 -4 125 18 Q113 6 101 8 Q93 0 84 8 Q72 2 52 14Z"
+        <path d="${schirmStiel()}" pathLength="100" stroke="#4f8a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="${schirmDach()}"
               fill="#5fae4a" stroke="#3f7f31" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M56 11 Q87 -10 121 14" stroke="#8fd16f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <path d="${schirmAder()}" stroke="#8fd16f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
         <ellipse cx="105" cy="63" rx="4" ry="4.6" fill="${PK('paw')}" stroke="${OUT}" stroke-width="1.4"/>
       </g>
     </g>
@@ -458,4 +472,4 @@ const PIKA_SVG = `
     </g>
   </svg>`;
 
-export { OUT, BODY, PK_DIM, PK_ACC, BOAT_ART, PIKA_SVG };
+export { OUT, BODY, PK_DIM, PK_ACC, BOAT_ART, PIKA_SVG, zipfelPfad, schirmStiel, schirmDach, schirmAder };

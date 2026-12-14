@@ -58,6 +58,7 @@ export class Momente {
   async _nah(k, szene) {
     const calm = calmMotion();
     const p = this._el.pika;
+    this._wende(p, 0);
     const S = { k, view: shyDrawing(p, this._el.anchor, k), foot: null, raf: null, sx: 0 };
     this._shyState = S;
     this._shyAgain = Date.now() + 90000;
@@ -163,7 +164,8 @@ export class Momente {
         const r = el.getBoundingClientRect();
         const f = sc.width ? this._W / sc.width : 1;
         const halb = (r.width * f * gross) / 2 + 4;
-        const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * 0.6), halb, this._W - halb);
+        const abstand = this._roomPk ? 0.65 : 0.6;
+        const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * abstand), halb, this._W - halb);
         // (etwas unter Nasenhöhe: so bleibt es frei von der Sprechblase über dem Kopf)
         const zy = gy + M1.dy - M1.height * 0.54;
         const dx = zx - ((r.left + r.width / 2 - sc.left) * f);
