@@ -34,7 +34,7 @@ Mathe.random = () => 0.5;
 const leer = () => {};
 vm.runInNewContext(src, {
   window: { matchMedia: () => ({ matches: false }), customCards: [], addEventListener: leer, removeEventListener: leer },
-  document: { hidden: false, addEventListener: leer, removeEventListener: leer, createElement: () => ({}) },
+  document: { hidden: false, addEventListener: leer, removeEventListener: leer, createElement: () => element() },
   HTMLElement: class {},
   customElements: { get: () => null, define: leer },
   console: { info: leer, log: leer, debug: leer, warn: leer },
@@ -67,7 +67,8 @@ const karte = (felder = {}) => Object.assign(Object.create(T.PikaPetCard.prototy
 // Ein Element mit style und animate (merkt sich, was es animieren sollte)
 const element = () => {
   const el = {
-    style: {}, classList: { toggle: leer, add: leer, remove: leer }, anims: [],
+    style: { setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; } },
+    classList: { toggle: leer, add: leer, remove: leer }, anims: [],
     animate(frames, opt) {
       const a = { frames, opt, aus: false, cancel() { this.aus = true; } };
       el.anims.push(a);
@@ -76,6 +77,62 @@ const element = () => {
   };
   return el;
 };
+
+// ---------- Kulisse und Wetter (0.57.0) ----------
+
+test('Parallaxe: Nur die Kulisse bekommt neue Ziele, auch bei Spurwechseln mit gleichem x nur einmal', () => {
+  const scene = element();
+  const kulisse = [element(), element(), element()];
+  const c = karte({ _cfg: { depth: true }, _W: 1024, _kulisse: kulisse, _el: { scene } });
+  let n = 0;
+  for (const el of kulisse) el.style.setProperty = function (k, v) { this[k] = v; n++; };
+  for (const x of [256, 256, 256.01]) c._parallaxe(x);
+  assert.equal(n, 3);
+  for (const el of kulisse) assert.equal(el.style['--plx'], '-0.500');
+  c._parallaxe(1520);
+  for (const el of kulisse) assert.equal(el.style['--plx'], '1.000');
+  assert.equal(scene.style['--plx'], undefined);
+  c._cfg.depth = false;
+  c._parallaxe(512);
+  for (const el of kulisse) assert.equal(el.style['--plx'], undefined);
+});
+
+test('Regen und Schnee behalten bei Windwechseln Muster, Tempo und Phase, der Rand reicht für die ganze Höhe', () => {
+  const schichten = [];
+  const precip = { ...element(), appendChild(el) { schichten.push(el); } };
+  const c = karte({
+    _el: { scene: element(), clouds: [], pika: element(), precip }, _cfg: { rain_min: .3 },
+    _wx: {}, _dbgSnow: 0, _viewN: () => false, _bowSync: leer, _light: leer, _cloudWind: leer,
+  });
+  const wetter = (wind, bearing) => {
+    c._dbgWeather = { cond: 'snowy-rainy', wind, bearing, temp: 0 };
+    c._applyWeather();
+  };
+  wetter(0, 90);
+  const muster = schichten.map((el) => el.innerHTML);
+  assert.equal(muster.length, 2);
+  for (const [i, html] of muster.entries()) {
+    assert.equal(html.match(/class="pl"/g).length, 3);
+    assert.equal(html.match(/class="pm"/g).length, 3);
+    assert.equal((html.match(/class="pw"/g) || []).length, i ? 3 : 0);
+    assert.equal(html.match(/<i /g).length, 2 * 25);
+  }
+  for (const wind of [0, 6, 18, 30, 50]) for (const bearing of [90, 270]) {
+    wetter(wind, bearing);
+    const grad = parseFloat(precip.style['--slant']);
+    assert.ok(Math.abs(grad - Math.min(28, wind * .7) * (bearing === 90 ? 1 : -1)) < .01);
+    const [, faktor, plus] = precip.style['--windrand'].match(/var\(--Hs\) \* ([.\d]+) \+ (\d+)px/);
+    for (const [w, h] of [[1024, 600], [1126, 600], [350, 640], [600, 248]]) {
+      const rand = h * Number(faktor) + Number(plus);
+      assert.ok(rand >= Math.abs(Math.tan(grad * Math.PI / 180)) * h / 2 + 8, 'auch die äußerste Flocke passt');
+      if (!wind && w === 1024) assert.ok(w + 2 * rand <= 1044);
+    }
+    assert.deepEqual(schichten.map((el) => el.innerHTML), muster);
+  }
+  assert.match(T.STYLES, /\.precip \.pm \{[^}]*inset: 0 calc\(-1 \* var\(--schnitt\)\)/);
+  assert.match(T.STYLES, /\.raum-offen \.wetter \{[^}]*clip-path: inset/);
+  assert.match(T.STYLES, /\.raum-offen\.hoch \.wetter \{ clip-path: inset\(0 0 var\(--unten\)\)/);
+});
 
 // ---------- Sonne und Mond ----------
 

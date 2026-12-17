@@ -106,11 +106,15 @@ export class Aufbau {
             <div class="grass">${TUFTS_SVG()}</div>
             <div class="actsf"></div>
             <div class="poops"></div>
-            <div class="precip"></div>
-            <div class="fog"><i></i><i></i></div>
-            <div class="flash"></div>
-            <div class="raum"></div>
-            <div class="raumv"></div>
+            <div class="wetter">
+              <div class="precip"></div>
+              <div class="fog"><i></i><i></i></div>
+              <div class="flash"></div>
+            </div>
+            <div class="raumkreis">
+              <div class="raum"></div>
+              <div class="raumv"></div>
+            </div>
             <div class="fxr"></div>
             <div class="phits"></div>
             <div class="ptags"></div>
@@ -132,15 +136,16 @@ export class Aufbau {
         </ha-card>`;
 
     const $ = (s) => this.shadowRoot.querySelector(s);
+    this._kulisse = this.shadowRoot.querySelectorAll('.mtns, .hills, .clouds');
     this._el = {
       scene: $('.scene'), pika: $('.pika'), jump: $('.jump'), shadow: $('.pika .shadow'), mfood: $('.mfood'),
       flowers: $('.flowers'), foods: $('.foods'), fx: $('.fx'), hay: $('.hay'),
       stats: $('.stats'), name: $('.nm'), barS: $('.bar-s'), barG: $('.bar-g'),
       birds: $('.birds'), mice: $('.mice'), planes: $('.planes'), ptags: $('.ptags'), phits: $('.phits'),
-      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'), raum: $('.raum'), raumv: $('.raumv'), fxr: $('.fxr'),
+      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'), raumkreis: $('.raumkreis'), raum: $('.raum'), raumv: $('.raumv'), fxr: $('.fxr'),
       stS: $('.st-s'), stG: $('.st-g'), barC: $('.bar-c'), stC: $('.st-c'), poops: $('.poops'), feed: $('.feed'), say: $('.say'), think: $('.think'),
       sun: $('.sun'), moon: $('.moon'), moonLit: $('.moon-lit'), clouds: [...this.shadowRoot.querySelectorAll('.cloud')],
-      precip: $('.precip'), flash: $('.flash'),
+      wetter: $('.wetter'), precip: $('.precip'), flash: $('.flash'),
       skyDusk: $('.sky-dusk'), skyNight: $('.sky-night'), skyGrey: $('.sky-grey'), skyStorm: $('.sky-storm'), rbow: $('.rbow'),
       burrow: $('.burrow'), lights: $('.lights'), clipw: $('.clipw'), depth: $('.depth'), rock: $('.lookout'),
       meteors: $('.meteors'), ff: $('.ff'), festB: $('.fest-b'), festF: $('.fest-f'), props: $('.props'), friends: $('.friends'),
@@ -380,7 +385,8 @@ export class Aufbau {
     ts.height = `${hole.lip - hole.top}px`;
     ts.borderRadius = `${tw / 2}px ${tw / 2}px 0 0`;
     // --gb: Abstand der Bodenlinie vom unteren Rand (für alles, was mit bottom am Boden steht)
-    const vars = { W, H, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
+    const vars = { W, H, Hs, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
+    this._el.scene.classList.toggle('hoch', Hs > H);
     for (const [k, v] of Object.entries(vars)) this._el.scene.style.setProperty(`--${k}`, `${v}px`);
     // Bau von innen: Der Raum ist für die alte Größe gezeichnet. Ansicht sofort zu (er sitzt dann verborgen im Bau),
     // die Beschäftigung bricht ab und beginnt, solange ihr Fenster läuft, in der neuen Größe noch einmal.

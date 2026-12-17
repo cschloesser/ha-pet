@@ -881,9 +881,7 @@ export class Pino {
     if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
     fr.jumpOn = { kind, at: Date.now() };
     const j = [fr.jump, fr.el.querySelector('.shadow')];
-    for (const el of j) el.classList.remove('hop1', 'binky');
-    void j[0].offsetWidth;
-    for (const el of j) el.classList.add(kind);
+    this._sprungStart(j, kind);
     clearTimeout(fr.jumpT);
     fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1000);
     this._earSwing(fr.el, kind);

@@ -18,10 +18,10 @@ const STYLE_STUBE_BETT = `
   /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett.
      Im Bett liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm. */
   .st-bettv { visibility: hidden; }
-  .pika.inbed:not(.bedhop) ~ .raumv .st-bettv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-bettv { visibility: visible; }
   /* Am Scheitel ist noch Platz zwischen Füßen und Bettkante. Dort wechselt
      die Decke die Seite, bevor die Pfoten auf der Matratze aufsetzen. */
-  .pika.inbed.bedhop ~ .raumv .st-bettv { visibility: visible; transition: visibility 0s .05s; }
+  .pika.inbed.bedhop ~ .raumkreis .st-bettv { visibility: visible; transition: visibility 0s .05s; }
   /* Sprung ins Bett und heraus (_bedHop): Die Höhe der Matratze kommt und geht am Scheitel weich */
   .pika.bedhop .jump { --bett-schwung: var(--st-bett-extra, 0px); }
   .pika.bedhop .depth { transition: transform .24s ease-out, translate .24s ease-out; }

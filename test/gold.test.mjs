@@ -1154,6 +1154,7 @@ const cfgKarte = () => {
   const leer = () => {};
   Object.assign(c, {
     _el: { name: {}, stats: {}, scene, pika: new Att() },
+    _kulisse: [new Att(), new Att(), new Att()],
     _applyAreal: leer, _diarySync: leer, _planReset: leer, _renderStats: leer, _loadLocal: leer, _lsRename: leer, _chronikReset: leer,
     setzt: [],
     _setX(x, sofort) { this.setzt.push([x, sofort]); },
@@ -1174,23 +1175,27 @@ test('Tiefe ist Standard: ohne Angabe läuft die Karte mit hinterer Spur, depth:
   // depth: false: keine Klasse, --plx weg, und wer hinten stand, steht wieder vorn
   ({ c, scene } = cfgKarte());
   Object.assign(c, { _lane: 1, _x: 300, _g: {}, _W: 600 });
-  scene.style['--plx'] = '0.250';
+  for (const el of c._kulisse) el.style['--plx'] = '0.250';
   c.setConfig({ name: 'Pika', depth: false });
   assert.equal(c._cfg.depth, false);
   assert.equal(scene.classList.contains('tiefe'), false);
   assert.equal(scene.classList.je.has('tiefe'), false, 'die Klasse war nie gesetzt');
   assert.equal('--plx' in scene.style, false);
+  for (const el of c._kulisse) assert.equal('--plx' in el.style, false);
   assert.equal(c._lane, 0);
   assert.deepEqual(c.setzt, [[300, true]]);
   // im Editor umgeschaltet (setConfig bei jeder Änderung): an → aus → an
   ({ c, scene } = cfgKarte());
   Object.assign(c, { _x: 450, _W: 600 });
   c.setConfig({ name: 'Pika' });
-  assert.equal(scene.style['--plx'], '0.500');
+  assert.equal('--plx' in scene.style, false);
+  for (const el of c._kulisse) assert.equal(el.style['--plx'], '0.500');
   c.setConfig({ name: 'Pika', depth: false });
   assert.deepEqual([scene.classList.contains('tiefe'), '--plx' in scene.style], [false, false]);
+  for (const el of c._kulisse) assert.equal('--plx' in el.style, false);
   c.setConfig({ name: 'Pika', depth: true });
-  assert.deepEqual([scene.classList.contains('tiefe'), scene.style['--plx']], [true, '0.500']);
+  assert.equal(scene.classList.contains('tiefe'), true);
+  for (const el of c._kulisse) assert.equal(el.style['--plx'], '0.500');
 
   // Herumhoppeln: mit depth: false immer Spur 0, gleich was der Zufall sagt und was die Vorschau verlangt; mit dem
   // Standard geht er bei passendem Zufall nach hinten

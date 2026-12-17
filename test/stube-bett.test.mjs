@@ -576,7 +576,7 @@ test('Lesen im Bett: Grafik und Stil – Leselicht, Zugschnur, Buch im Brett; ni
   }
   // Die Decke liegt nur vor ihm, solange er im Bett sitzt: nicht am Boden (nach einem Abbruch steht er vor dem Bett),
   // nicht im Sprung. Ohne Ebenen-Trick am Pika (seine Ebene setzt _pikaZ).
-  assert.match(S, /\.st-bettv \{ visibility: hidden; \}\s+\.pika\.inbed:not\(\.bedhop\) ~ \.raumv \.st-bettv \{ visibility: visible; \}/);
+  assert.match(S, /\.st-bettv \{ visibility: hidden; \}\s+\.pika\.inbed:not\(\.bedhop\) ~ \.raumkreis \.st-bettv \{ visibility: visible; \}/);
   assert.doesNotMatch(quell('stil/stube-bett.js'), /z-index|!important/);
   const bau = quell('karte/aufbau.js');
   assert.ok(bau.indexOf('<div class="pika"') > 0 && bau.indexOf('<div class="pika"') < bau.indexOf('<div class="raumv">'), '.raumv folgt im DOM auf den Pika');

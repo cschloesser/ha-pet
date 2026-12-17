@@ -748,7 +748,7 @@ test('Werkstück zeigen: im Raum vor der vorderen Schicht, die Werkbank ist sola
   // nicht im Raum: nichts
   const c = karte();
   assert.deepEqual(await lauf(c, () => c._werkZeig('haus')), []);
-  assert.ok(T.STYLES.includes('.pika.werkweg ~ .raum .st-werk { visibility: hidden; }'));
+  assert.ok(T.STYLES.includes('.pika.werkweg ~ .raumkreis .st-werk { visibility: hidden; }'));
 });
 
 test('Werkstück: Das Bild in der Pfote ist dasselbe wie auf der Werkbank, nur ganz fertig', () => {

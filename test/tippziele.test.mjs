@@ -9,7 +9,7 @@ const szene = () => {
   const el = () => W.dok.createElement('div');
   const c = Object.create(W.T.PikaPetCard.prototype);
   const aussen = ['poops', 'gifts', 'mice', 'birds', 'phits', 'ptags', 'props', 'festF', 'festB', 'fx'];
-  const E = Object.fromEntries([...aussen, 'raum', 'raumv', 'scene', 'pika', 'friends', 'feed', 'stats'].map((k) => [k, el()]));
+  const E = Object.fromEntries([...aussen, 'raumkreis', 'raum', 'raumv', 'scene', 'pika', 'friends', 'feed', 'stats'].map((k) => [k, el()]));
   Object.assign(c, {
     _el: E, _g: { pW: 120 }, _roomG: { spots: { door: { x: 52 } } }, _H: 248, _ac: new AbortController(),
     _roomOn: true, _roomTool() {}, _roomAus() {}, _pose() {}, _face() {}, _setX() {}, _frSetX() {}, _frFace() {},

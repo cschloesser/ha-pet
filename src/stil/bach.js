@@ -9,6 +9,10 @@ const STYLE_BACH = `
   .bach-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
   .bach-busch svg { display: block; width: 100%; height: 100%; }
   .scene.am-bach :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
+  /* Der eigene Himmel des Bachs verdeckt auch die Wolken und Flieger. Die Wiese
+     ruht wie hinter der offenen Zimmerwand (siehe stube.js). */
+  .scene.am-bach :is(.cloud, .stars b, .precip .pl, .precip .pw, .fog i, .plane .bcn, .plane .strobe,
+    .plane .rotor, .plane .prop, .plane .trotor) { animation-play-state: paused !important; }
   .bach-holz :is(.st-ab1, .st-ab2, .st-dach1) { display: inline; }
   .wendet .bach-holz :is(.st-ab2, .st-dach1 > :last-child) { transform-origin: 11px 0; scale: var(--segel, 1) 1; }
   .bach-boot, .bach-welle {

@@ -2,6 +2,24 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.57.0 (2026-12-17)
+
+**Weniger Zeichenarbeit auf kleinen Geräten**
+
+- Beim Laternenlauf folgen Lichtschein und Glühwürmchen derselben Bewegung wie Pika. Die Karte muss dafür keine Position mehr Bild für Bild auslesen. Auch die hintere Spur, das Wenden und Abstellen bleiben erhalten.
+- Beim Laufen aktualisiert die Karte die Tiefenbewegung nur an Hügeln, Bergen und Wolken. Pika und Pino brauchen den zusätzlichen Layoutdurchlauf beim Absprung nur noch für unmittelbare Folgesprünge. Bei Sprechblasen werden die nötigen Maße zusammen gelesen.
+- Im Bau öffnet und schließt sich ein gemeinsamer Kreis für beide Raumhälften. Der Browser kann die Einrichtung schon auf dem Weg zur Tür vorbereiten. Im offenen Raum liegen Pika, Gäste und Futter wieder zwischen Vorder- und Hintergrund. Im Bau und am Bach ruhen verdeckte Daueranimationen.
+- Regen und Schnee bewegen nur den Streifen, den sie bei der jeweiligen Windrichtung und Windstärke brauchen. Das Muster, die Anzahl der Tropfen und Flocken und ihre Geschwindigkeit bleiben erhalten. Im offenen Bau beschränkt sich das Wetter auf den Fensterausschnitt und auf hohen Karten zusätzlich auf den Bereich darüber.
+- Die [Leistungsmessung](README.md#bildrate-auf-dem-gerät-messen) erfasst einzelne verpasste 60-Hz-Takte. Eine zusätzliche Vorschau spielt zwölf Abschnitte bei 1024 × 600 ohne Home Assistant ab.
+
+**Vergleich mit 0.56.1**
+
+Im lokalen Chrome bei 1024 × 600, Pixeldichte 1 und quadratischen Pixeln war jede der drei animierten Schneeflächen bei Windstille 1044 × 1440 Pixel groß. Vorher waren es 1536 × 1440. Bei fünf Laufabschnitten über beide Spuren mit Richtungswechseln lag der berechnete Mittelpunkt des Laternenlichts weniger als 0,04 Pixel vom bisherigen Verlauf entfernt. Einzelne lange Bildabstände gab es in beiden Versionen, unter anderem beim Laternenlauf und beim Öffnen des Baus. Bildrate und Temperatur auf dem Raspberry Pi sind noch nicht gemessen.
+
+**Update von 0.56.1**
+
+Die Konfiguration und die gespeicherten Zustände bleiben unverändert. `large_controls`, `pixel_aspect` und `depth` funktionieren wie bisher. Nach dem Update die Karte neu laden. Im Fuß des Tagebuchs steht die geladene Version.
+
 ## 0.56.1 (2026-12-17)
 
 Der Karteneditor und die YAML-Konfiguration bieten zwei neue Optionen für Touchdisplays. Ohne diese Angaben bleibt die Darstellung unverändert.

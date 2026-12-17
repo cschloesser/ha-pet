@@ -29,7 +29,7 @@ import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup, roomMem, ROOM_DEN
 import { hayNow, MEM_BITS } from '../logik/tagesplan.js';
 import { GIFT_TRE, giftLvs } from '../logik/paeckchen.js';
 import { A2_KEYS } from '../logik/album2.js';
-import { roomBack, roomFront, roomMemSvg, DENK } from '../grafik/stube.js';
+import { roomBack, roomFront, roomMemSvg, DENK, DY, FEN_R } from '../grafik/stube.js';
 import { SIG_BIN, SIG_WEAR } from '../grafik/signale.js';
 import { COOK_CLS } from './stube-kochen.js';
 import { CRAFT_CLS } from './stube-basteln.js';
@@ -57,7 +57,7 @@ export class Stube {
   // Raum für die jetzige Größe der Karte zeichnen (nur, wenn sich die Maße geändert haben) und den Mittelpunkt des
   // Übergangs setzen: die Tür des Hügels, gemessen ab der Oberkante der Bühne.
   _roomDraw() {
-    const { raum, raumv } = this._el;
+    const { raumkreis, raum, raumv, scene, wetter } = this._el;
     const G = roomGeo(this._W, this._H, this._g.pW);
     if (this._roomG?.key !== G.key) {
       this._roomG = G;
@@ -68,12 +68,14 @@ export class Stube {
     this._roomMemSync();
     const { hole } = this._g;
     const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
-    for (const el of [raum, raumv]) {
-      el.style.setProperty('--rx', `${hole.cx.toFixed(1)}px`);
-      el.style.setProperty('--ry', `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
-    }
+    raumkreis.style.setProperty('--rx', `${hole.cx.toFixed(1)}px`);
+    raumkreis.style.setProperty('--ry', `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
+    // Der Wetterausschnitt und das Loch in der Rückwand folgen demselben Fenster, ab Oberkante der Bühne.
+    wetter.style.setProperty('--fen-x', `${this._roomPx(G.fenster[0])}px`);
+    wetter.style.setProperty('--fen-y', `${this._roomPx(G.fenster[1] + DY)}px`);
+    wetter.style.setProperty('--fen-r', `${this._roomPx(FEN_R)}px`);
     raum.style.setProperty('--suppe', roomSoup(mo).c);
-    this._el.scene.style.setProperty('--st-bett-extra', `${this._roomPx(G.bettExtra)}px`);
+    scene.style.setProperty('--st-bett-extra', `${this._roomPx(G.bettExtra)}px`);
     const L = G.loeffel;
     raumv.style.setProperty('--st-griff', `${L.dx}px, ${L.dy}px`);
     raumv.style.setProperty('--st-dreh', `${L.grad}deg`);
@@ -139,9 +141,14 @@ export class Stube {
 
   // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
   _roomView(on, jetzt = false) {
-    const { raum, raumv, scene } = this._el;
+    const { raumkreis, raum, raumv, scene } = this._el;
+    if (!on && scene.classList.contains('raum-offen')) {
+      // Noch unter der ganzen Wand die Wiese wecken und den großen Kreis als Ausgangsbild setzen.
+      scene.classList.remove('raum-offen');
+      if (!jetzt && !calmMotion()) void raumkreis.offsetWidth;
+    }
     if (on || jetzt) this._roomLock(on);
-    for (const el of [raum, raumv]) {
+    for (const el of [raumkreis, raum, raumv]) {
       el.classList.toggle('cut', jetzt);
       el.classList.toggle('on', on);
     }
@@ -153,7 +160,32 @@ export class Stube {
     }
     scene.classList.toggle('stube', on);
     this._roomAuf = on;
+    if (jetzt && on) scene.classList.add('raum-offen');
     if (jetzt) void raum.offsetWidth;
+  }
+
+  // Während der Blende steht niemand zwischen den beiden Wänden. Erst nach ihrem letzten Bild
+  // darf der gemeinsame Ausschnitt weg und der Pika hinein. Ein unterbrochenes Öffnen, das die
+  // nächste Station fortsetzt, wartet nur auf den Rest des laufenden Übergangs.
+  async _roomBlende(on) {
+    const { raumkreis, raum, scene } = this._el;
+    const ruhig = calmMotion();
+    const ms = ruhig ? ROOM_T.fade : on ? ROOM_T.open : ROOM_T.close;
+    if (!on || !this._roomAuf) {
+      this._roomView(on);
+      await this._wait(ms);
+    }
+    // Unter Last beginnt der CSS-Übergang mitunter einige Bilder nach dem Zeitgeber.
+    // Nur dann nachwarten, abbrechbar und begrenzt, auch wenn der Browser ihn anhält.
+    const a = (ruhig ? raum : raumkreis).getAnimations?.().find((x) =>
+      x.transitionProperty === (ruhig ? 'opacity' : 'clip-path'));
+    let rest = ms;
+    while (rest > 0 && a?.playState === 'running') {
+      const dt = Math.min(rest, Math.max(17, ms - (a.currentTime ?? 0)));
+      await this._wait(dt);
+      rest -= dt;
+    }
+    if (on) scene.classList.add('raum-offen');
   }
 
   _roomMarksOff() {
@@ -198,8 +230,6 @@ export class Stube {
     // Einstieg ohne Übergang? Einmal entschieden, gilt es auch für den Weg zum Platz (_roomGo)
     this._roomJump = false;
     if (this._roomOn && this._roomPk) return;
-    // Gezeichnet wird erst unmittelbar vor dem Öffnen: Auf dem Weg in den Bau kann sich die Größe der Karte noch
-    // ändern (_layout schließt nur eine Ansicht, die schon steht)
     const door = () => this._roomPx(this._roomG.spots.door.x);
     if (!this._roomOn && this._jumpIn(S)) {
       this._roomDraw();
@@ -214,18 +244,24 @@ export class Stube {
       return;
     }
     if (!this._roomOn) {
-      if (!this._inside) await this._enterBurrow(this._wx.shelter ? 1.4 : 1);
-      else if (this._poseName !== 'hidden') await this._to('hidden', 400);
+      // Bei der ersten Ankunft die beiden großen SVGs schon in einer freien
+      // Pause auf dem Weg zur Tür aufbauen. Kein Wecker überlebt den Weg.
+      const vorab = !this._roomG && window.requestIdleCallback?.((zeit) => {
+        if (zeit.timeRemaining() >= 4 && this._g && !this._away()) this._guard('Raum vorbereiten', () => this._roomDraw());
+      });
+      try {
+        if (!this._inside) await this._enterBurrow(this._wx.shelter ? 1.4 : 1);
+        else if (this._poseName !== 'hidden') await this._to('hidden', 400);
+      } finally {
+        if (typeof vorab === 'number') window.cancelIdleCallback(vorab);
+      }
+      // Auf dem Weg können sich Maße und Einrichtung ändern. Ohne freie
+      // Pause oder ohne requestIdleCallback wird der Raum erst hier gebaut.
       this._roomDraw();
       this._roomOn = true;
-      this._roomView(true);
-      await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
-    } else if (!this._roomAuf) {
-      // Die Ansicht schloss sich gerade (roomLeave wurde im letzten Warten abgebrochen): wieder auf, sonst stünde er
-      // im Raum hinter geschlossener Ansicht
-      this._roomView(true);
-      await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
     }
+    // Öffnet auch nach einem abgebrochenen Schließen wieder.
+    await this._roomBlende(true);
     this._roomPkIn(door(), 1);
     this._roomDenkBald();
     if (!calmMotion()) {
@@ -494,8 +530,7 @@ export class Stube {
     }
     // _roomOn gilt, bis der Kreis zu ist (solange antwortet auch die Welt darunter nicht). Bricht dieses Warten ab
     // und steht gleich wieder etwas im Raum an, öffnet _roomIn die Ansicht neu (_roomAuf).
-    this._roomView(false);
-    await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.close);
+    await this._roomBlende(false);
     this._roomMarksOff();
     this._roomLock(false);
     this._roomOn = false;

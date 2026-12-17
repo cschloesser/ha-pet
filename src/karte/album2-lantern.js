@@ -6,7 +6,7 @@
 // antippen. Stufe 2 (Trick): Laternenlauf, eine Runde über die Wiese (mit depth vorn hin und auf der hinteren Spur
 // zurück), die Laterne schwingt. Stufe 3 (Gold): Glühwürmchen kommen zum Licht, kreisen um die Laterne und bleiben bei
 // ihr, solange sie brennt.
-// Licht: ein Schein in .fx (.a2lglow), der der Laterne folgt (_nosePos, solange er sie trägt). Wie hell er ist, sagt
+// Licht: ein Schein in .fx (.a2lglow), der der Laterne folgt (_a2LanternFollow, solange er sie trägt). Wie hell er ist, sagt
 // allein der Stil nach der Tageszeit der Szene (.dusk, .sun-down, .night); bei Tag brennt nur die kleine Flamme.
 // Wetter: Bei Regen, Gewitter und Sturm geht er nicht mit ihr hinaus (aus der Vorschau erzwungen: nur bis vor die Tür).
 // Alles bleibt auf diesem Gerät, nichts davon steht im Plan oder im Zustand.
@@ -82,8 +82,7 @@ export class Album2Lantern {
 
   // Mitte des Glases, während er sie im Maul trägt (px der Szene): vom Maul (_nosePos) aus nach vorn und unten, auf dem
   // Stein und auf der hinteren Spur kleiner wie er
-  _a2LanternGlass() {
-    const n = this._nosePos();
+  _a2LanternGlass(n = this._nosePos()) {
     const s = (this._lift > 0 ? 0.9 : 1) * (this._laneDy() ? LANE_S : 1);
     const k = (0.68 * this._g.pH / 100) * s;
     return { x: n.x + this._dir * CARRY_GLASS[0] * k, y: n.y + CARRY_GLASS[1] * k };
@@ -114,7 +113,7 @@ export class Album2Lantern {
     this._a2LanternGlowAt(S.x, this._g.gy - S.foot * H - LANTERN_W * 1.5 * H * LANTERN_GLASS, false);
   }
 
-  // Lichtschein in .fx an x/y (mv: er trägt sie, der Schein flackert ein wenig mit). → das Element
+  // Lichtschein in .fx an x/y. Beim Tragen kommt der Weg der Nase als transform dazu.
   _a2LanternGlowAt(x, y, mv) {
     let g = this._a2LanternGlow;
     if (!g || !g.isConnected) {
@@ -128,23 +127,35 @@ export class Album2Lantern {
     g.classList.remove('off');
     g.style.left = `${x.toFixed(1)}px`;
     g.style.top = `${y.toFixed(1)}px`;
+    if (!mv) {
+      g.style.transition = '';
+      g.style.transform = '';
+    }
     g.classList.toggle('mv', !!mv && !calmMotion());
     return g;
   }
 
-  // Schein (und Glühwürmchen) folgen der Laterne im Maul, Bild für Bild, solange er sie trägt
-  _a2LanternFollow(on) {
-    if (this._a2LanternRaf) cancelAnimationFrame(this._a2LanternRaf);
-    this._a2LanternRaf = 0;
-    if (!on || typeof requestAnimationFrame !== 'function') return;
-    const step = () => {
-      this._a2LanternRaf = 0;
-      if (!this._a2LanternCarry || !this._g || !this._a2LanternGlow) return;
-      const q = this._a2LanternGlass();
-      this._a2LanternGlowAt(q.x, q.y, true);
-      this._a2LanternRaf = requestAnimationFrame(step);
-    };
-    step();
+  // Wie die Sprechblase folgt das Licht der Bewegung aus _setX per CSS. Auch beim Spurwechsel
+  // ändert sich der Abstand der Nase zum Fußpunkt linear mit der Höhe. Nur den Weg übertragen,
+  // damit Schein und Glühwürmchen gleich groß bleiben. Das Wippen der Figur bleibt wie bisher
+  // innerhalb des Lichtscheins. Jede Bildabfrage der laufenden Transformation entfällt.
+  _a2LanternFollow(transition) {
+    const weg = this._a2LanternWeg;
+    const halb = this._g.pW / 2;
+    const x = Number((this._x - halb).toFixed(1)) + halb;
+    const lift = Number((this._lift + this._laneDy()).toFixed(1));
+    const nase = this._noseAt(x, lift);
+    // Beim Umdrehen wechselt das Licht sofort die Seite, selbst wenn im selben Bild
+    // schon der Rückweg beginnt. Diesen Versatz außerhalb des Übergangs halten.
+    if (weg.dir !== this._dir) {
+      weg.dx += 2 * (nase.x - x);
+      weg.dir = this._dir;
+    }
+    const glas = this._a2LanternGlass({ x: weg.dx, y: 0 });
+    const g = this._a2LanternGlowAt(glas.x, glas.y, true);
+    if (transition === undefined) return; // nur die Blickrichtung (_face)
+    g.style.transition = transition && transition !== 'none' ? `${transition}, opacity .6s` : '';
+    g.style.transform = `translate(${(nase.x - weg.dx).toFixed(2)}px, ${nase.y.toFixed(2)}px)`;
   }
 
   // Ins Maul nehmen (on) bzw. aus dem Maul (off). glow: der Schein kommt gleich mit (nicht, solange er noch im Bau ist)
@@ -163,7 +174,7 @@ export class Album2Lantern {
       return;
     }
     this._a2LanternCarry = false;
-    this._a2LanternFollow(false);
+    this._a2LanternWeg = null;
     this._mouth(null);
     p.classList.remove('carry', 'a2lc', 'a2lsw', 'a2lbig');
   }
@@ -172,10 +183,11 @@ export class Album2Lantern {
   // Glühwürmchen
   _a2LanternLight() {
     if (!this._a2LanternCarry) return;
-    const q = this._a2LanternGlass();
-    this._a2LanternGlowAt(q.x, q.y, true);
+    this._a2LanternWeg = { dir: this._dir, dx: 0 };
+    this._a2LanternFollow('none');
     for (const f of this._a2LanternFF || []) f.classList.remove('off');
-    this._a2LanternFollow(true);
+    // Einmal die Startposition festhalten. Direkt nach dem Holen geht er im selben Bild los.
+    void this._a2LanternGlow.offsetWidth;
   }
 
   // Abstellen: am Platz S { x, foot, home: ihr Platz am Bau }, sie brennt dort noch LANTERN_STAY
@@ -529,7 +541,7 @@ export class Album2Lantern {
   // Karte aus dem DOM: alles sofort weg
   _a2LanternDetach() {
     clearTimeout(this._a2LanternTapT);
-    this._a2LanternFollow(false);
+    this._a2LanternWeg = null;
     this._a2LanternGen = (this._a2LanternGen || 0) + 1;
     this._a2LanternStand = null;
     this._a2LanternCarry = false;

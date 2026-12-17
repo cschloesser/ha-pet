@@ -1,6 +1,5 @@
 // Die Karte: constructor, setConfig, set hass, Größe, Ein- und Aushängen, Fehlernetz
 
-import { clamp } from './logik/hilfen.js';
 import { WAKE_EVENTS, DEFAULTS, cfgHeight, cfgFehler, cfgEnts, CFG_WAIT } from './logik/einstellungen.js';
 import { freshStats, parseStats, serialize, statsNeuer } from './logik/zustand.js';
 import { AREALE } from './grafik/areale.js';
@@ -135,10 +134,8 @@ class PikaPetCard extends HTMLElement {
     this._el.scene.style.minHeight = `${cfgHeight(this._cfg.height)}px`;
     // Tiefe an/aus (seit 0.44 Standard): ausgeschaltet zurück auf die vordere Spur, Kulisse in die Mitte
     this._el.scene.classList.toggle('tiefe', !!this._cfg.depth);
-    if (!this._cfg.depth) {
-      this._el.scene.style.removeProperty('--plx');
-      if ((tiefeAus || this._lane) && this._g) this._spurenAus();
-    } else if (this._W) this._el.scene.style.setProperty('--plx', clamp(this._x / this._W * 2 - 1, -1, 1).toFixed(3));
+    this._parallaxe(this._x);
+    if (!this._cfg.depth && (tiefeAus || this._lane) && this._g) this._spurenAus();
     // Zustand nur beim ersten Mal und bei anderem Helfer neu laden: Der Editor ruft setConfig bei jeder
     // Änderung, ein noch nicht gespeicherter Stand (1,2 s Wartezeit beim Speichern) ginge sonst verloren
     const ent = this._cfg.entity || '';

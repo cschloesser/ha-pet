@@ -246,14 +246,15 @@ test('Grafik: Inhalt der Plätze – Motiv im Rahmen, Schichten in den Gläsern,
 test('Stil: Haken und Plüsch-Pino hängen allein an den Klassen des Pikas (kein Skript, nichts bleibt nach einem Abbruch)', () => {
   const css = T.STYLES;
   assert.match(css, /\.st-schal, \.st-blatt \{ display: none; \}/);
-  assert.match(css, /\.pika\.cold ~ \.raum \.st-schal, \.pika\.wet ~ \.raum \.st-blatt \{ display: inline; \}/);
-  assert.match(css, /\.pika\.cold\.wet ~ \.raum \.st-hk1 \.st-blatt \{ display: none; \}/);
+  assert.match(css, /\.pika\.cold ~ \.raumkreis \.st-schal, \.pika\.wet ~ \.raumkreis \.st-blatt \{ display: inline; \}/);
+  assert.match(css, /\.pika\.cold\.wet ~ \.raumkreis \.st-hk1 \.st-blatt \{ display: none; \}/);
   assert.match(css, /\.st-m-plv \{ visibility: hidden; \}/);
-  assert.match(css, /\.pika\.inbed:not\(\.bedhop\) ~ \.raumv \.st-m-plv \{ visibility: visible; \}/);
-  assert.match(css, /\.pika\.inbed:not\(\.bedhop\) ~ \.raum \.st-m-pl \{ visibility: hidden; \}/);
+  assert.match(css, /\.pika\.inbed:not\(\.bedhop\) ~ \.raumkreis \.st-m-plv \{ visibility: visible; \}/);
+  assert.match(css, /\.pika\.inbed:not\(\.bedhop\) ~ \.raumkreis \.st-m-pl \{ visibility: hidden; \}/);
   // Im Raum trägt er weder Schal noch Blatt: Was am Haken hängt, hat er nicht an
   assert.match(css, /\.pika\.inroom \.brolly, \.pika\.inroom \.scarf \{ display: none; \}/);
-  // .raum und .raumv folgen im DOM auf den Pika (sonst griffen die Regeln mit ~ nicht)
+  // Die Hülle folgt im DOM auf den Pika (sonst griffen die Regeln mit ~ nicht).
   const dom = quell('karte/aufbau.js');
-  assert.ok(dom.indexOf('class="pika"') < dom.indexOf('class="raum"') && dom.indexOf('class="raum"') < dom.indexOf('class="raumv"'));
+  assert.ok(dom.indexOf('class="pika"') < dom.indexOf('class="raumkreis"'));
+  assert.match(dom, /<div class="raumkreis">\s*<div class="raum"><\/div>\s*<div class="raumv"><\/div>\s*<\/div>/);
 });

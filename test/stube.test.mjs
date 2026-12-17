@@ -198,7 +198,7 @@ test('Maße: Suppe für jeden Monat, Zeiten des Übergangs, Längen der drei Bes
   const Z = T.ROOM_T;
   assert.ok(Z.open > 0 && Z.close > 0 && Z.fade > 0 && Z.pk > 0);
   // Die Wartezeiten in der Karte decken den Übergang im Stil: Kreis auf .95 s, zu .7 s, Überblenden .45 s
-  assert.match(T.STYLES, /\.raum\.on, \.raumv\.on \{[^}]*transition: clip-path \.95s/);
+  assert.match(T.STYLES, /\.raumkreis\.on \{[^}]*transition: clip-path \.95s/);
   assert.ok(Z.open >= 950 && Z.close >= 700 && Z.fade >= 450);
   assert.deepEqual(plain(ROOM_ACTS), ['cook', 'craft', 'bedread']);
   assert.deepEqual([...T.ROOM_SET].sort(), [...ROOM_ACTS].sort());
@@ -672,7 +672,8 @@ test('Stil: die Ebenen des Raums liegen zwischen Wetter und Sprechblasen, in auf
   assert.match(T.STYLES, /\.raumv \{ z-index: var\(--z-stv\); \}/);
   assert.match(T.STYLES, /\.pika\.inroom \{ z-index: var\(--z-stp\); \}/);
   // Unsichtbar fängt der Raum keine Tipps, offen nur die hintere Schicht (die vordere läge über dem Pika)
-  assert.match(T.STYLES, /\.raum, \.raumv \{[^}]*pointer-events: none;[^}]*visibility: hidden;/);
+  assert.match(T.STYLES, /\.raumkreis \{[^}]*pointer-events: none;[^}]*visibility: hidden;/);
+  assert.match(T.STYLES, /\.raum, \.raumv \{[^}]*pointer-events: none;/);
   assert.match(T.STYLES, /\.raum\.on \{ pointer-events: auto; \}/);
   assert.doesNotMatch(T.STYLES, /\.raumv[^{]*\{[^}]*pointer-events: auto/);
 });
@@ -722,19 +723,23 @@ const RUHE = /prefers-reduced-motion:\s*reduce/;
 const OHNE = REGELN.filter((r) => !r.media);
 const MIT = REGELN.filter((r) => !r.media || RUHE.test(r.media));
 
-test('Stil: „cut“ nimmt der Ansicht jeden Übergang – beim Öffnen wie beim Schließen', () => {
+test('Stil: ein gemeinsamer Kreis, offen ohne Stapelkontext, bei „cut“ ohne Übergang', () => {
   assert.ok(REGELN.length > 500 && MIT.length > OHNE.length, 'Stylesheet gelesen');
   for (const schicht of ['raum', 'raumv']) {
-    assert.equal(gewinnt(OHNE, [schicht, 'on', 'cut'], 'transition').wert, 'none', `${schicht}: auf, ohne Übergang`);
-    assert.equal(gewinnt(OHNE, [schicht, 'cut'], 'transition').wert, 'none', `${schicht}: zu, ohne Übergang`);
-    assert.match(gewinnt(OHNE, [schicht, 'on'], 'transition').wert, /^clip-path \.95s/);
-    assert.match(gewinnt(OHNE, [schicht], 'transition').wert, /^clip-path \.7s/);
-    // zu: unsichtbar und ohne Fläche, auf: sichtbar, der Kreis deckt die ganze Karte
-    assert.equal(gewinnt(OHNE, [schicht], 'visibility').wert, 'hidden');
-    assert.equal(gewinnt(OHNE, [schicht, 'on'], 'visibility').wert, 'visible');
-    assert.match(gewinnt(OHNE, [schicht], 'clip-path').wert, /^circle\(0% at var\(--rx, [\d.]+%\) var\(--ry, [\d.]+%\)\)$/);
-    assert.match(gewinnt(OHNE, [schicht, 'on'], 'clip-path').wert, /^circle\(150% at var\(--rx, [\d.]+%\) var\(--ry, [\d.]+%\)\)$/);
+    assert.equal(gewinnt(OHNE, [schicht], 'clip-path'), null, schicht);
+    assert.equal(gewinnt(OHNE, [schicht, 'on'], 'clip-path'), null, schicht);
   }
+  const zu = ['raumkreis'], auf = ['raumkreis', 'on'];
+  assert.equal(gewinnt(OHNE, [...auf, 'cut'], 'transition').wert, 'none');
+  assert.equal(gewinnt(OHNE, [...zu, 'cut'], 'transition').wert, 'none');
+  assert.match(gewinnt(OHNE, auf, 'transition').wert, /^clip-path \.95s/);
+  assert.match(gewinnt(OHNE, zu, 'transition').wert, /^clip-path \.7s/);
+  assert.equal(gewinnt(OHNE, zu, 'visibility').wert, 'hidden');
+  assert.equal(gewinnt(OHNE, auf, 'visibility').wert, 'visible');
+  assert.match(gewinnt(OHNE, zu, 'clip-path').wert, /^circle\(0% at var\(--rx, [\d.]+%\) var\(--ry, [\d.]+%\)\)$/);
+  assert.match(gewinnt(OHNE, auf, 'clip-path').wert, /^circle\(150% at var\(--rx, [\d.]+%\) var\(--ry, [\d.]+%\)\)$/);
+  assert.equal(gewinnt(OHNE, auf, 'z-index').wert, 'var(--z-st)');
+  assert.match(T.STYLES, /\.raum-offen \.raumkreis \{ clip-path: none; z-index: auto; transition: none; \}/);
 });
 
 // FUND (Gerüst, Stil): Mit „Bewegung reduzieren“ steht die Regel .raum.on { transition: opacity .45s … } im Media-Block
@@ -751,9 +756,14 @@ test('Stil: „cut“ gilt auch mit „Bewegung reduzieren“ (Einstieg mitten i
 });
 
 test('Stil: mit „Bewegung reduzieren“ kein Kreis und nichts, was sich im Raum bewegt', () => {
+  for (const k of [['raumkreis'], ['raumkreis', 'on']]) {
+    assert.equal(gewinnt(MIT, k, 'clip-path').wert, 'none');
+    assert.equal(gewinnt(MIT, k, 'z-index').wert, 'auto');
+    assert.equal(gewinnt(MIT, k, 'transition').wert, 'none');
+  }
   for (const schicht of ['raum', 'raumv']) {
-    assert.equal(gewinnt(MIT, [schicht, 'on'], 'clip-path').wert, 'none');
-    assert.equal(gewinnt(MIT, [schicht], 'clip-path').wert, 'none');
+    assert.equal(gewinnt(MIT, [schicht, 'on'], 'visibility').wert, 'visible');
+    assert.equal(gewinnt(MIT, [schicht], 'visibility').wert, 'hidden');
     assert.equal(gewinnt(MIT, [schicht, 'on'], 'opacity').wert, '1');
     assert.equal(gewinnt(MIT, [schicht], 'opacity').wert, '0');
     // die Wartezeit der Karte (ROOM_T.fade) deckt das Überblenden
@@ -826,6 +836,17 @@ test('Stil: Was draußen steht oder aufsteigt, ist bei offener Ansicht verborgen
   // Himmel und Wetter bleiben: Man sieht sie durch das Fenster
   for (const k of ['.precip', '.clouds', '.sky', '.stars', '.fog', '.sun', '.moon']) assert.ok(!m[1].includes(k), k);
   assert.match(T.STYLES, /\.fxr \{[^}]*z-index: var\(--z-fx\)/);
+});
+
+test('Nur verdeckte Daueranimationen ruhen, Wetter und Wolken bleiben am Fenster in Bewegung', () => {
+  const pausiert = (anfang) => REGELN.find((r) =>
+    r.sel.startsWith(anfang) && r.body.includes('animation-play-state: paused !important'))?.sel ?? '';
+  const wiese = pausiert('.scene:is(.raum-offen, .am-bach)');
+  for (const k of ['.flower:not(.grow, .picked)', '.hb-i *', '.gwhl', '.ff .fl', '.smoke circle']) assert.ok(wiese.includes(k), k);
+  for (const k of ['.friend', '.pika', '.food', '.fxr', '.st-flamme', '.cloud', '.precip', '.fog']) assert.ok(!wiese.includes(k), k);
+  const bach = pausiert('.scene.am-bach');
+  for (const k of ['.cloud', '.precip .pl', '.plane .rotor', '.fog i']) assert.ok(bach.includes(k), k);
+  for (const k of ['.bach-boot', '.bach-glanz', '.pika']) assert.ok(!bach.includes(k), k);
 });
 
 test('Grafik: Flamme und Dampf stehen nicht in der maskierten Gruppe (nur Erde, Wand und Boden tragen das Loch)', () => {

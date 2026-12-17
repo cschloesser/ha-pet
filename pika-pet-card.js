@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.56.1";
+  var VERSION = "0.57.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -3405,7 +3405,18 @@
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .precip { position: absolute; inset: -10% -25%; pointer-events: none; z-index: var(--z-wx); transform: skewX(var(--slant, 0deg)); }
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); }
+  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
+     Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
+     selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
+  .raum-offen .wetter {
+    --rand: calc(var(--fen-r) + 3px);
+    --unten: calc(var(--H) - var(--fen-y) - var(--rand));
+    clip-path: inset(calc(100% - var(--H) + var(--fen-y) - var(--rand))
+      calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
+  }
+  .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
+  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
      Sie rutscht genau eine Höhe nach unten und beginnt von vorn: nahtlos, ohne Wiederholung im Bild, und statt
@@ -3413,9 +3424,16 @@
   /* Regen und Schnee je in einem eigenen Satz: Ändert sich die Stärke, blendet der neue ein und der alte aus */
   .precip .pset { position: absolute; inset: 0; opacity: 0; transition: opacity 2.5s; }
   .precip .pset.on { opacity: 1; }
-  .precip .pl { position: absolute; left: 0; right: 0; top: -100%; height: 200%; animation: pfall var(--pd) linear infinite; }
+  /* Nur der bei dieser Windschräge erreichbare Streifen bewegt sich. Das Muster
+     behält die alten 150 % Breite, alle Koordinaten und die laufende Phase. */
+  .precip .pl {
+    --schnitt: max(0px, calc(var(--W) * .25 - var(--windrand)));
+    position: absolute; left: var(--schnitt); right: var(--schnitt); top: -100%; height: 200%;
+    overflow: hidden; animation: pfall var(--pd) linear infinite;
+  }
+  .precip .pm { position: absolute; inset: 0 calc(-1 * var(--schnitt)); }
   @keyframes pfall { to { transform: translateY(50%); } }
-  .precip .pw { position: absolute; inset: 0; animation: psway var(--pw) ease-in-out infinite; }
+  .precip .pw { position: absolute; inset: 0; overflow: hidden; animation: psway var(--pw) ease-in-out infinite; }
   @keyframes psway { 25% { transform: translateX(8px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .precip i { position: absolute; }
   .precip .r {
@@ -3430,7 +3448,7 @@
     background: radial-gradient(closest-side, transparent 80%, rgba(150, 110, 225, .8) 82.5%, rgba(80, 150, 240, .8) 85.5%,
       rgba(90, 205, 130, .8) 88.5%, rgba(248, 228, 95, .85) 91.5%, rgba(250, 165, 70, .85) 94.5%, rgba(238, 95, 85, .85) 97%, transparent 99.5%);
   }
-  .fog { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); opacity: 0; transition: opacity 3s; }
+  .fog { position: absolute; inset: 0; opacity: 0; transition: opacity 3s; }
   .foggy .fog { opacity: 1; }
   .fog i {
     position: absolute; left: -50%; width: 200%; height: 50%;
@@ -3441,7 +3459,7 @@
   .fog i:nth-child(2) { top: 55%; animation-duration: 55s; animation-delay: -20s; }
   .night .fog i { background: radial-gradient(closest-side, rgba(120, 132, 155, .55), rgba(120, 132, 155, 0)); }
   @keyframes fogdrift { to { transform: translateX(22%); } }
-  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: var(--z-wx); }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
   .flash.go { animation: flash .7s; }
   @keyframes flash { 8% { opacity: .75; } 16% { opacity: .1; } 26% { opacity: .55; } }
   @keyframes grow { from { transform: scale(0); } }
@@ -7376,6 +7394,10 @@
   .bach-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
   .bach-busch svg { display: block; width: 100%; height: 100%; }
   .scene.am-bach :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
+  /* Der eigene Himmel des Bachs verdeckt auch die Wolken und Flieger. Die Wiese
+     ruht wie hinter der offenen Zimmerwand (siehe stube.js). */
+  .scene.am-bach :is(.cloud, .stars b, .precip .pl, .precip .pw, .fog i, .plane .bcn, .plane .strobe,
+    .plane .rotor, .plane .prop, .plane .trotor) { animation-play-state: paused !important; }
   .bach-holz :is(.st-ab1, .st-ab2, .st-dach1) { display: inline; }
   .wendet .bach-holz :is(.st-ab2, .st-dach1 > :last-child) { transform-origin: 11px 0; scale: var(--segel, 1) 1; }
   .bach-boot, .bach-welle {
@@ -7450,19 +7472,25 @@
 
   // src/stil/stube.js
   var STYLE_STUBE = `
-  /* Die Schichten füllen die Bühne (die unteren H px der Karte; auf hohen Karten bleibt darüber der Himmel). Der
-     Übergang ist ein Kreis, der sich von der Tür des Hügels aus öffnet (--rx, --ry setzt _roomDraw). */
-  .raum, .raumv {
+  /* Ein gemeinsamer Kreis von der Tür des Hügels aus (--rx, --ry setzt _roomDraw). Er füllt die
+     unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
+  .raumkreis {
     position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
+    z-index: var(--z-st);
     clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .7s ease-in, visibility 0s .7s;
   }
-  .raum { z-index: var(--z-st); }
-  .raumv { z-index: var(--z-stv); }
-  .raum.on, .raumv.on {
+  .raumkreis.on {
     visibility: visible; clip-path: circle(150% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .95s ease-out, visibility 0s;
   }
+  .raumkreis.cut { transition: none; }
+  /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
+     stehen dann wieder zwischen Rückwand und Vordergrund. */
+  .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
+  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; }
+  .raum { z-index: var(--z-st); }
+  .raumv { z-index: var(--z-stv); }
   /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
   .raum.on { pointer-events: auto; }
   /* Nur der gemalte Vordergrund verdeckt auch die Berührung. Lampenschein
@@ -7470,7 +7498,6 @@
   .raumv.on :is(.st-bettv > path:first-child, .st-bettv > rect, .st-napf, .st-m-plv) {
     pointer-events: visiblePainted;
   }
-  .raum.cut, .raumv.cut { transition: none; }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
   .scene.stube .phits, .scene.stube .ptags, .scene.stube .hb-t, .scene.stube .fen-t { display: none; }
@@ -7483,6 +7510,13 @@
   .scene.stube .fx, .scene.stube .frsay { visibility: hidden; }
   .scene.stube :is(.poops, .mice, .props, .friends, .gifts, .foods, .flowers, .birds, .ff, .kites, .fest-b, .fest-f,
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
+  /* visibility allein hält Endlosschleifen nicht an. Nur verdeckte Bewegungen der Wiese anhalten.
+     Das Wachstum einer neuen Blume muss sein animationend erreichen. Im Fenster bleiben Himmel und Wetter live. */
+  .scene:is(.raum-offen, .am-bach) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
+    .tvw, .tvl .tvg, .ff .fl, .gwhl, .gnet, .gdrift, .gbob, .gshm, .a2lff, .hb-i *, .hb-a, .hb-bar b,
+    .hb-sm i, .fen-v1, .fen-v2, .sig-brush, .sig-led, .sig-wear.hang, .fflk, .flm, .fbl, .lsw, .fpn, .fmai .rb,
+    .kite .kr, .kite .kb, .kite .kt, .bird.flying .wu, .flid, .mouse.run .mb, .mouse.run .mtail,
+    .snail.crawl .sbody, .snail.crawl .sshell, .snail .sfeel) { animation-play-state: paused !important; }
   /* Besuch im Raum (seit 0.55): Der Freund, der drinnen zu Besuch ist (.drin), bleibt samt Sprechblase zu sehen und
      steht wie der Pika zwischen den beiden Schichten (_frZ). Schal und Blatt trägt auch er drinnen nicht. In der Tür
      erscheint und verschwindet er wie der Pika. */
@@ -7514,16 +7548,16 @@
 
   /* Erinnerungen im Raum (seit 0.53). Am Haken hängt, was er drinnen ablegt: der Schal, wenn es kalt ist, das Blatt,
      wenn es regnet. Dieselben Klassen geben ihm draußen Schal und Blatt, im Raum trägt er beides nicht (.inroom oben).
-     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raum folgt im DOM auf den
+     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raumkreis folgt im DOM auf den
      Pika, wie die Sprech-Ebene.) */
   .st-schal, .st-blatt { display: none; }
-  .pika.cold ~ .raum .st-schal, .pika.wet ~ .raum .st-blatt { display: inline; }
-  .pika.cold.wet ~ .raum .st-hk1 .st-blatt { display: none; }
+  .pika.cold ~ .raumkreis .st-schal, .pika.wet ~ .raumkreis .st-blatt { display: inline; }
+  .pika.cold.wet ~ .raumkreis .st-hk1 .st-blatt { display: none; }
   /* Plüsch-Pino: auf dem Kissen; sitzt der Pika im Bett (er verdeckte ihn dort), lehnt er am Fußende auf der Decke,
      in der Schicht vor dem Pika. Wie die Decke (.st-bettv) hängt das allein an den Klassen des Pikas. */
   .st-m-plv { visibility: hidden; }
-  .pika.inbed:not(.bedhop) ~ .raumv .st-m-plv { visibility: visible; }
-  .pika.inbed:not(.bedhop) ~ .raum .st-m-pl { visibility: hidden; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-m-plv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-m-pl { visibility: hidden; }
 
   /* Licht: Bei tiefer Sonne und im Dunkeln wird der Raum dunkler, die Lampe am Bett heller; die Glut im Ofen leuchtet immer */
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
@@ -7569,9 +7603,10 @@
   @keyframes st-ruehr { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    /* Ohne Kreis: Die Ansicht blendet über; es rührt, dampft und flackert nichts */
-    .raum, .raumv { clip-path: none; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
-    .raum.on, .raumv.on { clip-path: none; opacity: 1; transition: opacity .45s, visibility 0s; }
+    /* Ohne Kreis behalten beide Schichten ihren eigenen Helligkeitsverlauf. */
+    .raumkreis, .raumkreis.on { clip-path: none; z-index: auto; transition: none; visibility: visible; }
+    .raum, .raumv { visibility: hidden; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
+    .raum.on, .raumv.on { visibility: visible; opacity: 1; transition: opacity .45s, visibility 0s; }
     .raum.cut, .raumv.cut { transition: none; }
     .raum.on .st-flamme, .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
     .pika.rin .clipw { animation: none; }
@@ -7599,7 +7634,7 @@
   /* Er zeigt das fertige Werkstück her (seit 0.54, _werkZeig): Solange hält er ein eigenes Bild davon vor der Nase
      (.werkz in der Ebene der Effekte, ganz fertig gezeichnet), und der Platz auf der Werkbank ist leer. Das hängt wie
      Schal und Decke allein an einer Klasse des Pikas: Ein Abbruch braucht kein Aufräumen am Raum. */
-  .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
+  .pika.werkweg ~ .raumkreis .st-werk { visibility: hidden; }
   .werkz { position: absolute; pointer-events: none; }
   .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* Das Werkstück behält die Farbe des Raums, wenn es sich von der Werkbank hebt.
@@ -7659,10 +7694,10 @@
   /* Decke und Fußende stehen hinten bei den Möbeln: Am Boden geht und steht er vor dem Bett.
      Im Bett liegt ihre zweite Fassung (.st-bettv in .raumv) vor ihm. */
   .st-bettv { visibility: hidden; }
-  .pika.inbed:not(.bedhop) ~ .raumv .st-bettv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-bettv { visibility: visible; }
   /* Am Scheitel ist noch Platz zwischen Füßen und Bettkante. Dort wechselt
      die Decke die Seite, bevor die Pfoten auf der Matratze aufsetzen. */
-  .pika.inbed.bedhop ~ .raumv .st-bettv { visibility: visible; transition: visibility 0s .05s; }
+  .pika.inbed.bedhop ~ .raumkreis .st-bettv { visibility: visible; transition: visibility 0s .05s; }
   /* Sprung ins Bett und heraus (_bedHop): Die Höhe der Matratze kommt und geht am Scheitel weich */
   .pika.bedhop .jump { --bett-schwung: var(--st-bett-extra, 0px); }
   .pika.bedhop .depth { transition: transform .24s ease-out, translate .24s ease-out; }
@@ -10290,11 +10325,15 @@
             <div class="grass">${TUFTS_SVG()}</div>
             <div class="actsf"></div>
             <div class="poops"></div>
-            <div class="precip"></div>
-            <div class="fog"><i></i><i></i></div>
-            <div class="flash"></div>
-            <div class="raum"></div>
-            <div class="raumv"></div>
+            <div class="wetter">
+              <div class="precip"></div>
+              <div class="fog"><i></i><i></i></div>
+              <div class="flash"></div>
+            </div>
+            <div class="raumkreis">
+              <div class="raum"></div>
+              <div class="raumv"></div>
+            </div>
             <div class="fxr"></div>
             <div class="phits"></div>
             <div class="ptags"></div>
@@ -10315,6 +10354,7 @@
           </div>
         </ha-card>`;
       const $ = (s) => this.shadowRoot.querySelector(s);
+      this._kulisse = this.shadowRoot.querySelectorAll(".mtns, .hills, .clouds");
       this._el = {
         scene: $(".scene"),
         pika: $(".pika"),
@@ -10337,6 +10377,7 @@
         tvl: $(".tvl"),
         kites: $(".kites"),
         bflip: $(".bflip"),
+        raumkreis: $(".raumkreis"),
         raum: $(".raum"),
         raumv: $(".raumv"),
         fxr: $(".fxr"),
@@ -10352,6 +10393,7 @@
         moon: $(".moon"),
         moonLit: $(".moon-lit"),
         clouds: [...this.shadowRoot.querySelectorAll(".cloud")],
+        wetter: $(".wetter"),
         precip: $(".precip"),
         flash: $(".flash"),
         skyDusk: $(".sky-dusk"),
@@ -10590,7 +10632,8 @@
       ts.width = `${tw}px`;
       ts.height = `${hole.lip - hole.top}px`;
       ts.borderRadius = `${tw / 2}px ${tw / 2}px 0 0`;
-      const vars = { W, H, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
+      const vars = { W, H, Hs, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
+      this._el.scene.classList.toggle("hoch", Hs > H);
       for (const [k, v] of Object.entries(vars)) this._el.scene.style.setProperty(`--${k}`, `${v}px`);
       const stubeZu = !first && this._roomOn;
       if (stubeZu) this._roomShut();
@@ -16328,6 +16371,17 @@
       p.classList.remove("eating");
       this._mouth(null);
     }
+    // Nur die Kulisse erbt den Versatz. An der ganzen Szene träfe jede neue
+    // Laufstrecke auch Pika, Requisiten und das vollständige Zimmer im Bau.
+    _parallaxe(x) {
+      const ziel = this._cfg.depth && this._W ? clamp(x / this._W * 2 - 1, -1, 1).toFixed(3) : null;
+      if (ziel === this._plx) return;
+      this._plx = ziel;
+      for (const el of this._kulisse || []) {
+        if (ziel === null) el.style.removeProperty("--plx");
+        else el.style.setProperty("--plx", ziel);
+      }
+    }
     _setX(x, instant, mass = null) {
       const p = this._el.pika;
       this._x = x;
@@ -16338,11 +16392,12 @@
       const t = this._el.psay.style;
       t.transition = p.style.transition;
       t.transform = p.style.transform;
+      if (this._a2LanternWeg) this._a2LanternFollow(p.style.transition);
       p.classList.toggle("lane1", !!ly);
       clearTimeout(this._laneZT);
       this._laneZT = null;
       this._pikaZ();
-      if (this._cfg.depth && this._W) this._el.scene.style.setProperty("--plx", clamp(x / this._W * 2 - 1, -1, 1).toFixed(3));
+      if (this._cfg.depth) this._parallaxe(x);
       if (instant) void p.offsetWidth;
       this._bubbleRefit();
     }
@@ -16397,6 +16452,7 @@
       if (dir !== this._dir || sofort) this._wende(this._el.pika, sofort ? 0 : dir);
       this._dir = dir;
       this._el.pika.classList.toggle("left", dir < 0);
+      if (this._a2LanternWeg && dir !== this._a2LanternWeg.dir) this._a2LanternFollow();
       this._bubbleRefit();
     }
     // Blattschirm, Blüten und Holzboot können sich mitdrehen. Ein Werkzeug,
@@ -16497,12 +16553,20 @@
       if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
       this._jumpOn = { kind, at: Date.now() };
       const j = [this._el.jump, this._el.shadow];
-      for (const el of j) el.classList.remove("hop1", "binky");
-      void j[0].offsetWidth;
-      for (const el of j) el.classList.add(kind);
+      this._sprungStart(j, kind);
       clearTimeout(this._jumpT);
       this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1e3);
       this._earSwing(this._el.pika, kind);
+    }
+    // Nur nach einem gerade erst gestarteten Sprung muss der Browser die Pause
+    // dazwischen sehen. Auch beim Wechsel teilen sich beide Sprünge die Animation der Pfoten.
+    _sprungStart(teile, kind) {
+      const kl = teile[0].classList;
+      if (kl.contains("hop1") || kl.contains("binky")) {
+        for (const el of teile) el.classList.remove("hop1", "binky");
+        void teile[0].offsetWidth;
+      }
+      for (const el of teile) el.classList.add(kind);
     }
     // Ohren schwingen bei einem Sprung auf der Stelle nach (EAR_SWING), bei Pika und Pino (root: .pika bzw. .friend).
     // Als eigene Animation der Eigenschaft rotate statt über den Stil: Die Drehung kommt zur Haltung der Ohren dazu
@@ -16579,8 +16643,6 @@
         return lo > hi ? null : clamp(0, lo, hi);
       };
       const bx = fit(cx, now2) ?? fit(now2, now2) ?? 4 - (now2 + off);
-      el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
-      el.style.setProperty("--bs", (1 / s).toFixed(4));
       const anker = el.parentElement;
       const stats = this._szeneRect(this._el.stats);
       if (anker.parentElement && stats?.width) {
@@ -16588,6 +16650,8 @@
         const rand = Math.min(cx, now2) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;
         anker.style.setProperty("--wort-frei", Math.min(0, Math.ceil((rand + 5 - y) / s)) + "px");
       }
+      el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
+      el.style.setProperty("--bs", (1 / s).toFixed(4));
     }
     // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
     _bubbleRefit() {
@@ -16704,11 +16768,14 @@
           y: (n.top + n.height / 2 - r.top) * this._Hs / r.height
         };
       }
+      return this._noseAt(this._liveX(), this._liveLift());
+    }
+    // Dieselbe Nase am Ziel einer Bewegung, ohne den laufenden Übergang auszulesen.
+    _noseAt(x, lift) {
       const { pW, pH, gy } = this._g;
-      const lift = this._liveLift();
       const s = this._liveScale(lift);
       const dreh = this._el.pika._dreht;
-      return { x: this._liveX() + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
+      return { x: x + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
     }
     // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
     // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
@@ -21595,9 +21662,7 @@
       if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
       fr.jumpOn = { kind, at: Date.now() };
       const j = [fr.jump, fr.el.querySelector(".shadow")];
-      for (const el of j) el.classList.remove("hop1", "binky");
-      void j[0].offsetWidth;
-      for (const el of j) el.classList.add(kind);
+      this._sprungStart(j, kind);
       clearTimeout(fr.jumpT);
       fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1e3);
       this._earSwing(fr.el, kind);
@@ -23314,7 +23379,11 @@
       const lean = Math.min(raw.wind * 0.7, 28) * (fromWest ? -1 : 1);
       this._cloudRate = 1 / clamp(1.3 - raw.wind / 35, 0.3, 1.3);
       this._cloudRev = fromWest;
-      st.setProperty("--slant", `${lean.toFixed(1)}deg`);
+      const winkel = lean.toFixed(1);
+      const rand = Math.tan(Math.abs(Number(winkel)) * Math.PI / 180) / 2;
+      const regen = this._el.precip?.style;
+      regen?.setProperty("--slant", `${winkel}deg`);
+      regen?.setProperty("--windrand", `calc(var(--Hs) * ${rand.toFixed(6)} + 10px)`);
       st.setProperty("--sw1", fromWest ? "-14deg" : "-2deg");
       st.setProperty("--sw2", fromWest ? "2deg" : "14deg");
       st.setProperty("--smx", `${((fromWest ? -1 : 1) * (4 + Math.min(raw.wind, 40) / 4)).toFixed(1)}px`);
@@ -23369,7 +23438,8 @@
       el.innerHTML = durs.map((d, l) => {
         let h = "";
         for (let i = l; i < n; i += durs.length) h += one(i);
-        const inner2 = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${h}</div>` : h;
+        const muster = `<div class="pm">${h}</div>`;
+        const inner2 = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${muster}</div>` : muster;
         return `<div class="pl" style="--pd:${d}s;animation-delay:${(-((t + seeded(K2, l) * d) % d)).toFixed(2)}s">${inner2}</div>`;
       }).join("");
       this._el.precip.appendChild(el);
@@ -29650,6 +29720,20 @@
   };
 
   // src/karte/messung.js
+  function messwerte(t) {
+    const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
+    const q = (p) => d.length ? d[Math.min(d.length - 1, Math.floor(p * d.length))] : 0;
+    const dauer = t.at(-1) - t[0];
+    return {
+      fps: dauer > 0 ? Math.round(d.length / dauer * 1e4) / 10 : 0,
+      med: Math.round(q(0.5) * 10) / 10,
+      p95: Math.round(q(0.95) * 10) / 10,
+      lang: d.filter((x) => x > 34).length,
+      max: Math.round(d.at(-1) || 0),
+      bilder: t.length,
+      verpasst60: d.reduce((summe, ms) => summe + Math.max(0, Math.round(ms * 60 / 1e3) - 1), 0)
+    };
+  }
   var Messung = class {
     _messungFrei() {
       try {
@@ -29658,32 +29742,24 @@
         return false;
       }
     }
-    // Bilder über ms Millisekunden zählen (requestAnimationFrame): Bilder je Sekunde, Median und 95. Perzentil der
-    // Abstände, verpasste Bilder (Abstand über 34 ms, also mehr als zwei Takte bei 60 Hz) und der längste Abstand
+    // Bilder über ms Millisekunden zählen (requestAnimationFrame) und die Wechsel der Beschäftigung mitmerken.
     // Kommen keine Bilder (Bildschirm aus, Seite verborgen), endet sie trotzdem nach ms + 2 s, mit dem, was da ist.
     _messRaf(ms) {
       return new Promise((fertig) => {
-        const t = [];
+        const t = [], aktionen = [];
         let aus = false;
         const ende = () => {
           if (aus) return;
           aus = true;
           clearTimeout(notbremse);
-          const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
-          const q = (p) => d.length ? d[Math.min(d.length - 1, Math.floor(p * d.length))] : 0;
-          fertig({
-            fps: d.length ? Math.round((t.length - 1) / (t[t.length - 1] - t[0]) * 1e4) / 10 : 0,
-            med: Math.round(q(0.5) * 10) / 10,
-            p95: Math.round(q(0.95) * 10) / 10,
-            lang: d.filter((x) => x > 34).length,
-            max: Math.round(d[d.length - 1] || 0),
-            bilder: t.length
-          });
+          fertig({ ...messwerte(t), akt: aktionen.join(" → ") });
         };
         const notbremse = setTimeout(ende, ms + 2e3);
         const takt = (now2) => {
           if (aus) return;
           t.push(now2);
+          const akt = this._action || "Pause";
+          if (aktionen.at(-1) !== akt) aktionen.push(akt);
           if (now2 - t[0] < ms) requestAnimationFrame(takt);
           else ende();
         };
@@ -29710,7 +29786,7 @@
           await warte(3500);
           const r = await this._messRaf(8e3);
           const filter = [...this.shadowRoot.querySelectorAll("*")].filter((el) => getComputedStyle(el).filter !== "none").length;
-          erg.push({ licht: elev >= 10 ? "Tag" : "Dämmerung", depth, shade: this._el.scene.classList.contains("shade"), filter, akt: this._action, ...r });
+          erg.push({ licht: elev >= 10 ? "Tag" : "Dämmerung", depth, shade: this._el.scene.classList.contains("shade"), filter, ...r });
         }
       } finally {
         this._dbgElev = alt.e;
@@ -29720,7 +29796,7 @@
         this._tick();
         this._updateSky();
       }
-      const zeile = (r) => `${r.licht}${r.depth ? " depth" : ""}: ${r.fps} B/s, Median ${r.med} ms, p95 ${r.p95} ms, ${r.lang} lange, max ${r.max} ms, ${r.bilder} Bilder, ${r.filter} Filter${r.shade ? " (shade)" : ""}, ${r.akt}`;
+      const zeile = (r) => `${r.licht}${r.depth ? " depth" : ""}: ${r.fps} B/s, Median ${r.med} ms, p95 ${r.p95} ms, ${r.lang} lange, max ${r.max} ms, ${r.bilder} Bilder, ca. ${r.verpasst60} verpasste Takte bei 60 Hz, ${r.filter} Filter${r.shade ? " (shade)" : ""}, ${r.akt}`;
       const text = `Pika-Messung ${VERSION} ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}: ` + erg.map(zeile).join(" | ");
       console.info(text);
       try {
@@ -30628,8 +30704,7 @@
     }
     // Mitte des Glases, während er sie im Maul trägt (px der Szene): vom Maul (_nosePos) aus nach vorn und unten, auf dem
     // Stein und auf der hinteren Spur kleiner wie er
-    _a2LanternGlass() {
-      const n = this._nosePos();
+    _a2LanternGlass(n = this._nosePos()) {
       const s = (this._lift > 0 ? 0.9 : 1) * (this._laneDy() ? LANE_S : 1);
       const k = 0.68 * this._g.pH / 100 * s;
       return { x: n.x + this._dir * CARRY_GLASS[0] * k, y: n.y + CARRY_GLASS[1] * k };
@@ -30655,7 +30730,7 @@
       const H = this._H;
       this._a2LanternGlowAt(S.x, this._g.gy - S.foot * H - LANTERN_W * 1.5 * H * LANTERN_GLASS, false);
     }
-    // Lichtschein in .fx an x/y (mv: er trägt sie, der Schein flackert ein wenig mit). → das Element
+    // Lichtschein in .fx an x/y. Beim Tragen kommt der Weg der Nase als transform dazu.
     _a2LanternGlowAt(x, y, mv) {
       let g = this._a2LanternGlow;
       if (!g || !g.isConnected) {
@@ -30669,22 +30744,32 @@
       g.classList.remove("off");
       g.style.left = `${x.toFixed(1)}px`;
       g.style.top = `${y.toFixed(1)}px`;
+      if (!mv) {
+        g.style.transition = "";
+        g.style.transform = "";
+      }
       g.classList.toggle("mv", !!mv && !calmMotion());
       return g;
     }
-    // Schein (und Glühwürmchen) folgen der Laterne im Maul, Bild für Bild, solange er sie trägt
-    _a2LanternFollow(on) {
-      if (this._a2LanternRaf) cancelAnimationFrame(this._a2LanternRaf);
-      this._a2LanternRaf = 0;
-      if (!on || typeof requestAnimationFrame !== "function") return;
-      const step = () => {
-        this._a2LanternRaf = 0;
-        if (!this._a2LanternCarry || !this._g || !this._a2LanternGlow) return;
-        const q = this._a2LanternGlass();
-        this._a2LanternGlowAt(q.x, q.y, true);
-        this._a2LanternRaf = requestAnimationFrame(step);
-      };
-      step();
+    // Wie die Sprechblase folgt das Licht der Bewegung aus _setX per CSS. Auch beim Spurwechsel
+    // ändert sich der Abstand der Nase zum Fußpunkt linear mit der Höhe. Nur den Weg übertragen,
+    // damit Schein und Glühwürmchen gleich groß bleiben. Das Wippen der Figur bleibt wie bisher
+    // innerhalb des Lichtscheins. Jede Bildabfrage der laufenden Transformation entfällt.
+    _a2LanternFollow(transition) {
+      const weg = this._a2LanternWeg;
+      const halb = this._g.pW / 2;
+      const x = Number((this._x - halb).toFixed(1)) + halb;
+      const lift = Number((this._lift + this._laneDy()).toFixed(1));
+      const nase = this._noseAt(x, lift);
+      if (weg.dir !== this._dir) {
+        weg.dx += 2 * (nase.x - x);
+        weg.dir = this._dir;
+      }
+      const glas = this._a2LanternGlass({ x: weg.dx, y: 0 });
+      const g = this._a2LanternGlowAt(glas.x, glas.y, true);
+      if (transition === void 0) return;
+      g.style.transition = transition && transition !== "none" ? `${transition}, opacity .6s` : "";
+      g.style.transform = `translate(${(nase.x - weg.dx).toFixed(2)}px, ${nase.y.toFixed(2)}px)`;
     }
     // Ins Maul nehmen (on) bzw. aus dem Maul (off). glow: der Schein kommt gleich mit (nicht, solange er noch im Bau ist)
     _a2LanternHold(on, glow = true) {
@@ -30701,7 +30786,7 @@
         return;
       }
       this._a2LanternCarry = false;
-      this._a2LanternFollow(false);
+      this._a2LanternWeg = null;
       this._mouth(null);
       p.classList.remove("carry", "a2lc", "a2lsw", "a2lbig");
     }
@@ -30709,10 +30794,10 @@
     // Glühwürmchen
     _a2LanternLight() {
       if (!this._a2LanternCarry) return;
-      const q = this._a2LanternGlass();
-      this._a2LanternGlowAt(q.x, q.y, true);
+      this._a2LanternWeg = { dir: this._dir, dx: 0 };
+      this._a2LanternFollow("none");
       for (const f3 of this._a2LanternFF || []) f3.classList.remove("off");
-      this._a2LanternFollow(true);
+      void this._a2LanternGlow.offsetWidth;
     }
     // Abstellen: am Platz S { x, foot, home: ihr Platz am Bau }, sie brennt dort noch LANTERN_STAY
     _a2LanternSet(S) {
@@ -31035,7 +31120,7 @@
     // Karte aus dem DOM: alles sofort weg
     _a2LanternDetach() {
       clearTimeout(this._a2LanternTapT);
-      this._a2LanternFollow(false);
+      this._a2LanternWeg = null;
       this._a2LanternGen = (this._a2LanternGen || 0) + 1;
       this._a2LanternStand = null;
       this._a2LanternCarry = false;
@@ -35114,7 +35199,7 @@
     // Raum für die jetzige Größe der Karte zeichnen (nur, wenn sich die Maße geändert haben) und den Mittelpunkt des
     // Übergangs setzen: die Tür des Hügels, gemessen ab der Oberkante der Bühne.
     _roomDraw() {
-      const { raum, raumv } = this._el;
+      const { raumkreis, raum, raumv, scene, wetter: wetter2 } = this._el;
       const G = roomGeo(this._W, this._H, this._g.pW);
       if (this._roomG?.key !== G.key) {
         this._roomG = G;
@@ -35125,12 +35210,13 @@
       this._roomMemSync();
       const { hole } = this._g;
       const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
-      for (const el of [raum, raumv]) {
-        el.style.setProperty("--rx", `${hole.cx.toFixed(1)}px`);
-        el.style.setProperty("--ry", `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
-      }
+      raumkreis.style.setProperty("--rx", `${hole.cx.toFixed(1)}px`);
+      raumkreis.style.setProperty("--ry", `${((hole.top + hole.lip) / 2 - (this._Hs - this._H)).toFixed(1)}px`);
+      wetter2.style.setProperty("--fen-x", `${this._roomPx(G.fenster[0])}px`);
+      wetter2.style.setProperty("--fen-y", `${this._roomPx(G.fenster[1] + DY)}px`);
+      wetter2.style.setProperty("--fen-r", `${this._roomPx(FEN_R)}px`);
       raum.style.setProperty("--suppe", roomSoup(mo).c);
-      this._el.scene.style.setProperty("--st-bett-extra", `${this._roomPx(G.bettExtra)}px`);
+      scene.style.setProperty("--st-bett-extra", `${this._roomPx(G.bettExtra)}px`);
       const L = G.loeffel;
       raumv.style.setProperty("--st-griff", `${L.dx}px, ${L.dy}px`);
       raumv.style.setProperty("--st-dreh", `${L.grad}deg`);
@@ -35188,9 +35274,13 @@
     }
     // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
     _roomView(on, jetzt = false) {
-      const { raum, raumv, scene } = this._el;
+      const { raumkreis, raum, raumv, scene } = this._el;
+      if (!on && scene.classList.contains("raum-offen")) {
+        scene.classList.remove("raum-offen");
+        if (!jetzt && !calmMotion()) void raumkreis.offsetWidth;
+      }
       if (on || jetzt) this._roomLock(on);
-      for (const el of [raum, raumv]) {
+      for (const el of [raumkreis, raum, raumv]) {
         el.classList.toggle("cut", jetzt);
         el.classList.toggle("on", on);
       }
@@ -35200,7 +35290,28 @@
       }
       scene.classList.toggle("stube", on);
       this._roomAuf = on;
+      if (jetzt && on) scene.classList.add("raum-offen");
       if (jetzt) void raum.offsetWidth;
+    }
+    // Während der Blende steht niemand zwischen den beiden Wänden. Erst nach ihrem letzten Bild
+    // darf der gemeinsame Ausschnitt weg und der Pika hinein. Ein unterbrochenes Öffnen, das die
+    // nächste Station fortsetzt, wartet nur auf den Rest des laufenden Übergangs.
+    async _roomBlende(on) {
+      const { raumkreis, raum, scene } = this._el;
+      const ruhig = calmMotion();
+      const ms = ruhig ? ROOM_T.fade : on ? ROOM_T.open : ROOM_T.close;
+      if (!on || !this._roomAuf) {
+        this._roomView(on);
+        await this._wait(ms);
+      }
+      const a = (ruhig ? raum : raumkreis).getAnimations?.().find((x) => x.transitionProperty === (ruhig ? "opacity" : "clip-path"));
+      let rest = ms;
+      while (rest > 0 && a?.playState === "running") {
+        const dt = Math.min(rest, Math.max(17, ms - (a.currentTime ?? 0)));
+        await this._wait(dt);
+        rest -= dt;
+      }
+      if (on) scene.classList.add("raum-offen");
     }
     _roomMarksOff() {
       for (const c of this._roomMarks || []) this._el.raum.classList.remove(c);
@@ -35251,16 +35362,19 @@
         return;
       }
       if (!this._roomOn) {
-        if (!this._inside) await this._enterBurrow(this._wx.shelter ? 1.4 : 1);
-        else if (this._poseName !== "hidden") await this._to("hidden", 400);
+        const vorab = !this._roomG && window.requestIdleCallback?.((zeit) => {
+          if (zeit.timeRemaining() >= 4 && this._g && !this._away()) this._guard("Raum vorbereiten", () => this._roomDraw());
+        });
+        try {
+          if (!this._inside) await this._enterBurrow(this._wx.shelter ? 1.4 : 1);
+          else if (this._poseName !== "hidden") await this._to("hidden", 400);
+        } finally {
+          if (typeof vorab === "number") window.cancelIdleCallback(vorab);
+        }
         this._roomDraw();
         this._roomOn = true;
-        this._roomView(true);
-        await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
-      } else if (!this._roomAuf) {
-        this._roomView(true);
-        await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.open);
       }
+      await this._roomBlende(true);
       this._roomPkIn(door(), 1);
       this._roomDenkBald();
       if (!calmMotion()) {
@@ -35495,8 +35609,7 @@
         }
         this._roomPkOut();
       }
-      this._roomView(false);
-      await this._wait(calmMotion() ? ROOM_T.fade : ROOM_T.close);
+      await this._roomBlende(false);
       this._roomMarksOff();
       this._roomLock(false);
       this._roomOn = false;
@@ -35760,10 +35873,8 @@
       if (this._W) this._btnFit();
       this._el.scene.style.minHeight = `${cfgHeight(this._cfg.height)}px`;
       this._el.scene.classList.toggle("tiefe", !!this._cfg.depth);
-      if (!this._cfg.depth) {
-        this._el.scene.style.removeProperty("--plx");
-        if ((tiefeAus || this._lane) && this._g) this._spurenAus();
-      } else if (this._W) this._el.scene.style.setProperty("--plx", clamp(this._x / this._W * 2 - 1, -1, 1).toFixed(3));
+      this._parallaxe(this._x);
+      if (!this._cfg.depth && (tiefeAus || this._lane) && this._g) this._spurenAus();
       const ent = this._cfg.entity || "";
       if (ent !== this._entKey) {
         this._entKey = ent;

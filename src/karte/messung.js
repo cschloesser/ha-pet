@@ -6,6 +6,21 @@
 
 import { VERSION } from '../version.js';
 
+// Gemeinsame Auswertung für das Dashboard und die lokale Pi-Vorschau. Erst nach der Messung rechnen.
+// Bei 60 Hz ist schon ein Abstand von 33,3 ms ein verpasster Takt, 50 ms kosten zwei. Die Zeitstempel
+// der rAF-Aufrufe sind nur ein Anhaltspunkt dafür, wie viele Bilder wirklich am Bildschirm ankamen.
+export function messwerte(t) {
+  const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
+  const q = (p) => (d.length ? d[Math.min(d.length - 1, Math.floor(p * d.length))] : 0);
+  const dauer = t.at(-1) - t[0];
+  return {
+    fps: dauer > 0 ? Math.round((d.length / dauer) * 10000) / 10 : 0,
+    med: Math.round(q(0.5) * 10) / 10, p95: Math.round(q(0.95) * 10) / 10,
+    lang: d.filter((x) => x > 34).length, max: Math.round(d.at(-1) || 0), bilder: t.length,
+    verpasst60: d.reduce((summe, ms) => summe + Math.max(0, Math.round(ms * 60 / 1000) - 1), 0),
+  };
+}
+
 export class Messung {
   _messungFrei() {
     try {
@@ -15,29 +30,24 @@ export class Messung {
     }
   }
 
-  // Bilder über ms Millisekunden zählen (requestAnimationFrame): Bilder je Sekunde, Median und 95. Perzentil der
-  // Abstände, verpasste Bilder (Abstand über 34 ms, also mehr als zwei Takte bei 60 Hz) und der längste Abstand
+  // Bilder über ms Millisekunden zählen (requestAnimationFrame) und die Wechsel der Beschäftigung mitmerken.
   // Kommen keine Bilder (Bildschirm aus, Seite verborgen), endet sie trotzdem nach ms + 2 s, mit dem, was da ist.
   _messRaf(ms) {
     return new Promise((fertig) => {
-      const t = [];
+      const t = [], aktionen = [];
       let aus = false;
       const ende = () => {
         if (aus) return;
         aus = true;
         clearTimeout(notbremse);
-        const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b);
-        const q = (p) => (d.length ? d[Math.min(d.length - 1, Math.floor(p * d.length))] : 0);
-        fertig({
-          fps: d.length ? Math.round(((t.length - 1) / (t[t.length - 1] - t[0])) * 10000) / 10 : 0,
-          med: Math.round(q(0.5) * 10) / 10, p95: Math.round(q(0.95) * 10) / 10,
-          lang: d.filter((x) => x > 34).length, max: Math.round(d[d.length - 1] || 0), bilder: t.length,
-        });
+        fertig({ ...messwerte(t), akt: aktionen.join(' → ') });
       };
       const notbremse = setTimeout(ende, ms + 2000);
       const takt = (now) => {
         if (aus) return;
         t.push(now);
+        const akt = this._action || 'Pause';
+        if (aktionen.at(-1) !== akt) aktionen.push(akt);
         if (now - t[0] < ms) requestAnimationFrame(takt);
         else ende();
       };
@@ -66,7 +76,7 @@ export class Messung {
         await warte(3500); // Übergänge des Lichts (2,5 s) sind durch
         const r = await this._messRaf(8000);
         const filter = [...this.shadowRoot.querySelectorAll('*')].filter((el) => getComputedStyle(el).filter !== 'none').length;
-        erg.push({ licht: elev >= 10 ? 'Tag' : 'Dämmerung', depth, shade: this._el.scene.classList.contains('shade'), filter, akt: this._action, ...r });
+        erg.push({ licht: elev >= 10 ? 'Tag' : 'Dämmerung', depth, shade: this._el.scene.classList.contains('shade'), filter, ...r });
       }
     } finally {
       this._dbgElev = alt.e;
@@ -77,7 +87,8 @@ export class Messung {
       this._updateSky();
     }
     const zeile = (r) => `${r.licht}${r.depth ? ' depth' : ''}: ${r.fps} B/s, Median ${r.med} ms, p95 ${r.p95} ms, `
-      + `${r.lang} lange, max ${r.max} ms, ${r.bilder} Bilder, ${r.filter} Filter${r.shade ? ' (shade)' : ''}, ${r.akt}`;
+      + `${r.lang} lange, max ${r.max} ms, ${r.bilder} Bilder, ca. ${r.verpasst60} verpasste Takte bei 60 Hz, `
+      + `${r.filter} Filter${r.shade ? ' (shade)' : ''}, ${r.akt}`;
     const text = `Pika-Messung ${VERSION} ${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio}: `
       + erg.map(zeile).join(' | ');
     console.info(text);

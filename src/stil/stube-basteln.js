@@ -25,7 +25,7 @@ const STYLE_STUBE_BASTELN = `
   /* Er zeigt das fertige Werkstück her (seit 0.54, _werkZeig): Solange hält er ein eigenes Bild davon vor der Nase
      (.werkz in der Ebene der Effekte, ganz fertig gezeichnet), und der Platz auf der Werkbank ist leer. Das hängt wie
      Schal und Decke allein an einer Klasse des Pikas: Ein Abbruch braucht kein Aufräumen am Raum. */
-  .pika.werkweg ~ .raum .st-werk { visibility: hidden; }
+  .pika.werkweg ~ .raumkreis .st-werk { visibility: hidden; }
   .werkz { position: absolute; pointer-events: none; }
   .werkz svg { display: block; width: 100%; height: 100%; overflow: visible; }
   /* Das Werkstück behält die Farbe des Raums, wenn es sich von der Werkbank hebt.

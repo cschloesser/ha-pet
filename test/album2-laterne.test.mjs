@@ -73,8 +73,8 @@ class El {
 }
 
 // Eine Karte ohne Szene, mit Album 1 voll (Trick) und der Laterne auf Stufe lv. cls: Tageszeit der Szene. ruf: was sie tut
-const karte = (lv = 1, cls = ['dusk'], extra = {}) => {
-  const W = welt({ start: new Date(2026, 10, 15, 17).getTime() });
+const karte = (lv = 1, cls = ['dusk'], extra = {}, bilder = false) => {
+  const W = welt({ start: new Date(2026, 10, 15, 17).getTime(), bilder });
   W.dok.createElement = (t) => new El(t);
   const { T } = W;
   const c = Object.create(T.PikaPetCard.prototype);
@@ -108,6 +108,66 @@ const karte = (lv = 1, cls = ['dusk'], extra = {}) => {
 };
 const geht = (ruf) => ruf.filter((r) => r[0] === 'geht').map((r) => r.slice(1));
 const glow = (c) => c._el.fx.kinder.find((k) => k.cls.has('a2lglow'));
+
+test('Laterne im Maul: Schein folgt ohne Bildtakt auf beiden Spuren, beim Wenden und nach Größenwechsel', async () => {
+  const { c, W } = karte(3, ['night'], { _running: true, _bubbleRefit() {} }, true);
+  // Diesmal echte Drehung, _setX und _nosePos. Der Browser interpoliert das translate der Figur.
+  delete c._face;
+  delete c._nosePos;
+  delete c._jump;
+  c._el.psay = new El();
+  c._el.jump = new El();
+  c._el.shadow = new El();
+  const p = c._el.pika.style;
+  const xy = (s) => s.transform.match(/^translate\(([-.\d]+)px, ([-.\d]+)px\)/).slice(1).map(Number);
+  c._setX(312, true);
+  c._a2LanternHold(true, false);
+  assert.equal(glow(c), undefined, 'im Bau noch kein Licht');
+  c._a2LanternLight();
+  const g = glow(c).style;
+  const pruefe = (vonP = xy(p), vonG = xy(g)) => {
+    const interp = (a, b, t) => a + (b - a) * t;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      c._liveX = () => interp(vonP[0], xy(p)[0], t) + c._g.pW / 2;
+      c._liveLift = () => -interp(vonP[1], xy(p)[1], t);
+      const { x, y } = c._a2LanternGlass();
+      assert.ok(Math.abs(parseFloat(g.left) + interp(vonG[0], xy(g)[0], t) - x) < .1, 'x bei ' + t);
+      assert.ok(Math.abs(parseFloat(g.top) + interp(vonG[1], xy(g)[1], t) - y) < .1, 'y bei ' + t);
+    }
+    // Jede weitere Positionsabfrage beim Laufen würde den laufenden Übergang auslesen.
+    c._liveX = c._liveLift = () => assert.fail('unnötige Positionsabfrage');
+  };
+  pruefe();
+  for (const [ziel, spur, dir] of [[420, 0, 1], [420, 1, 1], [250, 1, -1], [250, 0, -1], [340, 0, 1]]) {
+    c._face(dir);
+    pruefe(); // Die Blickrichtung wechselt sofort, auch direkt vor dem nächsten Abschnitt.
+    const start = [xy(p), xy(g)];
+    c._lane = spur;
+    p.transition = 'transform 1.08s linear';
+    c._setX(ziel);
+    assert.ok(g.transition.startsWith(p.transition));
+    pruefe(...start);
+    await W.vor(1080);
+    assert.equal(W.wecker(), 0, 'kein weiteres Bild angefordert');
+  }
+  c._H = 600;
+  c._g = { ...c._g, pH: 170, pW: 204, gy: 540 };
+  c._setX(614, true);
+  assert.equal(g.transition, '');
+  pruefe();
+  c._face(-1);
+  pruefe();
+  c._jump('hop1');
+  await W.vor(260);
+  pruefe(); // Der Schein bleibt an Ort und Stelle, wenn er die Laterne hochhält.
+  c._liveX = () => 410;
+  c._liveLift = () => 0;
+  const hier = c._nosePos().x;
+  c._a2LanternDropHere();
+  c._setX(240, true);
+  assert.equal(g.transform, '');
+  assert.equal(g.left, hier.toFixed(1) + 'px', 'nach Abbruch bleibt der Schein an der Laterne');
+});
 
 test('Laterne: Daten wie die Schätze aus Album 1 (24 × 24, ohne id und class), gebaut, ganzjährig, Aktionen gibt es', () => {
   const { c } = karte();

@@ -249,8 +249,9 @@ class Beobachter {
 }
 const leer = () => {};
 const DOK = { hidden: false, addEventListener: leer, removeEventListener: leer, createElement: (t) => new El(t) };
+const browser = { matchMedia: () => ruhe, customCards: [], addEventListener: leer, removeEventListener: leer };
 vm.runInNewContext(src, {
-  window: { matchMedia: () => ruhe, customCards: [], addEventListener: leer, removeEventListener: leer },
+  window: browser,
   document: DOK,
   HTMLElement: class {
     attachShadow() {
@@ -425,6 +426,8 @@ const stand = (c, wo) => {
   soll(!c._roomPk || an, 'Pika im Raum, die Ansicht ist zu');
   soll(!an || c._roomOn, 'Ansicht offen ohne _roomOn');
   soll(hat(raumv, 'on') === an && hat(scene, 'stube') === an, '.raum, .raumv und .scene.stube gehen auseinander');
+  soll(hat(c._el.raumkreis, 'on') === an, 'Kreis und Zimmer gehen auseinander');
+  soll(an || !hat(scene, 'raum-offen'), 'Wiese ruht bei schließender oder geschlossener Ansicht');
   // Ebene: im Raum zwischen den Schichten, sonst eine Zahl der Bühne
   if (c._roomPk) soll(pika.style.zIndex === 'var(--z-stp)', `Ebene im Raum ist ${pika.style.zIndex}`);
   else if (pika.style.zIndex != null) soll(/^\d+$/.test(String(pika.style.zIndex)), `Ebene außerhalb des Raums ist ${pika.style.zIndex}`);
@@ -460,6 +463,7 @@ const nichtsVomRaum = (c, wo) => {
     assert.deepEqual(klassen(el).filter((k) => k.startsWith('t-') || k.startsWith('w-')), [], `${wo}: Werkzeug oder Werkstück`);
   }
   assert.ok(!hat(scene, 'stube'), `${wo}: .scene.stube`);
+  assert.ok(!hat(scene, 'raum-offen') && !hat(c._el.raumkreis, 'on'), `${wo}: Wiese wieder frei`);
   assert.match(String(pika.style.zIndex), /^\d+$/, `${wo}: Ebene`);
   assert.deepEqual([[...(c._roomTools || [])], c._roomMarks ?? null], [[], null], wo);
 };
@@ -499,11 +503,11 @@ test('Kochen von Anfang bis Ende: in den Bau, die Ansicht öffnet sich, durch di
   const tAuf = jetzt;
   assert.deepEqual([c._inside, c._poseName, c._x, !!c._roomPk], [true, 'hidden', c._g.home, false]);
   assert.ok(hat(pika, 'inside') && !hat(pika, 'inroom'));
-  for (const el of [raum, raumv]) {
-    assert.deepEqual([hat(el, 'on'), hat(el, 'cut')], [true, false], 'offen, mit Übergang');
-    assert.equal(el.style['--rx'], `${c._g.hole.cx.toFixed(1)}px`);
-    assert.equal(el.style['--ry'], `${((c._g.hole.top + c._g.hole.lip) / 2 - (c._Hs - c._H)).toFixed(1)}px`);
-  }
+  const { raumkreis } = c._el;
+  for (const el of [raumkreis, raum, raumv]) assert.deepEqual([hat(el, 'on'), hat(el, 'cut')], [true, false], 'offen, mit Übergang');
+  assert.equal(raumkreis.style['--rx'], `${c._g.hole.cx.toFixed(1)}px`);
+  assert.equal(raumkreis.style['--ry'], `${((c._g.hole.top + c._g.hole.lip) / 2 - (c._Hs - c._H)).toFixed(1)}px`);
+  assert.ok(!hat(scene, 'raum-offen'), 'beim Öffnen ist die Wiese noch sichtbar');
   assert.ok(hat(scene, 'stube'));
   // Der Raum ist für diese Größe gezeichnet, die Suppe hat die Farbe des Monats (November: Kürbis)
   const G = c._roomG;
@@ -514,6 +518,7 @@ test('Kochen von Anfang bis Ende: in den Bau, die Ansicht öffnet sich, durch di
   // Er kommt durch die Tür des Raums herein
   await bis(() => c._roomPk, 5000, 'im Raum');
   assert.equal(jetzt - tAuf, ROOM_T.open, 'nach dem Öffnen des Kreises');
+  assert.ok(hat(scene, 'raum-offen'), 'der Pika steht zwischen den Wänden, die Wiese ruht');
   assert.ok(Math.abs(c._x - px(G.spots.door.x)) < 0.01, `steht bei ${c._x}, Tür bei ${px(G.spots.door.x)}`);
   assert.deepEqual([c._inside, c._poseName, c._dir, c._lift, c._lane], [false, 'out', 1, 0, 0]);
   assert.ok(hat(pika, 'inroom') && hat(pika, 'rin') && !hat(pika, 'inside') && !hat(pika, 'left'));
@@ -544,6 +549,8 @@ test('Kochen von Anfang bis Ende: in den Bau, die Ansicht öffnet sich, durch di
   assert.ok(c._roomOn && c._roomPk && !hat(pika, 'cooking') && !hat(raumv, 't-cook'), 'Werkzeug weg, Ansicht steht noch');
   // Hinaus: zur Tür, dort verschwindet er, der Kreis schließt sich
   const tRaus = jetzt;
+  await bis(() => !c._roomAuf, 30000, 'Kreis schließt');
+  assert.ok(c._roomOn && !hat(scene, 'raum-offen'), 'die Wiese läuft schon wieder');
   await bis(() => c.hinaus === 1, 30000, 'hinaus');
   draussen(c, 'nach roomLeave');
   assert.ok(pika.classList.je.has('rout'), 'verschwand in der Tür');
@@ -679,9 +686,13 @@ test('Jede Kartengröße: Er kommt an der Tür herein, steht am Ofen im Bild und
     assert.ok(Math.abs(c._x - px(G.spots.cook.x)) < 0.01, `${wo}: steht bei ${c._x}, Platz bei ${px(G.spots.cook.x)}`);
     assert.ok(c._x >= c._g.pW * 0.45 && c._x <= W - c._g.pW * 0.45, `${wo}: im Bild`);
     // Auf hohen Karten liegt der Mittelpunkt des Übergangs in der Bühne (den unteren H px), nicht in der ganzen Karte
-    const ry = parseFloat(c._el.raum.style['--ry']);
+    const ry = parseFloat(c._el.raumkreis.style['--ry']);
     assert.ok(ry > 0 && ry < c._H, `${wo}: --ry ${ry}`);
     assert.ok(Math.abs(ry + (Hs - c._H) - (c._g.hole.top + c._g.hole.lip) / 2) < 0.06, `${wo}: Mitte der Tür`);
+    const stil = c._el.wetter.style;
+    assert.equal(stil['--fen-x'], `${px(G.fenster[0])}px`);
+    assert.equal(stil['--fen-y'], `${px(G.fenster[1] + Math.round(T.ROOM_GY - 218))}px`);
+    assert.equal(stil['--fen-r'], `${px(18)}px`);
     await bis(() => c.hinaus === 1, 200000, `${wo}: hinaus`);
     draussen(c, wo);
     assert.deepEqual(c.falsch, [], wo);
@@ -1506,7 +1517,8 @@ test('Einstieg mitten ins Fenster (frisch geladen): Die Ansicht steht ohne Über
     await bis(() => hat(pika, 'cooking'), 10, `${wo}: am Ofen`);
     assert.equal(jetzt, t0, `${wo}: ohne Wartezeit`);
     assert.ok(c._roomOn && c._roomPk, wo);
-    for (const el of [raum, raumv]) assert.deepEqual([hat(el, 'on'), hat(el, 'cut')], [true, true], `${wo}: Ansicht steht ohne Übergang`);
+    for (const el of [c._el.raumkreis, raum, raumv]) assert.deepEqual([hat(el, 'on'), hat(el, 'cut')], [true, true], `${wo}: Ansicht steht ohne Übergang`);
+    assert.ok(hat(scene, 'raum-offen'), 'sofort volle Ansicht');
     assert.ok(hat(scene, 'stube'), wo);
     assert.ok(Math.abs(c._x - (c._roomG.spots.cook.x * c._H) / RU) < 0.01, `${wo}: am Platz`);
     assert.equal(pika.style.transition, 'none', `${wo}: ohne Weg`);
@@ -1551,6 +1563,7 @@ test('Bewegung reduzieren: Die Ansicht blendet über (kürzer), er erscheint und
     const tAuf = jetzt;
     await bis(() => c._roomPk, 5000, 'im Raum');
     assert.equal(jetzt - tAuf, ROOM_T.fade, 'nach dem Überblenden');
+    assert.ok(hat(c._el.scene, 'raum-offen'));
     assert.ok(ROOM_T.fade < ROOM_T.open);
     const n = c.warten;
     await bis(() => hat(pika, 'cooking'), 60000, 'am Ofen');
@@ -1559,6 +1572,7 @@ test('Bewegung reduzieren: Die Ansicht blendet über (kürzer), er erscheint und
     assert.deepEqual(c.spruenge, [], 'kein Hüpfer');
     await bis(() => !c._roomPk, 30000, 'in der Tür');
     const tWeg = jetzt;
+    assert.ok(!hat(c._el.scene, 'raum-offen'));
     await bis(() => c.hinaus === 1, 5000, 'hinaus');
     assert.equal(jetzt - tWeg, ROOM_T.fade, 'Überblenden statt Kreis');
     draussen(c, 'am Ende');
@@ -1724,6 +1738,64 @@ test('Frosch im Regen, während er im Raum kocht: Er erschrickt nicht vor dem Pi
 });
 
 // ---------- 5g. Die Bausteine einzeln ----------
+
+test('Erster Weg zum Bau: freie Zeit baut die Wände vorab, Abbruch lässt keine Arbeit zurück', async (t) => {
+  let vorab;
+  browser.requestIdleCallback = (fn) => { vorab = fn; return 0; };
+  browser.cancelIdleCallback = (id) => { assert.equal(id, 0); vorab = null; };
+  t.after(() => { delete browser.requestIdleCallback; delete browser.cancelIdleCallback; });
+  for (const abbruch of [true, false]) {
+    const c = karte({ W: 1024, Hs: 600, start: false });
+    c._ac = new AbortController();
+    c._inside = false;
+    c._enterBurrow = () => c._wait(500);
+    c._jumpIn = () => false;
+    const auf = c._roomIn({ k: -1 });
+    assert.equal(typeof vorab, 'function');
+    if (abbruch) {
+      c._interrupt();
+      await assert.rejects(auf);
+      assert.ok(!c._roomG);
+    } else {
+      vorab({ timeRemaining: () => 10 });
+      assert.ok(c._roomG && !c._roomOn);
+      const wand = c._roomG;
+      await vor(500 + ROOM_T.open + ROOM_T.pk);
+      await auf;
+      assert.equal(c._roomG, wand, 'der bereits gezeichnete Raum wird wiederverwendet');
+      assert.ok(c._roomPk);
+    }
+    assert.equal(vorab, null);
+  }
+});
+
+test('Die Wiese bleibt bis zum letzten Bild der Blende aktiv, auch bei verspätetem Start und Abbruch', async () => {
+  const c = karte({ W: 1024, Hs: 600, start: false });
+  c._ac = new AbortController();
+  c._roomDraw();
+  c._roomOn = true;
+  const { scene, raumkreis } = c._el;
+  const lauf = { transitionProperty: 'clip-path', currentTime: ROOM_T.open - 80, playState: 'running' };
+  raumkreis.getAnimations = () => [{ transitionProperty: 'visibility' }, lauf];
+  const auf = c._roomBlende(true);
+  await vor(ROOM_T.open + 20);
+  assert.ok(c._roomAuf && !hat(scene, 'raum-offen'));
+  c._interrupt();
+  await assert.rejects(auf);
+  c._ac = new AbortController();
+  lauf.currentTime = ROOM_T.open - 60;
+  const weiter = c._roomBlende(true);
+  await vor(50);
+  assert.ok(!hat(scene, 'raum-offen'), 'weiter im Kreis');
+  lauf.playState = 'finished';
+  await vor(10);
+  await weiter;
+  assert.ok(hat(scene, 'raum-offen'), 'nur die fehlenden 60 ms nachgeholt');
+  const zu = c._roomBlende(false);
+  assert.ok(!hat(scene, 'raum-offen') && !hat(raumkreis, 'on'), 'vor dem ersten Bild der Rückkehr');
+  await vor(ROOM_T.close);
+  await zu;
+});
 
 test('_roomTool und _roomMark: Werkzeug an beiden Schichten, Zusätze wechseln, null räumt weg; Zustände des Raums bleiben bis zum Schließen', async () => {
   const c = karte({ start: false });

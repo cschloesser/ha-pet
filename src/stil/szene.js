@@ -310,7 +310,18 @@ const STYLE = `
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .precip { position: absolute; inset: -10% -25%; pointer-events: none; z-index: var(--z-wx); transform: skewX(var(--slant, 0deg)); }
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); }
+  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
+     Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
+     selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
+  .raum-offen .wetter {
+    --rand: calc(var(--fen-r) + 3px);
+    --unten: calc(var(--H) - var(--fen-y) - var(--rand));
+    clip-path: inset(calc(100% - var(--H) + var(--fen-y) - var(--rand))
+      calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
+  }
+  .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
+  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
      Sie rutscht genau eine Höhe nach unten und beginnt von vorn: nahtlos, ohne Wiederholung im Bild, und statt
@@ -318,9 +329,16 @@ const STYLE = `
   /* Regen und Schnee je in einem eigenen Satz: Ändert sich die Stärke, blendet der neue ein und der alte aus */
   .precip .pset { position: absolute; inset: 0; opacity: 0; transition: opacity 2.5s; }
   .precip .pset.on { opacity: 1; }
-  .precip .pl { position: absolute; left: 0; right: 0; top: -100%; height: 200%; animation: pfall var(--pd) linear infinite; }
+  /* Nur der bei dieser Windschräge erreichbare Streifen bewegt sich. Das Muster
+     behält die alten 150 % Breite, alle Koordinaten und die laufende Phase. */
+  .precip .pl {
+    --schnitt: max(0px, calc(var(--W) * .25 - var(--windrand)));
+    position: absolute; left: var(--schnitt); right: var(--schnitt); top: -100%; height: 200%;
+    overflow: hidden; animation: pfall var(--pd) linear infinite;
+  }
+  .precip .pm { position: absolute; inset: 0 calc(-1 * var(--schnitt)); }
   @keyframes pfall { to { transform: translateY(50%); } }
-  .precip .pw { position: absolute; inset: 0; animation: psway var(--pw) ease-in-out infinite; }
+  .precip .pw { position: absolute; inset: 0; overflow: hidden; animation: psway var(--pw) ease-in-out infinite; }
   @keyframes psway { 25% { transform: translateX(8px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .precip i { position: absolute; }
   .precip .r {
@@ -335,7 +353,7 @@ const STYLE = `
     background: radial-gradient(closest-side, transparent 80%, rgba(150, 110, 225, .8) 82.5%, rgba(80, 150, 240, .8) 85.5%,
       rgba(90, 205, 130, .8) 88.5%, rgba(248, 228, 95, .85) 91.5%, rgba(250, 165, 70, .85) 94.5%, rgba(238, 95, 85, .85) 97%, transparent 99.5%);
   }
-  .fog { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); opacity: 0; transition: opacity 3s; }
+  .fog { position: absolute; inset: 0; opacity: 0; transition: opacity 3s; }
   .foggy .fog { opacity: 1; }
   .fog i {
     position: absolute; left: -50%; width: 200%; height: 50%;
@@ -346,7 +364,7 @@ const STYLE = `
   .fog i:nth-child(2) { top: 55%; animation-duration: 55s; animation-delay: -20s; }
   .night .fog i { background: radial-gradient(closest-side, rgba(120, 132, 155, .55), rgba(120, 132, 155, 0)); }
   @keyframes fogdrift { to { transform: translateX(22%); } }
-  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: var(--z-wx); }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
   .flash.go { animation: flash .7s; }
   @keyframes flash { 8% { opacity: .75; } 16% { opacity: .1; } 26% { opacity: .55; } }
   @keyframes grow { from { transform: scale(0); } }

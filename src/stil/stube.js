@@ -5,19 +5,25 @@
 import { PK_DIM } from '../grafik/pika.js';
 
 const STYLE_STUBE = `
-  /* Die Schichten füllen die Bühne (die unteren H px der Karte; auf hohen Karten bleibt darüber der Himmel). Der
-     Übergang ist ein Kreis, der sich von der Tür des Hügels aus öffnet (--rx, --ry setzt _roomDraw). */
-  .raum, .raumv {
+  /* Ein gemeinsamer Kreis von der Tür des Hügels aus (--rx, --ry setzt _roomDraw). Er füllt die
+     unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
+  .raumkreis {
     position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
+    z-index: var(--z-st);
     clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .7s ease-in, visibility 0s .7s;
   }
-  .raum { z-index: var(--z-st); }
-  .raumv { z-index: var(--z-stv); }
-  .raum.on, .raumv.on {
+  .raumkreis.on {
     visibility: visible; clip-path: circle(150% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .95s ease-out, visibility 0s;
   }
+  .raumkreis.cut { transition: none; }
+  /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
+     stehen dann wieder zwischen Rückwand und Vordergrund. */
+  .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
+  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; }
+  .raum { z-index: var(--z-st); }
+  .raumv { z-index: var(--z-stv); }
   /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
   .raum.on { pointer-events: auto; }
   /* Nur der gemalte Vordergrund verdeckt auch die Berührung. Lampenschein
@@ -25,7 +31,6 @@ const STYLE_STUBE = `
   .raumv.on :is(.st-bettv > path:first-child, .st-bettv > rect, .st-napf, .st-m-plv) {
     pointer-events: visiblePainted;
   }
-  .raum.cut, .raumv.cut { transition: none; }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
   .scene.stube .phits, .scene.stube .ptags, .scene.stube .hb-t, .scene.stube .fen-t { display: none; }
@@ -38,6 +43,13 @@ const STYLE_STUBE = `
   .scene.stube .fx, .scene.stube .frsay { visibility: hidden; }
   .scene.stube :is(.poops, .mice, .props, .friends, .gifts, .foods, .flowers, .birds, .ff, .kites, .fest-b, .fest-f,
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
+  /* visibility allein hält Endlosschleifen nicht an. Nur verdeckte Bewegungen der Wiese anhalten.
+     Das Wachstum einer neuen Blume muss sein animationend erreichen. Im Fenster bleiben Himmel und Wetter live. */
+  .scene:is(.raum-offen, .am-bach) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
+    .tvw, .tvl .tvg, .ff .fl, .gwhl, .gnet, .gdrift, .gbob, .gshm, .a2lff, .hb-i *, .hb-a, .hb-bar b,
+    .hb-sm i, .fen-v1, .fen-v2, .sig-brush, .sig-led, .sig-wear.hang, .fflk, .flm, .fbl, .lsw, .fpn, .fmai .rb,
+    .kite .kr, .kite .kb, .kite .kt, .bird.flying .wu, .flid, .mouse.run .mb, .mouse.run .mtail,
+    .snail.crawl .sbody, .snail.crawl .sshell, .snail .sfeel) { animation-play-state: paused !important; }
   /* Besuch im Raum (seit 0.55): Der Freund, der drinnen zu Besuch ist (.drin), bleibt samt Sprechblase zu sehen und
      steht wie der Pika zwischen den beiden Schichten (_frZ). Schal und Blatt trägt auch er drinnen nicht. In der Tür
      erscheint und verschwindet er wie der Pika. */
@@ -69,16 +81,16 @@ const STYLE_STUBE = `
 
   /* Erinnerungen im Raum (seit 0.53). Am Haken hängt, was er drinnen ablegt: der Schal, wenn es kalt ist, das Blatt,
      wenn es regnet. Dieselben Klassen geben ihm draußen Schal und Blatt, im Raum trägt er beides nicht (.inroom oben).
-     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raum folgt im DOM auf den
+     An dem einzelnen Haken der schmalen Karten ist nur für eins Platz: Der Schal gewinnt. (.raumkreis folgt im DOM auf den
      Pika, wie die Sprech-Ebene.) */
   .st-schal, .st-blatt { display: none; }
-  .pika.cold ~ .raum .st-schal, .pika.wet ~ .raum .st-blatt { display: inline; }
-  .pika.cold.wet ~ .raum .st-hk1 .st-blatt { display: none; }
+  .pika.cold ~ .raumkreis .st-schal, .pika.wet ~ .raumkreis .st-blatt { display: inline; }
+  .pika.cold.wet ~ .raumkreis .st-hk1 .st-blatt { display: none; }
   /* Plüsch-Pino: auf dem Kissen; sitzt der Pika im Bett (er verdeckte ihn dort), lehnt er am Fußende auf der Decke,
      in der Schicht vor dem Pika. Wie die Decke (.st-bettv) hängt das allein an den Klassen des Pikas. */
   .st-m-plv { visibility: hidden; }
-  .pika.inbed:not(.bedhop) ~ .raumv .st-m-plv { visibility: visible; }
-  .pika.inbed:not(.bedhop) ~ .raum .st-m-pl { visibility: hidden; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-m-plv { visibility: visible; }
+  .pika.inbed:not(.bedhop) ~ .raumkreis .st-m-pl { visibility: hidden; }
 
   /* Licht: Bei tiefer Sonne und im Dunkeln wird der Raum dunkler, die Lampe am Bett heller; die Glut im Ofen leuchtet immer */
   .st-dunkel { fill: #1d1430; opacity: 0; transition: opacity 2.5s; }
@@ -124,9 +136,10 @@ const STYLE_STUBE = `
   @keyframes st-ruehr { from { transform: rotate(-9deg); } to { transform: rotate(10deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    /* Ohne Kreis: Die Ansicht blendet über; es rührt, dampft und flackert nichts */
-    .raum, .raumv { clip-path: none; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
-    .raum.on, .raumv.on { clip-path: none; opacity: 1; transition: opacity .45s, visibility 0s; }
+    /* Ohne Kreis behalten beide Schichten ihren eigenen Helligkeitsverlauf. */
+    .raumkreis, .raumkreis.on { clip-path: none; z-index: auto; transition: none; visibility: visible; }
+    .raum, .raumv { visibility: hidden; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
+    .raum.on, .raumv.on { visibility: visible; opacity: 1; transition: opacity .45s, visibility 0s; }
     .raum.cut, .raumv.cut { transition: none; }
     .raum.on .st-flamme, .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
     .pika.rin .clipw { animation: none; }

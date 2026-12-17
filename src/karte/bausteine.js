@@ -117,6 +117,18 @@ export class Bausteine {
     this._mouth(null);
   }
 
+  // Nur die Kulisse erbt den Versatz. An der ganzen Szene träfe jede neue
+  // Laufstrecke auch Pika, Requisiten und das vollständige Zimmer im Bau.
+  _parallaxe(x) {
+    const ziel = this._cfg.depth && this._W ? clamp(x / this._W * 2 - 1, -1, 1).toFixed(3) : null;
+    if (ziel === this._plx) return;
+    this._plx = ziel;
+    for (const el of this._kulisse || []) {
+      if (ziel === null) el.style.removeProperty('--plx');
+      else el.style.setProperty('--plx', ziel);
+    }
+  }
+
   _setX(x, instant, mass = null) {
     const p = this._el.pika;
     this._x = x;
@@ -132,12 +144,13 @@ export class Bausteine {
     const t = this._el.psay.style;
     t.transition = p.style.transition;
     t.transform = p.style.transform;
+    if (this._a2LanternWeg) this._a2LanternFollow(p.style.transition);
     p.classList.toggle('lane1', !!ly);
     clearTimeout(this._laneZT);
     this._laneZT = null;
     this._pikaZ();
     // Kulisse folgt dem Pika ein wenig (-1 links … 1 rechts), die Übergänge macht das CSS
-    if (this._cfg.depth && this._W) this._el.scene.style.setProperty('--plx', clamp(x / this._W * 2 - 1, -1, 1).toFixed(3));
+    if (this._cfg.depth) this._parallaxe(x);
     if (instant) void p.offsetWidth;
     this._bubbleRefit();
   }
@@ -207,6 +220,7 @@ export class Bausteine {
     if (dir !== this._dir || sofort) this._wende(this._el.pika, sofort ? 0 : dir);
     this._dir = dir;
     this._el.pika.classList.toggle('left', dir < 0);
+    if (this._a2LanternWeg && dir !== this._a2LanternWeg.dir) this._a2LanternFollow();
     this._bubbleRefit(); // der Anker wechselt die Seite
   }
 
@@ -303,12 +317,21 @@ export class Bausteine {
     if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
     this._jumpOn = { kind, at: Date.now() };
     const j = [this._el.jump, this._el.shadow]; // der Schatten macht den Sprung mit (wird kleiner)
-    for (const el of j) el.classList.remove('hop1', 'binky');
-    void j[0].offsetWidth;
-    for (const el of j) el.classList.add(kind);
+    this._sprungStart(j, kind);
     clearTimeout(this._jumpT);
     this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1000);
     this._earSwing(this._el.pika, kind);
+  }
+
+  // Nur nach einem gerade erst gestarteten Sprung muss der Browser die Pause
+  // dazwischen sehen. Auch beim Wechsel teilen sich beide Sprünge die Animation der Pfoten.
+  _sprungStart(teile, kind) {
+    const kl = teile[0].classList;
+    if (kl.contains('hop1') || kl.contains('binky')) {
+      for (const el of teile) el.classList.remove('hop1', 'binky');
+      void teile[0].offsetWidth;
+    }
+    for (const el of teile) el.classList.add(kind);
   }
 
   // Ohren schwingen bei einem Sprung auf der Stelle nach (EAR_SWING), bei Pika und Pino (root: .pika bzw. .friend).
@@ -395,8 +418,6 @@ export class Bausteine {
       return lo > hi ? null : clamp(0, lo, hi);
     };
     const bx = fit(cx, now) ?? fit(now, now) ?? 4 - (now + off);
-    el.style.setProperty('--bx', `${bx.toFixed(1)}px`);
-    el.style.setProperty('--bs', (1 / s).toFixed(4)); // --bx in Kartenpixeln, auch auf dem Stein
     // Von der ungesprungenen Lage aus messen, auch mitten im Sprung.
     // Auf kleinen Karten bleibt unter der Statusleiste weniger Luft.
     const anker = el.parentElement;
@@ -406,6 +427,9 @@ export class Bausteine {
       const rand = Math.min(cx, now) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;
       anker.style.setProperty('--wort-frei', Math.min(0, Math.ceil((rand + 5 - y) / s)) + 'px');
     }
+    // Zuerst alle Maße nehmen. Der seitliche Versatz ändert keine der Höhen.
+    el.style.setProperty('--bx', `${bx.toFixed(1)}px`);
+    el.style.setProperty('--bs', (1 / s).toFixed(4)); // --bx in Kartenpixeln, auch auf dem Stein
   }
 
   // Sprech- und Denkblase des Pikas neu einpassen (nach Drehen, Laufen, Bau)
@@ -537,11 +561,15 @@ export class Bausteine {
         y: (n.top + n.height / 2 - r.top) * this._Hs / r.height,
       };
     }
+    return this._noseAt(this._liveX(), this._liveLift());
+  }
+
+  // Dieselbe Nase am Ziel einer Bewegung, ohne den laufenden Übergang auszulesen.
+  _noseAt(x, lift) {
     const { pW, pH, gy } = this._g;
-    const lift = this._liveLift();
     const s = this._liveScale(lift);
     const dreh = this._el.pika._dreht;
-    return { x: this._liveX() + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
+    return { x: x + (dreh?.dir ?? this._dir) * pW * (31 + (dreh?.dx || 0)) / 120 * s, y: gy - lift - pH * 0.43 * s };
   }
 
   // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pika · Leistung auf dem Pi</title>
+<style>
+  body { margin: 0; background: #17272a; color: #fffaf0; font: 16px/1.35 system-ui, sans-serif; }
+  pika-pet-card { width: 1024px; height: 600px; pointer-events: none; }
+  main { max-width: 930px; margin: 16px auto; padding: 0 16px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+  th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid #526865; }
+  th { color: #9de3c3; }
+  :is(th,td):first-child { text-align: left; }
+  a { color: #9de3c3; }
+</style>
+<main>
+  <h1>Leistungsmessung · 1024 × 600</h1>
+  <p id="status">Die Messung startet über den lokalen Vorschau-Server. Bitte das Fenster im Vordergrund lassen.</p>
+  <table hidden>
+    <thead><tr><th>Szene</th><th>Sekunden</th><th>Bilder/s</th><th>p95 (ms)</th><th>Max. (ms)</th><th>Verpasst*</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>* Geschätzte Zahl verpasster Takte bei 60 Hz aus den Abständen der Browseraufrufe (requestAnimationFrame).</p>
+  <a href="">Erneut messen</a>
+</main>
+<script type="module">
+  import { messwerte } from '../src/karte/messung.js';
+
+  const optionen = new URLSearchParams(location.search);
+  const info = document.getElementById('status');
+  const bericht = document.querySelector('main');
+  const zeilen = [];
+  const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const zufallVorher = Math.random;
+  let c, T, verborgen = document.hidden;
+  document.addEventListener('visibilitychange', () => { verborgen ||= document.hidden; });
+
+  // Die erste Marke kommt direkt vor der Aktion, die letzte direkt danach. Auch das erste Zeichnen
+  // des Raums zählt. Währenddessen keine DOM-Abfragen, Ausgaben oder laufende Anzeige.
+  async function messen(szene, aktion) {
+    const t = [];
+    let id;
+    function bild(zeit) {
+      t.push(zeit);
+      id = requestAnimationFrame(bild);
+    }
+    await new Promise((ok) => requestAnimationFrame((zeit) => { bild(zeit); ok(); }));
+    try {
+      await aktion();
+      await new Promise((ok) => requestAnimationFrame(ok));
+    } finally {
+      cancelAnimationFrame(id);
+    }
+    if (verborgen || c._away()) throw new Error('Messung unterbrochen. Bitte bei sichtbarer Karte erneut starten.');
+    if (c._errs?.length) throw new Error(c._errs[0].msg);
+    zeilen.push({ szene, sekunden: ((t.at(-1) - t[0]) / 1000).toFixed(2), ...messwerte(t) });
+  }
+
+  async function wetter(elev, cond = 'partlycloudy') {
+    c._dbgElev = elev;
+    c._dbgAz = elev > 4 ? 180 : 260;
+    c._dbgWeather = { cond, wind: cond === 'pouring' ? 30 : 8, temp: cond === 'snowy' ? -2 : 8 };
+    c._dbgSnow = cond === 'snowy' ? 1 : 0;
+    c._applyWeather();
+    c._updateSky();
+    c._ac = new AbortController();
+    await warte(4200); // Überblendungen, alte Niederschlagsebenen und Kulisse zur Ruhe kommen lassen
+    if (!!c._wx.rain !== (cond === 'pouring') || !!c._wx.snow !== (cond === 'snowy')) {
+      throw new Error('Das Testwetter wurde nicht übernommen.');
+    }
+  }
+
+  async function runde() {
+    // Zwei fest vorgegebene Bündel, dieselbe Messung. Kein Aufruf von Home Assistant.
+    window.__pikaTest = (teile) => { T = teile; };
+    await import(optionen.get('alt') === '1' ? './alt.js' : '../pika-pet-card.js');
+    // Gleiche Startwerte für den A/B-Vergleich, etwa für Pinos Weg beim Fangen.
+    let zufall = 42;
+    Math.random = () => (zufall = (Math.imul(zufall, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+    c = document.createElement('pika-pet-card');
+    c.preview = true;
+    // Die Vorschau wählt den nächsten Schritt und die Besuche selbst.
+    c._start = c._startCritters = c._friendPlan = c._messung = async () => {};
+    c._dbgSleep = false;
+    c._dbgDate = new Date(2026, 11, 17, 15).getTime();
+    c.setConfig({ name: 'Pi-Probe', entity: 'input_text.probe', plan_entity: 'input_text.plan',
+      pixel_aspect: Number(optionen.get('pixel_aspect') ?? 1), large_controls: optionen.get('large_controls') === 'true' });
+    const plan = T.planApply(T.planBlank(), { t: 'gstart', k: Date.now() });
+    plan.gift.w = 0x101 << T.A2_KEYS.indexOf('lantern'); // Laterne mit Trick
+    c.hass = { config: { latitude: 50, longitude: 8 }, states: {
+      'input_text.probe': { state: T.serialize(T.freshStats()) },
+      'input_text.plan': { state: T.planSer(plan), attributes: { max: 255 } },
+    } };
+    bericht.hidden = true;
+    document.body.append(c);
+    if (!c._g || c.clientWidth !== 1024 || c.clientHeight !== 600 || !c._planOk || !c._stats) {
+      throw new Error('Die Testkarte konnte nicht vollständig geladen werden.');
+    }
+    const { home, pW, xR, rock } = c._g;
+    c._setX(home + pW, true);
+    await wetter(28);
+    await messen('Ruhe bei Tag', () => warte(6000));
+    await messen('Spaziergang', async () => {
+      await c._walkTo(xR);
+      await c._walkTo(c._footX(-1));
+    });
+    await messen('Sprünge am Stein', async () => {
+      for (let i = 0; i < 5; i++) {
+        await c._hopTo(rock.cx, rock.lift);
+        await c._hopTo(c._footX(-1), 0);
+      }
+    });
+    c._friendCome(1, 90000, true, 'pino');
+    await messen('Fangen mit Pino', () => c._run('chaseFriend'));
+    if (c._fr?.last !== 'chaseFriend') throw new Error('Pino hat das Spiel verpasst.');
+    c._friendStop();
+    c._cleanup();
+    await wetter(-12);
+    await messen('Ruhe bei Nacht', () => warte(6000));
+    if (c._a2Lv('lantern') !== 2) throw new Error('Die Laterne fehlt im Testplan.');
+    await messen('Laternenlauf', () => c._run('a2LanternRun', { hold: true, short: true }));
+    c._cleanup();
+    // Das Wetter bleibt für die Messungen drinnen und draußen gleich. Durch das Fenster
+    // wird nur ein kleiner Teil des Regens sichtbar, während der Blende die ganze Wiese.
+    await wetter(3, 'pouring');
+    await c._walkTo(home, 1.4);
+    await messen('Tür und Bau öffnen', () => c._roomIn({ k: -1 }));
+    if (!c._roomPk || !c._roomAuf) throw new Error('Der Bau ist nicht offen.');
+    c._slot = { ...c._slotFor('bedread'), end: c._planNow() + 15000, r: () => 0.6 };
+    await messen('Lesen im Bett', () => c._run('bedread'));
+    c._slot = null;
+    c._cleanup();
+    await c._walkTo(c._roomPx(c._roomG.spots.door.x), 1.3);
+    await messen('Bau schließen', () => c._run('roomLeave'));
+    if (c._roomOn) throw new Error('Der Bau ist noch offen.');
+    c._cleanup();
+    await messen('Sprung aus dem Bau', () => c._comeOut());
+    await warte(700);
+    await messen('Starkregen', () => warte(6000));
+    await wetter(28, 'snowy');
+    await messen('Schneefall', () => warte(6000));
+  }
+
+  try {
+    await runde();
+    info.textContent = 'Pika ' + T.VERSION + ' · Pixelverhältnis ' + c._pixelBreite + ' · Tasten '
+      + (c._cfg.large_controls ? 'groß' : 'normal') + ' · DPR ' + devicePixelRatio + ' · Fenster ' + innerWidth + ' × ' + innerHeight
+      + (matchMedia('(prefers-reduced-motion: reduce)').matches ? ' · Bewegung reduziert' : '');
+    for (const z of zeilen) {
+      const tr = document.querySelector('tbody').insertRow();
+      for (const wert of [z.szene, z.sekunden, z.fps, z.p95, z.max, z.verpasst60]) tr.insertCell().textContent = wert;
+    }
+    document.querySelector('table').hidden = false;
+    console.table(zeilen);
+  } catch (e) {
+    info.textContent = verborgen ? 'Messung unterbrochen. Bitte bei sichtbarer Karte erneut starten.' : 'Messung abgebrochen. ' + e;
+    console.error(e);
+  } finally {
+    c?.remove();
+    Math.random = zufallVorher;
+    bericht.hidden = false;
+  }
+</script>
+</html>

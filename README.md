@@ -698,9 +698,27 @@ Wer vor wem steht, folgt seit 0.38 aus dem Fußpunkt jeder Figur (`src/logik/bue
 
 Ob die Bühne dieselbe Reihenfolge malt wie die Schichten, prüft `test/buehne-szene.json`: Die Vorschau nimmt mit `dev/buehne-aufnahme.js` die Mal-Reihenfolge aus dem echten DOM auf (Stapelkontexte von der Szene abwärts, je Ebene nach z und DOM-Reihenfolge; Vögel und Besucher mit der Fläche ihrer Grafik). In der Konsole der Vorschau: `buehneAlle([...document.querySelectorAll('pika-pet-card')])` nimmt die neun Szenen auf (volle Szene in fels breit und schmal und in hügel, Besucher vor dem Stein, vier Beschäftigungen, Advent bei Nacht mit dem Pika im Bau), `buehneFilter(karte)` zählt die Elemente mit Filter. `vorher` ist mit 0.37.0 aufgenommen, `nachher` mit der Bühne. Der Test verlangt für jedes Paar, das sich überlappt, dieselbe Seite wie 0.37 (Ausnahmen stehen mit Begründung im Test und im CHANGELOG) und für jedes Paar der Aufnahme nachher genau die Reihenfolge von `BZ`. Ändert sich der Stil der Ebenen, gehört eine neue Aufnahme nachher dazu. Seit 0.39.1 lesen zwei Tests außerdem das echte Stylesheet (`STYLES` im Testexport): Keine Schicht darf wieder ein eigener Stapel werden (z-index, Filter, Deckkraft, transform …), und jede Figur am Boden muss das Licht der Dämmerung tragen, auch wenn sie selbst einen Filter hat.
 
-**Bildrate auf dem Gerät messen**
+### Bildrate auf dem Gerät messen
 
 Hängt man `?pika_messung=1` an die Adresse des Dashboards, misst die Karte einmal nach dem Laden die Bildrate (`src/karte/messung.js`): sechs Phasen zu 8 s, Tag und Dämmerung, mit und ohne `depth`. Das Ergebnis steht danach im Systemprotokoll von HA (Logger `pika_pet_card.messung`) und in der Konsole; Licht und Konfiguration stellt sie zurück. Für ein Kiosk-Tablet: Seite mit `fully_kiosk.load_url` und dem Zusatz laden, Bildschirm an, nach gut einer Minute das Protokoll lesen, normale Seite wieder laden.
+
+Seit 0.57.0 nennt die Messung für jede Phase die beobachteten Beschäftigungen in ihrer Reihenfolge und schätzt, wie viele Takte bei 60 Hz ausfielen. Ein Abstand von 33,3 ms zählt schon als ein verpasster Takt, obwohl er noch unter der bisherigen Grenze von 34 ms für lange Abstände liegt. Die Karte misst Aufrufe von `requestAnimationFrame`. Wie viele Bilder das Display vollständig anzeigt, lässt sich daraus nur abschätzen.
+
+**Vergleich auf dem Raspberry Pi 4B mit 1024 × 600 Pixeln**
+
+Für einen gezielten Vergleich gibt es eine eigene [Messseite](dev/pi-messung.html). Sie braucht keine Verbindung zu Home Assistant. Sie legt eine einzelne Karte mit simulierten Zuständen an und spielt zwölf Abschnitte ab. Dazu gehören zehn Sprünge am Stein, Fangen mit Pino, der Laternenlauf, das Öffnen und Schließen des Baus, Lesen im Bett bei Regen und der Sprung aus der Tür.
+
+1. Im Projektordner auf dem Testgerät den Vorschau-Server mit `node dev/serve.mjs . 8765` starten. Ein bereits gebautes Bündel genügt.
+2. Im Vollbild [die Messseite öffnen](http://127.0.0.1:8765/dev/pi-messung.html). Bei Bedarf dieselben Werte wie im Dashboard übergeben, zum Beispiel [große Tasten mit Pixelverhältnis 1,1](http://127.0.0.1:8765/dev/pi-messung.html?large_controls=true&pixel_aspect=1.1). Die Seite für etwa zwei Minuten sichtbar lassen. Danach erscheinen die Messwerte untereinander auf der Seite und in der Konsole.
+3. Für einen Vergleich mit 0.56.1 deren gebautes Bündel als `dev/alt.js` bereitlegen. In derselben Vorschau `?alt=1` oder bei vorhandenen Parametern `&alt=1` ergänzen. Beide Versionen mehrfach unter gleichen Bedingungen prüfen, auch nach mindestens 30 Minuten Betrieb. Der angezeigte Versionsstand gehört zum geladenen Bündel.
+
+Vor dem Vergleich die Auflösung und 60 Hz in den Anzeigeeinstellungen kontrollieren. In Chromium unter `chrome://gpu` die Einträge für Compositing und Rasterization prüfen. Software-Rendering und den Zoom beim Vergleich mit angeben. Auf Raspberry Pi OS kann parallel ein zweites Terminal den Zustand des Pi anzeigen.
+
+```sh
+watch -n 2 'vcgencmd measure_temp; vcgencmd measure_clock arm; vcgencmd get_throttled'
+```
+
+Bei `get_throttled` steht das Bit `0x4` für aktuelle Drosselung und `0x40000` für frühere Drosselung seit dem Start. `0x1` zeigt aktuelle Unterspannung an. Die Werte können kombiniert auftreten. Für einen Kühlvergleich dieselbe Runde einmal im warmen Einbauzustand und einmal mit verbessertem Luftstrom durchlaufen lassen. Ein Kühlkörper braucht möglichst freien Luftaustausch. Siehe die Raspberry-Pi-Dokumentation zu [Messwerten](https://www.raspberrypi.com/documentation/computers/os.html#get_throttled) und [Temperaturregelung](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#frequency-management-and-thermal-control).
 
 **Reiner Umzug**
 

@@ -226,7 +226,14 @@ export class Wetter {
     // Wolken: bei Windstille gemächlich (0,77-fach), bei Sturm gut dreimal so schnell; fromWest: nach links
     this._cloudRate = 1 / clamp(1.3 - raw.wind / 35, 0.3, 1.3);
     this._cloudRev = fromWest;
-    st.setProperty('--slant', `${lean.toFixed(1)}deg`);
+    // skewX um die Mitte verschiebt den Rand höchstens um tan(Winkel) × halbe Höhe.
+    // Platz für das seitliche Schaukeln der Flocken (8 px) und Rundung (2 px)
+    // lassen. Ein Windwechsel ändert nur den Ausschnitt, nie die Fallbewegung.
+    const winkel = lean.toFixed(1);
+    const rand = Math.tan(Math.abs(Number(winkel)) * Math.PI / 180) / 2;
+    const regen = this._el.precip?.style;
+    regen?.setProperty('--slant', `${winkel}deg`);
+    regen?.setProperty('--windrand', `calc(var(--Hs) * ${rand.toFixed(6)} + 10px)`);
     st.setProperty('--sw1', fromWest ? '-14deg' : '-2deg');
     st.setProperty('--sw2', fromWest ? '2deg' : '14deg');
     st.setProperty('--smx', `${((fromWest ? -1 : 1) * (4 + Math.min(raw.wind, 40) / 4)).toFixed(1)}px`);
@@ -295,7 +302,8 @@ export class Wetter {
     el.innerHTML = durs.map((d, l) => {
       let h = '';
       for (let i = l; i < n; i += durs.length) h += one(i);
-      const inner = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${h}</div>` : h;
+      const muster = `<div class="pm">${h}</div>`;
+      const inner = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${muster}</div>` : muster;
       return `<div class="pl" style="--pd:${d}s;animation-delay:${(-((t + seeded(K, l) * d) % d)).toFixed(2)}s">${inner}</div>`;
     }).join('');
     this._el.precip.appendChild(el);
