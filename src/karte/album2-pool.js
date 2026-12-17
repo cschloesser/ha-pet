@@ -439,8 +439,8 @@ export class Album2Pool {
     await this._wait(1500);
     const d = S.duck;
     if (d?.classList.contains('on')) {
-      const r = d.getBoundingClientRect();
-      const sc = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(d);
+      const sc = this._szeneRect(this._el.scene);
       const x = r.left - sc.left + r.width / 2;
       const y = r.top - sc.top;
       this._face(x >= this._x ? 1 : -1);

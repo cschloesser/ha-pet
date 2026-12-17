@@ -223,8 +223,8 @@ export class Urlaub {
     el.classList.remove('wig');
     void el.offsetWidth;
     el.classList.add('wig');
-    const r = el.getBoundingClientRect();
-    const s = this._el.scene.getBoundingClientRect();
+    const r = this._szeneRect(el);
+    const s = this._szeneRect(this._el.scene);
     this._peep(r.left - s.left + r.width / 2, r.top - s.top, `Bin bei ${this._frName()}!`);
   }
 

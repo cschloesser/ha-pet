@@ -588,6 +588,8 @@ festive: true                    # Festtage-Deko im Jahreslauf (false = nur Gebu
 birthdays:                       # Geburtstage: Kuchen, Girlande, „Alles Gute, Mia!“ (Datum MM-TT)
   - { name: Mia, date: "03-14" }
 show_stats: true                 # Satt-/Glück-/Sauber-Balken
+large_controls: false            # true vergrößert Leiste, Futter und Päckchen für kleine Touchdisplays
+pixel_aspect: 1                  # physische Pixelbreite geteilt durch Pixelhöhe, 0.75 bis 1.5
 diary: true                      # Tagebuch: Antippen der Leiste (false = aus)
 diary_house: true                # Kaffee und Haushaltsgeräte im Tagebuch (false = weglassen)
 gifts: true                      # Päckchen für gute Pflege (false = keine)
@@ -602,6 +604,11 @@ appliance_labels: all            # über den Haushaltsgeräten: all (Balken, Res
 signals:                         # Haus-Signale, siehe dort (waste, wardrobe, vacuum, door, window)
 depth: true                      # Tiefe: Kulisse in Ebenen und hintere Spur (false = alles auf einer Spur wie bis 0.43), siehe unten
 ```
+
+**Touchdisplays** – Beide Optionen findest du im Karteneditor unter „Pino, Tablet und Größe“.
+
+- `large_controls: true` vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen. Die Szene braucht dafür mindestens 320 × 160 Pixel nach der Seitenkorrektur. Bei weniger Platz bleibt die kompakte Darstellung aktiv.
+- `pixel_aspect` korrigiert die Szene und ihre Berührungsflächen, wenn das Display Kreise oval darstellt. Miss bei der Standardeinstellung `1` die Breite und Höhe eines Kreises auf dem Bildschirm. Teile die Breite durch die Höhe. Bei 11 mm Breite und 10 mm Höhe trägst du beispielsweise `pixel_aspect: 1.1` ein. Werte außerhalb von 0,75 bis 1,5 behandelt die Karte wie `1`.
 
 Die Karte prüft die Konfiguration (seit 0.50.1 auch die Form): Steht bei `appliances`, `coffee`, `birthdays` oder `signals` etwas in der falschen Form (ein Objekt statt einer Liste, ein Text, `coffee` ohne `active`), zeigt Home Assistant eine Fehlerkarte mit dem Grund, wie bei einem falschen Helfer. Eine eingetragene Entität, die es nicht gibt (Wetter, Sonne, Niederschlag, Bildschirm-Schalter, Flüge, Kaffee, Haus-Signale), steht eine Minute nach dem Laden einmal in der Konsole des Browsers. Eine negative oder unlesbare `height` ergibt die Vorgabe.
 

@@ -454,9 +454,9 @@ export class Paeckchen {
   async _giftPebble(hit) {
     const B = this._gb;
     if (!B || B.stage !== 'hover') return;
-    const sc = this._el.scene.getBoundingClientRect();
-    const f = this._el.pika.querySelector('.slf').getBoundingClientRect();
-    const t = B.el.querySelector('.gb-ball').getBoundingClientRect();
+    const sc = this._szeneRect(this._el.scene);
+    const f = this._szeneRect(this._el.pika.querySelector('.slf'));
+    const t = this._szeneRect(B.el.querySelector('.gb-ball'));
     const x0 = f.left - sc.left + f.width / 2;
     const y0 = f.top - sc.top + f.height / 2;
     let x1 = t.left - sc.left + t.width / 2;
@@ -483,9 +483,9 @@ export class Paeckchen {
   _giftPop() {
     const B = this._gb;
     if (!B || B.stage !== 'hover') return;
-    const sc = this._el.scene.getBoundingClientRect();
+    const sc = this._szeneRect(this._el.scene);
     const r = (el) => {
-      const q = el.getBoundingClientRect();
+      const q = this._szeneRect(el);
       return { x: q.left - sc.left + q.width / 2, y: q.top - sc.top + q.height / 2, h: q.height, b: q.bottom - sc.top };
     };
     const ball = r(B.el.querySelector('.gb-ball'));
@@ -644,18 +644,18 @@ export class Paeckchen {
   async _giftStow(t, ie, lv = 1) {
     const key = GIFT_ITEMS[t].key;
     const p = this._el.pika;
-    const sc = this._el.scene.getBoundingClientRect();
+    const sc = this._szeneRect(this._el.scene);
     this._giftHide = null;
     if (this._gb) this._gb.stowed = true;
     if (key === 'hammock') this._hamOut = this._hamSpot() > 0; // steht nur zum Zeigen kurz da, danach baut er sie wieder ab
     this._giftScene();
     const tgt = this._gtEls?.get(t);
-    const from = ie.getBoundingClientRect();
+    const from = this._szeneRect(ie);
     let to;
     if (tgt) {
       tgt.inert = true;
       tgt.style.opacity = '0';
-      to = tgt.getBoundingClientRect();
+      to = this._szeneRect(tgt);
     } else {
       // Sonnenbrille und Fernrohr zum Pika, Plüsch-Pino in den Bau
       const { pW, pH, gy, hole } = this._g;
@@ -840,8 +840,8 @@ export class Paeckchen {
     el.classList.add('ring');
     clearTimeout(this._bellT);
     this._bellT = setTimeout(() => el.classList.remove('ring'), 1700);
-    const r = el.getBoundingClientRect();
-    const s = this._el.scene.getBoundingClientRect();
+    const r = this._szeneRect(el);
+    const s = this._szeneRect(this._el.scene);
     this._peep(r.left - s.left + r.width, r.top - s.top, text);
     this._goldBell(); // golden: Ein Vogel antwortet
   }

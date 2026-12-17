@@ -351,7 +351,7 @@ export class Interaktion {
   _pressMove(e) {
     const P = this._press;
     if (!P || P.id !== e.pointerId || P.kraul || P.swiped || P.done || !this._g) return;
-    const dx = Math.abs(e.clientX - P.x);
+    const dx = Math.abs(e.clientX - P.x) * (this._pixelBreite || 1);
     const dy = Math.abs(e.clientY - P.y);
     if (dx > this._g.pW * 0.35 && dx > dy * 1.5) {
       P.swiped = true;
@@ -382,7 +382,7 @@ export class Interaktion {
     // nicht nach pointerleave.
     const up = e?.type === 'pointerup';
     // Weit weggezogen und woanders losgelassen (der Zeiger ist festgehalten, pointerup kommt trotzdem hier an): kein Tipp
-    const far = up && Math.hypot(e.clientX - P.x, e.clientY - P.y) > Math.max(PRESS_SLOP * 2, (this._g?.pW || 0) * 0.6);
+    const far = up && Math.hypot((e.clientX - P.x) * (this._pixelBreite || 1), e.clientY - P.y) > Math.max(PRESS_SLOP * 2, (this._g?.pW || 0) * 0.6);
     const tap = up && !far && !P.kraul && !P.swiped && !P.done;
     // Der Klick des Browsers beim Loslassen gehört dazu: den nächsten verschlucken. Bleibt er aus (Android nach langem
     // Drücken, Touch nach Bewegung), räumt der nächste Druck bzw. die Frist den Merker weg.
@@ -555,12 +555,12 @@ export class Interaktion {
   // weg: Ein Stern neben dem Mond, eine Blume neben dem Stein behalten ihre Fläche.
   _worldZones(sky) {
     const sc = this._el.scene;
-    const sr = sc.getBoundingClientRect();
+    const sr = this._szeneRect(sc);
     const Z = [];
     const halo = [];
     const add = (k, el, pad) => {
       if (el.inert || el.style?.opacity === '0') return;
-      const r = el.getBoundingClientRect();
+      const r = this._szeneRect(el);
       if (!r.width && !r.height) return;
       Z.push({ k, el, l: r.left - sr.left - pad, t: r.top - sr.top - pad, r: r.right - sr.left + pad, b: r.bottom - sr.top + pad, pad });
     };
@@ -595,7 +595,7 @@ export class Interaktion {
     const S = this._areal().stash;
     if (S && g.bur) thing('hay', g.hayL, g.bur.base + S.top * g.bur.u, g.hayR, g.gy);
     else {
-      const r = this._el.hay?.getBoundingClientRect?.();
+      const r = this._szeneRect(this._el.hay);
       if (r && (r.width || r.height)) thing('hay', r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top, this._el.hay);
     }
     // Aussichtsstein: der große Stein der Grafik (100 × 50, Kuppe bei y 12,5), ohne das Geröll daneben
@@ -637,7 +637,8 @@ export class Interaktion {
       const q = c.getBoundingClientRect();
       if (cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom) return null;
     }
-    return [r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top];
+    const f = this._pixelBreite || 1;
+    return [r.left * f - sr.left, r.top - sr.top, r.right * f - sr.left, r.bottom - sr.top];
   }
 
   // Hat er gerade nichts vor, das ein Blick oder ein „oh!“ stören könnte?
@@ -670,8 +671,8 @@ export class Interaktion {
       // Sie zuckt zusammen und tröpfelt (in der Ebene der Wolken: hinter Hügeln und Bau)
       if (!calm) this._wag(z.el, { scale: ['1 1', '1.07 .88', '1 1'] }, 380);
       const host = z.el.parentElement;
-      const o = (z.el.offsetParent || this._el.scene).getBoundingClientRect();
-      const sr = this._el.scene.getBoundingClientRect();
+      const o = this._szeneRect(z.el.offsetParent || this._el.scene);
+      const sr = this._szeneRect(this._el.scene);
       const w = z.r - z.l - 2 * pad;
       for (let i = 0; i < 5; i++) {
         const d = document.createElement('span');
@@ -989,8 +990,8 @@ export class Interaktion {
     // Im Raum (Bau von innen) liegt die Welt verdeckt darunter: Sie antwortet nicht
     if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
     const p = this._el.pika;
-    const sr = this._el.scene.getBoundingClientRect();
-    const x = e.clientX - sr.left;
+    const sr = this._szeneRect(this._el.scene);
+    const x = e.clientX * (this._pixelBreite || 1) - sr.left;
     const y = e.clientY - sr.top;
     // Leiste und Knöpfe (bei diary: false reicht die Leiste ihren Klick hierher durch) sind keine Welt
     if (e.target?.closest?.('.stats, button, .ptag, .food, .grass, .fest-f, .gpar')) return;

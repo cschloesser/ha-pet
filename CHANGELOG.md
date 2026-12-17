@@ -2,6 +2,13 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.56.1 (2026-12-17)
+
+Der Karteneditor und die YAML-Konfiguration bieten zwei neue Optionen für Touchdisplays. Ohne diese Angaben bleibt die Darstellung unverändert.
+
+- `large_controls: true` vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen, wenn genug Platz ist.
+- `pixel_aspect` gleicht die Proportionen der Szene und die Berührungspunkte auf Displays mit rechteckigen Pixeln an. Der Standardwert `1` steht für quadratische Pixel.
+
 ## 0.56.0 (2026-12-14)
 
 Der Igel aus dem Buch kommt zu Besuch. Pika entdeckt zwei Tropfen am Fenster, nimmt sein Holzboot mit an den Bach und singt im Winter mit einem Rotkehlchen. Alle vier Geschichten gehen auch ohne Eingabe zu Ende.

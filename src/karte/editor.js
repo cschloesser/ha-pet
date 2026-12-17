@@ -60,6 +60,8 @@ export class Editor {
           { name: 'friend_name', selector: text },
           { name: 'screen_entity', selector: ent(['switch', 'light', 'input_boolean', 'binary_sensor']) },
           { name: 'height', selector: num(120, 800, 10, 'px') },
+          { name: 'large_controls', selector: bool, default: false },
+          { name: 'pixel_aspect', selector: num(0.75, 1.5, 0.0001), default: 1 },
         ]),
         { type: 'expandable', name: 'signals', title: 'Haus-Signale', icon: 'mdi:home-alert-outline', schema: [
           { name: 'waste', selector: ent('calendar') },

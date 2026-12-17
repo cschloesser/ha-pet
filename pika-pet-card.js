@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.56.0";
+  var VERSION = "0.56.1";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -88,6 +88,8 @@
     flight_radius: 15,
     max_flights: 2,
     show_stats: true,
+    large_controls: false,
+    pixel_aspect: 1,
     height: 180,
     // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
     appliances: null,
@@ -175,6 +177,8 @@
   };
   var CFG_WAIT = 6e4;
   var EDITOR_LABEL = {
+    large_controls: "Große Bedienelemente",
+    pixel_aspect: "Pixelbreite geteilt durch Pixelhöhe",
     name: "Name",
     areal: "Bau",
     entity: "Zustand (Text-Helfer, max. 100)",
@@ -213,6 +217,8 @@
     depth: "Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)"
   };
   var EDITOR_HELP = {
+    large_controls: "Vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen, wenn genug Platz ist.",
+    pixel_aspect: "Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.",
     entity: "Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.",
     plan_entity: "Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.",
     chronicle_entity: "Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.",
@@ -4153,6 +4159,29 @@
   .btncol .gbtn { right: 8px; top: 50px; }
   @keyframes no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .bar-c { background: #5fb9de; }
+
+  /* Große Bedienelemente für Touchdisplays. Echte Maße für Treffer, Sprechblasen und Flugbahnen. */
+  .scene.gross .stats {
+    left: 16px; top: 20px; gap: 12px; padding: 12px 15px; max-width: calc(100% - 104px);
+    font-size: 20px; line-height: 24px;
+  }
+  .scene.gross .stats .tb { width: 24px; height: 24px; }
+  .scene.gross .stats.dia::after { inset: -6px 0; }
+  .gross .st { gap: 5px; }
+  .gross .st svg { width: 22px; height: 22px; }
+  .gross .st i { width: 38px; height: 10px; border-radius: 5px; }
+  .gross .st b { border-radius: 5px; }
+  .scene.gross.slim .stats { gap: 7px; padding-inline: 8px; }
+  .gross.slim .st i { width: 24px; }
+  .scene.gross .feed, .scene.gross .gbtn, .scene.gross .tbbtn { top: 14px; width: 60px; height: 60px; }
+  .scene.gross .feed { right: 16px; padding: 8px; }
+  .scene.gross .tbbtn { left: 16px; padding: 10px; }
+  .scene.gross .gbtn { right: 90px; }
+  .scene.gross.btncol .gbtn { top: 88px; right: 16px; }
+  .scene.gross .gbtn .gico { inset: 12px; }
+  .scene.gross .gnum { right: -5px; top: -5px; min-width: 24px; height: 24px; border-radius: 12px; font: 700 16px/24px sans-serif; }
+  .scene.gross .gcrit { width: 24px; height: 24px; }
+  .scene.gross .feed::after, .scene.gross .gbtn::after { inset: -6px; }
 
   /* Vögelchen: .bird steht mit den Füßen auf dem Sitzplatz (left/top), Flug per Web Animation */
   .bird { position: absolute; width: 0; height: 0; --bw: calc(var(--H) * .1); }
@@ -9873,7 +9902,9 @@
           group("Pino, Tablet und Größe", "mdi:tablet", [
             { name: "friend_name", selector: text },
             { name: "screen_entity", selector: ent(["switch", "light", "input_boolean", "binary_sensor"]) },
-            { name: "height", selector: num(120, 800, 10, "px") }
+            { name: "height", selector: num(120, 800, 10, "px") },
+            { name: "large_controls", selector: bool, default: false },
+            { name: "pixel_aspect", selector: num(0.75, 1.5, 1e-4), default: 1 }
           ]),
           { type: "expandable", name: "signals", title: "Haus-Signale", icon: "mdi:home-alert-outline", schema: [
             { name: "waste", selector: ent("calendar") },
@@ -10441,6 +10472,7 @@
     _btnFit() {
       const { scene, stats, tbbtn, name } = this._el;
       const cl = scene.classList;
+      cl.toggle("gross", this._cfg?.large_controls === true && scene.clientWidth >= 320 && scene.clientHeight >= 160);
       cl.remove("slim", "tiny");
       if (!stats.hidden) {
         if (name.scrollWidth > name.clientWidth) cl.add("slim");
@@ -10448,7 +10480,23 @@
       }
       const left = stats.hidden ? tbbtn : stats;
       const sR = left.hidden ? 0 : left.offsetLeft + left.offsetWidth;
-      scene.classList.toggle("btncol", sR + 8 > scene.clientWidth - 88);
+      const platz = cl.contains("gross") ? 150 : 88;
+      scene.classList.toggle("btncol", sR + 8 > scene.clientWidth - platz);
+    }
+    // DOM-Rechtecke zurück ins Koordinatensystem der Szene rechnen. Für
+    // elementsFromPoint und native Zeigerereignisse bleiben Browserpixel maßgeblich.
+    _szeneRect(el) {
+      const r = el?.getBoundingClientRect?.();
+      const f3 = this._pixelBreite;
+      if (!r || !f3 || f3 === 1) return r;
+      return {
+        left: r.left * f3,
+        right: r.right * f3,
+        width: r.width * f3,
+        top: r.top,
+        bottom: r.bottom,
+        height: r.height
+      };
     }
     _layout() {
       const W = this._el.scene.clientWidth;
@@ -16517,12 +16565,12 @@
       const off = (el.parentElement.offsetLeft - w0 / 2) * s - w * (inside ? 0.06 : 0.35);
       const now2 = cx2 ?? cx;
       let R2 = this._W - 4;
-      const sr = this._el.scene.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
+      const sr = this._szeneRect(this._el.scene);
+      const er = this._szeneRect(el);
       const hoch = (el.offsetHeight || er.height || 0) * 1.1 + w0 / 2.4;
       const oben = Math.min(er.top, er.bottom - hoch * s);
       for (const b of [this._el.feed, this._el.gbtn]) {
-        const r = b?.getBoundingClientRect();
+        const r = this._szeneRect(b);
         if (r?.width && er.bottom > r.top && oben < r.bottom) R2 = Math.min(R2, r.left - sr.left - 4);
       }
       const fit = (a, b) => {
@@ -16534,7 +16582,7 @@
       el.style.setProperty("--bx", `${bx.toFixed(1)}px`);
       el.style.setProperty("--bs", (1 / s).toFixed(4));
       const anker = el.parentElement;
-      const stats = this._el.stats?.getBoundingClientRect();
+      const stats = this._szeneRect(this._el.stats);
       if (anker.parentElement && stats?.width) {
         const y = anker.parentElement.getBoundingClientRect().top + (anker.offsetTop + el.offsetTop) * s;
         const rand = Math.min(cx, now2) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;
@@ -16993,7 +17041,7 @@
     _pressMove(e) {
       const P = this._press;
       if (!P || P.id !== e.pointerId || P.kraul || P.swiped || P.done || !this._g) return;
-      const dx = Math.abs(e.clientX - P.x);
+      const dx = Math.abs(e.clientX - P.x) * (this._pixelBreite || 1);
       const dy = Math.abs(e.clientY - P.y);
       if (dx > this._g.pW * 0.35 && dx > dy * 1.5) {
         P.swiped = true;
@@ -17015,7 +17063,7 @@
       this._press = null;
       this._pressFx(null);
       const up = e?.type === "pointerup";
-      const far = up && Math.hypot(e.clientX - P.x, e.clientY - P.y) > Math.max(PRESS_SLOP * 2, (this._g?.pW || 0) * 0.6);
+      const far = up && Math.hypot((e.clientX - P.x) * (this._pixelBreite || 1), e.clientY - P.y) > Math.max(PRESS_SLOP * 2, (this._g?.pW || 0) * 0.6);
       const tap = up && !far && !P.kraul && !P.swiped && !P.done;
       if (P.kraul || P.swiped || P.done || tap || far) {
         this._eatClick = true;
@@ -17169,12 +17217,12 @@
     // weg: Ein Stern neben dem Mond, eine Blume neben dem Stein behalten ihre Fläche.
     _worldZones(sky2) {
       const sc = this._el.scene;
-      const sr = sc.getBoundingClientRect();
+      const sr = this._szeneRect(sc);
       const Z = [];
       const halo = [];
       const add = (k, el, pad) => {
         if (el.inert || el.style?.opacity === "0") return;
-        const r = el.getBoundingClientRect();
+        const r = this._szeneRect(el);
         if (!r.width && !r.height) return;
         Z.push({ k, el, l: r.left - sr.left - pad, t: r.top - sr.top - pad, r: r.right - sr.left + pad, b: r.bottom - sr.top + pad, pad });
       };
@@ -17204,7 +17252,7 @@
       const S = this._areal().stash;
       if (S && g.bur) thing("hay", g.hayL, g.bur.base + S.top * g.bur.u, g.hayR, g.gy);
       else {
-        const r = this._el.hay?.getBoundingClientRect?.();
+        const r = this._szeneRect(this._el.hay);
         if (r && (r.width || r.height)) thing("hay", r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top, this._el.hay);
       }
       const K2 = g.rock;
@@ -17242,7 +17290,8 @@
         const q = c.getBoundingClientRect();
         if (cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom) return null;
       }
-      return [r.left - sr.left, r.top - sr.top, r.right - sr.left, r.bottom - sr.top];
+      const f3 = this._pixelBreite || 1;
+      return [r.left * f3 - sr.left, r.top - sr.top, r.right * f3 - sr.left, r.bottom - sr.top];
     }
     // Hat er gerade nichts vor, das ein Blick oder ein „oh!“ stören könnte?
     _calm() {
@@ -17270,8 +17319,8 @@
       } else if (z.k === "cloud") {
         if (!calm) this._wag(z.el, { scale: ["1 1", "1.07 .88", "1 1"] }, 380);
         const host = z.el.parentElement;
-        const o = (z.el.offsetParent || this._el.scene).getBoundingClientRect();
-        const sr = this._el.scene.getBoundingClientRect();
+        const o = this._szeneRect(z.el.offsetParent || this._el.scene);
+        const sr = this._szeneRect(this._el.scene);
         const w = z.r - z.l - 2 * pad;
         for (let i = 0; i < 5; i++) {
           const d = document.createElement("span");
@@ -17558,8 +17607,8 @@
     _onLookAt(e) {
       if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
       const p = this._el.pika;
-      const sr = this._el.scene.getBoundingClientRect();
-      const x = e.clientX - sr.left;
+      const sr = this._szeneRect(this._el.scene);
+      const x = e.clientX * (this._pixelBreite || 1) - sr.left;
       const y = e.clientY - sr.top;
       if (e.target?.closest?.(".stats, button, .ptag, .food, .grass, .fest-f, .gpar")) return;
       const direkt = e.target?.closest?.(".hay, .lookout, .flower, .gt, .a2plf, .sig-vac");
@@ -18565,7 +18614,7 @@
           const zx = clamp(this._x + S.sx + this._dir * (M1.dx + M1.height * abstand), halb, this._W - halb);
           const zy = gy + M1.dy - M1.height * 0.54;
           const dx = zx - (r.left + r.width / 2 - sc.left) * f3;
-          const dy = zy - (r.top + r.height / 2 - sc.top) * f3;
+          const dy = zy - (r.top + r.height / 2 - sc.top) * (sc.height ? this._Hs / sc.height : 1);
           const cur = getComputedStyle(el).transform;
           const m = typeof DOMMatrixReadOnly === "function" && cur && cur !== "none" ? new DOMMatrixReadOnly(cur) : { a: 1, d: 1, e: 0, f: 0 };
           lauf = el.animate([
@@ -18901,8 +18950,8 @@
       clearTimeout(this._giftT);
       this._found("bloom");
       this._planOp({ t: "ftake", ft: el._t });
-      const r = el.getBoundingClientRect();
-      const s = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const s = this._szeneRect(this._el.scene);
       for (let i = 0; i < 3; i++) {
         const h = document.createElement("span");
         h.className = "heart";
@@ -23035,9 +23084,9 @@
       const els = [...this._el.ff.children].filter((el2) => !el2.hidden);
       const el = els.length ? pick(els) : null;
       if (!el) return null;
-      const r = el.getBoundingClientRect();
+      const r = this._szeneRect(el);
       if (!r.width) return null;
-      const s = this._el.scene.getBoundingClientRect();
+      const s = this._szeneRect(this._el.scene);
       return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top };
     }
     // Den Glühwürmchen zuschauen: hinsetzen, hochschauen, mit dem Kopf folgen, einmal nach einem hüpfen
@@ -25286,9 +25335,9 @@
     async _giftPebble(hit) {
       const B = this._gb;
       if (!B || B.stage !== "hover") return;
-      const sc = this._el.scene.getBoundingClientRect();
-      const f3 = this._el.pika.querySelector(".slf").getBoundingClientRect();
-      const t = B.el.querySelector(".gb-ball").getBoundingClientRect();
+      const sc = this._szeneRect(this._el.scene);
+      const f3 = this._szeneRect(this._el.pika.querySelector(".slf"));
+      const t = this._szeneRect(B.el.querySelector(".gb-ball"));
       const x0 = f3.left - sc.left + f3.width / 2;
       const y0 = f3.top - sc.top + f3.height / 2;
       let x1 = t.left - sc.left + t.width / 2;
@@ -25316,9 +25365,9 @@
     _giftPop() {
       const B = this._gb;
       if (!B || B.stage !== "hover") return;
-      const sc = this._el.scene.getBoundingClientRect();
+      const sc = this._szeneRect(this._el.scene);
       const r = (el2) => {
-        const q = el2.getBoundingClientRect();
+        const q = this._szeneRect(el2);
         return { x: q.left - sc.left + q.width / 2, y: q.top - sc.top + q.height / 2, h: q.height, b: q.bottom - sc.top };
       };
       const ball = r(B.el.querySelector(".gb-ball"));
@@ -25460,18 +25509,18 @@
     async _giftStow(t, ie, lv = 1) {
       const key = GIFT_ITEMS[t].key;
       const p = this._el.pika;
-      const sc = this._el.scene.getBoundingClientRect();
+      const sc = this._szeneRect(this._el.scene);
       this._giftHide = null;
       if (this._gb) this._gb.stowed = true;
       if (key === "hammock") this._hamOut = this._hamSpot() > 0;
       this._giftScene();
       const tgt = this._gtEls?.get(t);
-      const from = ie.getBoundingClientRect();
+      const from = this._szeneRect(ie);
       let to;
       if (tgt) {
         tgt.inert = true;
         tgt.style.opacity = "0";
-        to = tgt.getBoundingClientRect();
+        to = this._szeneRect(tgt);
       } else {
         const { pW, pH, gy, hole } = this._g;
         const hx = key === "plush" ? hole.cx : this._x + this._dir * pW * 0.25;
@@ -25639,8 +25688,8 @@
       el.classList.add("ring");
       clearTimeout(this._bellT);
       this._bellT = setTimeout(() => el.classList.remove("ring"), 1700);
-      const r = el.getBoundingClientRect();
-      const s = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const s = this._szeneRect(this._el.scene);
       this._peep(r.left - s.left + r.width, r.top - s.top, text);
       this._goldBell();
     }
@@ -26085,8 +26134,8 @@
       }
       if (key === "can") {
         const el = this._gtEls?.get(6);
-        const r = el?.getBoundingClientRect();
-        const sc = this._el.scene.getBoundingClientRect();
+        const r = this._szeneRect(el);
+        const sc = this._szeneRect(this._el.scene);
         if (r) this._giftRainbow(r.left - sc.left + r.width * 0.9, r.top - sc.top, 1);
         this._say("ein Regenbogen!", 1500);
         await this._wait(2400);
@@ -26108,8 +26157,8 @@
       if (!el) return;
       const p = this._el.pika;
       const { pW, pH, gy } = this._g;
-      const r = el.getBoundingClientRect();
-      const sc = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const sc = this._szeneRect(this._el.scene);
       const wx = r.left - sc.left + r.width / 2;
       const side2 = wx + pW * 0.85 < this._g.fMax * this._W ? 1 : -1;
       await this._walkTo(wx + side2 * pW * 0.8, 1);
@@ -26239,8 +26288,8 @@
       const el = this._gtEls?.get(7);
       if (!el) return;
       const p = this._el.pika;
-      const sc = this._el.scene.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
+      const sc = this._szeneRect(this._el.scene);
+      const r = this._szeneRect(el);
       const bx = r.left - sc.left + r.width / 2;
       if (this._action !== "giftOpen") await this._walkTo(bx + this._g.pW * 0.42, 1);
       this._face(-1);
@@ -26311,9 +26360,9 @@
     }
     // Kasten eines Elements in Pixeln der Szene; null, wenn es nicht zu messen ist (nicht im Bild)
     _goldBox(el) {
-      const r = el?.getBoundingClientRect?.();
+      const r = this._szeneRect(el);
       if (!r || !r.width) return null;
-      const s = this._el.scene.getBoundingClientRect();
+      const s = this._szeneRect(this._el.scene);
       return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
     }
     // Funkenspur: pts = [[x, y, Verzögerung in ms], …] entlang des Wegs. Ruhig: ein einzelner stiller Funke am Ziel.
@@ -26513,8 +26562,8 @@
       for (const f3 of this._flowers || []) if (this._goldIsBloom(f3) && f3.el.isConnected) gl.push(f3.el);
       if (!gl.length) return;
       const el = pick(gl);
-      const r = el.getBoundingClientRect();
-      const sc = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const sc = this._szeneRect(this._el.scene);
       if (r.width) this._sparkle(r.left - sc.left + r.width * rnd(0.3, 0.7), r.top - sc.top + r.height * rnd(0.1, 0.5), 1);
     }
   };
@@ -28553,8 +28602,8 @@
       el.classList.remove("wig");
       void el.offsetWidth;
       el.classList.add("wig");
-      const r = el.getBoundingClientRect();
-      const s = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const s = this._szeneRect(this._el.scene);
       this._peep(r.left - s.left + r.width / 2, r.top - s.top, `Bin bei ${this._frName()}!`);
     }
     // Tür angetippt: im Urlaub Schild und Tagebuch, nach der Rückkehr die Postkarte. → true, wenn das die Antwort war
@@ -30048,10 +30097,10 @@
       for (const [key, el] of this._a2Els || []) {
         if (typeof this[`_a2${cap(key)}Tap`] !== "function" || !el.isConnected) continue;
         if (el.inert || el.style?.opacity === "0" || el.classList?.contains("a2out") || el.classList?.contains("a2hid")) continue;
-        const r = el.getBoundingClientRect();
+        const r = this._szeneRect(el);
         if (!r.width && !r.height) continue;
         const parts = [el, ...this[`_a2${cap(key)}Parts`]?.() || []].filter((e) => e?.isConnected);
-        const F = parts.flatMap((teil2) => [...teil2.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []].filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => ({ teil: teil2, q: f3.getBoundingClientRect() })).filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
+        const F = parts.flatMap((teil2) => [...teil2.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []].filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => ({ teil: teil2, q: this._szeneRect(f3) })).filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
         for (const { teil: teil2, q } of F.length ? F : [{ teil: el, q: r }]) {
           Z.push({ k: key, a2: true, el, teil: teil2, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
         }
@@ -30078,17 +30127,17 @@
     // sonst schwebt es zum Pika und verblasst (er holt ihn später für seinen Moment). Danach führt er vor (Hook Stow).
     async _a2Stow(t, ie, lv) {
       const it = this._a2Item(t);
-      const sc = this._el.scene.getBoundingClientRect();
+      const sc = this._szeneRect(this._el.scene);
       this._a2Hide = null;
       if (this._gb) this._gb.stowed = true;
       this._giftScene();
       const tgt = this._a2Els?.get(it.key);
-      const from = ie.getBoundingClientRect();
+      const from = this._szeneRect(ie);
       let to;
       if (tgt) {
         tgt.inert = true;
         tgt.style.opacity = "0";
-        to = tgt.getBoundingClientRect();
+        to = this._szeneRect(tgt);
       } else {
         const { pW, pH, gy } = this._g;
         to = { left: sc.left + this._x + this._dir * pW * 0.25 - 4, top: sc.top + gy - pH * 0.55 - 4, width: 8, height: 8 };
@@ -30707,8 +30756,8 @@
       const g = this._a2LanternGlow;
       if (!g) return false;
       if (this._cfg?.fireflies === false) {
-        const r = g.getBoundingClientRect?.();
-        const s = this._el.scene.getBoundingClientRect?.();
+        const r = this._szeneRect(g);
+        const s = this._szeneRect(this._el.scene);
         const x = r && s ? r.left - s.left : this._x;
         const y = r && s ? r.top - s.top : this._g.gy - this._H * 0.15;
         for (let i = 0; i < 5; i++) {
@@ -34233,8 +34282,8 @@
       await this._wait(1500);
       const d = S.duck;
       if (d?.classList.contains("on")) {
-        const r = d.getBoundingClientRect();
-        const sc = this._el.scene.getBoundingClientRect();
+        const r = this._szeneRect(d);
+        const sc = this._szeneRect(this._el.scene);
         const x = r.left - sc.left + r.width / 2;
         const y = r.top - sc.top;
         this._face(x >= this._x ? 1 : -1);
@@ -35698,6 +35747,12 @@
       if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
       this._cfg = cfg;
       if (!this._el) this._build();
+      const breite = Number(cfg.pixel_aspect);
+      this._pixelBreite = breite >= 0.75 && breite <= 1.5 ? breite : 1;
+      const szene = this._el.scene;
+      szene.style.width = this._pixelBreite === 1 ? "" : 100 * this._pixelBreite + "%";
+      szene.style.transformOrigin = this._pixelBreite === 1 ? "" : "left top";
+      szene.style.transform = this._pixelBreite === 1 ? "" : "scaleX(" + 1 / this._pixelBreite + ")";
       this._applyAreal();
       this._el.name.textContent = this._cfg.name;
       this._el.stats.hidden = !this._cfg.show_stats;

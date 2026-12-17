@@ -119,6 +119,14 @@ class PikaPetCard extends HTMLElement {
     if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
     this._cfg = cfg;
     if (!this._el) this._build();
+    // Ein physisch breiterer Pixel braucht mehr Platz im Layout. Anschließend
+    // passt die Szene mit allen Inhalten wieder genau in das Kartenfenster.
+    const breite = Number(cfg.pixel_aspect);
+    this._pixelBreite = breite >= 0.75 && breite <= 1.5 ? breite : 1;
+    const szene = this._el.scene;
+    szene.style.width = this._pixelBreite === 1 ? '' : (100 * this._pixelBreite) + '%';
+    szene.style.transformOrigin = this._pixelBreite === 1 ? '' : 'left top';
+    szene.style.transform = this._pixelBreite === 1 ? '' : 'scaleX(' + 1 / this._pixelBreite + ')';
     this._applyAreal();
     this._el.name.textContent = this._cfg.name;
     this._el.stats.hidden = !this._cfg.show_stats;

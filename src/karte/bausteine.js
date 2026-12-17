@@ -377,14 +377,14 @@ export class Bausteine {
     const now = cx2 ?? cx;
     // Auf gleicher Höhe wie Futter- oder Päckchen-Knopf: links davon bleiben, sonst verdeckt der Knopf die Blase
     let R = this._W - 4;
-    const sr = this._el.scene.getBoundingClientRect();
-    const er = el.getBoundingClientRect();
+    const sr = this._szeneRect(this._el.scene);
+    const er = this._szeneRect(el);
     // Beim Einblenden ist die Blase noch klein. Ein unmittelbar folgender
     // Freudensprung trägt sie bis zu einer halben Figurenhöhe nach oben.
     const hoch = (el.offsetHeight || er.height || 0) * 1.1 + w0 / 2.4;
     const oben = Math.min(er.top, er.bottom - hoch * s);
     for (const b of [this._el.feed, this._el.gbtn]) {
-      const r = b?.getBoundingClientRect();
+      const r = this._szeneRect(b);
       if (r?.width && er.bottom > r.top && oben < r.bottom) R = Math.min(R, r.left - sr.left - 4);
     }
     // Spielraum von --bx: mindestens lo (linker Rand), höchstens hi (rechter Rand, Knöpfe); am liebsten 0. Passt die
@@ -400,7 +400,7 @@ export class Bausteine {
     // Von der ungesprungenen Lage aus messen, auch mitten im Sprung.
     // Auf kleinen Karten bleibt unter der Statusleiste weniger Luft.
     const anker = el.parentElement;
-    const stats = this._el.stats?.getBoundingClientRect();
+    const stats = this._szeneRect(this._el.stats);
     if (anker.parentElement && stats?.width) {
       const y = anker.parentElement.getBoundingClientRect().top + (anker.offsetTop + el.offsetTop) * s;
       const rand = Math.min(cx, now) + off + bx + sr.left < stats.right + 4 ? stats.bottom : sr.top;

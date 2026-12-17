@@ -169,7 +169,7 @@ export class Momente {
         // (etwas unter Nasenhöhe: so bleibt es frei von der Sprechblase über dem Kopf)
         const zy = gy + M1.dy - M1.height * 0.54;
         const dx = zx - ((r.left + r.width / 2 - sc.left) * f);
-        const dy = zy - ((r.top + r.height / 2 - sc.top) * f);
+        const dy = zy - ((r.top + r.height / 2 - sc.top) * (sc.height ? this._Hs / sc.height : 1));
         // Von dort, wo es jetzt steht (das Bild des Schatzes hält seine Lage über eine Animation): dessen Verschiebung
         // und Größe bleiben, obendrauf kommen Weg und Wachsen
         const cur = getComputedStyle(el).transform;
@@ -531,8 +531,8 @@ export class Momente {
     clearTimeout(this._giftT);
     this._found('bloom');
     this._planOp({ t: 'ftake', ft: el._t });
-    const r = el.getBoundingClientRect();
-    const s = this._el.scene.getBoundingClientRect();
+    const r = this._szeneRect(el);
+    const s = this._szeneRect(this._el.scene);
     for (let i = 0; i < 3; i++) {
       const h = document.createElement('span');
       h.className = 'heart';

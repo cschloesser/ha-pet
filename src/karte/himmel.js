@@ -467,9 +467,9 @@ export class Himmel {
     const els = [...this._el.ff.children].filter((el) => !el.hidden);
     const el = els.length ? pick(els) : null;
     if (!el) return null;
-    const r = el.getBoundingClientRect();
+    const r = this._szeneRect(el);
     if (!r.width) return null;
-    const s = this._el.scene.getBoundingClientRect();
+    const s = this._szeneRect(this._el.scene);
     return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top };
   }
 

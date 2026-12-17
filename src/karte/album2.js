@@ -474,14 +474,14 @@ export class Album2 {
     for (const [key, el] of this._a2Els || []) {
       if (typeof this[`_a2${cap(key)}Tap`] !== 'function' || !el.isConnected) continue;
       if (el.inert || el.style?.opacity === '0' || el.classList?.contains('a2out') || el.classList?.contains('a2hid')) continue;
-      const r = el.getBoundingClientRect();
+      const r = this._szeneRect(el);
       if (!r.width && !r.height) continue;
       const parts = [el, ...(this[`_a2${cap(key)}Parts`]?.() || [])].filter((e) => e?.isConnected);
       // Für den direkten Treffer den gemalten Teil behalten. Die Antwort gehört zum
       // ganzen Schatz, auch wenn vorderer Bogen oder Beckenrand ein eigenes Element sind.
       const F = parts.flatMap((teil) => [...(teil.querySelectorAll?.('path, rect, circle, ellipse, polygon, polyline, line') || [])]
         .filter((f) => !f.closest?.('defs, clipPath, mask'))
-        .map((f) => ({ teil, q: f.getBoundingClientRect() }))
+        .map((f) => ({ teil, q: this._szeneRect(f) }))
         .filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
       for (const { teil, q } of F.length ? F : [{ teil: el, q: r }]) {
         Z.push({ k: key, a2: true, el, teil, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
@@ -513,17 +513,17 @@ export class Album2 {
   // sonst schwebt es zum Pika und verblasst (er holt ihn später für seinen Moment). Danach führt er vor (Hook Stow).
   async _a2Stow(t, ie, lv) {
     const it = this._a2Item(t);
-    const sc = this._el.scene.getBoundingClientRect();
+    const sc = this._szeneRect(this._el.scene);
     this._a2Hide = null;
     if (this._gb) this._gb.stowed = true;
     this._giftScene();
     const tgt = this._a2Els?.get(it.key);
-    const from = ie.getBoundingClientRect();
+    const from = this._szeneRect(ie);
     let to;
     if (tgt) {
       tgt.inert = true;
       tgt.style.opacity = '0';
-      to = tgt.getBoundingClientRect();
+      to = this._szeneRect(tgt);
     } else {
       const { pW, pH, gy } = this._g;
       to = { left: sc.left + this._x + this._dir * pW * 0.25 - 4, top: sc.top + gy - pH * 0.55 - 4, width: 8, height: 8 };

@@ -1065,6 +1065,29 @@ const STYLE = `
   @keyframes no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .bar-c { background: #5fb9de; }
 
+  /* Große Bedienelemente für Touchdisplays. Echte Maße für Treffer, Sprechblasen und Flugbahnen. */
+  .scene.gross .stats {
+    left: 16px; top: 20px; gap: 12px; padding: 12px 15px; max-width: calc(100% - 104px);
+    font-size: 20px; line-height: 24px;
+  }
+  .scene.gross .stats .tb { width: 24px; height: 24px; }
+  .scene.gross .stats.dia::after { inset: -6px 0; }
+  .gross .st { gap: 5px; }
+  .gross .st svg { width: 22px; height: 22px; }
+  .gross .st i { width: 38px; height: 10px; border-radius: 5px; }
+  .gross .st b { border-radius: 5px; }
+  .scene.gross.slim .stats { gap: 7px; padding-inline: 8px; }
+  .gross.slim .st i { width: 24px; }
+  .scene.gross .feed, .scene.gross .gbtn, .scene.gross .tbbtn { top: 14px; width: 60px; height: 60px; }
+  .scene.gross .feed { right: 16px; padding: 8px; }
+  .scene.gross .tbbtn { left: 16px; padding: 10px; }
+  .scene.gross .gbtn { right: 90px; }
+  .scene.gross.btncol .gbtn { top: 88px; right: 16px; }
+  .scene.gross .gbtn .gico { inset: 12px; }
+  .scene.gross .gnum { right: -5px; top: -5px; min-width: 24px; height: 24px; border-radius: 12px; font: 700 16px/24px sans-serif; }
+  .scene.gross .gcrit { width: 24px; height: 24px; }
+  .scene.gross .feed::after, .scene.gross .gbtn::after { inset: -6px; }
+
   /* Vögelchen: .bird steht mit den Füßen auf dem Sitzplatz (left/top), Flug per Web Animation */
   .bird { position: absolute; width: 0; height: 0; --bw: calc(var(--H) * .1); }
   .bird .bw {

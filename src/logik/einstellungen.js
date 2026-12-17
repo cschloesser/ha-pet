@@ -30,6 +30,8 @@ const DEFAULTS = {
   flight_radius: 15,
   max_flights: 2,
   show_stats: true,
+  large_controls: false,
+  pixel_aspect: 1,
   height: 180,
   // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
   appliances: null,
@@ -138,6 +140,7 @@ const CFG_WAIT = 60000;
 
 // Karten-Editor (getConfigForm): Beschriftungen und Hilfetexte der Felder
 const EDITOR_LABEL = {
+  large_controls: 'Große Bedienelemente', pixel_aspect: 'Pixelbreite geteilt durch Pixelhöhe',
   name: 'Name', areal: 'Bau', entity: 'Zustand (Text-Helfer, max. 100)', plan_entity: 'Tagesplan (Text-Helfer, max. 255)',
   chronicle_entity: 'Chronik (To-do-Liste)',
   show_stats: 'Balken anzeigen', gifts: 'Päckchen', friend: 'Pino und Freunde kommen zu Besuch', festive: 'Festtage-Deko',
@@ -151,6 +154,8 @@ const EDITOR_LABEL = {
   window: 'Fenster und Türen (Kontakte)', depth: 'Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)',
 };
 const EDITOR_HELP = {
+  large_controls: 'Vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen, wenn genug Platz ist.',
+  pixel_aspect: 'Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.',
   entity: 'Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.',
   plan_entity: 'Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.',
   chronicle_entity: 'Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.',

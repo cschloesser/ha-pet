@@ -255,6 +255,9 @@ export class Aufbau {
     // Statusleiste: Passt der Name nicht ganz hinein, erst die kompakte Stufe; bleibt dann kaum etwas von ihm übrig
     // (unter etwa drei Buchstaben), ganz ohne Namen
     const cl = scene.classList;
+    // Unterhalb dieser Größe würden die Balken den Futterknopf überdecken
+    // oder der zweite Knopf bei Anordnung untereinander unten abgeschnitten.
+    cl.toggle('gross', this._cfg?.large_controls === true && scene.clientWidth >= 320 && scene.clientHeight >= 160);
     cl.remove('slim', 'tiny');
     if (!stats.hidden) {
       if (name.scrollWidth > name.clientWidth) cl.add('slim');
@@ -262,7 +265,18 @@ export class Aufbau {
     }
     const left = stats.hidden ? tbbtn : stats;
     const sR = left.hidden ? 0 : left.offsetLeft + left.offsetWidth;
-    scene.classList.toggle('btncol', sR + 8 > scene.clientWidth - 88);
+    const platz = cl.contains('gross') ? 150 : 88;
+    scene.classList.toggle('btncol', sR + 8 > scene.clientWidth - platz);
+  }
+
+  // DOM-Rechtecke zurück ins Koordinatensystem der Szene rechnen. Für
+  // elementsFromPoint und native Zeigerereignisse bleiben Browserpixel maßgeblich.
+  _szeneRect(el) {
+    const r = el?.getBoundingClientRect?.();
+    const f = this._pixelBreite;
+    if (!r || !f || f === 1) return r;
+    return { left: r.left * f, right: r.right * f, width: r.width * f,
+      top: r.top, bottom: r.bottom, height: r.height };
   }
 
   _layout() {

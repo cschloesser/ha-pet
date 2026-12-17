@@ -353,8 +353,8 @@ export class Schaetze {
     }
     if (key === 'can') {
       const el = this._gtEls?.get(6);
-      const r = el?.getBoundingClientRect();
-      const sc = this._el.scene.getBoundingClientRect();
+      const r = this._szeneRect(el);
+      const sc = this._szeneRect(this._el.scene);
       if (r) this._giftRainbow(r.left - sc.left + r.width * 0.9, r.top - sc.top, 1);
       this._say('ein Regenbogen!', 1500);
       await this._wait(2400);
@@ -380,8 +380,8 @@ export class Schaetze {
     if (!el) return;
     const p = this._el.pika;
     const { pW, pH, gy } = this._g;
-    const r = el.getBoundingClientRect();
-    const sc = this._el.scene.getBoundingClientRect();
+    const r = this._szeneRect(el);
+    const sc = this._szeneRect(this._el.scene);
     const wx = r.left - sc.left + r.width / 2;
     // mit Abstand daneben (meist rechts davon, links steht der Bau), damit man das Windrad sieht
     const side = wx + pW * 0.85 < this._g.fMax * this._W ? 1 : -1;
@@ -523,8 +523,8 @@ export class Schaetze {
     const el = this._gtEls?.get(7);
     if (!el) return;
     const p = this._el.pika;
-    const sc = this._el.scene.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
+    const sc = this._szeneRect(this._el.scene);
+    const r = this._szeneRect(el);
     const bx = r.left - sc.left + r.width / 2;
     if (this._action !== 'giftOpen') await this._walkTo(bx + this._g.pW * 0.42, 1);
     this._face(-1);
@@ -601,9 +601,9 @@ export class Schaetze {
 
   // Kasten eines Elements in Pixeln der Szene; null, wenn es nicht zu messen ist (nicht im Bild)
   _goldBox(el) {
-    const r = el?.getBoundingClientRect?.();
+    const r = this._szeneRect(el);
     if (!r || !r.width) return null;
-    const s = this._el.scene.getBoundingClientRect();
+    const s = this._szeneRect(this._el.scene);
     return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
   }
 
@@ -805,8 +805,8 @@ export class Schaetze {
     for (const f of this._flowers || []) if (this._goldIsBloom(f) && f.el.isConnected) gl.push(f.el);
     if (!gl.length) return;
     const el = pick(gl);
-    const r = el.getBoundingClientRect();
-    const sc = this._el.scene.getBoundingClientRect();
+    const r = this._szeneRect(el);
+    const sc = this._szeneRect(this._el.scene);
     if (r.width) this._sparkle(r.left - sc.left + r.width * rnd(0.3, 0.7), r.top - sc.top + r.height * rnd(0.1, 0.5), 1);
   }
 }

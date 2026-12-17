@@ -224,8 +224,8 @@ export class Album2Lantern {
     const g = this._a2LanternGlow;
     if (!g) return false;
     if (this._cfg?.fireflies === false) {
-      const r = g.getBoundingClientRect?.();
-      const s = this._el.scene.getBoundingClientRect?.();
+      const r = this._szeneRect(g);
+      const s = this._szeneRect(this._el.scene);
       const x = r && s ? r.left - s.left : this._x;
       const y = r && s ? r.top - s.top : this._g.gy - this._H * 0.15;
       for (let i = 0; i < 5; i++) {
