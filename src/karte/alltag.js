@@ -268,47 +268,32 @@ export class Alltag {
     await this._wait(ms);
   }
 
+  _poseReset() {
+    const cw = this._el?.clipw?.style;
+    const dp = this._el?.depth?.style;
+    if (cw) cw.overflow = cw.borderRadius = cw.top = cw.right = cw.bottom = cw.left = cw.clipPath = cw.transition = cw.willChange = '';
+    if (dp) dp.left = dp.top = dp.width = dp.height = dp.right = dp.bottom = '';
+    this._poseBox = null;
+  }
+
   // Haltung im Bau: door = steht im Eingang, peek = Kopf schaut heraus, sleep = Mütze und Augen,
-  // hidden = ganz drin, out = draußen in voller Größe
+  // hidden = ganz drin, out = draußen in voller Größe. Nutzt overflow: hidden + border-radius statt
+  // animiertem clip-path (Chromium rastert clip-path auf dem Pi sonst per CPU).
   _pose(name, ms) {
     if (!this._g || !name) return;
     this._poseName = name;
     const { pH, pW, gy, hole } = this._g;
     const p = this._el.pika;
     const cw = this._el.clipw;
+    const dp = this._el.depth;
     const top = gy - pH * 0.945;
     const L = this._x - pW / 2;
-    const open = `inset(${-pH}px ${-pW}px ${-pH * 0.3}px ${-pW}px round 0px 0px 0px 0px)`;
     const tr = ms ? `${ms}ms cubic-bezier(.45, 0, .4, 1)` : '0s';
-    clearTimeout(this._clipT);
-    this._clipT = null;
-    this._clipAnim?.cancel();
-    this._clipAnim = null;
-    this._el.depth.style.transition = `transform ${tr}`;
+    dp.style.transition = `transform ${tr}`;
     if (name === 'out') {
       p.classList.remove('inside');
       this._pikaZ();
-      const alt = cw.style.clipPath;
-      if (ms > 0 && alt && alt !== open) {
-        if (typeof cw.animate === 'function') {
-          cw.style.transition = 'none';
-          cw.style.willChange = 'clip-path';
-          cw.style.clipPath = '';
-          this._clipAnim = cw.animate({ clipPath: [alt, open] }, { duration: ms, easing: 'cubic-bezier(.45, 0, .4, 1)' });
-          this._clipT = setTimeout(() => { this._clipT = this._clipAnim = null; cw.style.willChange = ''; }, ms);
-        } else {
-          cw.style.transition = `clip-path ${tr}`;
-          cw.style.clipPath = open;
-          this._clipT = setTimeout(() => {
-            this._clipT = null;
-            if (this._poseName === 'out') { cw.style.transition = 'none'; cw.style.clipPath = ''; }
-          }, ms);
-        }
-      } else {
-        cw.style.transition = 'none';
-        cw.style.clipPath = '';
-        cw.style.willChange = '';
-      }
+      this._poseReset();
       this._bubbleRefit();
       return;
     }
@@ -318,24 +303,28 @@ export class Alltag {
     const ds = clamp((0.85 * hw) / (0.43 * pW), 0.4, 0.9) * (name === 'tv' ? 0.68 : 0.8);
     const v = { door: 0.945, peek: 0.6, sleep: 0.53, ears: 0.25, hidden: -0.15, tv: 0.8 }[name];
     const px = (n) => `${n.toFixed(1)}px`;
-    const ziel = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} `
-      + `round ${px(hw / 2)} ${px(hw / 2)} 0px 0px)`;
-    if (cw.style.clipPath !== ziel) {
-      if (ms > 0 && !cw.style.clipPath && typeof cw.animate === 'function') {
-        cw.style.transition = 'none';
-        cw.style.willChange = 'clip-path';
-        cw.style.clipPath = ziel;
-        this._clipAnim = cw.animate({ clipPath: [open, ziel] }, { duration: ms, easing: 'cubic-bezier(.45, 0, .4, 1)' });
-        this._clipT = setTimeout(() => { this._clipT = this._clipAnim = null; cw.style.willChange = ''; }, ms);
-      } else {
-        if (!cw.style.clipPath && ms > 0) {
-          cw.style.transition = 'none';
-          cw.style.clipPath = open;
-          void cw.offsetWidth;
-        }
-        cw.style.transition = `clip-path ${tr}`;
-        cw.style.clipPath = ziel;
-      }
+    const ct = hole.top - top;
+    const cr = L + pW - hole.r;
+    const cb = top + pH - hole.lip;
+    const cl = hole.l - L;
+    const r = hw / 2;
+    const key = `${ct.toFixed(1)}|${cr.toFixed(1)}|${cb.toFixed(1)}|${cl.toFixed(1)}|${r.toFixed(1)}`;
+    if (this._poseBox !== key) {
+      this._poseBox = key;
+      const cs = cw.style;
+      cs.clipPath = cs.transition = cs.willChange = '';
+      cs.overflow = 'hidden';
+      cs.borderRadius = `${px(r)} ${px(r)} 0 0`;
+      cs.top = px(ct);
+      cs.right = px(cr);
+      cs.bottom = px(cb);
+      cs.left = px(cl);
+      const d = dp.style;
+      d.left = px(-cl);
+      d.top = px(-ct);
+      d.width = 'var(--pw)';
+      d.height = 'var(--ph)';
+      d.right = d.bottom = 'auto';
     }
     const s = p.style;
     s.setProperty('--ds', ds.toFixed(3));

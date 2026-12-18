@@ -130,8 +130,9 @@ test('Regen und Schnee behalten bei Windwechseln Muster, Tempo und Phase, der Ra
     assert.deepEqual(schichten.map((el) => el.innerHTML), muster);
   }
   assert.match(T.STYLES, /\.precip \.pm \{[^}]*inset: 0 calc\(-1 \* var\(--schnitt\)\)/);
-  assert.match(T.STYLES, /\.raum-offen \.wetter \{[^}]*clip-path: inset/);
-  assert.match(T.STYLES, /\.raum-offen\.hoch \.wetter \{ clip-path: inset\(0 0 var\(--unten\)\)/);
+  assert.match(T.STYLES, /\.wetter \{[^}]*overflow: hidden/);
+  assert.match(T.STYLES, /\.raum-offen \.wetter \{[^}]*inset: var\(--wt\)/);
+  assert.match(T.STYLES, /\.raum-offen\.hoch \.wetter \{ --wt: 0px; --wl: 0px; --wr: 0px; \}/);
 });
 
 // ---------- Sonne und Mond ----------

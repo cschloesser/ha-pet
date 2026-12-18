@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.57.1";
+  var VERSION = "0.57.2";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -3411,17 +3411,23 @@
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; }
-  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
-     Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
-     selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; overflow: hidden; }
+  .wetter-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve (per overflow: hidden
+     statt clip-path). .wetter-in behält volle Szenengröße und gleicht den Versatz aus. */
   .raum-offen .wetter {
     --rand: calc(var(--fen-r) + 3px);
+    --wt: calc(var(--Hs) - var(--H) + var(--fen-y) - var(--rand));
+    --wl: calc(var(--fen-x) - var(--rand));
+    --wr: calc(var(--W) - var(--fen-x) - var(--rand));
     --unten: calc(var(--H) - var(--fen-y) - var(--rand));
-    clip-path: inset(calc(100% - var(--H) + var(--fen-y) - var(--rand))
-      calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
+    inset: var(--wt) var(--wr) var(--unten) var(--wl);
   }
-  .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
+  .raum-offen.hoch .wetter { --wt: 0px; --wl: 0px; --wr: 0px; }
+  .raum-offen .wetter-in {
+    width: var(--W); height: var(--Hs);
+    transform: translate(calc(-1 * var(--wl)), calc(-1 * var(--wt)));
+  }
   .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); contain: layout style; }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
@@ -7635,6 +7641,13 @@
   /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
      stehen dann wieder zwischen Rückwand und Vordergrund. */
   .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
+  .rauminhalt { position: absolute; inset: 0; pointer-events: none; }
+  /* Während der Blende clippt ein runder overflow:hidden-Rahmen per GPU-Counter-Scale statt clip-path. */
+  .raumkreis.blende {
+    clip-path: none; border-radius: 50%; overflow: hidden; transition: none;
+    transform-origin: 50% 50%; will-change: transform, opacity; visibility: visible;
+  }
+  .raumkreis.blende .rauminhalt { will-change: transform; }
   .raum, .raumv { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
   .raum { z-index: var(--z-st); }
   .raumv { z-index: var(--z-stv); }
@@ -10363,13 +10376,17 @@
             <div class="actsf"></div>
             <div class="poops"></div>
             <div class="wetter">
-              <div class="precip"></div>
-              <div class="fog"><i></i><i></i></div>
-              <div class="flash"></div>
+              <div class="wetter-in">
+                <div class="precip"></div>
+                <div class="fog"><i></i><i></i></div>
+                <div class="flash"></div>
+              </div>
             </div>
             <div class="raumkreis">
-              <div class="raum"></div>
-              <div class="raumv"></div>
+              <div class="rauminhalt">
+                <div class="raum"></div>
+                <div class="raumv"></div>
+              </div>
             </div>
             <div class="fxr"></div>
             <div class="phits"></div>
@@ -10415,6 +10432,7 @@
         kites: $(".kites"),
         bflip: $(".bflip"),
         raumkreis: $(".raumkreis"),
+        rauminhalt: $(".rauminhalt"),
         raum: $(".raum"),
         raumv: $(".raumv"),
         fxr: $(".fxr"),
@@ -10526,7 +10544,7 @@
         this._poseName = null;
         this._el.pika.classList.remove("sleeping", "inside");
         this._pikaZ();
-        this._el.clipw.style.clipPath = "";
+        this._poseReset();
         this._layout();
         this._restartCritters();
       }
@@ -11658,53 +11676,31 @@
       this._pose(name, ms);
       await this._wait(ms);
     }
+    _poseReset() {
+      const cw = this._el?.clipw?.style;
+      const dp = this._el?.depth?.style;
+      if (cw) cw.overflow = cw.borderRadius = cw.top = cw.right = cw.bottom = cw.left = cw.clipPath = cw.transition = cw.willChange = "";
+      if (dp) dp.left = dp.top = dp.width = dp.height = dp.right = dp.bottom = "";
+      this._poseBox = null;
+    }
     // Haltung im Bau: door = steht im Eingang, peek = Kopf schaut heraus, sleep = Mütze und Augen,
-    // hidden = ganz drin, out = draußen in voller Größe
+    // hidden = ganz drin, out = draußen in voller Größe. Nutzt overflow: hidden + border-radius statt
+    // animiertem clip-path (Chromium rastert clip-path auf dem Pi sonst per CPU).
     _pose(name, ms) {
       if (!this._g || !name) return;
       this._poseName = name;
       const { pH, pW, gy, hole } = this._g;
       const p = this._el.pika;
       const cw = this._el.clipw;
+      const dp = this._el.depth;
       const top = gy - pH * 0.945;
       const L = this._x - pW / 2;
-      const open = `inset(${-pH}px ${-pW}px ${-pH * 0.3}px ${-pW}px round 0px 0px 0px 0px)`;
       const tr = ms ? `${ms}ms cubic-bezier(.45, 0, .4, 1)` : "0s";
-      clearTimeout(this._clipT);
-      this._clipT = null;
-      this._clipAnim?.cancel();
-      this._clipAnim = null;
-      this._el.depth.style.transition = `transform ${tr}`;
+      dp.style.transition = `transform ${tr}`;
       if (name === "out") {
         p.classList.remove("inside");
         this._pikaZ();
-        const alt = cw.style.clipPath;
-        if (ms > 0 && alt && alt !== open) {
-          if (typeof cw.animate === "function") {
-            cw.style.transition = "none";
-            cw.style.willChange = "clip-path";
-            cw.style.clipPath = "";
-            this._clipAnim = cw.animate({ clipPath: [alt, open] }, { duration: ms, easing: "cubic-bezier(.45, 0, .4, 1)" });
-            this._clipT = setTimeout(() => {
-              this._clipT = this._clipAnim = null;
-              cw.style.willChange = "";
-            }, ms);
-          } else {
-            cw.style.transition = `clip-path ${tr}`;
-            cw.style.clipPath = open;
-            this._clipT = setTimeout(() => {
-              this._clipT = null;
-              if (this._poseName === "out") {
-                cw.style.transition = "none";
-                cw.style.clipPath = "";
-              }
-            }, ms);
-          }
-        } else {
-          cw.style.transition = "none";
-          cw.style.clipPath = "";
-          cw.style.willChange = "";
-        }
+        this._poseReset();
         this._bubbleRefit();
         return;
       }
@@ -11712,26 +11708,28 @@
       const ds = clamp(0.85 * hw / (0.43 * pW), 0.4, 0.9) * (name === "tv" ? 0.68 : 0.8);
       const v = { door: 0.945, peek: 0.6, sleep: 0.53, ears: 0.25, hidden: -0.15, tv: 0.8 }[name];
       const px = (n) => `${n.toFixed(1)}px`;
-      const ziel = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} round ${px(hw / 2)} ${px(hw / 2)} 0px 0px)`;
-      if (cw.style.clipPath !== ziel) {
-        if (ms > 0 && !cw.style.clipPath && typeof cw.animate === "function") {
-          cw.style.transition = "none";
-          cw.style.willChange = "clip-path";
-          cw.style.clipPath = ziel;
-          this._clipAnim = cw.animate({ clipPath: [open, ziel] }, { duration: ms, easing: "cubic-bezier(.45, 0, .4, 1)" });
-          this._clipT = setTimeout(() => {
-            this._clipT = this._clipAnim = null;
-            cw.style.willChange = "";
-          }, ms);
-        } else {
-          if (!cw.style.clipPath && ms > 0) {
-            cw.style.transition = "none";
-            cw.style.clipPath = open;
-            void cw.offsetWidth;
-          }
-          cw.style.transition = `clip-path ${tr}`;
-          cw.style.clipPath = ziel;
-        }
+      const ct = hole.top - top;
+      const cr = L + pW - hole.r;
+      const cb = top + pH - hole.lip;
+      const cl = hole.l - L;
+      const r = hw / 2;
+      const key = `${ct.toFixed(1)}|${cr.toFixed(1)}|${cb.toFixed(1)}|${cl.toFixed(1)}|${r.toFixed(1)}`;
+      if (this._poseBox !== key) {
+        this._poseBox = key;
+        const cs = cw.style;
+        cs.clipPath = cs.transition = cs.willChange = "";
+        cs.overflow = "hidden";
+        cs.borderRadius = `${px(r)} ${px(r)} 0 0`;
+        cs.top = px(ct);
+        cs.right = px(cr);
+        cs.bottom = px(cb);
+        cs.left = px(cl);
+        const d = dp.style;
+        d.left = px(-cl);
+        d.top = px(-ct);
+        d.width = "var(--pw)";
+        d.height = "var(--ph)";
+        d.right = d.bottom = "auto";
       }
       const s = p.style;
       s.setProperty("--ds", ds.toFixed(3));
@@ -35353,13 +35351,25 @@
       E.pika.inert = on && !this._roomPk;
       if (E.pika.inert) this._pressEnd(null);
     }
+    _roomBlendeReset() {
+      this._roomAnim?.cancel();
+      this._roomInAnim?.cancel();
+      this._roomAnim = this._roomInAnim = null;
+      const { raumkreis, rauminhalt } = this._el;
+      raumkreis.classList.remove("blende");
+      const rs = raumkreis.style;
+      rs.left = rs.top = rs.bottom = rs.width = rs.height = rs.willChange = "";
+      if (rauminhalt) {
+        const is = rauminhalt.style;
+        is.left = is.top = is.width = is.height = is.transformOrigin = is.willChange = "";
+      }
+    }
     // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
     _roomView(on, jetzt = false) {
-      const { raumkreis, raum, raumv, scene } = this._el;
-      this._roomAnim?.cancel();
-      this._roomAnim = null;
+      const { raumkreis, rauminhalt, raum, raumv, scene } = this._el;
+      this._roomBlendeReset();
       const ruhig = calmMotion();
-      const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === "function";
+      const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === "function" && !!rauminhalt && typeof rauminhalt.animate === "function";
       if (!on && scene.classList.contains("raum-offen")) {
         scene.classList.remove("raum-offen");
         if (!jetzt && !ruhig && !waapi) void raumkreis.offsetWidth;
@@ -35373,15 +35383,37 @@
         const { hole } = this._g;
         const rx = hole.cx;
         const ry = (hole.top + hole.lip) / 2 - (this._Hs - this._H);
-        const maxR = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry)));
-        const at = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
-        raumkreis.style.willChange = "clip-path";
-        this._roomAnim = raumkreis.animate(
-          { clipPath: [`circle(${on ? 0 : maxR}px at ${at})`, `circle(${on ? maxR : 0}px at ${at})`] },
-          { duration: on ? ROOM_T.open : ROOM_T.close, easing: on ? "ease-out" : "ease-in", fill: "forwards" }
-        );
-      } else if (jetzt || ruhig) {
-        raumkreis.style.willChange = "";
+        const R2 = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry))) + 2;
+        const rs = raumkreis.style;
+        rs.left = `${(rx - R2).toFixed(1)}px`;
+        rs.top = `${(this._Hs - this._H + ry - R2).toFixed(1)}px`;
+        rs.bottom = "auto";
+        rs.width = rs.height = `${2 * R2}px`;
+        const is = rauminhalt.style;
+        is.left = `${(R2 - rx).toFixed(1)}px`;
+        is.top = `${(R2 - ry).toFixed(1)}px`;
+        is.width = `${this._W}px`;
+        is.height = `${this._H}px`;
+        is.transformOrigin = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+        raumkreis.classList.add("blende");
+        const sMin = 0.02;
+        const werte = [];
+        for (let s = sMin; s < 1; s *= 1.12) werte.push(s);
+        werte.push(1);
+        const folge = on ? werte : werte.slice().reverse();
+        const aussen = [];
+        const innen = [];
+        for (let i = 0; i < folge.length; i++) {
+          const s = folge[i];
+          const u = (s - sMin) / (1 - sMin);
+          const offset = i === 0 ? 0 : i === folge.length - 1 ? 1 : on ? 1 - (1 - u) ** (1 / 3) : (1 - u) ** (1 / 3);
+          const op = u < 0.04 ? u / 0.04 : 1;
+          aussen.push({ offset, transform: `scale(${s.toFixed(5)})`, opacity: Number(op.toFixed(3)) });
+          innen.push({ offset, transform: `scale(${(1 / s).toFixed(5)})` });
+        }
+        const opt = { duration: on ? ROOM_T.open : ROOM_T.close, easing: "linear", fill: "forwards" };
+        this._roomAnim = raumkreis.animate(aussen, opt);
+        this._roomInAnim = rauminhalt.animate(innen, opt);
       }
       if (!on) {
         this._roomTool(null);
@@ -35411,11 +35443,7 @@
         rest -= dt;
       }
       if (on) scene.classList.add("raum-offen");
-      if (this._roomAnim) {
-        this._roomAnim.cancel();
-        this._roomAnim = null;
-      }
-      raumkreis.style.willChange = "";
+      this._roomBlendeReset();
     }
     _roomMarksOff() {
       for (const c of this._roomMarks || []) this._el.raum.classList.remove(c);

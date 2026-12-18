@@ -256,5 +256,5 @@ test('Stil: Haken und Plüsch-Pino hängen allein an den Klassen des Pikas (kein
   // Die Hülle folgt im DOM auf den Pika (sonst griffen die Regeln mit ~ nicht).
   const dom = quell('karte/aufbau.js');
   assert.ok(dom.indexOf('class="pika"') < dom.indexOf('class="raumkreis"'));
-  assert.match(dom, /<div class="raumkreis">\s*<div class="raum"><\/div>\s*<div class="raumv"><\/div>\s*<\/div>/);
+  assert.match(dom, /<div class="raumkreis">\s*<div class="rauminhalt">\s*<div class="raum"><\/div>\s*<div class="raumv"><\/div>\s*<\/div>\s*<\/div>/);
 });

@@ -316,17 +316,23 @@ const STYLE = `
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; }
-  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
-     Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
-     selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; overflow: hidden; }
+  .wetter-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve (per overflow: hidden
+     statt clip-path). .wetter-in behält volle Szenengröße und gleicht den Versatz aus. */
   .raum-offen .wetter {
     --rand: calc(var(--fen-r) + 3px);
+    --wt: calc(var(--Hs) - var(--H) + var(--fen-y) - var(--rand));
+    --wl: calc(var(--fen-x) - var(--rand));
+    --wr: calc(var(--W) - var(--fen-x) - var(--rand));
     --unten: calc(var(--H) - var(--fen-y) - var(--rand));
-    clip-path: inset(calc(100% - var(--H) + var(--fen-y) - var(--rand))
-      calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
+    inset: var(--wt) var(--wr) var(--unten) var(--wl);
   }
-  .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
+  .raum-offen.hoch .wetter { --wt: 0px; --wl: 0px; --wr: 0px; }
+  .raum-offen .wetter-in {
+    width: var(--W); height: var(--Hs);
+    transform: translate(calc(-1 * var(--wl)), calc(-1 * var(--wt)));
+  }
   .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); contain: layout style; }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.

@@ -2,6 +2,16 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.57.2 (2026-12-18)
+
+**Animiertes `clip-path` am Bau und am Regenfenster ersetzt**
+
+In der Pi-Messung von 0.57.1 sank die Zahl verpasster 60-Hz-Takte zwar leicht (580 → 550), die `clip-path`-Übergänge blieben aber trotz WAAPI auf ~20 B/s (Bau öffnen/schließen) bzw. 40,5 B/s (Sprung aus dem Bau). Diese Version ersetzt `clip-path` an allen drei heißen Stellen durch normale GPU-Layer-Techniken:
+
+- **Raum-Blende:** Statt `clip-path: circle()` öffnet und schließt ein runder `overflow: hidden`-Rahmen (`.raumkreis.blende`) per Counter-Scale (`scale(s)` außen, `scale(1/s)` auf `.rauminhalt`) mit geometrisch verteilten Keyframes (Abweichung < 0,3 %) als reine GPU-Transform-Animation. Im offenen Zustand hat `.rauminhalt` keinen eigenen Stapelkontext, sodass Pika, Gast und Futter wie bisher zwischen Vorder- und Hintergrund stehen. `prefers-reduced-motion` bleibt unverändert.
+- **Bau-Ausgang (`_pose`):** Solange Pika im Bau sitzt, beschneidet `.clipw` ihn über `overflow: hidden` und `border-radius` (mit ausgeglichenem `.depth`-Versatz) statt `clip-path: inset() round`. Beim Rausspringen (`out`) entfällt die 450-ms-`clip-path`-Animation; `.depth` skaliert weiterhin weich per `transform`.
+- **Regenfenster im offenen Bau:** `.raum-offen .wetter` beschneidet Regen und Nebel per `overflow: hidden` und `inset` statt `clip-path: inset()`; ein innerer Wrapper `.wetter-in` behält die volle Szenengröße und gleicht den Versatz aus.
+
 ## 0.57.1 (2026-12-18)
 
 **Flüssigere Übergänge und weniger SVG-Neuzeichnen auf dem Raspberry Pi**

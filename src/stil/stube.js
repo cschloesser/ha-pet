@@ -21,6 +21,13 @@ const STYLE_STUBE = `
   /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
      stehen dann wieder zwischen Rückwand und Vordergrund. */
   .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
+  .rauminhalt { position: absolute; inset: 0; pointer-events: none; }
+  /* Während der Blende clippt ein runder overflow:hidden-Rahmen per GPU-Counter-Scale statt clip-path. */
+  .raumkreis.blende {
+    clip-path: none; border-radius: 50%; overflow: hidden; transition: none;
+    transform-origin: 50% 50%; will-change: transform, opacity; visibility: visible;
+  }
+  .raumkreis.blende .rauminhalt { will-change: transform; }
   .raum, .raumv { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
   .raum { z-index: var(--z-st); }
   .raumv { z-index: var(--z-stv); }

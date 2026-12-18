@@ -107,13 +107,17 @@ export class Aufbau {
             <div class="actsf"></div>
             <div class="poops"></div>
             <div class="wetter">
-              <div class="precip"></div>
-              <div class="fog"><i></i><i></i></div>
-              <div class="flash"></div>
+              <div class="wetter-in">
+                <div class="precip"></div>
+                <div class="fog"><i></i><i></i></div>
+                <div class="flash"></div>
+              </div>
             </div>
             <div class="raumkreis">
-              <div class="raum"></div>
-              <div class="raumv"></div>
+              <div class="rauminhalt">
+                <div class="raum"></div>
+                <div class="raumv"></div>
+              </div>
             </div>
             <div class="fxr"></div>
             <div class="phits"></div>
@@ -142,7 +146,7 @@ export class Aufbau {
       flowers: $('.flowers'), foods: $('.foods'), fx: $('.fx'), hay: $('.hay'),
       stats: $('.stats'), name: $('.nm'), barS: $('.bar-s'), barG: $('.bar-g'),
       birds: $('.birds'), mice: $('.mice'), planes: $('.planes'), ptags: $('.ptags'), phits: $('.phits'),
-      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'), raumkreis: $('.raumkreis'), raum: $('.raum'), raumv: $('.raumv'), fxr: $('.fxr'),
+      tvl: $('.tvl'), kites: $('.kites'), bflip: $('.bflip'), raumkreis: $('.raumkreis'), rauminhalt: $('.rauminhalt'), raum: $('.raum'), raumv: $('.raumv'), fxr: $('.fxr'),
       stS: $('.st-s'), stG: $('.st-g'), barC: $('.bar-c'), stC: $('.st-c'), poops: $('.poops'), feed: $('.feed'), say: $('.say'), think: $('.think'),
       sun: $('.sun'), moon: $('.moon'), moonLit: $('.moon-lit'), clouds: [...this.shadowRoot.querySelectorAll('.cloud')],
       wetter: $('.wetter'), precip: $('.precip'), flash: $('.flash'),
@@ -231,7 +235,7 @@ export class Aufbau {
       this._poseName = null;
       this._el.pika.classList.remove('sleeping', 'inside');
       this._pikaZ();
-      this._el.clipw.style.clipPath = '';
+      this._poseReset();
       this._layout();
       this._restartCritters();
     }

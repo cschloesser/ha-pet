@@ -139,13 +139,27 @@ export class Stube {
     if (E.pika.inert) this._pressEnd(null);
   }
 
+  _roomBlendeReset() {
+    this._roomAnim?.cancel();
+    this._roomInAnim?.cancel();
+    this._roomAnim = this._roomInAnim = null;
+    const { raumkreis, rauminhalt } = this._el;
+    raumkreis.classList.remove('blende');
+    const rs = raumkreis.style;
+    rs.left = rs.top = rs.bottom = rs.width = rs.height = rs.willChange = '';
+    if (rauminhalt) {
+      const is = rauminhalt.style;
+      is.left = is.top = is.width = is.height = is.transformOrigin = is.willChange = '';
+    }
+  }
+
   // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
   _roomView(on, jetzt = false) {
-    const { raumkreis, raum, raumv, scene } = this._el;
-    this._roomAnim?.cancel();
-    this._roomAnim = null;
+    const { raumkreis, rauminhalt, raum, raumv, scene } = this._el;
+    this._roomBlendeReset();
     const ruhig = calmMotion();
-    const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === 'function';
+    const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === 'function'
+      && !!rauminhalt && typeof rauminhalt.animate === 'function';
     if (!on && scene.classList.contains('raum-offen')) {
       // Noch unter der ganzen Wand die Wiese wecken und den großen Kreis als Ausgangsbild setzen.
       scene.classList.remove('raum-offen');
@@ -157,19 +171,43 @@ export class Stube {
       el.classList.toggle('on', on);
     }
     if (waapi) {
-      // Feste Pixel-Radien ohne CSS-Variablen ermöglichen Chromium CompositeClipPathAnimation ohne Reflow.
+      // Counter-Scale-Kreis (border-radius: 50% + overflow: hidden + scale(s)/scale(1/s)):
+      // reine GPU-Transform-Animationen statt CPU-gerastertem clip-path: circle().
       const { hole } = this._g;
       const rx = hole.cx;
       const ry = (hole.top + hole.lip) / 2 - (this._Hs - this._H);
-      const maxR = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry)));
-      const at = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
-      raumkreis.style.willChange = 'clip-path';
-      this._roomAnim = raumkreis.animate(
-        { clipPath: [`circle(${on ? 0 : maxR}px at ${at})`, `circle(${on ? maxR : 0}px at ${at})`] },
-        { duration: on ? ROOM_T.open : ROOM_T.close, easing: on ? 'ease-out' : 'ease-in', fill: 'forwards' },
-      );
-    } else if (jetzt || ruhig) {
-      raumkreis.style.willChange = '';
+      const R = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry))) + 2;
+      const rs = raumkreis.style;
+      rs.left = `${(rx - R).toFixed(1)}px`;
+      rs.top = `${(this._Hs - this._H + ry - R).toFixed(1)}px`;
+      rs.bottom = 'auto';
+      rs.width = rs.height = `${2 * R}px`;
+      const is = rauminhalt.style;
+      is.left = `${(R - rx).toFixed(1)}px`;
+      is.top = `${(R - ry).toFixed(1)}px`;
+      is.width = `${this._W}px`;
+      is.height = `${this._H}px`;
+      is.transformOrigin = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+      raumkreis.classList.add('blende');
+      // Geometrische Stützpunkte in s (Faktor 1,12), damit s * (1/s) auch zwischen den Keyframes < 0,3 % abweicht.
+      const sMin = 0.02;
+      const werte = [];
+      for (let s = sMin; s < 1; s *= 1.12) werte.push(s);
+      werte.push(1);
+      const folge = on ? werte : werte.slice().reverse();
+      const aussen = [];
+      const innen = [];
+      for (let i = 0; i < folge.length; i++) {
+        const s = folge[i];
+        const u = (s - sMin) / (1 - sMin);
+        const offset = i === 0 ? 0 : i === folge.length - 1 ? 1 : on ? 1 - (1 - u) ** (1 / 3) : (1 - u) ** (1 / 3);
+        const op = u < 0.04 ? u / 0.04 : 1;
+        aussen.push({ offset, transform: `scale(${s.toFixed(5)})`, opacity: Number(op.toFixed(3)) });
+        innen.push({ offset, transform: `scale(${(1 / s).toFixed(5)})` });
+      }
+      const opt = { duration: on ? ROOM_T.open : ROOM_T.close, easing: 'linear', fill: 'forwards' };
+      this._roomAnim = raumkreis.animate(aussen, opt);
+      this._roomInAnim = rauminhalt.animate(innen, opt);
     }
     if (!on) {
       // Werkzeug weg. Die Zustände des Raums (ein fertiges Werkstück) gelten für diesen Besuch: Sie bleiben, bis der
@@ -206,11 +244,7 @@ export class Stube {
       rest -= dt;
     }
     if (on) scene.classList.add('raum-offen');
-    if (this._roomAnim) {
-      this._roomAnim.cancel();
-      this._roomAnim = null;
-    }
-    raumkreis.style.willChange = '';
+    this._roomBlendeReset();
   }
 
   _roomMarksOff() {
