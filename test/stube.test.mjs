@@ -744,6 +744,12 @@ test('Stil: ein gemeinsamer Kreis, offen ohne Stapelkontext, bei „cut“ ohne 
   assert.match(gewinnt(OHNE, auf, 'clip-path').wert, /^circle\(150% at var\(--rx, [\d.]+%\) var\(--ry, [\d.]+%\)\)$/);
   assert.equal(gewinnt(OHNE, auf, 'z-index').wert, 'var(--z-st)');
   assert.match(T.STYLES, /\.raum-offen \.raumkreis \{ clip-path: none; z-index: auto; transition: none; \}/);
+  // Kein eigener Stapelkontext auf .raumkreis/.rauminhalt im offenen Zustand (contain: layout/paint/strict bräche z-index: auto).
+  for (const k of [['raumkreis'], ['raumkreis', 'on'], ['rauminhalt']]) {
+    const c = gewinnt(OHNE, k, 'contain')?.wert ?? '';
+    assert.doesNotMatch(c, /\b(layout|paint|strict|content)\b/, `${k.join('.')}: contain ${c}`);
+    assert.equal(gewinnt(OHNE, k, 'isolation'), null, k.join('.'));
+  }
 });
 
 // FUND (Gerüst, Stil): Mit „Bewegung reduzieren“ steht die Regel .raum.on { transition: opacity .45s … } im Media-Block

@@ -76,7 +76,7 @@ const STYLE = `
   .moon-up.overcast .moon { opacity: .2; }
   /* Dichte Wolken (ab 85 %, Regen, Schnee, Nebel, Gewitter): kein Mond, keine Sterne (--starop ist dann 0) */
   .moon-up.dense .moon { opacity: 0; }
-  .stars { position: absolute; inset: 0; pointer-events: none; contain: strict; }
+  .stars { position: absolute; inset: 0; pointer-events: none; }
   .stars i {
     position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
     opacity: 0; transition: opacity 3s;
@@ -120,7 +120,7 @@ const STYLE = `
   .scene.night.storm { --cloud: #2f384d; }
   @keyframes drift { to { transform: translateX(calc(var(--W) + var(--H) * 1.2)); } }
 
-  .hills { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+  .hills { position: absolute; inset: 0; pointer-events: none; }
   .mtns, .hills svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   .mtns path, .hills path { pointer-events: auto; }
   .hills .h1 { fill: var(--h1); transition: fill 2.5s; }
@@ -145,7 +145,6 @@ const STYLE = `
   .tiefe .hills .h1 { transform: translateX(calc(var(--plx, 0) * 1.2%)) scaleX(1.03); transition: fill 2.5s, transform 4s ease-in-out; }
   /* Die Wolken-Ebene bekommt hier eine eigene Fläche: Mit transform ist sie der Bezugsrahmen ihrer Wolken, ohne Höhe
      stünden alle am oberen Rand (top in % von 0). */
-  .clouds { contain: layout style; }
   .tiefe .clouds {
     position: absolute; inset: 0; pointer-events: none;
     transform: translateX(calc(var(--plx, 0) * 2%)); transition: transform 4s ease-in-out;
@@ -333,7 +332,7 @@ const STYLE = `
     width: var(--W); height: var(--Hs);
     transform: translate(calc(-1 * var(--wl)), calc(-1 * var(--wt)));
   }
-  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); contain: layout style; }
+  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
      Sie rutscht genau eine Höhe nach unten und beginnt von vorn: nahtlos, ohne Wiederholung im Bild, und statt

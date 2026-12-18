@@ -3,7 +3,7 @@
 import { BZ } from '../logik/buehne.js';
 
 const STYLE_SKY = `
-  .meteors { position: absolute; inset: 0; pointer-events: none; overflow: hidden; contain: strict; }
+  .meteors { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   /* Sternschnuppe: Hülle steht am Startpunkt und ist in Flugrichtung gedreht, Kopf und Schweif laufen --len weit */
   .met { position: absolute; width: 0; height: 0; transform: rotate(var(--a)); }
   .met b { position: absolute; top: 0; right: 0; animation: var(--d) linear forwards; }

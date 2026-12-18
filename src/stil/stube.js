@@ -9,7 +9,7 @@ const STYLE_STUBE = `
      unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
   .raumkreis {
     position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
-    z-index: var(--z-st); contain: layout style;
+    z-index: var(--z-st);
     clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .7s ease-in, visibility 0s .7s;
   }
@@ -28,7 +28,7 @@ const STYLE_STUBE = `
     transform-origin: 50% 50%; will-change: transform, opacity; visibility: visible;
   }
   .raumkreis.blende .rauminhalt { will-change: transform; }
-  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; }
   .raum { z-index: var(--z-st); }
   .raumv { z-index: var(--z-stv); }
   /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */

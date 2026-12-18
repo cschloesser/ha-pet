@@ -2,6 +2,12 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.57.3 (2026-12-18)
+
+**Hotfix: Bau und Stein wieder hinter dem offenen Raum**
+
+In 0.57.1 erzeugte `contain: layout style` auf `.raumkreis` einen eigenen Stapelkontext bei `z-index: auto`. Dadurch rutschten `.raum` und `.raumv` im offenen Zustand hinter Erdhügel (`.burrow`), Aussichtsstein (`.lookout`) und Pika. `contain` wurde von `.raumkreis`, `.raum`/`.raumv` sowie allen übrigen Containern ohne eigenes `z-index` (`.stars`, `.clouds`, `.hills`, `.precip`, `.meteors`) entfernt.
+
 ## 0.57.2 (2026-12-18)
 
 **Animiertes `clip-path` am Bau und am Regenfenster ersetzt**
