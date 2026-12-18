@@ -279,19 +279,36 @@ export class Alltag {
     const top = gy - pH * 0.945;
     const L = this._x - pW / 2;
     const open = `inset(${-pH}px ${-pW}px ${-pH * 0.3}px ${-pW}px round 0px 0px 0px 0px)`;
-    // clip-path lässt sich nur zwischen gleichen Formen überblenden
-    if (!cw.style.clipPath) {
-      cw.style.transition = 'none';
-      cw.style.clipPath = open;
-      void cw.offsetWidth;
-    }
     const tr = ms ? `${ms}ms cubic-bezier(.45, 0, .4, 1)` : '0s';
-    cw.style.transition = `clip-path ${tr}`;
+    clearTimeout(this._clipT);
+    this._clipT = null;
+    this._clipAnim?.cancel();
+    this._clipAnim = null;
     this._el.depth.style.transition = `transform ${tr}`;
     if (name === 'out') {
       p.classList.remove('inside');
       this._pikaZ();
-      cw.style.clipPath = open;
+      const alt = cw.style.clipPath;
+      if (ms > 0 && alt && alt !== open) {
+        if (typeof cw.animate === 'function') {
+          cw.style.transition = 'none';
+          cw.style.willChange = 'clip-path';
+          cw.style.clipPath = '';
+          this._clipAnim = cw.animate({ clipPath: [alt, open] }, { duration: ms, easing: 'cubic-bezier(.45, 0, .4, 1)' });
+          this._clipT = setTimeout(() => { this._clipT = this._clipAnim = null; cw.style.willChange = ''; }, ms);
+        } else {
+          cw.style.transition = `clip-path ${tr}`;
+          cw.style.clipPath = open;
+          this._clipT = setTimeout(() => {
+            this._clipT = null;
+            if (this._poseName === 'out') { cw.style.transition = 'none'; cw.style.clipPath = ''; }
+          }, ms);
+        }
+      } else {
+        cw.style.transition = 'none';
+        cw.style.clipPath = '';
+        cw.style.willChange = '';
+      }
       this._bubbleRefit();
       return;
     }
@@ -301,8 +318,25 @@ export class Alltag {
     const ds = clamp((0.85 * hw) / (0.43 * pW), 0.4, 0.9) * (name === 'tv' ? 0.68 : 0.8);
     const v = { door: 0.945, peek: 0.6, sleep: 0.53, ears: 0.25, hidden: -0.15, tv: 0.8 }[name];
     const px = (n) => `${n.toFixed(1)}px`;
-    cw.style.clipPath = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} `
+    const ziel = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} `
       + `round ${px(hw / 2)} ${px(hw / 2)} 0px 0px)`;
+    if (cw.style.clipPath !== ziel) {
+      if (ms > 0 && !cw.style.clipPath && typeof cw.animate === 'function') {
+        cw.style.transition = 'none';
+        cw.style.willChange = 'clip-path';
+        cw.style.clipPath = ziel;
+        this._clipAnim = cw.animate({ clipPath: [open, ziel] }, { duration: ms, easing: 'cubic-bezier(.45, 0, .4, 1)' });
+        this._clipT = setTimeout(() => { this._clipT = this._clipAnim = null; cw.style.willChange = ''; }, ms);
+      } else {
+        if (!cw.style.clipPath && ms > 0) {
+          cw.style.transition = 'none';
+          cw.style.clipPath = open;
+          void cw.offsetWidth;
+        }
+        cw.style.transition = `clip-path ${tr}`;
+        cw.style.clipPath = ziel;
+      }
+    }
     const s = p.style;
     s.setProperty('--ds', ds.toFixed(3));
     s.setProperty('--dy', px(hole.lip + pH * ds * (1 - v) - (top + pH)));

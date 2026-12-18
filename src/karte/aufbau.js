@@ -65,11 +65,11 @@ export class Aufbau {
             <div class="rbow"></div>
             <div class="clouds">${clouds}</div>
             <div class="planes"></div>
-            <svg class="hills" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="h0" d="M0 55 Q12 47 26 52 T56 48 T82 51 T100 46 V100 H0Z"/>
-              <path class="h1" d="M0 64 Q16 50 36 60 T72 55 T100 50 V100 H0Z"/>
-              <path class="h2" d="M0 83 Q25 79 50 83 T100 82 V100 H0Z"/>
-            </svg>
+            <div class="hills" aria-hidden="true">
+              <svg class="h0" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 55 Q12 47 26 52 T56 48 T82 51 T100 46 V100 H0Z"/></svg>
+              <svg class="h1" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 64 Q16 50 36 60 T72 55 T100 50 V100 H0Z"/></svg>
+              <svg class="h2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 83 Q25 79 50 83 T100 82 V100 H0Z"/></svg>
+            </div>
             <div class="mice"></div>
             <div class="fest-b"></div>
             <div class="land">

@@ -49,7 +49,8 @@ const STYLE_A2_LANTERN = `
   .dusk .a2lh { opacity: .6; }
   .dusk.sun-down .a2lh { opacity: .9; }
   .night .a2lh { opacity: 1; }
-  .a2lglow.mv .a2lh { animation: a2lflk 2.8s ease-in-out infinite alternate; }
+  .a2lglow.mv { will-change: transform; }
+  .a2lglow.mv .a2lh { animation: a2lflk 2.8s ease-in-out infinite alternate; will-change: transform; }
   @keyframes a2lflk { 0% { transform: scale(1); } 35% { transform: scale(.95); } 60% { transform: scale(1.04); } 100% { transform: scale(.98); } }
   .a2lglow.flare .a2lh { transform: scale(1.3); }
 

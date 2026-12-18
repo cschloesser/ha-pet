@@ -65,14 +65,10 @@ const ofen = (x) => `<g transform="translate(${r1(x)} 0)">
   <rect x="0" y="184" width="58" height="28" rx="6" fill="#5c6268" stroke="${O}" stroke-width="1.5"/>
   <rect x="-3" y="180" width="64" height="7" rx="2.5" fill="#757b82" stroke="${O}" stroke-width="1.4"/>
   <rect x="8" y="191" width="24" height="16" rx="4" fill="#2a1d16" stroke="${O}" stroke-width="1.2"/>
-  <g class="st-flamme"><path d="M13 206 q-2 -8 4 -12 q1 5 4 3 q5 4 3 9z" fill="#ff8a3c"/>
-    <path d="M17 206 q-1 -5 3 -7 q3 3 1 7z" fill="#ffd66a"/></g>
   <circle cx="44" cy="199" r="2.6" fill="#8a9097" stroke="${O}" stroke-width="1"/>
   <path d="M30 180 v-13 h26 v13z" fill="#cfd5da" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
   <ellipse class="st-suppe" cx="43" cy="167" rx="13" ry="3.4" stroke="${O}" stroke-width="1.2"/>
   <path d="M30 172 h-4 M56 172 h4" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
-  <g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
-    <path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>
   <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
   ${GLAS_X.map((d) => `
   <rect x="${d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
@@ -317,20 +313,38 @@ const wurzeln = (xs) => `<g fill="none" stroke="${O}" stroke-width="2" stroke-li
 
 const kopf = (G, cls) => `<svg class="${cls}" viewBox="0 0 ${G.Wu} ${RU}" aria-hidden="true">`;
 
+// Rechteck der Bühne minus rundes Fensterloch (evenodd): reiner Geometrie-Clip statt teurer Luminanz-Maske.
+const lochPfad = (Wu, [cx, cy]) => {
+  const x = r1(cx);
+  const y = cy + DY;
+  const r = FEN_R;
+  return `M0 0 H${Wu} V${RU} H0 Z M${r1(x - r)} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+};
+
+// Animierte Ofenflamme und Topfdampf als winzige eigene SVGs über der statischen Rückwand, damit das große
+// Raum-SVG nicht bei jedem Bild neu gerastert werden muss.
+const roomBackFx = (G) => {
+  const { Wu, stove } = G;
+  const pct = (v, max) => `${((v * 100) / max).toFixed(4)}%`;
+  const fx = (cls, x, y, w, h, body) => `<svg class="st-fx ${cls}" viewBox="${x} ${y} ${w} ${h}" style="left:${pct(stove + x, Wu)};top:${pct(y + DY, RU)};width:${pct(w, Wu)};height:${pct(h, RU)}" aria-hidden="true">${body}</svg>`;
+  return fx('st-fx-flamme', 10, 190, 18, 18, '<g class="st-flamme"><path d="M13 206 q-2 -8 4 -12 q1 5 4 3 q5 4 3 9z" fill="#ff8a3c"/><path d="M17 206 q-1 -5 3 -7 q3 3 1 7z" fill="#ffd66a"/></g>')
+    + fx('st-fx-dampf', 32, 128, 23, 38, '<g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>');
+};
+
 // G: Maße aus roomGeo
 const roomBack = (G) => {
   const { Wu } = G;
   const fen = [G.fenster[0], G.fenster[1]];
+  const loch = lochPfad(Wu, fen);
   return `${kopf(G, 'st st-h')}
   <defs>
     <linearGradient id="st-wand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcb6"/><stop offset="1" stop-color="#dcbd8e"/></linearGradient>
     <linearGradient id="st-tun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d09"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient>
     <radialGradient id="st-glut"><stop offset="0" stop-color="#ffb65c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb65c" stop-opacity="0"/></radialGradient>
     <clipPath id="st-hk"><path d="${hoehle(Wu)}" transform="translate(0 ${DY})"/></clipPath>
-    <mask id="st-loch" maskUnits="userSpaceOnUse" x="0" y="0" width="${Wu}" height="${RU}">
-      <rect x="0" y="0" width="${Wu}" height="${RU}" fill="#fff"/><circle cx="${r1(fen[0])}" cy="${fen[1] + DY}" r="${FEN_R}" fill="#000"/></mask>
+    <clipPath id="st-loch" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="${loch}"/></clipPath>
   </defs>
-  <g mask="url(#st-loch)">
+  <g clip-path="url(#st-loch)">
     ${erde(Wu)}
     <g transform="translate(0 ${DY})">
       <path d="${hoehle(Wu)}" fill="url(#st-wand)"/>
@@ -362,7 +376,7 @@ const roomBack = (G) => {
   </g>
   <g transform="translate(0 ${DY})"><g class="st-sprossen">${fensterSprossen(fen)}</g>${fensterKipp(fen)}</g>
   <g clip-path="url(#st-hk)">
-    <rect class="st-dunkel" x="0" y="0" width="${Wu}" height="${RU}" mask="url(#st-loch)"/>
+    <path class="st-dunkel" fill-rule="evenodd" d="${loch}"/>
     <circle class="st-glut" cx="${r1(G.stove + 20)}" cy="${200 + DY}" r="46" fill="url(#st-glut)"/>
   </g></svg>`;
 };
@@ -398,4 +412,4 @@ const roomFront = (G) => {
   </g></svg>`;
 };
 
-export { roomBack, roomFront, roomMemSvg, werkBild, WERK_BOX, HOLZBOOT, DENK, FEN_R, DY };
+export { roomBack, roomBackFx, roomFront, roomMemSvg, werkBild, WERK_BOX, HOLZBOOT, DENK, FEN_R, DY };

@@ -29,7 +29,7 @@ import { ROOM_SET, ROOM_AREALE, RU, roomGeo, ROOM_T, roomSoup, roomMem, ROOM_DEN
 import { hayNow, MEM_BITS } from '../logik/tagesplan.js';
 import { GIFT_TRE, giftLvs } from '../logik/paeckchen.js';
 import { A2_KEYS } from '../logik/album2.js';
-import { roomBack, roomFront, roomMemSvg, DENK, DY, FEN_R } from '../grafik/stube.js';
+import { roomBack, roomBackFx, roomFront, roomMemSvg, DENK, DY, FEN_R } from '../grafik/stube.js';
 import { SIG_BIN, SIG_WEAR } from '../grafik/signale.js';
 import { COOK_CLS } from './stube-kochen.js';
 import { CRAFT_CLS } from './stube-basteln.js';
@@ -61,7 +61,7 @@ export class Stube {
     const G = roomGeo(this._W, this._H, this._g.pW);
     if (this._roomG?.key !== G.key) {
       this._roomG = G;
-      raum.innerHTML = roomBack(G);
+      raum.innerHTML = roomBack(G) + roomBackFx(G);
       raumv.innerHTML = roomFront(G);
       this._roomMemKey = null; // neu gezeichnet: Die Plätze der Erinnerungen sind wieder leer
     }
@@ -142,15 +142,34 @@ export class Stube {
   // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
   _roomView(on, jetzt = false) {
     const { raumkreis, raum, raumv, scene } = this._el;
+    this._roomAnim?.cancel();
+    this._roomAnim = null;
+    const ruhig = calmMotion();
+    const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === 'function';
     if (!on && scene.classList.contains('raum-offen')) {
       // Noch unter der ganzen Wand die Wiese wecken und den großen Kreis als Ausgangsbild setzen.
       scene.classList.remove('raum-offen');
-      if (!jetzt && !calmMotion()) void raumkreis.offsetWidth;
+      if (!jetzt && !ruhig && !waapi) void raumkreis.offsetWidth;
     }
     if (on || jetzt) this._roomLock(on);
     for (const el of [raumkreis, raum, raumv]) {
       el.classList.toggle('cut', jetzt);
       el.classList.toggle('on', on);
+    }
+    if (waapi) {
+      // Feste Pixel-Radien ohne CSS-Variablen ermöglichen Chromium CompositeClipPathAnimation ohne Reflow.
+      const { hole } = this._g;
+      const rx = hole.cx;
+      const ry = (hole.top + hole.lip) / 2 - (this._Hs - this._H);
+      const maxR = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry)));
+      const at = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+      raumkreis.style.willChange = 'clip-path';
+      this._roomAnim = raumkreis.animate(
+        { clipPath: [`circle(${on ? 0 : maxR}px at ${at})`, `circle(${on ? maxR : 0}px at ${at})`] },
+        { duration: on ? ROOM_T.open : ROOM_T.close, easing: on ? 'ease-out' : 'ease-in', fill: 'forwards' },
+      );
+    } else if (jetzt || ruhig) {
+      raumkreis.style.willChange = '';
     }
     if (!on) {
       // Werkzeug weg. Die Zustände des Raums (ein fertiges Werkstück) gelten für diesen Besuch: Sie bleiben, bis der
@@ -175,10 +194,11 @@ export class Stube {
       this._roomView(on);
       await this._wait(ms);
     }
-    // Unter Last beginnt der CSS-Übergang mitunter einige Bilder nach dem Zeitgeber.
+    // Unter Last beginnt der Übergang mitunter einige Bilder nach dem Zeitgeber.
     // Nur dann nachwarten, abbrechbar und begrenzt, auch wenn der Browser ihn anhält.
-    const a = (ruhig ? raum : raumkreis).getAnimations?.().find((x) =>
-      x.transitionProperty === (ruhig ? 'opacity' : 'clip-path'));
+    const a = (!ruhig && typeof this._roomAnim?.playState === 'string' ? this._roomAnim : null)
+      || (ruhig ? raum : raumkreis).getAnimations?.().find((x) =>
+        x.transitionProperty === (ruhig ? 'opacity' : 'clip-path'));
     let rest = ms;
     while (rest > 0 && a?.playState === 'running') {
       const dt = Math.min(rest, Math.max(17, ms - (a.currentTime ?? 0)));
@@ -186,6 +206,11 @@ export class Stube {
       rest -= dt;
     }
     if (on) scene.classList.add('raum-offen');
+    if (this._roomAnim) {
+      this._roomAnim.cancel();
+      this._roomAnim = null;
+    }
+    raumkreis.style.willChange = '';
   }
 
   _roomMarksOff() {

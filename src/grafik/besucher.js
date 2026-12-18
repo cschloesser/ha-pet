@@ -4,6 +4,10 @@ import { OUT, PIKA_SVG } from './pika.js';
 
 // Pinos Grafik entsteht aus PIKA_SVG: eigene ids für Fellverlauf und Bauch-Clip (sonst griffe er auf die des Pikas
 // zu), warme Fell-, Bauch- und Ohrenfarben. Zubehör, das er nie braucht, entfernt _friendBuild aus seinem DOM.
+const PINO_FILL = {
+  fu1: '#f2b36e', fu2: '#dc8640', fu3: '#a9592a', bel: '#fbe7cb', ear: '#f8e4cc', ein: '#f0a184',
+  paw: '#ecdcc6', mou: '#f4e8d8', cap: '#7c9be0', cpw: '#ffffff',
+};
 const FRIEND_SVG = [
   ['id="fur"', 'id="fur2"'], ['url(#fur)', 'url(#fur2)'],
   ['id="bodyclip"', 'id="bodyclip2"'], ['url(#bodyclip)', 'url(#bodyclip2)'],
@@ -126,4 +130,4 @@ const SNAIL_SVG = ([shell, line]) => `
     </g>
   </svg>`;
 
-export { FRIEND_SVG, BIRDS, BIRD_SVG, MOUSE_SVG, FROG_SVG, SNAILS, SNAIL_SVG };
+export { FRIEND_SVG, PINO_FILL, BIRDS, BIRD_SVG, MOUSE_SVG, FROG_SVG, SNAILS, SNAIL_SVG };

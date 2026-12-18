@@ -116,7 +116,7 @@ import { STYLE_STUBE_TV } from './stil/stube-tv.js';
 import { STYLE_IGEL } from './stil/igel.js';
 import { STYLE_REGENSCHEIBE } from './stil/regenscheibe.js';
 import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem } from './logik/stube.js';
-import { roomBack, roomFront, roomMemSvg } from './grafik/stube.js';
+import { roomBack, roomBackFx, roomFront, roomMemSvg } from './grafik/stube.js';
 import { DREAM } from './grafik/momente.js';
 
 // Das Stylesheet der Karte in der Reihenfolge von _build (src/karte/aufbau.js), für die Tests der Bühne
@@ -175,6 +175,6 @@ if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'funct
     FRIENDS, FRIEND_KEYS, friendKind, FRIEND_SVG, KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, MEM_BITS,
     ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup,
     ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem, roomMemSvg, DREAM, giftLvs,
-    roomBack, roomFront, ACT_BIG, ACT_CLS, ACT_RECENT,
+    roomBack, roomBackFx, roomFront, ACT_BIG, ACT_CLS, ACT_RECENT,
   });
 }

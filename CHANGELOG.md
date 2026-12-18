@@ -2,6 +2,22 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.57.1 (2026-12-18)
+
+**Flüssigere Übergänge und weniger SVG-Neuzeichnen auf dem Raspberry Pi**
+
+Auslöser war der erste vollständige Szenentest auf dem Raspberry Pi 4B (`1024 × 600`, `pixel_aspect: 1.07421875`, Chromium 156 mit V3D): 97 % der 580 verpassten 60-Hz-Takte fielen auf die `clip-path`-Übergänge am Bau (230), Sprünge/Wenden/Laternenlauf (234) und den offenen Raum im Betrieb (98).
+
+- **Raum von innen (Rückwand & Maske):** Die doppelte Luminanz-Maske `<mask id="st-loch">` für das runde Fenster ist durch einen geometrischen `evenodd`-Pfad ersetzt (`<clipPath>` für Erde/Wand, direkter `<path>` für `.st-dunkel`). Ofenflamme (`.st-flamme`) und Topfdampf (`.st-dampf`) liegen als zwei kleine eigene `<svg class="st-fx">`-Overlays (`roomBackFx`) über der Rückwand, sodass das große Raum-SVG im Betrieb statisch bleibt. Beide animieren erst nach dem Öffnen der Kreisblende (`.raum-offen`).
+- **Raum-Blende:** `_roomView` und `_roomBlende` animieren die Kreisblende über die Web Animations API mit festen Pixel-Radien (ohne CSS-Variablen in `at …`) und temporärem `will-change: clip-path`; der erzwungene Reflow (`offsetWidth`) beim Schließen entfällt. Die CSS-Regeln bleiben als Fallback und für „Bewegung reduzieren“ erhalten.
+- **Bau-Ausgang (`_pose`):** Nach `out` wird `clipPath` wieder geleert (`''`), statt das große negative `inset(-pH …)` dauerhaft stehen zu lassen. Unveränderte `clip-path`-Werte (z. B. `hidden → peek → door`) werden übersprungen; Ein- und Ausblenden laufen per WAAPI mit temporärem `will-change: clip-path`.
+- **Parallaxe-Hügel und Berge:** `.hills` ist jetzt ein `<div>` mit drei getrennten `<svg>`-Ebenen (`.h0`, `.h1`, `.h2`). Die 4-s-Parallaxe verschiebt die `<svg>`-Container (`.h0`, `.h1`, `.mtns`) per `translateX(…%)` im Compositor statt `<path>`-Kindknoten im gemeinsamen SVG.
+- **Sprünge, Pino & Partikel:** Die `:has(.jump.hop1/.binky)`-Selektoren sind entfallen; `_jump` und `_frJump` setzen die Sprungklasse direkt an `.psay`/`.frsay` und räumen sie nach der echten Sprungdauer (`600 ms` bzw. `900 ms` statt `1000 ms`) ab. Pino (`.fr-pino`) nutzt nachts und auf der hinteren Spur vorberechnete Farben (`PK_DIM` mit `PINO_FILL`) statt CSS-`filter`. Das Glühen der goldenen Glühwürmchen (`gfx-ffglow`) animiert nur noch `opacity` statt `box-shadow`. Isolierte Ebenen erhalten `contain` (`strict` bzw. `layout style`), `.precip .pl` und `.a2lglow.mv` ein gezieltes `will-change: transform`.
+
+**Update von 0.57.0**
+
+Konfiguration, Speicherformate und Darstellung bleiben unverändert. Nach dem Update die Karte neu laden (der Pi-Kiosk übernimmt die neue Datei automatisch aus Home Assistant). Bildrate und Temperatur auf dem Raspberry Pi sind nach diesen Änderungen noch nicht neu gemessen.
+
 ## 0.57.0 (2026-12-17)
 
 **Weniger Zeichenarbeit auf kleinen Geräten**

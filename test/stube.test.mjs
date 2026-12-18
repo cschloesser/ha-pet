@@ -311,15 +311,19 @@ test('Grafik: was Stil und Ablauf ansprechen, ist gezeichnet – Fenster als Loc
     const { G } = masse(W, Hs);
     const wo = `${W} × ${Hs}`;
     const h = T.roomBack(G);
+    const fx = T.roomBackFx(G);
     const v = T.roomFront(G);
     // (Raum und Kochen; was Basteln und Bett brauchen, prüfen deren eigene Tests)
-    for (const c of ['st-suppe', 'st-flamme', 'st-dampf', 'st-dunkel']) assert.ok(h.includes(`class="${c}"`), `${wo}: ${c} fehlt hinten`);
+    for (const c of ['st-suppe', 'st-dunkel']) assert.ok(h.includes(`class="${c}"`), `${wo}: ${c} fehlt hinten`);
+    // Flamme und Dampf liegen als eigene kleine Overlays in roomBackFx (damit das große Raum-SVG statisch bleibt)
+    for (const c of ['st-flamme', 'st-dampf']) assert.ok(fx.includes(`class="${c}"`) && !h.includes(`class="${c}"`), `${wo}: ${c} in roomBackFx`);
     for (const c of ['st-loeffel', 'st-lampe']) assert.ok(v.includes(`class="${c}"`), `${wo}: ${c} fehlt vorn`);
-    // Das Fenster ist ein Loch in der Maske, an der Stelle aus den Maßen
-    const loch = h.match(/<mask id="st-loch"[^>]*>\s*<rect[^>]*fill="#fff"\/><circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="#000"\/>/);
-    assert.ok(loch, `${wo}: Loch in der Maske`);
-    assert.ok(Math.abs(Number(loch[1]) - G.fenster[0]) < 0.06 && Number(loch[2]) === G.fenster[1] + DY, wo);
-    assert.ok(Number(loch[3]) < FENSTER_R, `${wo}: Loch kleiner als der Rahmen`);
+    // Das Fenster ist ein Loch im evenodd-clipPath, an der Stelle aus den Maßen
+    const loch = h.match(/<clipPath id="st-loch"[^>]*><path clip-rule="evenodd" d="M0 0 H[\d.]+ V[\d.]+ H0 Z M([\d.]+) ([\d.]+) a([\d.]+) [\d.]+ 0 1 0 ([\d.]+) 0/);
+    assert.ok(loch, `${wo}: Loch im clipPath`);
+    const r = Number(loch[3]);
+    assert.ok(Math.abs((Number(loch[1]) + r) - G.fenster[0]) < 0.15 && Number(loch[2]) === G.fenster[1] + DY, wo);
+    assert.ok(r < FENSTER_R, `${wo}: Loch kleiner als der Rahmen`);
     // Der Löffel dreht sich um die Pfote beim Kochen
     const ur = (cls) => v.match(new RegExp(`class="${cls}" style="transform-origin:(-?[\\d.]+)px (-?[\\d.]+)px"`)).slice(1).map(Number);
     for (const [cls, hand] of [['st-loeffel', G.spots.cook.hand]]) {
@@ -849,12 +853,15 @@ test('Nur verdeckte Daueranimationen ruhen, Wetter und Wolken bleiben am Fenster
   for (const k of ['.bach-boot', '.bach-glanz', '.pika']) assert.ok(!bach.includes(k), k);
 });
 
-test('Grafik: Flamme und Dampf stehen nicht in der maskierten Gruppe (nur Erde, Wand und Boden tragen das Loch)', () => {
-  const html = T.roomBack(T.roomGeo(600, 248, 119));
-  const auf = html.indexOf('<g mask="url(#st-loch)">');
+test('Grafik: Flamme und Dampf stehen nicht im großen Raum-SVG (nur Erde, Wand und Boden tragen das clipPath-Loch)', () => {
+  const G = T.roomGeo(600, 248, 119);
+  const html = T.roomBack(G);
+  const fx = T.roomBackFx(G);
+  const auf = html.indexOf('<g clip-path="url(#st-loch)">');
   const zu = html.indexOf('</g>\n  </g>\n  <g>', auf);
-  assert.ok(auf > 0 && zu > auf, 'maskierte Gruppe gefunden');
-  for (const k of ['st-flamme', 'st-dampf']) assert.ok(html.indexOf(k) > zu, k);
+  assert.ok(auf > 0 && zu > auf, 'geclippte Gruppe gefunden');
+  assert.ok(!html.includes('<mask'), 'keine teure Luminanz-Maske mehr');
+  for (const k of ['st-flamme', 'st-dampf']) assert.ok(!html.includes(k) && fx.includes(k), k);
   assert.ok(html.indexOf('st-wand') < zu);
 });
 

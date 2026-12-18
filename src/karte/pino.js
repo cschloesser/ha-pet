@@ -9,7 +9,7 @@ import {
   FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
   FRIEND_DRIN, friendDrin, IGEL,
 } from '../logik/besucher.js';
-import { HOP_MS, hopRound, jumpBusy, chaseFar } from '../logik/beschaeftigungen.js';
+import { HOP_MS, hopRound, JUMPS, jumpBusy, chaseFar } from '../logik/beschaeftigungen.js';
 import { ROOM_T } from '../logik/stube.js';
 import { PURZEL_ROLL, bezAt } from '../logik/beschaeftigungen-klein.js';
 import { MEM_BITS, pikaDay } from '../logik/tagesplan.js';
@@ -880,10 +880,10 @@ export class Pino {
     const J = fr.jumpOn;
     if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
     fr.jumpOn = { kind, at: Date.now() };
-    const j = [fr.jump, fr.el.querySelector('.shadow')];
+    const j = [fr.jump, fr.el.querySelector('.shadow'), fr.sw].filter(Boolean);
     this._sprungStart(j, kind);
     clearTimeout(fr.jumpT);
-    fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1000);
+    fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), JUMPS[kind]?.ms ?? 1000);
     this._earSwing(fr.el, kind);
   }
 

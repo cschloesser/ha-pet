@@ -2,6 +2,8 @@
 
 import { BZ } from '../logik/buehne.js';
 import { LANE_S } from '../logik/einstellungen.js';
+import { PK_DIM } from '../grafik/pika.js';
+import { PINO_FILL } from '../grafik/besucher.js';
 
 // Die Zustandsklassen (walking, blink, twitch-l, happy, groom, calling, look-f, left …) wirken über allgemeine
 // Regeln aus STYLE, die nicht an .pika hängen; Pino trägt sie an seinem eigenen .friend-Element. --ph/--pw
@@ -32,8 +34,11 @@ const STYLE_FRIEND = `
   .friend.groom .karm { display: none; }
   /* Hintere Spur: wie beim Pika Schatten etwas blasser, tagsüber ein Hauch Dunst. Die Ebene setzt _frZ (Bühne). */
   .friend.lane1 .shadow { opacity: .75; }
-  .friend .br { transition: filter 1s; }
-  .day:not(.overcast) .friend.lane1 .br { filter: saturate(.85) brightness(1.05); }
+  /* Pino nutzt wie Pika vorberechnete Fellfarben statt filter (spart Filter-Passes beim Laufen/Fangen). */
+  .night .friend.fr-pino .pk { ${PK_DIM(0.8, 0.85, PINO_FILL)} }
+  .day:not(.overcast) .friend.fr-pino.lane1 .pk { ${PK_DIM(1.05, 0.85, PINO_FILL)} }
+  .friend:not(.fr-pino) .br { transition: filter 1s; }
+  .day:not(.overcast) .friend:not(.fr-pino).lane1 .br { filter: saturate(.85) brightness(1.05); }
   /* Nasenstupsen und Heranrücken: kurz nach vorn zum anderen lehnen (Pika und Pino) */
   .pika.nuzzle .hop, .friend.nuzzle .hop { animation: nuzzle .8s ease-in-out; }
   @keyframes nuzzle { 35%, 60% { transform: translateX(2.4%) rotate(2.4deg) scale(1.015, .98); } }

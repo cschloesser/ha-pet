@@ -76,6 +76,7 @@ const STYLE = `
   .moon-up.overcast .moon { opacity: .2; }
   /* Dichte Wolken (ab 85 %, Regen, Schnee, Nebel, Gewitter): kein Mond, keine Sterne (--starop ist dann 0) */
   .moon-up.dense .moon { opacity: 0; }
+  .stars { position: absolute; inset: 0; pointer-events: none; contain: strict; }
   .stars i {
     position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
     opacity: 0; transition: opacity 3s;
@@ -119,7 +120,9 @@ const STYLE = `
   .scene.night.storm { --cloud: #2f384d; }
   @keyframes drift { to { transform: translateX(calc(var(--W) + var(--H) * 1.2)); } }
 
-  .hills, .mtns { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hills { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+  .mtns, .hills svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .mtns path, .hills path { pointer-events: auto; }
   .hills .h1 { fill: var(--h1); transition: fill 2.5s; }
   .hills .h2 { fill: var(--h2); transition: fill 2.5s; }
   /* Berge (Areal alpin) in eigener Ebene hinter Regenbogen, Wolken und Flugzeugen: Ein tiefer Anflug verschwände
@@ -133,13 +136,16 @@ const STYLE = `
      sonst schiene die tiefstehende Sonne durch. Einheiten der viewBox (100 breit), scaleX deckt die Ränder
      beim Verschieben ab. */
   .hills .h0 { display: none; fill: var(--h0); transition: fill 2.5s; }
-  .tiefe .hills .h0 { display: inline; }
-  .tiefe .mtns .mtn, .tiefe .hills .h0, .tiefe .hills .h1 { transform-box: view-box; transform-origin: 50% 100%; }
-  .tiefe .mtns .mtn { transform: translateX(calc(var(--plx, 0) * 3.2px)) scaleX(1.08); transition: transform 4s ease-in-out; }
-  .tiefe .hills .h0 { transform: translateX(calc(var(--plx, 0) * 2.4px)) scaleX(1.06); transition: fill 2.5s, transform 4s ease-in-out; }
-  .tiefe .hills .h1 { transform: translateX(calc(var(--plx, 0) * 1.2px)) scaleX(1.03); transition: fill 2.5s, transform 4s ease-in-out; }
+  .tiefe .hills .h0 { display: block; }
+  /* Eigene <svg>-Ebenen statt <path>-Kindknoten: die 4-s-Parallaxe läuft komplett im GPU-Compositor. */
+  .tiefe .mtns, .tiefe .hills .h0, .tiefe .hills .h1 { transform-origin: 50% 100%; }
+  .tiefe .hills .h0, .tiefe .hills .h1, .areal-alpin.tiefe .mtns { will-change: transform; }
+  .tiefe .mtns { transform: translateX(calc(var(--plx, 0) * 3.2%)) scaleX(1.08); transition: transform 4s ease-in-out; }
+  .tiefe .hills .h0 { transform: translateX(calc(var(--plx, 0) * 2.4%)) scaleX(1.06); transition: fill 2.5s, transform 4s ease-in-out; }
+  .tiefe .hills .h1 { transform: translateX(calc(var(--plx, 0) * 1.2%)) scaleX(1.03); transition: fill 2.5s, transform 4s ease-in-out; }
   /* Die Wolken-Ebene bekommt hier eine eigene Fläche: Mit transform ist sie der Bezugsrahmen ihrer Wolken, ohne Höhe
      stünden alle am oberen Rand (top in % von 0). */
+  .clouds { contain: layout style; }
   .tiefe .clouds {
     position: absolute; inset: 0; pointer-events: none;
     transform: translateX(calc(var(--plx, 0) * 2%)); transition: transform 4s ease-in-out;
@@ -150,7 +156,7 @@ const STYLE = `
      Filter auf .br: Was über die Box des Pikas hinaus malt, ein Ohr beim Putzen, die Mütze, schneidet Safari dann ab.) */
   /* Wer auf der hinteren Spur vor oder hinter ihm steht, folgt seit 0.38 aus dem Fußpunkt (Bühne, _pikaZ); den
      Wechsel der Ebene setzt _walkTo auf halbem Weg. */
-  @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
 
   /* Schichten der Bühne: nur Behälter, ohne Ebene und ohne Filter (beides machte sie zu einem eigenen Stapel, ihre
      Figuren könnten sich dann nicht mit denen anderer Schichten überlappen). Die Ebene hat jede Figur selbst. */
@@ -259,7 +265,7 @@ const STYLE = `
      steht, sinkt ein paar Pixel ein und verschwindet unten im Gras. */
   .grass {
     position: absolute; left: 0; right: 0; top: calc(var(--gy) - var(--H) * .045); bottom: 0;
-    pointer-events: none; z-index: ${BZ.gras};
+    pointer-events: none; z-index: ${BZ.gras}; contain: layout style;
   }
   .grass svg { display: block; width: 100%; height: calc(var(--H) * .06); }
   .grass::after {
@@ -310,7 +316,7 @@ const STYLE = `
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); }
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; }
   /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
      Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
      selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
@@ -321,7 +327,7 @@ const STYLE = `
       calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
   }
   .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
-  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); }
+  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); contain: layout style; }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
      Sie rutscht genau eine Höhe nach unten und beginnt von vorn: nahtlos, ohne Wiederholung im Bild, und statt
@@ -334,7 +340,7 @@ const STYLE = `
   .precip .pl {
     --schnitt: max(0px, calc(var(--W) * .25 - var(--windrand)));
     position: absolute; left: var(--schnitt); right: var(--schnitt); top: -100%; height: 200%;
-    overflow: hidden; animation: pfall var(--pd) linear infinite;
+    overflow: hidden; animation: pfall var(--pd) linear infinite; will-change: transform;
   }
   .precip .pm { position: absolute; inset: 0 calc(-1 * var(--schnitt)); }
   @keyframes pfall { to { transform: translateY(50%); } }
@@ -456,8 +462,8 @@ const STYLE = `
   ${PK_ACC('.pika.inside')} { filter: brightness(.85); }
   ${PK_ACC('.night .pika.inside')} { filter: brightness(.68) saturate(.85); }
   ${PK_ACC('.day:not(.overcast) .pika.lane1')} { filter: saturate(.85) brightness(1.05); }
-  .friend .pk { transition: filter 2.5s; }
-  .night .friend .pk { filter: brightness(.8) saturate(.85); }
+  .friend:not(.fr-pino) .pk { transition: filter 2.5s; }
+  .night .friend:not(.fr-pino) .pk { filter: brightness(.8) saturate(.85); }
 
   /* Hoppeln: kurz am Boden (gestaucht), aufwärts abbremsen, abwärts beschleunigen */
   .walking .hop { animation: hop .36s linear infinite; }
@@ -983,7 +989,7 @@ const STYLE = `
   /* Mütze und Matratze haben ihren eigenen Abstand. Der zusätzliche Weg
      bleibt hier kurz, damit der Text unterhalb der Knöpfe bleibt. */
   .pika.inbed ~ .psay .anchor { --wort-hub: .235; }
-  .pika:has(.jump.hop1) ~ .psay .anchor, .friend:has(.jump.hop1) + .frsay .anchor {
+  .psay.hop1 .anchor, .frsay.hop1 .anchor {
     animation: wort-hop .6s ease-in-out;
   }
   @keyframes wort-hop {
@@ -991,7 +997,7 @@ const STYLE = `
     15% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
     45% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .38) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
   }
-  .pika:has(.jump.binky) ~ .psay .anchor, .friend:has(.jump.binky) + .frsay .anchor {
+  .psay.binky .anchor, .frsay.binky .anchor {
     animation: wort-binky .9s ease-in-out;
   }
   @keyframes wort-binky {
@@ -1019,7 +1025,7 @@ const STYLE = `
 
   /* Über Statusleiste und Knöpfen: Herzchen vom Stein steigen sonst darunter weg. Nichts darin fängt Tipps ab
      (nur das Geschenk im Gras). */
-  .fx { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
+  .fx { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); contain: layout style; }
   /* Ansagen für Bildschirmleser (nur Begrüßung, Wiedersehen, Geschenk, Hunger) */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pika:focus { outline: none; }
@@ -1039,7 +1045,7 @@ const STYLE = `
   }
 
   .stats {
-    position: absolute; left: 10px; top: 10px; z-index: var(--z-ui); display: flex; align-items: center; gap: 10px;
+    position: absolute; left: 10px; top: 10px; z-index: var(--z-ui); display: flex; align-items: center; gap: 10px; contain: layout style;
     padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
     /* Nie unter den Futterknopf (rechts 8 + 36 px, dazu 8 px Abstand): Der Name gibt nach und endet mit … */
     max-width: calc(100% - 62px); box-sizing: border-box;
@@ -1452,7 +1458,7 @@ const STYLE = `
   /* Die Kulisse gleitet sonst bis zu vier Sekunden weiter. Bei Wetter- und
      Lichtwechseln blenden auch ohne Tiefe Sonne, Mond und Hügel noch 2,5 s
      um. Die Figur braucht ihren sichtbaren Ort zum Anhalten (_freeze). */
-  .scene.paused :is(.mtn, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
+  .scene.paused :is(.mtn, .mtns, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
   /* Nachts ohne Wind stehen die Blumen still (man sieht es kaum, und das Tablet darf ruhen);
      eine nachwachsende wächst trotzdem fertig */
   .scene.night:not(.windy) .flower { animation-play-state: paused; }

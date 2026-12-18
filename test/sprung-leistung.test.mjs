@@ -41,11 +41,17 @@ for (const name of ['Pika', 'Pino']) {
     sprung('binky', true);
     pruefe('binky', 1);
     await W.vor(900);
+    // Nach der echten Sprungdauer (900 ms) ist binky bereits aufgeräumt: kein Zwischenlayout mehr.
     sprung('binky');
-    pruefe('binky', 2);
-    await W.vor(1000);
+    pruefe('binky', 1);
+    await W.vor(400);
+    sprung('hop1', true); // Während des laufenden binky erzwungen: Zwischenlayout.
+    pruefe('hop1', 2);
+    await W.vor(620);
+    // Normale Steinsprung-Pause (620 ms > 600 ms): hop1 ist bereits fertig, kein Zwischenlayout.
+    sprung('hop1', true);
+    pruefe('hop1', 2);
+    await W.vor(600);
     pruefe(null, 2);
-    sprung('binky');
-    pruefe('binky', 2);
   });
 }

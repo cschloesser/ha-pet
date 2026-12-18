@@ -6,7 +6,7 @@ import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
 import { buehneZ, REIHE, spurBogen } from '../logik/buehne.js';
 import { MIMIK, MIMIK_CLS } from '../logik/interaktion.js';
-import { HOP_MS, hopRound, EAR_SWING, jumpBusy } from '../logik/beschaeftigungen.js';
+import { HOP_MS, hopRound, EAR_SWING, JUMPS, jumpBusy } from '../logik/beschaeftigungen.js';
 import { ROOM_BED_UP } from '../logik/stube.js';
 import { ICON_HEART, STAR } from '../grafik/szene.js';
 import { EMOTE } from '../grafik/momente.js';
@@ -316,10 +316,10 @@ export class Bausteine {
     const J = this._jumpOn;
     if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
     this._jumpOn = { kind, at: Date.now() };
-    const j = [this._el.jump, this._el.shadow]; // der Schatten macht den Sprung mit (wird kleiner)
+    const j = [this._el.jump, this._el.shadow, this._el.psay].filter(Boolean); // Schatten und Sprech-Ebene machen den Sprung mit
     this._sprungStart(j, kind);
     clearTimeout(this._jumpT);
-    this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1000);
+    this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), JUMPS[kind]?.ms ?? 1000);
     this._earSwing(this._el.pika, kind);
   }
 

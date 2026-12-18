@@ -11,7 +11,7 @@ const PK_FILL = {
 };
 const PK = (k) => `var(--pk-${k}, ${PK_FILL[k]})`;
 // Wie filter: brightness(b) saturate(s), nur einmal ausgerechnet
-const PK_DIM = (b, s) => Object.entries(PK_FILL).map(([k, hex]) => {
+const PK_DIM = (b, s, pal = PK_FILL) => Object.entries(pal).map(([k, hex]) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) * b);
   const L = 0.213 * c[0] + 0.715 * c[1] + 0.072 * c[2];
   return `--pk-${k}: #${c.map((v) => Math.round(clamp(L + (v - L) * s, 0, 255)).toString(16).padStart(2, '0')).join('')};`;

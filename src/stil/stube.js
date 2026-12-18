@@ -9,7 +9,7 @@ const STYLE_STUBE = `
      unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
   .raumkreis {
     position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
-    z-index: var(--z-st);
+    z-index: var(--z-st); contain: layout style;
     clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .7s ease-in, visibility 0s .7s;
   }
@@ -21,7 +21,7 @@ const STYLE_STUBE = `
   /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
      stehen dann wieder zwischen Rückwand und Vordergrund. */
   .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
-  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; }
+  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
   .raum { z-index: var(--z-st); }
   .raumv { z-index: var(--z-stv); }
   /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
@@ -32,6 +32,10 @@ const STYLE_STUBE = `
     pointer-events: visiblePainted;
   }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .st-fx { position: absolute; display: block; pointer-events: none; overflow: visible; }
+  .st-fx-dampf { transition: opacity 2.5s; }
+  .sun-low .st-fx-dampf { opacity: .84; }
+  .sun-down .st-fx-dampf { opacity: .7; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
   .scene.stube .phits, .scene.stube .ptags, .scene.stube .hb-t, .scene.stube .fen-t { display: none; }
 
@@ -68,7 +72,7 @@ const STYLE_STUBE = `
   .scene.fen-auf .st-kipp { display: inline; }
   .scene.fen-auf .st-sprossen { display: none; }
   /* Effekte, die in den Raum gehören (Herzchen, „tock“, Funkeln, Staub: _fxEl), liegen in einer eigenen Ebene */
-  .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
+  .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); contain: layout style; }
 
   /* Der Pika im Raum: ohne Blattschirm; in der Tür des Raums erscheint und verschwindet er */
   .pika.inroom { z-index: var(--z-stp); }
@@ -101,10 +105,11 @@ const STYLE_STUBE = `
   .sun-low .st-lampe { opacity: .7; }
   .sun-down .st-lampe, .raumv.t-bedread .st-lampe { opacity: .8; }
   .st-suppe { fill: var(--suppe, #8fbf5a); }
-  .raum.on .st-flamme { animation: st-flamme .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-  .raum.on .st-dampf path { animation: st-dampf 2.6s ease-out infinite; }
-  .raum.on .st-dampf path:nth-child(2) { animation-delay: -.9s; }
-  .raum.on .st-dampf path:nth-child(3) { animation-delay: -1.7s; }
+  /* Erst nach dem Öffnen der Kreisblende animieren, damit die Blende nur statische Ebenen bewegt. */
+  .raum-offen .raum.on .st-flamme { animation: st-flamme .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .raum-offen .raum.on .st-dampf path { animation: st-dampf 2.6s ease-out infinite; }
+  .raum-offen .raum.on .st-dampf path:nth-child(2) { animation-delay: -.9s; }
+  .raum-offen .raum.on .st-dampf path:nth-child(3) { animation-delay: -1.7s; }
   @keyframes st-flamme { from { transform: scaleY(.85); } to { transform: scaleY(1.1); } }
   @keyframes st-dampf { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-12px); opacity: 0; } }
 
@@ -141,7 +146,7 @@ const STYLE_STUBE = `
     .raum, .raumv { visibility: hidden; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
     .raum.on, .raumv.on { visibility: visible; opacity: 1; transition: opacity .45s, visibility 0s; }
     .raum.cut, .raumv.cut { transition: none; }
-    .raum.on .st-flamme, .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
+    .raum.on .st-flamme, .raum-offen .raum.on .st-flamme, .raum.on .st-dampf path, .raum-offen .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
     .pika.rin .clipw { animation: none; }
     .pika.rout .clipw { animation: none; opacity: 0; }
   }

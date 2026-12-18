@@ -512,7 +512,7 @@ test('Kochen von Anfang bis Ende: in den Bau, die Ansicht öffnet sich, durch di
   // Der Raum ist für diese Größe gezeichnet, die Suppe hat die Farbe des Monats (November: Kürbis)
   const G = c._roomG;
   assert.equal(G.key, T.roomGeo(c._W, c._H, c._g.pW).key);
-  assert.equal(raum.html, T.roomBack(G));
+  assert.equal(raum.html, T.roomBack(G) + T.roomBackFx(G));
   assert.equal(raumv.html, T.roomFront(G));
   assert.equal(raum.style['--suppe'], T.roomSoup(10).c);
   // Er kommt durch die Tür des Raums herein
@@ -523,7 +523,7 @@ test('Kochen von Anfang bis Ende: in den Bau, die Ansicht öffnet sich, durch di
   assert.deepEqual([c._inside, c._poseName, c._dir, c._lift, c._lane], [false, 'out', 1, 0, 0]);
   assert.ok(hat(pika, 'inroom') && hat(pika, 'rin') && !hat(pika, 'inside') && !hat(pika, 'left'));
   assert.equal(pika.style.zIndex, 'var(--z-stp)');
-  assert.match(c._el.clipw.style.clipPath, /^inset\(-/, 'ohne den Ausschnitt der Tür');
+  assert.equal(c._el.clipw.style.clipPath, '', 'ohne den Ausschnitt der Tür');
   // … und geht an den Ofen: Blick nach links, Pfoten und Löffel
   await bis(() => hat(pika, 'cooking'), 30000, 'am Ofen');
   const tOfen = jetzt;
@@ -1222,7 +1222,7 @@ test('Größe ändert sich mitten im Raum: sofort zu, die Beschäftigung beginnt
       assert.equal(c.ruf.filter((a) => a === 'cook').length, 2, `${wo}: beginnt noch einmal`);
       assert.notEqual(c._roomG.key, vorher.key, wo);
       assert.equal(c._roomG.key, T.roomGeo(460, c._H, c._g.pW).key, wo);
-      assert.equal(c._el.raum.html, T.roomBack(c._roomG), `${wo}: neu gezeichnet`);
+      assert.equal(c._el.raum.html, T.roomBack(c._roomG) + T.roomBackFx(c._roomG), `${wo}: neu gezeichnet`);
       assert.equal(c._el.raumv.html, T.roomFront(c._roomG), wo);
       assert.ok(Math.abs(c.xOfen - (c._roomG.spots.cook.x * c._H) / RU) < 0.01, `${wo}: am Ofen der neuen Größe (${c.xOfen})`);
     }
@@ -1775,7 +1775,8 @@ test('Die Wiese bleibt bis zum letzten Bild der Blende aktiv, auch bei verspäte
   c._roomDraw();
   c._roomOn = true;
   const { scene, raumkreis } = c._el;
-  const lauf = { transitionProperty: 'clip-path', currentTime: ROOM_T.open - 80, playState: 'running' };
+  const lauf = { transitionProperty: 'clip-path', currentTime: ROOM_T.open - 80, playState: 'running', cancel() {} };
+  raumkreis.animate = () => lauf;
   raumkreis.getAnimations = () => [{ transitionProperty: 'visibility' }, lauf];
   const auf = c._roomBlende(true);
   await vor(ROOM_T.open + 20);
@@ -1879,7 +1880,7 @@ test('_roomDraw zeichnet nur, wenn sich die Maße geändert haben; _roomIn mit o
   const G2 = c._roomDraw();
   assert.notEqual(G2.key, G.key);
   assert.deepEqual([raum.gesetzt, raumv.gesetzt], [2, 2]);
-  assert.equal(raum.html, T.roomBack(G2));
+  assert.equal(raum.html, T.roomBack(G2) + T.roomBackFx(G2));
   // Südhalbkugel: die Suppe des Monats gegenüber (Mai statt November)
   assert.equal(raum.style['--suppe'], T.roomSoup(10).c);
   c._viewN = () => true;

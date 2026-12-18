@@ -202,14 +202,16 @@ const STYLE_GIFT = `
     animation: bfw .16s ease-in-out 34 alternate, bfw 1.4s ease-in-out 5.5s infinite alternate; }
   .gfx.hff { width: calc(var(--H) * .024); height: calc(var(--H) * .024); margin: calc(var(--H) * -.024) 0 0 calc(var(--H) * -.012);
     border-radius: 50%; background: radial-gradient(circle, #fffde0 30%, #e6f56a 75%); opacity: 1;
-    box-shadow: 0 0 calc(var(--H) * .03) calc(var(--H) * .012) rgba(226, 250, 120, .75);
     animation: gfx-ffin 2.4s 2.5s ease-out backwards, gfx-ffglow 1.9s 4.9s ease-in-out infinite alternate; }
+  /* Statischer Schatten auf ::after statt animiertem box-shadow: läuft komplett im GPU-Compositor. */
+  .gfx.hff::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 calc(var(--H) * .03) calc(var(--H) * .012) rgba(226, 250, 120, .75); }
   @keyframes gfx-ffin {
     0% { transform: translate(calc(var(--H) * .12), calc(var(--H) * -.2)); opacity: 0; }
     50% { transform: translate(calc(var(--H) * -.03), calc(var(--H) * -.07)); opacity: 1; }
     100% { transform: none; opacity: 1; }
   }
-  @keyframes gfx-ffglow { to { opacity: .45; box-shadow: 0 0 calc(var(--H) * .015) calc(var(--H) * .004) rgba(226, 250, 120, .5); } }
+  @keyframes gfx-ffglow { to { opacity: .45; } }
   .gfx.hbfly.still, .gfx.hff.still { animation: gfx-in .9s 2.5s ease-out both; }
   @keyframes gfx-in { from { opacity: 0; } to { opacity: 1; } }
   .gfx.hbfly.off, .gfx.hff.off { transition: transform .75s ease-in, opacity .75s ease-in; opacity: 0;

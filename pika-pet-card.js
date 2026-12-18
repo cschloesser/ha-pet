@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.57.0";
+  var VERSION = "0.57.1";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -2672,7 +2672,7 @@
     cpw: "#ffffff"
   };
   var PK = (k) => `var(--pk-${k}, ${PK_FILL[k]})`;
-  var PK_DIM = (b, s) => Object.entries(PK_FILL).map(([k, hex]) => {
+  var PK_DIM = (b, s, pal = PK_FILL) => Object.entries(pal).map(([k, hex]) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) * b);
     const L = 0.213 * c[0] + 0.715 * c[1] + 0.072 * c[2];
     return `--pk-${k}: #${c.map((v) => Math.round(clamp(L + (v - L) * s, 0, 255)).toString(16).padStart(2, "0")).join("")};`;
@@ -3171,6 +3171,7 @@
   .moon-up.overcast .moon { opacity: .2; }
   /* Dichte Wolken (ab 85 %, Regen, Schnee, Nebel, Gewitter): kein Mond, keine Sterne (--starop ist dann 0) */
   .moon-up.dense .moon { opacity: 0; }
+  .stars { position: absolute; inset: 0; pointer-events: none; contain: strict; }
   .stars i {
     position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff;
     opacity: 0; transition: opacity 3s;
@@ -3214,7 +3215,9 @@
   .scene.night.storm { --cloud: #2f384d; }
   @keyframes drift { to { transform: translateX(calc(var(--W) + var(--H) * 1.2)); } }
 
-  .hills, .mtns { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hills { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+  .mtns, .hills svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .mtns path, .hills path { pointer-events: auto; }
   .hills .h1 { fill: var(--h1); transition: fill 2.5s; }
   .hills .h2 { fill: var(--h2); transition: fill 2.5s; }
   /* Berge (Areal alpin) in eigener Ebene hinter Regenbogen, Wolken und Flugzeugen: Ein tiefer Anflug verschwände
@@ -3228,13 +3231,16 @@
      sonst schiene die tiefstehende Sonne durch. Einheiten der viewBox (100 breit), scaleX deckt die Ränder
      beim Verschieben ab. */
   .hills .h0 { display: none; fill: var(--h0); transition: fill 2.5s; }
-  .tiefe .hills .h0 { display: inline; }
-  .tiefe .mtns .mtn, .tiefe .hills .h0, .tiefe .hills .h1 { transform-box: view-box; transform-origin: 50% 100%; }
-  .tiefe .mtns .mtn { transform: translateX(calc(var(--plx, 0) * 3.2px)) scaleX(1.08); transition: transform 4s ease-in-out; }
-  .tiefe .hills .h0 { transform: translateX(calc(var(--plx, 0) * 2.4px)) scaleX(1.06); transition: fill 2.5s, transform 4s ease-in-out; }
-  .tiefe .hills .h1 { transform: translateX(calc(var(--plx, 0) * 1.2px)) scaleX(1.03); transition: fill 2.5s, transform 4s ease-in-out; }
+  .tiefe .hills .h0 { display: block; }
+  /* Eigene <svg>-Ebenen statt <path>-Kindknoten: die 4-s-Parallaxe läuft komplett im GPU-Compositor. */
+  .tiefe .mtns, .tiefe .hills .h0, .tiefe .hills .h1 { transform-origin: 50% 100%; }
+  .tiefe .hills .h0, .tiefe .hills .h1, .areal-alpin.tiefe .mtns { will-change: transform; }
+  .tiefe .mtns { transform: translateX(calc(var(--plx, 0) * 3.2%)) scaleX(1.08); transition: transform 4s ease-in-out; }
+  .tiefe .hills .h0 { transform: translateX(calc(var(--plx, 0) * 2.4%)) scaleX(1.06); transition: fill 2.5s, transform 4s ease-in-out; }
+  .tiefe .hills .h1 { transform: translateX(calc(var(--plx, 0) * 1.2%)) scaleX(1.03); transition: fill 2.5s, transform 4s ease-in-out; }
   /* Die Wolken-Ebene bekommt hier eine eigene Fläche: Mit transform ist sie der Bezugsrahmen ihrer Wolken, ohne Höhe
      stünden alle am oberen Rand (top in % von 0). */
+  .clouds { contain: layout style; }
   .tiefe .clouds {
     position: absolute; inset: 0; pointer-events: none;
     transform: translateX(calc(var(--plx, 0) * 2%)); transition: transform 4s ease-in-out;
@@ -3245,7 +3251,7 @@
      Filter auf .br: Was über die Box des Pikas hinaus malt, ein Ohr beim Putzen, die Mütze, schneidet Safari dann ab.) */
   /* Wer auf der hinteren Spur vor oder hinter ihm steht, folgt seit 0.38 aus dem Fußpunkt (Bühne, _pikaZ); den
      Wechsel der Ebene setzt _walkTo auf halbem Weg. */
-  @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .tiefe .hills *, .tiefe .mtns, .tiefe .mtns *, .tiefe .clouds { transition: none !important; } }
 
   /* Schichten der Bühne: nur Behälter, ohne Ebene und ohne Filter (beides machte sie zu einem eigenen Stapel, ihre
      Figuren könnten sich dann nicht mit denen anderer Schichten überlappen). Die Ebene hat jede Figur selbst. */
@@ -3354,7 +3360,7 @@
      steht, sinkt ein paar Pixel ein und verschwindet unten im Gras. */
   .grass {
     position: absolute; left: 0; right: 0; top: calc(var(--gy) - var(--H) * .045); bottom: 0;
-    pointer-events: none; z-index: ${BZ.gras};
+    pointer-events: none; z-index: ${BZ.gras}; contain: layout style;
   }
   .grass svg { display: block; width: 100%; height: calc(var(--H) * .06); }
   .grass::after {
@@ -3405,7 +3411,7 @@
   @keyframes sway-wind { from { transform: rotate(var(--sw1, -2deg)); } to { transform: rotate(var(--sw2, 14deg)); } }
 
   /* Regen, Schnee, Nebel, Blitz */
-  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); }
+  .wetter { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-wx); contain: strict; }
   /* Erst nach der Kreisblende genügt das Fensterrechteck plus Rundungsreserve.
      Auf hohen Karten bleibt auch der Himmel über dem Bau frei. Der Hintergrund
      selbst reicht immer bis an den Rand unter der geglätteten SVG-Wand. */
@@ -3416,7 +3422,7 @@
       calc(100% - var(--fen-x) - var(--rand)) var(--unten) calc(var(--fen-x) - var(--rand)));
   }
   .raum-offen.hoch .wetter { clip-path: inset(0 0 var(--unten)); }
-  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); }
+  .precip { position: absolute; inset: -10% -25%; transform: skewX(var(--slant, 0deg)); contain: layout style; }
   /* Tropfen und Flocken fallen nicht einzeln, sondern in drei Ebenen (fern, mitte, nah) mit eigenem Tempo.
      Jede Ebene ist doppelt so hoch wie der Niederschlagsbereich und enthält ihr Muster zweimal übereinander.
      Sie rutscht genau eine Höhe nach unten und beginnt von vorn: nahtlos, ohne Wiederholung im Bild, und statt
@@ -3429,7 +3435,7 @@
   .precip .pl {
     --schnitt: max(0px, calc(var(--W) * .25 - var(--windrand)));
     position: absolute; left: var(--schnitt); right: var(--schnitt); top: -100%; height: 200%;
-    overflow: hidden; animation: pfall var(--pd) linear infinite;
+    overflow: hidden; animation: pfall var(--pd) linear infinite; will-change: transform;
   }
   .precip .pm { position: absolute; inset: 0 calc(-1 * var(--schnitt)); }
   @keyframes pfall { to { transform: translateY(50%); } }
@@ -3551,8 +3557,8 @@
   ${PK_ACC(".pika.inside")} { filter: brightness(.85); }
   ${PK_ACC(".night .pika.inside")} { filter: brightness(.68) saturate(.85); }
   ${PK_ACC(".day:not(.overcast) .pika.lane1")} { filter: saturate(.85) brightness(1.05); }
-  .friend .pk { transition: filter 2.5s; }
-  .night .friend .pk { filter: brightness(.8) saturate(.85); }
+  .friend:not(.fr-pino) .pk { transition: filter 2.5s; }
+  .night .friend:not(.fr-pino) .pk { filter: brightness(.8) saturate(.85); }
 
   /* Hoppeln: kurz am Boden (gestaucht), aufwärts abbremsen, abwärts beschleunigen */
   .walking .hop { animation: hop .36s linear infinite; }
@@ -4078,7 +4084,7 @@
   /* Mütze und Matratze haben ihren eigenen Abstand. Der zusätzliche Weg
      bleibt hier kurz, damit der Text unterhalb der Knöpfe bleibt. */
   .pika.inbed ~ .psay .anchor { --wort-hub: .235; }
-  .pika:has(.jump.hop1) ~ .psay .anchor, .friend:has(.jump.hop1) + .frsay .anchor {
+  .psay.hop1 .anchor, .frsay.hop1 .anchor {
     animation: wort-hop .6s ease-in-out;
   }
   @keyframes wort-hop {
@@ -4086,7 +4092,7 @@
     15% { transform: translateY(max(calc(var(--ph) * -.065), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
     45% { transform: translateY(max(calc(var(--ph) * var(--wort-hub, .38) * -1), var(--wort-frei, -1000px))); animation-timing-function: cubic-bezier(.5, 0, .75, .5); }
   }
-  .pika:has(.jump.binky) ~ .psay .anchor, .friend:has(.jump.binky) + .frsay .anchor {
+  .psay.binky .anchor, .frsay.binky .anchor {
     animation: wort-binky .9s ease-in-out;
   }
   @keyframes wort-binky {
@@ -4114,7 +4120,7 @@
 
   /* Über Statusleiste und Knöpfen: Herzchen vom Stein steigen sonst darunter weg. Nichts darin fängt Tipps ab
      (nur das Geschenk im Gras). */
-  .fx { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
+  .fx { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); contain: layout style; }
   /* Ansagen für Bildschirmleser (nur Begrüßung, Wiedersehen, Geschenk, Hunger) */
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pika:focus { outline: none; }
@@ -4134,7 +4140,7 @@
   }
 
   .stats {
-    position: absolute; left: 10px; top: 10px; z-index: var(--z-ui); display: flex; align-items: center; gap: 10px;
+    position: absolute; left: 10px; top: 10px; z-index: var(--z-ui); display: flex; align-items: center; gap: 10px; contain: layout style;
     padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
     /* Nie unter den Futterknopf (rechts 8 + 36 px, dazu 8 px Abstand): Der Name gibt nach und endet mit … */
     max-width: calc(100% - 62px); box-sizing: border-box;
@@ -4547,7 +4553,7 @@
   /* Die Kulisse gleitet sonst bis zu vier Sekunden weiter. Bei Wetter- und
      Lichtwechseln blenden auch ohne Tiefe Sonne, Mond und Hügel noch 2,5 s
      um. Die Figur braucht ihren sichtbaren Ort zum Anhalten (_freeze). */
-  .scene.paused :is(.mtn, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
+  .scene.paused :is(.mtn, .mtns, .clouds, .h0, .h1, .sun, .moon) { transition: none; }
   /* Nachts ohne Wind stehen die Blumen still (man sieht es kaum, und das Tablet darf ruhen);
      eine nachwachsende wächst trotzdem fertig */
   .scene.night:not(.windy) .flower { animation-play-state: paused; }
@@ -4618,7 +4624,7 @@
 
   // src/stil/himmel.js
   var STYLE_SKY = `
-  .meteors { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .meteors { position: absolute; inset: 0; pointer-events: none; overflow: hidden; contain: strict; }
   /* Sternschnuppe: Hülle steht am Startpunkt und ist in Flugrichtung gedreht, Kopf und Schweif laufen --len weit */
   .met { position: absolute; width: 0; height: 0; transform: rotate(var(--a)); }
   .met b { position: absolute; top: 0; right: 0; animation: var(--d) linear forwards; }
@@ -4832,6 +4838,141 @@
   }
   `;
 
+  // src/grafik/besucher.js
+  var PINO_FILL = {
+    fu1: "#f2b36e",
+    fu2: "#dc8640",
+    fu3: "#a9592a",
+    bel: "#fbe7cb",
+    ear: "#f8e4cc",
+    ein: "#f0a184",
+    paw: "#ecdcc6",
+    mou: "#f4e8d8",
+    cap: "#7c9be0",
+    cpw: "#ffffff"
+  };
+  var FRIEND_SVG = [
+    ['id="fur"', 'id="fur2"'],
+    ["url(#fur)", "url(#fur2)"],
+    ['id="bodyclip"', 'id="bodyclip2"'],
+    ["url(#bodyclip)", "url(#bodyclip2)"],
+    ["#d0ad8d", "#f2b36e"],
+    ["#b08a68", "#dc8640"],
+    ["#8a664b", "#a9592a"],
+    // Fellverlauf
+    ["#f0e2cf", "#fbe7cb"],
+    // Bauch
+    ["#efe3d3", "#f8e4cc"],
+    ["#e3a990", "#f0a184"],
+    // Ohrenrand, Ohr innen
+    ["#d6b796", "#efb47c"]
+    // Rückansicht
+  ].reduce((svg, [a, b]) => svg.split(a).join(b), PIKA_SVG).replace(
+    '<g clip-path="url(#bodyclip2)">',
+    '$&<ellipse class="blaze" cx="89.5" cy="32.5" rx="4.8" ry="3.2" fill="#fbf0e2" opacity=".92"/>'
+  ).replace('<g class="scarf">', `<g class="bandana">
+        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="${OUT}" stroke-width="5.4" fill="none" stroke-linecap="round"/>
+        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="#22b5a6" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+        <path d="M79.5 65.2 L95.5 65.6 L86.6 76.4Z" fill="#22b5a6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
+        <g fill="#f4fbf8"><circle cx="84.4" cy="67.6" r="1"/><circle cx="90.4" cy="67.8" r="1"/><circle cx="87" cy="71.6" r=".9"/>
+          <circle cx="75" cy="64.6" r=".8"/><circle cx="100" cy="64.2" r=".8"/></g>
+      </g>
+      $&`);
+  var BIRDS = [
+    { name: "Rotkehlchen", body: "#a08b70", head: "#a08b70", wing: "#85705a", breast: "#f2843a", face: "#f2843a", beak: "#3a2f28" },
+    { name: "Blaumeise", body: "#f2d14f", head: "#fbfbf7", wing: "#5b97d8", breast: "#f6dc6a", cap: "#4f8fd6", stripe: "#2c3a5a", beak: "#3a2f28" },
+    { name: "Spatz", body: "#b38d66", head: "#a8805a", wing: "#86603f", breast: "#ebe0cf", cap: "#8e9196", bib: "#3a302a", beak: "#4a3a2c" }
+  ];
+  var BOUT = "#4a3a2c";
+  var BIRD_SVG = (v) => `
+  <svg viewBox="0 0 30 26" aria-hidden="true">
+    <path d="M7.5 15.5 L.6 11.6 Q-.2 15.4 1.6 18.6Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".8" stroke-linejoin="round"/>
+    <g class="legs" stroke="#c98a4b" stroke-width="1" stroke-linecap="round" fill="none">
+      <path d="M12.5 22.5 V25.4 M11 25.6 H14 M16.5 22.5 V25.4 M15 25.6 H18"/>
+    </g>
+    <ellipse cx="14" cy="16.2" rx="10" ry="7.9" fill="${v.body}" stroke="${BOUT}" stroke-width="1"/>
+    <ellipse cx="17.6" cy="18" rx="6" ry="4.8" fill="${v.breast}"/>
+    <path class="wf" d="M6.6 13.8 Q13 10 18.6 14.6 Q14 20.4 7.4 17.2Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
+    <path class="wu" d="M9 14 Q4.6 1.6 16.4 3.2 Q17.4 9 15.4 14Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
+    <g class="bh">
+      <circle cx="20.5" cy="9.6" r="6.3" fill="${v.head}" stroke="${BOUT}" stroke-width="1"/>
+      ${v.face ? `<ellipse cx="22.2" cy="12.4" rx="4.3" ry="3.3" fill="${v.face}"/>` : ""}
+      ${v.cap ? `<path d="M14.5 7.7 A6.3 6.3 0 0 1 26.5 7.7Z" fill="${v.cap}"/>` : ""}
+      ${v.stripe ? `<path d="M15.2 10.6 Q20 9.6 26.6 9.4" stroke="${v.stripe}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` : ""}
+      ${v.bib ? `<ellipse cx="23.6" cy="14" rx="1.9" ry="1.4" fill="${v.bib}"/>` : ""}
+      <circle cx="23" cy="8.7" r="1.35" fill="#1f1a17"/><circle cx="23.4" cy="8.2" r=".45" fill="#fff"/>
+      <circle cx="22.4" cy="11.8" r="1.3" fill="#f28fb1" opacity=".45"/>
+      <path d="M26.3 9.2 L29.6 10.5 L26.3 11.8Z" fill="${v.beak}" stroke="${v.beak}" stroke-width=".4" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+  var MOUSE_SVG = `
+  <svg viewBox="0 0 32 18" aria-hidden="true">
+    <path class="mtail" d="M5.5 14.5 Q-1 16 -3.5 11.5 Q-5.5 7 -1.5 5.5" stroke="#c99a98" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <circle cx="16.8" cy="5" r="3" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
+    <circle cx="16.8" cy="5" r="1.8" fill="#f2b8bd"/>
+    <ellipse cx="12.6" cy="12" rx="8.8" ry="5.8" fill="#a8998c" stroke="#5f544b" stroke-width=".9"/>
+    <ellipse cx="14" cy="14.6" rx="5.6" ry="2.8" fill="#e9ded2"/>
+    <g class="mhead">
+      <path d="M16 7.8 Q22 4.6 28.4 10.4 Q27.4 12.8 23 12.8 Q17.6 12.8 16 10Z" fill="#a8998c" stroke="#5f544b" stroke-width=".9" stroke-linejoin="round"/>
+      <g class="mear"><circle cx="20.4" cy="4.4" r="3.4" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
+      <circle cx="20.4" cy="4.4" r="2.1" fill="#f2b8bd"/></g>
+      <circle cx="23.4" cy="8.6" r="1.05" fill="#1f1a17"/><circle cx="23.7" cy="8.25" r=".35" fill="#fff"/>
+      <circle class="mnose" cx="28.3" cy="10.3" r="1" fill="#e98a96"/>
+      <path class="whisk" d="M27 11 L31.2 9.6 M27 11.3 L31.4 11.6 M26.8 11.6 L30.6 13.2" stroke="#5f544b" stroke-width=".35" fill="none"/>
+    </g>
+    <g fill="#f2b8bd"><ellipse cx="8.6" cy="17.4" rx="2" ry=".9"/><ellipse cx="18" cy="17.4" rx="2" ry=".9"/></g>
+  </svg>`;
+  var FOUT = "#35581f";
+  var FROG_SVG = `
+  <svg viewBox="0 0 30 22" aria-hidden="true">
+    <g class="fxl" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="${FOUT}" stroke-width="4"/>
+      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="#62a441" stroke-width="2.4"/>
+      <path d="M-3.6 23.4 L-7 23 M-3.6 23.4 L-6.4 25.4" stroke="${FOUT}" stroke-width="1.5"/>
+    </g>
+    <path d="M5 19.5 Q3.4 14 9 11 Q15 7.2 21.5 7.6 Q27.8 8.2 28.2 12.4 Q28.3 15 24.8 16.6 Q22 20.5 14 20.7 Q6 20.9 5 19.5Z"
+      fill="#74b64d" stroke="${FOUT}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M11.6 20.2 Q19.6 20.6 24.4 16.4 Q26.8 15.4 27.7 13.5 Q24 15.5 19 16.6 Q13.8 17.7 11.6 20.2Z" fill="#e6efb2"/>
+    <ellipse class="fsac" cx="25" cy="16.9" rx="4.2" ry="3.5" fill="#f4f6cf" stroke="${FOUT}" stroke-width=".7"/>
+    <g fill="#5a9a3b"><circle cx="11" cy="13.2" r="1.05"/><circle cx="14.8" cy="10.7" r=".8"/><circle cx="8.3" cy="15.8" r=".7"/></g>
+    <circle cx="21.2" cy="7.3" r="3.1" fill="#74b64d" stroke="${FOUT}" stroke-width=".9"/>
+    <circle cx="21.7" cy="7.1" r="2" fill="#fdf6c9"/>
+    <ellipse cx="22.2" cy="7.2" rx="1" ry="1.35" fill="#1f1a17"/><circle cx="22.6" cy="6.6" r=".4" fill="#fff"/>
+    <circle class="flid" cx="21.7" cy="7.1" r="2.15" fill="#74b64d"/>
+    <path class="ftng" d="M27.4 13.2 Q32 12.6 36.4 8.4" stroke="#f07a95" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M27.8 13.1 Q23.6 14.9 19.6 13.3" stroke="${FOUT}" stroke-width=".7" fill="none" stroke-linecap="round"/>
+    <circle cx="27" cy="10.7" r=".4" fill="${FOUT}"/>
+    <circle cx="19.8" cy="12.3" r="1.3" fill="#f28fb1" opacity=".5"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="${FOUT}" stroke-width="2.7"/>
+      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="#74b64d" stroke-width="1.3"/>
+    </g>
+    <g class="fhl">
+      <path d="M4.6 19.6 Q3 13.6 9.4 13 Q14.4 12.8 14 17.6 Q13.6 20.4 10 20.6Z" fill="#62a441" stroke="${FOUT}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M6 20.2 Q11 19.5 16.8 20.7 Q17.8 21.2 17 21.8 H6.4 Q5.2 21.3 6 20.2Z" fill="#74b64d" stroke="${FOUT}" stroke-width=".8" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+  var SNAILS = [["#d99a5b", "#8a5a2c"], ["#f0d27a", "#a8792c"], ["#e9a7a0", "#a85f5a"]];
+  var SNAIL_SVG = ([shell, line]) => `
+  <svg viewBox="0 0 30 20" aria-hidden="true">
+    <g class="sbody">
+      <g class="sfeel" stroke="#7a5a3a" stroke-width=".9" stroke-linecap="round">
+        <path d="M25 10.4 L23.8 5.2 M27.3 10.4 L28.6 5.8"/>
+        <circle cx="23.7" cy="4.5" r="1.1" fill="#1f1a17" stroke="none"/><circle cx="28.8" cy="5.1" r="1.1" fill="#1f1a17" stroke="none"/>
+        <circle cx="24" cy="4.2" r=".35" fill="#fff" stroke="none"/><circle cx="29.1" cy="4.8" r=".35" fill="#fff" stroke="none"/>
+      </g>
+      <path d="M1.6 19.3 Q4 17.3 10 17.4 L19 17.4 Q22.2 17.2 22.8 13.6 Q23.4 9.8 26.1 9.8 Q28.9 10 28.6 13.8 Q28.2 19.5 22 19.7 H3 Q1 19.8 1.6 19.3Z"
+        fill="#ecd6ac" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M26.3 14.7 q1 .8 1.8 -.1" stroke="#7a5a3a" stroke-width=".6" fill="none" stroke-linecap="round"/>
+      <circle cx="25" cy="15.6" r="1" fill="#f28fb1" opacity=".5"/>
+    </g>
+    <g class="sshell">
+      <circle cx="12.6" cy="10" r="8" fill="${shell}" stroke="#6b4a2f" stroke-width="1"/>
+      <path d="M18.2 10 A5.6 5.6 0 0 0 7 10 A4.3 4.3 0 0 0 15.6 10 A3 3 0 0 0 9.6 10 A1.9 1.9 0 0 0 13.4 10" stroke="${line}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M6.9 6.4 Q9 3.6 12.4 3.2" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>
+    </g>
+  </svg>`;
+
   // src/stil/pino.js
   var STYLE_FRIEND = `
   .friends { position: absolute; inset: 0; pointer-events: none; }
@@ -4859,8 +5000,11 @@
   .friend.groom .karm { display: none; }
   /* Hintere Spur: wie beim Pika Schatten etwas blasser, tagsüber ein Hauch Dunst. Die Ebene setzt _frZ (Bühne). */
   .friend.lane1 .shadow { opacity: .75; }
-  .friend .br { transition: filter 1s; }
-  .day:not(.overcast) .friend.lane1 .br { filter: saturate(.85) brightness(1.05); }
+  /* Pino nutzt wie Pika vorberechnete Fellfarben statt filter (spart Filter-Passes beim Laufen/Fangen). */
+  .night .friend.fr-pino .pk { ${PK_DIM(0.8, 0.85, PINO_FILL)} }
+  .day:not(.overcast) .friend.fr-pino.lane1 .pk { ${PK_DIM(1.05, 0.85, PINO_FILL)} }
+  .friend:not(.fr-pino) .br { transition: filter 1s; }
+  .day:not(.overcast) .friend:not(.fr-pino).lane1 .br { filter: saturate(.85) brightness(1.05); }
   /* Nasenstupsen und Heranrücken: kurz nach vorn zum anderen lehnen (Pika und Pino) */
   .pika.nuzzle .hop, .friend.nuzzle .hop { animation: nuzzle .8s ease-in-out; }
   @keyframes nuzzle { 35%, 60% { transform: translateX(2.4%) rotate(2.4deg) scale(1.015, .98); } }
@@ -6231,14 +6375,16 @@
     animation: bfw .16s ease-in-out 34 alternate, bfw 1.4s ease-in-out 5.5s infinite alternate; }
   .gfx.hff { width: calc(var(--H) * .024); height: calc(var(--H) * .024); margin: calc(var(--H) * -.024) 0 0 calc(var(--H) * -.012);
     border-radius: 50%; background: radial-gradient(circle, #fffde0 30%, #e6f56a 75%); opacity: 1;
-    box-shadow: 0 0 calc(var(--H) * .03) calc(var(--H) * .012) rgba(226, 250, 120, .75);
     animation: gfx-ffin 2.4s 2.5s ease-out backwards, gfx-ffglow 1.9s 4.9s ease-in-out infinite alternate; }
+  /* Statischer Schatten auf ::after statt animiertem box-shadow: läuft komplett im GPU-Compositor. */
+  .gfx.hff::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 calc(var(--H) * .03) calc(var(--H) * .012) rgba(226, 250, 120, .75); }
   @keyframes gfx-ffin {
     0% { transform: translate(calc(var(--H) * .12), calc(var(--H) * -.2)); opacity: 0; }
     50% { transform: translate(calc(var(--H) * -.03), calc(var(--H) * -.07)); opacity: 1; }
     100% { transform: none; opacity: 1; }
   }
-  @keyframes gfx-ffglow { to { opacity: .45; box-shadow: 0 0 calc(var(--H) * .015) calc(var(--H) * .004) rgba(226, 250, 120, .5); } }
+  @keyframes gfx-ffglow { to { opacity: .45; } }
   .gfx.hbfly.still, .gfx.hff.still { animation: gfx-in .9s 2.5s ease-out both; }
   @keyframes gfx-in { from { opacity: 0; } to { opacity: 1; } }
   .gfx.hbfly.off, .gfx.hff.off { transition: transform .75s ease-in, opacity .75s ease-in; opacity: 0;
@@ -6936,7 +7082,8 @@
   .dusk .a2lh { opacity: .6; }
   .dusk.sun-down .a2lh { opacity: .9; }
   .night .a2lh { opacity: 1; }
-  .a2lglow.mv .a2lh { animation: a2lflk 2.8s ease-in-out infinite alternate; }
+  .a2lglow.mv { will-change: transform; }
+  .a2lglow.mv .a2lh { animation: a2lflk 2.8s ease-in-out infinite alternate; will-change: transform; }
   @keyframes a2lflk { 0% { transform: scale(1); } 35% { transform: scale(.95); } 60% { transform: scale(1.04); } 100% { transform: scale(.98); } }
   .a2lglow.flare .a2lh { transform: scale(1.3); }
 
@@ -7476,7 +7623,7 @@
      unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
   .raumkreis {
     position: absolute; left: 0; bottom: 0; width: 100%; height: var(--H); pointer-events: none; visibility: hidden;
-    z-index: var(--z-st);
+    z-index: var(--z-st); contain: layout style;
     clip-path: circle(0% at var(--rx, 20%) var(--ry, 75%));
     transition: clip-path .7s ease-in, visibility 0s .7s;
   }
@@ -7488,7 +7635,7 @@
   /* Offen braucht die Hülle weder Ausschnitt noch eigenen Stapelkontext. Pika, Gast und Futter
      stehen dann wieder zwischen Rückwand und Vordergrund. */
   .raum-offen .raumkreis { clip-path: none; z-index: auto; transition: none; }
-  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; }
+  .raum, .raumv { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
   .raum { z-index: var(--z-st); }
   .raumv { z-index: var(--z-stv); }
   /* Die Rückwand fängt Tipps ab. Beim Öffnen und Schließen sperrt _roomLock zusätzlich die Ziele dahinter. */
@@ -7499,6 +7646,10 @@
     pointer-events: visiblePainted;
   }
   .raum .st, .raumv .st { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .st-fx { position: absolute; display: block; pointer-events: none; overflow: visible; }
+  .st-fx-dampf { transition: opacity 2.5s; }
+  .sun-low .st-fx-dampf { opacity: .84; }
+  .sun-down .st-fx-dampf { opacity: .7; }
   /* Was über dem Raum läge: Tippflächen und Fähnchen von Flugzeugen und Geräten */
   .scene.stube .phits, .scene.stube .ptags, .scene.stube .hb-t, .scene.stube .fen-t { display: none; }
 
@@ -7535,7 +7686,7 @@
   .scene.fen-auf .st-kipp { display: inline; }
   .scene.fen-auf .st-sprossen { display: none; }
   /* Effekte, die in den Raum gehören (Herzchen, „tock“, Funkeln, Staub: _fxEl), liegen in einer eigenen Ebene */
-  .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); }
+  .fxr { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); contain: layout style; }
 
   /* Der Pika im Raum: ohne Blattschirm; in der Tür des Raums erscheint und verschwindet er */
   .pika.inroom { z-index: var(--z-stp); }
@@ -7568,10 +7719,11 @@
   .sun-low .st-lampe { opacity: .7; }
   .sun-down .st-lampe, .raumv.t-bedread .st-lampe { opacity: .8; }
   .st-suppe { fill: var(--suppe, #8fbf5a); }
-  .raum.on .st-flamme { animation: st-flamme .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-  .raum.on .st-dampf path { animation: st-dampf 2.6s ease-out infinite; }
-  .raum.on .st-dampf path:nth-child(2) { animation-delay: -.9s; }
-  .raum.on .st-dampf path:nth-child(3) { animation-delay: -1.7s; }
+  /* Erst nach dem Öffnen der Kreisblende animieren, damit die Blende nur statische Ebenen bewegt. */
+  .raum-offen .raum.on .st-flamme { animation: st-flamme .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .raum-offen .raum.on .st-dampf path { animation: st-dampf 2.6s ease-out infinite; }
+  .raum-offen .raum.on .st-dampf path:nth-child(2) { animation-delay: -.9s; }
+  .raum-offen .raum.on .st-dampf path:nth-child(3) { animation-delay: -1.7s; }
   @keyframes st-flamme { from { transform: scaleY(.85); } to { transform: scaleY(1.1); } }
   @keyframes st-dampf { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-12px); opacity: 0; } }
 
@@ -7608,7 +7760,7 @@
     .raum, .raumv { visibility: hidden; opacity: 0; transition: opacity .45s, visibility 0s .45s; }
     .raum.on, .raumv.on { visibility: visible; opacity: 1; transition: opacity .45s, visibility 0s; }
     .raum.cut, .raumv.cut { transition: none; }
-    .raum.on .st-flamme, .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
+    .raum.on .st-flamme, .raum-offen .raum.on .st-flamme, .raum.on .st-dampf path, .raum-offen .raum.on .st-dampf path, .raumv.t-cook .st-loeffel { animation: none; }
     .pika.rin .clipw { animation: none; }
     .pika.rout .clipw { animation: none; opacity: 0; }
   }
@@ -8068,129 +8220,6 @@
     // auch ohne Schnee (_forced); von selbst rodelt er nur, wenn Schnee liegt.
     dbg: [["Rodeln", "a2SledPlay", 1], ["Bauchrutscher", "a2SledBelly", 2], ["Schneefunken (golden)", "a2SledPlay", 3]]
   };
-
-  // src/grafik/besucher.js
-  var FRIEND_SVG = [
-    ['id="fur"', 'id="fur2"'],
-    ["url(#fur)", "url(#fur2)"],
-    ['id="bodyclip"', 'id="bodyclip2"'],
-    ["url(#bodyclip)", "url(#bodyclip2)"],
-    ["#d0ad8d", "#f2b36e"],
-    ["#b08a68", "#dc8640"],
-    ["#8a664b", "#a9592a"],
-    // Fellverlauf
-    ["#f0e2cf", "#fbe7cb"],
-    // Bauch
-    ["#efe3d3", "#f8e4cc"],
-    ["#e3a990", "#f0a184"],
-    // Ohrenrand, Ohr innen
-    ["#d6b796", "#efb47c"]
-    // Rückansicht
-  ].reduce((svg, [a, b]) => svg.split(a).join(b), PIKA_SVG).replace(
-    '<g clip-path="url(#bodyclip2)">',
-    '$&<ellipse class="blaze" cx="89.5" cy="32.5" rx="4.8" ry="3.2" fill="#fbf0e2" opacity=".92"/>'
-  ).replace('<g class="scarf">', `<g class="bandana">
-        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="${OUT}" stroke-width="5.4" fill="none" stroke-linecap="round"/>
-        <path d="M70.5 62 Q87.5 70.5 105 61.6" stroke="#22b5a6" stroke-width="3.8" fill="none" stroke-linecap="round"/>
-        <path d="M79.5 65.2 L95.5 65.6 L86.6 76.4Z" fill="#22b5a6" stroke="${OUT}" stroke-width="1.2" stroke-linejoin="round"/>
-        <g fill="#f4fbf8"><circle cx="84.4" cy="67.6" r="1"/><circle cx="90.4" cy="67.8" r="1"/><circle cx="87" cy="71.6" r=".9"/>
-          <circle cx="75" cy="64.6" r=".8"/><circle cx="100" cy="64.2" r=".8"/></g>
-      </g>
-      $&`);
-  var BIRDS = [
-    { name: "Rotkehlchen", body: "#a08b70", head: "#a08b70", wing: "#85705a", breast: "#f2843a", face: "#f2843a", beak: "#3a2f28" },
-    { name: "Blaumeise", body: "#f2d14f", head: "#fbfbf7", wing: "#5b97d8", breast: "#f6dc6a", cap: "#4f8fd6", stripe: "#2c3a5a", beak: "#3a2f28" },
-    { name: "Spatz", body: "#b38d66", head: "#a8805a", wing: "#86603f", breast: "#ebe0cf", cap: "#8e9196", bib: "#3a302a", beak: "#4a3a2c" }
-  ];
-  var BOUT = "#4a3a2c";
-  var BIRD_SVG = (v) => `
-  <svg viewBox="0 0 30 26" aria-hidden="true">
-    <path d="M7.5 15.5 L.6 11.6 Q-.2 15.4 1.6 18.6Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".8" stroke-linejoin="round"/>
-    <g class="legs" stroke="#c98a4b" stroke-width="1" stroke-linecap="round" fill="none">
-      <path d="M12.5 22.5 V25.4 M11 25.6 H14 M16.5 22.5 V25.4 M15 25.6 H18"/>
-    </g>
-    <ellipse cx="14" cy="16.2" rx="10" ry="7.9" fill="${v.body}" stroke="${BOUT}" stroke-width="1"/>
-    <ellipse cx="17.6" cy="18" rx="6" ry="4.8" fill="${v.breast}"/>
-    <path class="wf" d="M6.6 13.8 Q13 10 18.6 14.6 Q14 20.4 7.4 17.2Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
-    <path class="wu" d="M9 14 Q4.6 1.6 16.4 3.2 Q17.4 9 15.4 14Z" fill="${v.wing}" stroke="${BOUT}" stroke-width=".7" stroke-linejoin="round"/>
-    <g class="bh">
-      <circle cx="20.5" cy="9.6" r="6.3" fill="${v.head}" stroke="${BOUT}" stroke-width="1"/>
-      ${v.face ? `<ellipse cx="22.2" cy="12.4" rx="4.3" ry="3.3" fill="${v.face}"/>` : ""}
-      ${v.cap ? `<path d="M14.5 7.7 A6.3 6.3 0 0 1 26.5 7.7Z" fill="${v.cap}"/>` : ""}
-      ${v.stripe ? `<path d="M15.2 10.6 Q20 9.6 26.6 9.4" stroke="${v.stripe}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` : ""}
-      ${v.bib ? `<ellipse cx="23.6" cy="14" rx="1.9" ry="1.4" fill="${v.bib}"/>` : ""}
-      <circle cx="23" cy="8.7" r="1.35" fill="#1f1a17"/><circle cx="23.4" cy="8.2" r=".45" fill="#fff"/>
-      <circle cx="22.4" cy="11.8" r="1.3" fill="#f28fb1" opacity=".45"/>
-      <path d="M26.3 9.2 L29.6 10.5 L26.3 11.8Z" fill="${v.beak}" stroke="${v.beak}" stroke-width=".4" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
-  var MOUSE_SVG = `
-  <svg viewBox="0 0 32 18" aria-hidden="true">
-    <path class="mtail" d="M5.5 14.5 Q-1 16 -3.5 11.5 Q-5.5 7 -1.5 5.5" stroke="#c99a98" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-    <circle cx="16.8" cy="5" r="3" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
-    <circle cx="16.8" cy="5" r="1.8" fill="#f2b8bd"/>
-    <ellipse cx="12.6" cy="12" rx="8.8" ry="5.8" fill="#a8998c" stroke="#5f544b" stroke-width=".9"/>
-    <ellipse cx="14" cy="14.6" rx="5.6" ry="2.8" fill="#e9ded2"/>
-    <g class="mhead">
-      <path d="M16 7.8 Q22 4.6 28.4 10.4 Q27.4 12.8 23 12.8 Q17.6 12.8 16 10Z" fill="#a8998c" stroke="#5f544b" stroke-width=".9" stroke-linejoin="round"/>
-      <g class="mear"><circle cx="20.4" cy="4.4" r="3.4" fill="#a8998c" stroke="#5f544b" stroke-width=".8"/>
-      <circle cx="20.4" cy="4.4" r="2.1" fill="#f2b8bd"/></g>
-      <circle cx="23.4" cy="8.6" r="1.05" fill="#1f1a17"/><circle cx="23.7" cy="8.25" r=".35" fill="#fff"/>
-      <circle class="mnose" cx="28.3" cy="10.3" r="1" fill="#e98a96"/>
-      <path class="whisk" d="M27 11 L31.2 9.6 M27 11.3 L31.4 11.6 M26.8 11.6 L30.6 13.2" stroke="#5f544b" stroke-width=".35" fill="none"/>
-    </g>
-    <g fill="#f2b8bd"><ellipse cx="8.6" cy="17.4" rx="2" ry=".9"/><ellipse cx="18" cy="17.4" rx="2" ry=".9"/></g>
-  </svg>`;
-  var FOUT = "#35581f";
-  var FROG_SVG = `
-  <svg viewBox="0 0 30 22" aria-hidden="true">
-    <g class="fxl" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="${FOUT}" stroke-width="4"/>
-      <path d="M9 16.4 L2.4 19.6 L-3.6 23.4" stroke="#62a441" stroke-width="2.4"/>
-      <path d="M-3.6 23.4 L-7 23 M-3.6 23.4 L-6.4 25.4" stroke="${FOUT}" stroke-width="1.5"/>
-    </g>
-    <path d="M5 19.5 Q3.4 14 9 11 Q15 7.2 21.5 7.6 Q27.8 8.2 28.2 12.4 Q28.3 15 24.8 16.6 Q22 20.5 14 20.7 Q6 20.9 5 19.5Z"
-      fill="#74b64d" stroke="${FOUT}" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M11.6 20.2 Q19.6 20.6 24.4 16.4 Q26.8 15.4 27.7 13.5 Q24 15.5 19 16.6 Q13.8 17.7 11.6 20.2Z" fill="#e6efb2"/>
-    <ellipse class="fsac" cx="25" cy="16.9" rx="4.2" ry="3.5" fill="#f4f6cf" stroke="${FOUT}" stroke-width=".7"/>
-    <g fill="#5a9a3b"><circle cx="11" cy="13.2" r="1.05"/><circle cx="14.8" cy="10.7" r=".8"/><circle cx="8.3" cy="15.8" r=".7"/></g>
-    <circle cx="21.2" cy="7.3" r="3.1" fill="#74b64d" stroke="${FOUT}" stroke-width=".9"/>
-    <circle cx="21.7" cy="7.1" r="2" fill="#fdf6c9"/>
-    <ellipse cx="22.2" cy="7.2" rx="1" ry="1.35" fill="#1f1a17"/><circle cx="22.6" cy="6.6" r=".4" fill="#fff"/>
-    <circle class="flid" cx="21.7" cy="7.1" r="2.15" fill="#74b64d"/>
-    <path class="ftng" d="M27.4 13.2 Q32 12.6 36.4 8.4" stroke="#f07a95" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-    <path d="M27.8 13.1 Q23.6 14.9 19.6 13.3" stroke="${FOUT}" stroke-width=".7" fill="none" stroke-linecap="round"/>
-    <circle cx="27" cy="10.7" r=".4" fill="${FOUT}"/>
-    <circle cx="19.8" cy="12.3" r="1.3" fill="#f28fb1" opacity=".5"/>
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="${FOUT}" stroke-width="2.7"/>
-      <path d="M20.4 16.6 Q19.7 19.4 21 21.1 H24" stroke="#74b64d" stroke-width="1.3"/>
-    </g>
-    <g class="fhl">
-      <path d="M4.6 19.6 Q3 13.6 9.4 13 Q14.4 12.8 14 17.6 Q13.6 20.4 10 20.6Z" fill="#62a441" stroke="${FOUT}" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M6 20.2 Q11 19.5 16.8 20.7 Q17.8 21.2 17 21.8 H6.4 Q5.2 21.3 6 20.2Z" fill="#74b64d" stroke="${FOUT}" stroke-width=".8" stroke-linejoin="round"/>
-    </g>
-  </svg>`;
-  var SNAILS = [["#d99a5b", "#8a5a2c"], ["#f0d27a", "#a8792c"], ["#e9a7a0", "#a85f5a"]];
-  var SNAIL_SVG = ([shell, line]) => `
-  <svg viewBox="0 0 30 20" aria-hidden="true">
-    <g class="sbody">
-      <g class="sfeel" stroke="#7a5a3a" stroke-width=".9" stroke-linecap="round">
-        <path d="M25 10.4 L23.8 5.2 M27.3 10.4 L28.6 5.8"/>
-        <circle cx="23.7" cy="4.5" r="1.1" fill="#1f1a17" stroke="none"/><circle cx="28.8" cy="5.1" r="1.1" fill="#1f1a17" stroke="none"/>
-        <circle cx="24" cy="4.2" r=".35" fill="#fff" stroke="none"/><circle cx="29.1" cy="4.8" r=".35" fill="#fff" stroke="none"/>
-      </g>
-      <path d="M1.6 19.3 Q4 17.3 10 17.4 L19 17.4 Q22.2 17.2 22.8 13.6 Q23.4 9.8 26.1 9.8 Q28.9 10 28.6 13.8 Q28.2 19.5 22 19.7 H3 Q1 19.8 1.6 19.3Z"
-        fill="#ecd6ac" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/>
-      <path d="M26.3 14.7 q1 .8 1.8 -.1" stroke="#7a5a3a" stroke-width=".6" fill="none" stroke-linecap="round"/>
-      <circle cx="25" cy="15.6" r="1" fill="#f28fb1" opacity=".5"/>
-    </g>
-    <g class="sshell">
-      <circle cx="12.6" cy="10" r="8" fill="${shell}" stroke="#6b4a2f" stroke-width="1"/>
-      <path d="M18.2 10 A5.6 5.6 0 0 0 7 10 A4.3 4.3 0 0 0 15.6 10 A3 3 0 0 0 9.6 10 A1.9 1.9 0 0 0 13.4 10" stroke="${line}" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-      <path d="M6.9 6.4 Q9 3.6 12.4 3.2" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>
-    </g>
-  </svg>`;
 
   // src/grafik/album2/camera.js
   var BODY2 = "#6fb6c8";
@@ -8683,14 +8712,10 @@
   <rect x="0" y="184" width="58" height="28" rx="6" fill="#5c6268" stroke="${O}" stroke-width="1.5"/>
   <rect x="-3" y="180" width="64" height="7" rx="2.5" fill="#757b82" stroke="${O}" stroke-width="1.4"/>
   <rect x="8" y="191" width="24" height="16" rx="4" fill="#2a1d16" stroke="${O}" stroke-width="1.2"/>
-  <g class="st-flamme"><path d="M13 206 q-2 -8 4 -12 q1 5 4 3 q5 4 3 9z" fill="#ff8a3c"/>
-    <path d="M17 206 q-1 -5 3 -7 q3 3 1 7z" fill="#ffd66a"/></g>
   <circle cx="44" cy="199" r="2.6" fill="#8a9097" stroke="${O}" stroke-width="1"/>
   <path d="M30 180 v-13 h26 v13z" fill="#cfd5da" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>
   <ellipse class="st-suppe" cx="43" cy="167" rx="13" ry="3.4" stroke="${O}" stroke-width="1.2"/>
   <path d="M30 172 h-4 M56 172 h4" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>
-  <g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
-    <path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>
   <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
   ${GLAS_X.map((d) => `
   <rect x="${d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
@@ -8878,19 +8903,31 @@
   };
   var wurzeln = (xs) => `<g fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round">${xs.map((x, i) => `<path d="M${r1(x)} 54 q${i % 2 ? 5 : -5} 8 ${i % 2 ? -2 : 3} 15 q${i % 2 ? -4 : 4} 5 ${i % 2 ? 1 : -1} 10"/>`).join("")}</g>`;
   var kopf = (G, cls) => `<svg class="${cls}" viewBox="0 0 ${G.Wu} ${RU}" aria-hidden="true">`;
+  var lochPfad = (Wu, [cx, cy]) => {
+    const x = r1(cx);
+    const y = cy + DY;
+    const r = FEN_R;
+    return `M0 0 H${Wu} V${RU} H0 Z M${r1(x - r)} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  };
+  var roomBackFx = (G) => {
+    const { Wu, stove } = G;
+    const pct = (v, max) => `${(v * 100 / max).toFixed(4)}%`;
+    const fx = (cls, x, y, w, h, body2) => `<svg class="st-fx ${cls}" viewBox="${x} ${y} ${w} ${h}" style="left:${pct(stove + x, Wu)};top:${pct(y + DY, RU)};width:${pct(w, Wu)};height:${pct(h, RU)}" aria-hidden="true">${body2}</svg>`;
+    return fx("st-fx-flamme", 10, 190, 18, 18, '<g class="st-flamme"><path d="M13 206 q-2 -8 4 -12 q1 5 4 3 q5 4 3 9z" fill="#ff8a3c"/><path d="M17 206 q-1 -5 3 -7 q3 3 1 7z" fill="#ffd66a"/></g>') + fx("st-fx-dampf", 32, 128, 23, 38, '<g class="st-dampf" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M37 160 q-3 -4 0 -8 q3 -4 0 -8"/><path d="M44 158 q3 -4 0 -8 q-3 -4 0 -8"/><path d="M50 160 q-3 -4 0 -8 q3 -4 0 -8"/></g>');
+  };
   var roomBack = (G) => {
     const { Wu } = G;
     const fen = [G.fenster[0], G.fenster[1]];
+    const loch = lochPfad(Wu, fen);
     return `${kopf(G, "st st-h")}
   <defs>
     <linearGradient id="st-wand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcb6"/><stop offset="1" stop-color="#dcbd8e"/></linearGradient>
     <linearGradient id="st-tun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d09"/><stop offset="1" stop-color="#3a2a1e"/></linearGradient>
     <radialGradient id="st-glut"><stop offset="0" stop-color="#ffb65c" stop-opacity=".7"/><stop offset="1" stop-color="#ffb65c" stop-opacity="0"/></radialGradient>
     <clipPath id="st-hk"><path d="${hoehle(Wu)}" transform="translate(0 ${DY})"/></clipPath>
-    <mask id="st-loch" maskUnits="userSpaceOnUse" x="0" y="0" width="${Wu}" height="${RU}">
-      <rect x="0" y="0" width="${Wu}" height="${RU}" fill="#fff"/><circle cx="${r1(fen[0])}" cy="${fen[1] + DY}" r="${FEN_R}" fill="#000"/></mask>
+    <clipPath id="st-loch" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="${loch}"/></clipPath>
   </defs>
-  <g mask="url(#st-loch)">
+  <g clip-path="url(#st-loch)">
     ${erde(Wu)}
     <g transform="translate(0 ${DY})">
       <path d="${hoehle(Wu)}" fill="url(#st-wand)"/>
@@ -8922,7 +8959,7 @@
   </g>
   <g transform="translate(0 ${DY})"><g class="st-sprossen">${fensterSprossen(fen)}</g>${fensterKipp(fen)}</g>
   <g clip-path="url(#st-hk)">
-    <rect class="st-dunkel" x="0" y="0" width="${Wu}" height="${RU}" mask="url(#st-loch)"/>
+    <path class="st-dunkel" fill-rule="evenodd" d="${loch}"/>
     <circle class="st-glut" cx="${r1(G.stove + 20)}" cy="${200 + DY}" r="46" fill="url(#st-glut)"/>
   </g></svg>`;
   };
@@ -10284,11 +10321,11 @@
             <div class="rbow"></div>
             <div class="clouds">${clouds}</div>
             <div class="planes"></div>
-            <svg class="hills" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path class="h0" d="M0 55 Q12 47 26 52 T56 48 T82 51 T100 46 V100 H0Z"/>
-              <path class="h1" d="M0 64 Q16 50 36 60 T72 55 T100 50 V100 H0Z"/>
-              <path class="h2" d="M0 83 Q25 79 50 83 T100 82 V100 H0Z"/>
-            </svg>
+            <div class="hills" aria-hidden="true">
+              <svg class="h0" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 55 Q12 47 26 52 T56 48 T82 51 T100 46 V100 H0Z"/></svg>
+              <svg class="h1" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 64 Q16 50 36 60 T72 55 T100 50 V100 H0Z"/></svg>
+              <svg class="h2" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 83 Q25 79 50 83 T100 82 V100 H0Z"/></svg>
+            </div>
             <div class="mice"></div>
             <div class="fest-b"></div>
             <div class="land">
@@ -11632,18 +11669,42 @@
       const top = gy - pH * 0.945;
       const L = this._x - pW / 2;
       const open = `inset(${-pH}px ${-pW}px ${-pH * 0.3}px ${-pW}px round 0px 0px 0px 0px)`;
-      if (!cw.style.clipPath) {
-        cw.style.transition = "none";
-        cw.style.clipPath = open;
-        void cw.offsetWidth;
-      }
       const tr = ms ? `${ms}ms cubic-bezier(.45, 0, .4, 1)` : "0s";
-      cw.style.transition = `clip-path ${tr}`;
+      clearTimeout(this._clipT);
+      this._clipT = null;
+      this._clipAnim?.cancel();
+      this._clipAnim = null;
       this._el.depth.style.transition = `transform ${tr}`;
       if (name === "out") {
         p.classList.remove("inside");
         this._pikaZ();
-        cw.style.clipPath = open;
+        const alt = cw.style.clipPath;
+        if (ms > 0 && alt && alt !== open) {
+          if (typeof cw.animate === "function") {
+            cw.style.transition = "none";
+            cw.style.willChange = "clip-path";
+            cw.style.clipPath = "";
+            this._clipAnim = cw.animate({ clipPath: [alt, open] }, { duration: ms, easing: "cubic-bezier(.45, 0, .4, 1)" });
+            this._clipT = setTimeout(() => {
+              this._clipT = this._clipAnim = null;
+              cw.style.willChange = "";
+            }, ms);
+          } else {
+            cw.style.transition = `clip-path ${tr}`;
+            cw.style.clipPath = open;
+            this._clipT = setTimeout(() => {
+              this._clipT = null;
+              if (this._poseName === "out") {
+                cw.style.transition = "none";
+                cw.style.clipPath = "";
+              }
+            }, ms);
+          }
+        } else {
+          cw.style.transition = "none";
+          cw.style.clipPath = "";
+          cw.style.willChange = "";
+        }
         this._bubbleRefit();
         return;
       }
@@ -11651,7 +11712,27 @@
       const ds = clamp(0.85 * hw / (0.43 * pW), 0.4, 0.9) * (name === "tv" ? 0.68 : 0.8);
       const v = { door: 0.945, peek: 0.6, sleep: 0.53, ears: 0.25, hidden: -0.15, tv: 0.8 }[name];
       const px = (n) => `${n.toFixed(1)}px`;
-      cw.style.clipPath = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} round ${px(hw / 2)} ${px(hw / 2)} 0px 0px)`;
+      const ziel = `inset(${px(hole.top - top)} ${px(L + pW - hole.r)} ${px(top + pH - hole.lip)} ${px(hole.l - L)} round ${px(hw / 2)} ${px(hw / 2)} 0px 0px)`;
+      if (cw.style.clipPath !== ziel) {
+        if (ms > 0 && !cw.style.clipPath && typeof cw.animate === "function") {
+          cw.style.transition = "none";
+          cw.style.willChange = "clip-path";
+          cw.style.clipPath = ziel;
+          this._clipAnim = cw.animate({ clipPath: [open, ziel] }, { duration: ms, easing: "cubic-bezier(.45, 0, .4, 1)" });
+          this._clipT = setTimeout(() => {
+            this._clipT = this._clipAnim = null;
+            cw.style.willChange = "";
+          }, ms);
+        } else {
+          if (!cw.style.clipPath && ms > 0) {
+            cw.style.transition = "none";
+            cw.style.clipPath = open;
+            void cw.offsetWidth;
+          }
+          cw.style.transition = `clip-path ${tr}`;
+          cw.style.clipPath = ziel;
+        }
+      }
       const s = p.style;
       s.setProperty("--ds", ds.toFixed(3));
       s.setProperty("--dy", px(hole.lip + pH * ds * (1 - v) - (top + pH)));
@@ -16552,10 +16633,10 @@
       const J = this._jumpOn;
       if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
       this._jumpOn = { kind, at: Date.now() };
-      const j = [this._el.jump, this._el.shadow];
+      const j = [this._el.jump, this._el.shadow, this._el.psay].filter(Boolean);
       this._sprungStart(j, kind);
       clearTimeout(this._jumpT);
-      this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1e3);
+      this._jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), JUMPS[kind]?.ms ?? 1e3);
       this._earSwing(this._el.pika, kind);
     }
     // Nur nach einem gerade erst gestarteten Sprung muss der Browser die Pause
@@ -21661,10 +21742,10 @@
       const J = fr.jumpOn;
       if (!fresh && J && jumpBusy(J.kind, Date.now() - J.at)) return;
       fr.jumpOn = { kind, at: Date.now() };
-      const j = [fr.jump, fr.el.querySelector(".shadow")];
+      const j = [fr.jump, fr.el.querySelector(".shadow"), fr.sw].filter(Boolean);
       this._sprungStart(j, kind);
       clearTimeout(fr.jumpT);
-      fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), 1e3);
+      fr.jumpT = setTimeout(() => j.forEach((el) => el.classList.remove(kind)), JUMPS[kind]?.ms ?? 1e3);
       this._earSwing(fr.el, kind);
     }
     _frSay(fr, text, ms = 1400) {
@@ -35203,7 +35284,7 @@
       const G = roomGeo(this._W, this._H, this._g.pW);
       if (this._roomG?.key !== G.key) {
         this._roomG = G;
-        raum.innerHTML = roomBack(G);
+        raum.innerHTML = roomBack(G) + roomBackFx(G);
         raumv.innerHTML = roomFront(G);
         this._roomMemKey = null;
       }
@@ -35275,14 +35356,32 @@
     // Ansicht auf oder zu. jetzt: ohne Übergang (Einstieg mitten in eine laufende Beschäftigung, Anhalten)
     _roomView(on, jetzt = false) {
       const { raumkreis, raum, raumv, scene } = this._el;
+      this._roomAnim?.cancel();
+      this._roomAnim = null;
+      const ruhig = calmMotion();
+      const waapi = !jetzt && !ruhig && !!this._g && typeof raumkreis.animate === "function";
       if (!on && scene.classList.contains("raum-offen")) {
         scene.classList.remove("raum-offen");
-        if (!jetzt && !calmMotion()) void raumkreis.offsetWidth;
+        if (!jetzt && !ruhig && !waapi) void raumkreis.offsetWidth;
       }
       if (on || jetzt) this._roomLock(on);
       for (const el of [raumkreis, raum, raumv]) {
         el.classList.toggle("cut", jetzt);
         el.classList.toggle("on", on);
+      }
+      if (waapi) {
+        const { hole } = this._g;
+        const rx = hole.cx;
+        const ry = (hole.top + hole.lip) / 2 - (this._Hs - this._H);
+        const maxR = Math.ceil(Math.hypot(Math.max(rx, this._W - rx), Math.max(ry, this._H - ry)));
+        const at = `${rx.toFixed(1)}px ${ry.toFixed(1)}px`;
+        raumkreis.style.willChange = "clip-path";
+        this._roomAnim = raumkreis.animate(
+          { clipPath: [`circle(${on ? 0 : maxR}px at ${at})`, `circle(${on ? maxR : 0}px at ${at})`] },
+          { duration: on ? ROOM_T.open : ROOM_T.close, easing: on ? "ease-out" : "ease-in", fill: "forwards" }
+        );
+      } else if (jetzt || ruhig) {
+        raumkreis.style.willChange = "";
       }
       if (!on) {
         this._roomTool(null);
@@ -35304,7 +35403,7 @@
         this._roomView(on);
         await this._wait(ms);
       }
-      const a = (ruhig ? raum : raumkreis).getAnimations?.().find((x) => x.transitionProperty === (ruhig ? "opacity" : "clip-path"));
+      const a = (!ruhig && typeof this._roomAnim?.playState === "string" ? this._roomAnim : null) || (ruhig ? raum : raumkreis).getAnimations?.().find((x) => x.transitionProperty === (ruhig ? "opacity" : "clip-path"));
       let rest = ms;
       while (rest > 0 && a?.playState === "running") {
         const dt = Math.min(rest, Math.max(17, ms - (a.currentTime ?? 0)));
@@ -35312,6 +35411,11 @@
         rest -= dt;
       }
       if (on) scene.classList.add("raum-offen");
+      if (this._roomAnim) {
+        this._roomAnim.cancel();
+        this._roomAnim = null;
+      }
+      raumkreis.style.willChange = "";
     }
     _roomMarksOff() {
       for (const c of this._roomMarks || []) this._el.raum.classList.remove(c);
@@ -36545,6 +36649,7 @@
       DREAM,
       giftLvs,
       roomBack,
+      roomBackFx,
       roomFront,
       ACT_BIG,
       ACT_CLS,
