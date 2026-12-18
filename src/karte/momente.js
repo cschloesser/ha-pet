@@ -24,7 +24,7 @@ export class Momente {
     return [
       [dry ? 0.5 : 0.25, 'curious'],
       [!wx.wet && !wx.storm && !this._fr && g >= 50 && s >= 30 && clean >= 40
-        && Date.now() >= (this._shyAgain || 0) ? 0.25 : 0, 'shy'],
+        && Date.now() >= (this._shyAgain || 0) ? 0.35 : 0, 'shy'],
       [sleepyH ? 0.35 : 0.12, 'yawn'],
       [0.06 + (this._pollenSeason ? 0.14 : 0) + (wx.cold ? 0.08 : 0), 'sneeze'],
       [wx.wet ? 0 : 0.22, 'earClean'], // bei Regen hält eine Pfote das Blatt
@@ -37,11 +37,13 @@ export class Momente {
     ];
   }
 
-  // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
-  // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
-  async _shy() {
+  // Am Kartenrand vorbeischauen (B schüchtern, D spähen, E Nase ans Fenster, F rauswinken). Erst die hintere Spur
+  // verlassen, dann über den vorderen Wiesenstreifen bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste.
+  async _shy(variante = null) {
+    const k = variante || this._nahNext || pick(['D', 'E', 'B', 'F']);
+    this._nahNext = null;
     if (!calmMotion()) await this._walkTo(this._W / 2, 1.4, true);
-    await this._nah('B');
+    await this._nah(k);
   }
 
   // Trägt er einen Festtagshut? Dann bleibt die Nahaufnahme etwas kleiner (Platz unter der Leiste).
@@ -114,7 +116,8 @@ export class Momente {
     S.view.clear();
     // Beim Abbruch die Ausgangspose setzen, solange die Übergänge an Kopf und Ohren noch ruhen.
     if (S.foot !== 0) void this._el.pika.offsetWidth;
-    this._el.pika.classList.remove('shy', 'shy-red', 'shy-blink', 'nah-a', 'nah-c');
+    this._el.pika.classList.remove('shy', 'shy-red', 'shy-blink', 'shy-happy', 'shy-cross', 'shy-look-l', 'shy-look-r',
+      'nah-a', 'nah-c', 'nah-d', 'nah-e', 'nah-f');
     this._pikaZ();
   }
 

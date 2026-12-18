@@ -2,6 +2,18 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.58.0 (2026-12-18)
+
+**Mehr Animationsvarianten beim Rumstehen und vorne am Fenster**
+
+- **Beim Rumstehen (`_idle`):** Neben ruhigem Sitzen zeigt Pika auf der Wiese jetzt vier kleine Steh-Varianten: **Hin- und Herwippen** mit tippelnden Vorderpfoten, **tief durchatmen** mit geschlossenen Augen und ω-Mäulchen, ein **Pfötchen abschütteln** und den **Leckerli-Gedanken** (witternd schnuppern, Mäulchen lecken und rote Bäckchen). Alle bleiben durch Streicheln oder Füttern sofort unterbrechbar und ruhen bei Trauer oder „Bewegung reduzieren“.
+- **Vorne am Fenster (`_shy` / `_nah`):** Kommt Pika an den Kartenrand, wechselt er neben **Ein bisschen schüchtern** (`B`) jetzt mit drei neuen Frontal-Varianten ab: **Am Fenster spähen** (`D`, schaut mit wanderndem Blick und schiefem Kopf erst links, dann rechts aus der Karte), **Nase ans Fenster** (`E`, rückt zweistufig bis an die Scheibe, schnuppert mit leicht plattgedrückter Nase, schielt kurz und lächelt) und **Hallo rauswinken** (`F`, hebt eine Pfote neben den Kopf und winkt fröhlich heraus).
+- **Vorschau & Tests:** Neue Vorschau-Knöpfe in `preview.html` (Leisten „Süßes“ und „Ganz nah“) sowie `test/animation-varianten.test.mjs` und erweiterte Invarianten-Tests in `test/nahaufnahme.test.mjs`.
+
+**Update von 0.57.3**
+
+Konfiguration und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
 ## 0.57.3 (2026-12-18)
 
 **Hotfix: Bau und Stein wieder hinter dem offenen Raum**

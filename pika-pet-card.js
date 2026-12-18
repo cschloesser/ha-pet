@@ -61,7 +61,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.57.3";
+  var VERSION = "0.58.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -1497,7 +1497,11 @@
     "bighop",
     "rstretch",
     "rcap",
-    "rread"
+    "rread",
+    "idle-sway",
+    "idle-sigh",
+    "idle-paw",
+    "idle-tasty"
   ];
   var worldPick = (x, y, zones) => {
     let best = null;
@@ -3724,12 +3728,21 @@
   .pika.shy.shy.shy .br { animation: none; }
   .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
   .pika.shy .hd { transform-origin: 76px 49px; }
-  /* A „Ein Hüpfer näher“ bleibt seitlich, C „Über den Rand“ dreht sich ganz: Der Kopf neigt sich um seine Mitte dort */
+  /* A „Ein Hüpfer näher“ bleibt seitlich, C–F drehen sich ganz: Der Kopf neigt sich um seine Mitte dort */
   .pika.shy.nah-a .hd { transform-origin: 91px 49px; }
   .pika.shy.nah-c .hd { transform-origin: 60px 49px; }
+  .pika.shy.nah-d .hd, .pika.shy.nah-e .hd, .pika.shy.nah-f .hd { transform-origin: 60px 49px; }
   .pika.shy .paws { display: inline; pointer-events: none; }
   .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
   .shy-blink .eye { transform: scaleY(.12); }
+  .shy-happy .eye { display: none; }
+  .shy-happy .heye { display: inline; }
+  .shy-happy .mth { display: none; }
+  .shy-happy .wmouth { display: inline; }
+  .shy-cross:not(.shy-blink) .eye-l { transform: translate(2.2px, 1px) scale(.86); }
+  .shy-cross:not(.shy-blink) .eye-r { transform: translate(-2.4px, 1px) scale(.86); }
+  .shy-look-l:not(.shy-blink) .eye { transform: translateX(-2.2px); }
+  .shy-look-r:not(.shy-blink) .eye { transform: translateX(2.2px); }
   /* Bäckchen werden rot, bei viel Streicheln mit Strichelchen */
   .chk { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .5s, transform .5s; }
   .blush .chk, .shy-red .chk { opacity: .95; transform: scale(1.35, 1.3); }
@@ -3888,6 +3901,62 @@
   .presneeze .hd { transform: rotate(-11deg) translateY(-1px); transition: transform .5s; }
   .sneezing .hop { animation: sneeze .45s ease-out; }
   @keyframes sneeze { 20% { transform: rotate(9deg) scale(1.06, .92); } 55% { transform: rotate(-2deg); } }
+  /* Steh-Varianten (_idle): Hin- und Herwippen, tief durchatmen, Pfötchen abschütteln, Leckerli-Gedanke */
+  .idle-sway .hop { animation: idlesway 1.1s ease-in-out infinite; }
+  @keyframes idlesway {
+    0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+    25% { transform: translateY(-3%) scale(.98, 1.02); }
+    50% { transform: rotate(3.5deg) translateY(0); }
+    75% { transform: translateY(-3%) scale(.98, 1.02); }
+  }
+  .idle-sway .hd { animation: idlesway-h 1.1s ease-in-out infinite; }
+  @keyframes idlesway-h { 0%, 100% { transform: rotate(-4.5deg); } 50% { transform: rotate(5.5deg); } }
+  .idle-sway .ear-l { animation: idlesway-e 1.1s ease-in-out infinite; }
+  .idle-sway .ear-r { animation: idlesway-e 1.1s .18s ease-in-out infinite; }
+  @keyframes idlesway-e { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .idle-sway .ffoot:nth-of-type(2) { animation: idletap 1.1s ease-in-out infinite; }
+  .idle-sway .ffoot:nth-of-type(3) { animation: idletap 1.1s -.55s ease-in-out infinite; }
+  @keyframes idletap { 0%, 55%, 100% { transform: none; } 25% { transform: translateY(-2.4px) rotate(-10deg); } }
+  .pika.idle-sigh.idle-sigh.idle-sigh .br { animation: none; }
+  .idle-sigh .eye { display: none; }
+  .idle-sigh .seye { display: inline; }
+  .idle-sigh .hop { animation: idlesigh 2.8s ease-in-out both; }
+  @keyframes idlesigh {
+    0%, 100% { transform: none; }
+    38%, 50% { transform: translateY(-2.5%) scale(.96, 1.07); }
+    82% { transform: translateY(1.2%) scale(1.06, .93); }
+  }
+  .idle-sigh .face { animation: idlesigh-fc 2.8s ease-in-out both; }
+  @keyframes idlesigh-fc {
+    0%, 100% { transform: none; }
+    38%, 50% { transform: translateY(-1.8px); }
+    82% { transform: translateY(1px); }
+  }
+  .idle-sigh .ear-l { animation: idlesigh-el 2.8s ease-in-out both; }
+  .idle-sigh .ear-r { animation: idlesigh-er 2.8s ease-in-out both; }
+  @keyframes idlesigh-el { 0%, 100% { transform: none; } 38%, 50% { transform: translateY(-2px) rotate(4deg); } 82% { transform: translateY(1px) rotate(-15deg); } }
+  @keyframes idlesigh-er { 0%, 100% { transform: none; } 38%, 50% { transform: translateY(-2px) rotate(-4deg); } 82% { transform: translateY(1px) rotate(15deg); } }
+  .idle-paw .hop { transform: rotate(-3deg); }
+  .idle-paw .hd { transform: rotate(8deg) translateY(1.5px); }
+  .idle-paw .face { transform: translate(2.5px, 3.2px); }
+  .idle-paw .ear-r { transform: rotate(8deg); }
+  .idle-paw .ffoot:nth-of-type(3) { animation: idlepaw 1.4s ease-in-out both; }
+  @keyframes idlepaw {
+    0%, 100% { transform: none; }
+    12% { transform: translate(3px, -5px) rotate(-18deg); }
+    22% { transform: translate(5px, -3px) rotate(22deg); }
+    32% { transform: translate(2px, -6px) rotate(-24deg); }
+    42% { transform: translate(5px, -3px) rotate(20deg); }
+    52% { transform: translate(2px, -5px) rotate(-16deg); }
+    64% { transform: translate(4px, -4px) rotate(12deg); }
+    78% { transform: translate(1px, -2px) rotate(-4deg); }
+  }
+  .idle-tasty .hop { transform: scale(1.03, .98); }
+  .idle-tasty .hd { transform: rotate(-6deg) translateX(1.5px); }
+  .idle-tasty .face { transform: translate(3px, -1.2px); }
+  .idle-tasty .ear-r { transform: rotate(8deg) translateY(-1px); }
+  .idle-tasty .nose { animation: nwig .12s ease-in-out infinite alternate; }
+  .idle-tasty .wsk { animation: wskj .12s ease-in-out infinite alternate; }
   /* Atmen nach Stimmung: aufgeregt schneller, satt und zufrieden ruhiger */
   .excited .br { animation-duration: 1.5s; }
   .calm:not(.excited):not(.sleeping) .br { animation: breathe-calm 4.8s ease-in-out infinite; }
@@ -4621,6 +4690,9 @@
     /* Abendritual: Die Mütze sitzt einfach auf, beim Vorlesen wandert der Blick nicht (das Strecken lässt das Skript weg) */
     .rcap .cap { animation: none; }
     .rread .face { animation: none; transform: translate(0, 2px); }
+    .idle-sway .hop, .idle-sway .hd, .idle-sway .ear, .idle-sway .ffoot,
+    .idle-sigh .hop, .idle-sigh .face, .idle-sigh .ear, .idle-paw .ffoot,
+    .idle-tasty .nose, .idle-tasty .wsk { animation: none !important; }
     /* Blitz: nur ein sanftes, einmaliges Aufhellen statt Flackern über die ganze Karte */
     .flash.go { animation: flash-soft 1.2s ease-out; }
     @keyframes flash-soft { 15% { opacity: .18; } }
@@ -11439,10 +11511,69 @@
 
   // src/karte/alltag.js
   var Alltag = class {
-    async _idle() {
-      if (this._get("g") > 75 && Math.random() < 0.35) this._el.pika.classList.add("content");
-      else if (this._el.pika.classList.contains("sad") && Math.random() < 0.6) this._mimik("sad");
+    async _idle(variante = null) {
+      const p = this._el.pika;
+      const gewuenscht = variante || this._idleNext;
+      this._idleNext = null;
+      const g = this._get("g");
+      let art = gewuenscht;
+      if (!art && !calmMotion() && !this._roomPk && !p.classList.contains("sad")) {
+        art = weighted([
+          [4.2, "still"],
+          [g > 50 ? 1.4 : 0.4, "sway"],
+          [1.2, "sigh"],
+          [1.1, "pawshake"],
+          [g > 40 ? 1.1 : 0.4, "tasty"]
+        ]);
+      }
+      if (art === "sway") return this._idleSway();
+      if (art === "sigh") return this._idleSigh();
+      if (art === "pawshake") return this._idlePawshake();
+      if (art === "tasty") return this._idleTasty();
+      if (g > 75 && Math.random() < 0.35) p.classList.add("content");
+      else if (p.classList.contains("sad") && Math.random() < 0.6) this._mimik("sad");
       await this._wait(rnd(2e3, 5e3));
+    }
+    // Gemütliches Hin- und Herwippen mit Füßchen-Tippeln
+    async _idleSway() {
+      const p = this._el.pika;
+      p.classList.add("idle-sway", "content");
+      await this._wait(rnd(2400, 3400));
+      p.classList.remove("idle-sway", "content");
+      await this._wait(rnd(350, 600));
+    }
+    // Tief durchatmen & entspannen: Augen zu, weich ein- und ausatmen mit ω-Mäulchen
+    async _idleSigh() {
+      const p = this._el.pika;
+      p.classList.add("idle-sigh", "content");
+      await this._wait(2800);
+      p.classList.remove("idle-sigh");
+      this._blink();
+      await this._wait(450);
+      p.classList.remove("content");
+    }
+    // Pfötchen abschütteln: kurz auf die Vorderpfote schauen und einen Grashalm oder Tropfen abschütteln
+    async _idlePawshake() {
+      const p = this._el.pika;
+      p.classList.add("idle-paw");
+      await this._wait(1450);
+      p.classList.remove("idle-paw");
+      this._blink();
+      await this._wait(rnd(400, 650));
+    }
+    // Leckerli-Gedanke: witternd schnuppern, genüsslich übers Mäulchen lecken, rote Bäckchen
+    async _idleTasty() {
+      const p = this._el.pika;
+      p.classList.add("idle-tasty");
+      await this._wait(1100);
+      p.classList.remove("idle-tasty");
+      p.classList.add("content");
+      this._blush(1800);
+      this._cls("mlem", 950, true);
+      await this._wait(1050);
+      this._blink();
+      await this._wait(rnd(550, 850));
+      p.classList.remove("content");
     }
     async _look() {
       const n = 1 + Math.floor(rnd(0, 3));
@@ -16074,9 +16205,66 @@
       shades: [-31, -12],
       paw: { y: 6.75, auf: 15, zu: 15, grad: 8, neigt: 0 },
       lim: 0.62
+    },
+    D: {
+      ms: 6800,
+      h: 248,
+      cut: 75,
+      bot: 0.1,
+      center: 60,
+      face: 60,
+      tilt: 12,
+      look: 0,
+      front: frontC,
+      ears: [-29, -27],
+      feet: [10, -18, -19],
+      belly: -22,
+      scarf: -27,
+      hats: -29,
+      shades: [-31, -12],
+      paw: { y: 6.5, auf: 18, zu: 13.5, grad: 10, neigt: 0 },
+      lim: 0.67
+    },
+    E: {
+      ms: 6600,
+      h: 274,
+      cut: 72,
+      bot: 0.1,
+      center: 60,
+      face: 60,
+      tilt: -6,
+      look: 0,
+      front: frontC,
+      ears: [-29, -27],
+      feet: [10, -18, -19],
+      belly: -22,
+      scarf: -27,
+      hats: -29,
+      shades: [-31, -12],
+      paw: { y: 4.5, auf: 20, zu: 15, grad: 18, neigt: 0 },
+      lim: 0.64
+    },
+    F: {
+      ms: 6200,
+      h: 242,
+      cut: 77,
+      bot: 0.1,
+      center: 60,
+      face: 60,
+      tilt: -8,
+      look: 0,
+      front: frontC,
+      ears: [-29, -27],
+      feet: [10, -18, -19],
+      belly: -22,
+      scarf: -27,
+      hats: -29,
+      shades: [-31, -12],
+      paw: { y: 6.5, auf: 16, zu: 13, grad: 10, neigt: 0 },
+      lim: 0.69
     }
   };
-  var NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms };
+  var NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms, D: NAH.D.ms, E: NAH.E.ms, F: NAH.F.ms };
   var NAH_RUHIG = 2400;
   function shyPose(t) {
     const pulse = (a, b, c, d) => smooth(t, a, b) - smooth(t, c, d);
@@ -16108,6 +16296,62 @@
     if (k === "A") {
       return { ...geste(t + 600), near: pulse(200, 1050, 4400, 5230), turn: 0, air: arc(t, 200, 850) + arc(t, 4400, 830), hands: 0 };
     }
+    if (k === "D") {
+      const lookX = -2.2 * pulse(2180, 2620, 3220, 3580) + 2.2 * pulse(3620, 4020, 4560, 4950);
+      return {
+        near: pulse(600, 2e3, 5200, 6550),
+        turn: pulse(650, 1880, 5350, 6520),
+        air: arc(t, 600, 620) + arc(t, 1340, 650) + arc(t, 5200, 620) + arc(t, 5920, 620),
+        hands: pulse(1780, 2220, 4950, 5380),
+        lean: pulse(2120, 2650, 3250, 3650) - 0.95 * pulse(3550, 4050, 4580, 5020),
+        lookX,
+        lookDir: lookX < -1.1 ? -1 : lookX > 1.1 ? 1 : 0,
+        twitchL: -14 * pulse(2480, 2640, 2700, 2940),
+        twitch: 14 * pulse(3880, 4040, 4100, 4340),
+        sniff: t > 4420 && t < 5020 ? Math.sin((t - 4420) * Math.PI * 6 / 600) : 0,
+        blink: pulse(310, 380, 430, 510) + pulse(3440, 3510, 3570, 3650) + pulse(4920, 4990, 5050, 5130),
+        bob: 0.45 * Math.sin(t / 500)
+      };
+    }
+    if (k === "E") {
+      const press = pulse(2250, 2680, 3820, 4220);
+      return {
+        near: 0.78 * pulse(600, 1850, 5050, 6350) + 0.22 * pulse(2100, 2650, 3850, 4320),
+        turn: pulse(650, 1800, 5180, 6320),
+        air: arc(t, 600, 600) + arc(t, 1280, 580) + 0.35 * arc(t, 2100, 480) + arc(t, 5050, 600) + arc(t, 5740, 600),
+        hands: pulse(1950, 2450, 4680, 5120),
+        lean: pulse(2200, 2720, 3850, 4350),
+        press,
+        squish: press,
+        cross: pulse(2750, 2850, 3720, 3850),
+        red: pulse(3750, 4050, 4780, 5100) > 0.5,
+        happy: pulse(4050, 4180, 4750, 4920),
+        twitch: 12 * pulse(4100, 4240, 4300, 4520),
+        sniff: t > 2680 && t < 3800 ? Math.sin((t - 2680) * Math.PI * 10 / 1120) : 0,
+        blink: pulse(310, 380, 430, 510) + pulse(3920, 3980, 4030, 4100),
+        bob: 0.45 * Math.sin(t / 500) * (1 - 0.65 * press)
+      };
+    }
+    if (k === "F") {
+      const waveUp = pulse(2080, 2460, 4180, 4560);
+      const osc = waveUp * Math.sin((t - 2300) * Math.PI * 6 / 1900);
+      return {
+        near: pulse(550, 1900, 4750, 6e3),
+        turn: pulse(600, 1800, 4880, 5980),
+        air: arc(t, 550, 600) + arc(t, 1240, 620) + 0.45 * arc(t, 2080, 420) + arc(t, 4750, 600) + arc(t, 5400, 580),
+        hands: pulse(1720, 2150, 4480, 4880),
+        waveUp,
+        wave: 26 * osc,
+        lean: pulse(2180, 2680, 4020, 4480),
+        happy: pulse(2350, 2450, 4050, 4200),
+        red: pulse(2300, 2650, 4150, 4550) > 0.5,
+        twitchL: -6 * osc,
+        twitch: 10 * osc,
+        sniff: t > 4050 && t < 4480 ? Math.sin((t - 4050) * Math.PI * 4 / 430) : 0,
+        blink: pulse(300, 370, 420, 500) + pulse(4350, 4420, 4480, 4560),
+        bob: 0.45 * Math.sin(t / 500) - 0.6 * waveUp * Math.abs(Math.sin((t - 2300) * Math.PI * 3 / 1900))
+      };
+    }
     return {
       ...geste(t),
       near: pulse(650, 2100, 4700, 6120),
@@ -16117,7 +16361,13 @@
       lift: 158 * pulse(1320, 1890, 2130, 2860) - 5 * arc(t, 2850, 320)
     };
   }
-  var nahStill = (k) => ({ ...nahPose(k, k === "A" ? 2350 : 2950), near: 0, twitch: 0, lift: 0 });
+  var nahStill = (k) => {
+    const base = nahPose(k, k === "A" ? 2350 : 2950);
+    const still = { ...base, near: 0, twitch: 0, lift: 0 };
+    if (base.twitchL != null) still.twitchL = 0;
+    if (base.wave != null) still.wave = 0;
+    return still;
+  };
   function nahMass(k, near, H, Hs, pH, hat = false) {
     const v = NAH[k];
     const voll = H * v.h / 210;
@@ -16320,22 +16570,37 @@
         shades.style.transform = translate(v.shades[0] * turn, v.shades[1] * turn);
       }
       for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${v.tilt * lean}deg)`;
-      face2.style.transform = translate(drehX + v.look * lean, -1.7 * lean);
-      ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
+      face2.style.transform = translate(drehX + v.look * lean + (pose.lookX || 0), -1.7 * lean + (pose.lookY || 0));
+      ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${(pose.twitchL || 0) - 8 * air}deg)`;
       ears[1].style.transform = `${translate(v.ears[1] * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
-      nose.style.transform = `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
-      c.toggle("shy-red", k === "B" && lean > 0.55);
+      nose.style.transform = pose.squish ? `translateY(${0.75 * sniff - 0.5 * pose.squish}px) scale(${1 + 0.09 * sniff + 0.24 * pose.squish}, ${1 + 0.09 * sniff - 0.16 * pose.squish})` : `translateY(${0.75 * sniff}px) scale(${1 + 0.09 * sniff})`;
+      c.toggle("shy-red", k === "B" && lean > 0.55 || !!pose.red);
       c.toggle("shy-blink", blink > 0.5);
+      if (pose.happy != null) c.toggle("shy-happy", pose.happy > 0.5);
+      if (pose.cross != null) c.toggle("shy-cross", pose.cross > 0.5);
+      if (pose.lookDir != null) {
+        c.toggle("shy-look-l", pose.lookDir < 0);
+        c.toggle("shy-look-r", pose.lookDir > 0);
+      }
       const P = v.paw;
       paws.style.opacity = String(P ? hands : 0);
       if (k === "C") paws.style.setProperty("pointer-events", hands > 0.4 ? "visiblePainted" : "none");
       if (P) {
         const hoch = duck / (height / 100);
+        const press = pose.press || 0;
+        const waveUp = pose.waveUp || 0;
+        const wave2 = pose.wave || 0;
         tips.forEach((paw, j) => {
           const sign = j ? 1 : -1;
-          const x = drehX + sign * (mix(P.auf, P.zu, hands) - 7);
-          const y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * 0.6;
-          paw.style.transform = `${translate(x, y)} rotate(${sign * P.grad}deg)`;
+          let x = drehX + sign * (mix(P.auf, P.zu, hands) - 7 + 3 * press);
+          let y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * 0.6 - 7 * press;
+          let deg = sign * (P.grad + 10 * press);
+          if (j && waveUp) {
+            x += 6 * waveUp + wave2 * 0.16;
+            y -= 19 * waveUp;
+            deg += wave2;
+          }
+          paw.style.transform = `${translate(x, y)} rotate(${deg}deg)`;
         });
       }
     }
@@ -18626,7 +18891,7 @@
       const gift = hasFlowers && !wx.wet && g > 60 && !this._giftEl && this._haNow() - (this._plan?.fl?.t || 0) > FLGIFT.gap;
       return [
         [dry ? 0.5 : 0.25, "curious"],
-        [!wx.wet && !wx.storm && !this._fr && g >= 50 && s >= 30 && clean >= 40 && Date.now() >= (this._shyAgain || 0) ? 0.25 : 0, "shy"],
+        [!wx.wet && !wx.storm && !this._fr && g >= 50 && s >= 30 && clean >= 40 && Date.now() >= (this._shyAgain || 0) ? 0.35 : 0, "shy"],
         [sleepyH ? 0.35 : 0.12, "yawn"],
         [0.06 + (this._pollenSeason ? 0.14 : 0) + (wx.cold ? 0.08 : 0), "sneeze"],
         [wx.wet ? 0 : 0.22, "earClean"],
@@ -18640,11 +18905,13 @@
         [gift ? 0.15 : 0, "gift"]
       ];
     }
-    // Ein bisschen schüchtern. Erst die hintere Spur verlassen, dann über den vorderen Wiesenstreifen
-    // bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste, auf der bisherigen Spur.
-    async _shy() {
+    // Am Kartenrand vorbeischauen (B schüchtern, D spähen, E Nase ans Fenster, F rauswinken). Erst die hintere Spur
+    // verlassen, dann über den vorderen Wiesenstreifen bis an den Kartenrand. Mit reduzierter Bewegung nur die Geste.
+    async _shy(variante = null) {
+      const k = variante || this._nahNext || pick(["D", "E", "B", "F"]);
+      this._nahNext = null;
       if (!calmMotion()) await this._walkTo(this._W / 2, 1.4, true);
-      await this._nah("B");
+      await this._nah(k);
     }
     // Trägt er einen Festtagshut? Dann bleibt die Nahaufnahme etwas kleiner (Platz unter der Leiste).
     _nahHut() {
@@ -18710,7 +18977,20 @@
       if (S.raf != null) cancelAnimationFrame(S.raf);
       S.view.clear();
       if (S.foot !== 0) void this._el.pika.offsetWidth;
-      this._el.pika.classList.remove("shy", "shy-red", "shy-blink", "nah-a", "nah-c");
+      this._el.pika.classList.remove(
+        "shy",
+        "shy-red",
+        "shy-blink",
+        "shy-happy",
+        "shy-cross",
+        "shy-look-l",
+        "shy-look-r",
+        "nah-a",
+        "nah-c",
+        "nah-d",
+        "nah-e",
+        "nah-f"
+      );
       this._pikaZ();
     }
     // Wiedersehen am Kartenrand (aus _greet, wenn die Karte hier mindestens NAH_PAUSE nicht zu sehen war): Er kommt aus

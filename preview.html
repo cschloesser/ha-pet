@@ -304,6 +304,10 @@
 
 <!-- ==================== Vorschau-Knöpfe Süßes (Mimik, Streicheln, kleine Momente) ==================== -->
 <div class="bar" id="bar-cute"><b>Süßes</b>
+  <button data-idle="sway">Hin- und Herwippen</button>
+  <button data-idle="sigh">Tief durchatmen</button>
+  <button data-idle="pawshake">Pfötchen abschütteln</button>
+  <button data-idle="tasty">Leckerli-Gedanke</button>
   <button data-cute="curious">Kopf schief</button>
   <button data-cute="yawn">Gähnen</button>
   <button data-cute="sneeze">Niesen</button>
@@ -445,7 +449,10 @@
 <!-- ==================== Ende Chronik ==================== -->
 
 <div class="bar" id="nahaufnahme"><b>Ganz nah</b>
-  <button data-cute="shy" title="Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Ein bisschen schüchtern</button>
+  <button data-nah="B" title="Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Ein bisschen schüchtern</button>
+  <button data-nah="D" title="Schaut neugierig erst links, dann rechts aus der Karte">Am Fenster spähen</button>
+  <button data-nah="E" title="Drückt die Nase neugierig an die Scheibe und lächelt">Nase ans Fenster</button>
+  <button data-nah="F" title="Winkt fröhlich aus der Karte heraus">Hallo rauswinken</button>
   <button data-cute="wieder" title="Wie nach einer halben Stunde Pause. Weckt Pika bei Bedarf und sorgt für trockenes Wetter">Wiedersehen (über den Rand)</button>
   <span>Schatz zeigen: ein Päckchen mit Schatz verschenken (Leisten „Päckchen“ und „Album 2“) · Werkstück zeigen: „Basteln (im Bau)“ bis zum Ende</span>
 </div>
@@ -1508,6 +1515,16 @@
       c._start();
     }
     log('Der Igel trägt ein Blatt. Wenn er stehen bleibt, kannst du es mit einem Tipp wegpusten.');
+  }));
+  document.querySelectorAll('[data-idle]').forEach((b) => b.addEventListener('click', () => {
+    if (cards.some((c) => c._sleepTime())) document.querySelector('[data-sun="180,28,0"]').click();
+    cards.forEach((c) => { c._idleNext = b.dataset.idle; cuteGo(c, 'idle'); });
+  }));
+  document.querySelectorAll('[data-nah]').forEach((b) => b.addEventListener('click', () => {
+    // Nachts bleibt er sonst im Bau, bei Regen braucht er eine Pfote für den Schirm.
+    if (cards.some((c) => c._sleepTime())) document.querySelector('[data-sun="180,28,0"]').click();
+    if (cards.some((c) => c._wx.wet || c._wx.storm)) document.querySelector('[data-wx="partlycloudy"]').click();
+    cards.forEach((c) => { c._nahNext = b.dataset.nah; cuteGo(c, 'shy'); });
   }));
   document.querySelectorAll('[data-cute]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.cute === 'shy' || b.dataset.cute === 'wieder') {

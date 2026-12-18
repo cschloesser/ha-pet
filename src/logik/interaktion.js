@@ -45,7 +45,7 @@ const MIMIK_ON = '.mi:not(.sleeping):not(.eating):not(.yawning):not(.calling):no
 // Zustandsklassen der neuen Momente, die _cleanup zurücksetzt (zeitgesteuerte wie blush, mlem, lnd gehen von selbst)
 const CUTE_CLS = ['tilt', 'tilt-b', 'content', 'squint', 'flat', 'crosseye', 'lean', 'tickle', 'roll', 'melt', 'thump',
   'yawning', 'presneeze', 'sneezing', 'earwash', 'scratching', 'nodding', 'stumble', 'pant', 'trip', 'bighop',
-  'rstretch', 'rcap', 'rread'];
+  'rstretch', 'rcap', 'rread', 'idle-sway', 'idle-sigh', 'idle-paw', 'idle-tasty'];
 // Die Welt antwortet auf einen Tipp (Blume, Wolke, Stern, Tür, Windrad, Wollknäuel; seit 0.44 auch Aussichtsstein,
 // Vorrat, Sonne, Mond, Schornstein und Saugroboter). Was liegt an der Stelle (x, y)?
 // zones: Flächen { k, l, t, r, b } in Rangfolge der Arten (die Art des ersten Treffers gewinnt), schon um ihren

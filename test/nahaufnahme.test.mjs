@@ -107,13 +107,13 @@ test('Konturen: C dreht mit denselben Stützpunkten wie BODY, A bleibt seitlich'
   assert.equal(pika.querySelector('.paws').style.opacity, '0', 'A zeigt keine Pfötchen');
   assert.equal(view.faceX, 90);
   // … und clear räumt bei jeder Bewegung alles weg, was sie gesetzt hat
-  for (const k of ['A', 'B', 'C']) {
+  for (const k of ['A', 'B', 'C', 'D', 'E', 'F']) {
     const p = element('pika'), a = element('anchor');
     const v = shyDrawing(p, a, k);
     v.draw(nahPose(k, 2950), 248, 248, 99.2, -1, 12);
     v.clear();
     const rest = abzug(p, a);
-    // (die Klassen shy, shy-red, shy-blink, nah-a, nah-c nimmt ihm die Karte ab: _shyEnd)
+    // (die Klassen shy, shy-red, shy-blink, nah-a … nah-f nimmt ihm die Karte ab: _shyEnd)
     for (const [teil, werte] of Object.entries(rest)) {
       if (teil.endsWith(' style')) assert.deepEqual(werte, {}, `${k}: ${teil}`);
     }
@@ -123,8 +123,8 @@ test('Konturen: C dreht mit denselben Stützpunkten wie BODY, A bleibt seitlich'
 });
 
 test('Posen: jede Bewegung beginnt und endet in normaler Größe, C duckt sich nur dazwischen', () => {
-  assert.deepEqual(NAH_MS, { A: 5400, B: 6400, C: 6400 });
-  for (const k of ['A', 'B', 'C']) {
+  assert.deepEqual(NAH_MS, { A: 5400, B: 6400, C: 6400, D: 6800, E: 6600, F: 6200 });
+  for (const k of ['A', 'B', 'C', 'D', 'E', 'F']) {
     for (const t of [0, NAH_MS[k]]) {
       const P = nahPose(k, t);
       assert.ok(Math.abs(P.near) < 1e-9 && Math.abs(P.turn) < 1e-9 && Math.abs(P.air) < 1e-9, `${k} bei ${t}`);
@@ -156,7 +156,7 @@ test('Maße: Die Figur passt auf jeder Karte unter die Leiste und rückt am Rand
   for (const [W, Hs] of [[372, 248], [500, 248], [760, 248], [372, 504], [380, 184]]) {
     const H = Math.min(Hs, 248); // (hohe Karten: Die Größeneinheit bleibt die der Bühne)
     const pH = H * 0.4;
-    for (const k of ['A', 'B', 'C']) {
+    for (const k of ['A', 'B', 'C', 'D', 'E', 'F']) {
       for (const hut of [false, true]) {
         const M = nahMass(k, 1, H, Hs, pH, hut);
         const v = NAH[k];
@@ -538,7 +538,7 @@ test('Größenänderung mitten in der Nahaufnahme: Das nächste Bild rechnet mit
   t.after(() => {
     for (const k of ['performance', 'requestAnimationFrame', 'cancelAnimationFrame']) delete kontext[k];
   });
-  for (const k of ['A', 'B', 'C']) {
+  for (const k of ['A', 'B', 'C', 'D', 'E', 'F']) {
     const c = karte({ W: 500 });
     c._setX(250, true);
     const clip = c._el.pika.querySelector('.clipw');

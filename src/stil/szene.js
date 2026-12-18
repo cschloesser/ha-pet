@@ -629,12 +629,21 @@ const STYLE = `
   .pika.shy.shy.shy .br { animation: none; }
   .pika.shy .hd, .pika.shy .face, .pika.shy .ear, .pika.shy .shades { transition: none; }
   .pika.shy .hd { transform-origin: 76px 49px; }
-  /* A „Ein Hüpfer näher“ bleibt seitlich, C „Über den Rand“ dreht sich ganz: Der Kopf neigt sich um seine Mitte dort */
+  /* A „Ein Hüpfer näher“ bleibt seitlich, C–F drehen sich ganz: Der Kopf neigt sich um seine Mitte dort */
   .pika.shy.nah-a .hd { transform-origin: 91px 49px; }
   .pika.shy.nah-c .hd { transform-origin: 60px 49px; }
+  .pika.shy.nah-d .hd, .pika.shy.nah-e .hd, .pika.shy.nah-f .hd { transform-origin: 60px 49px; }
   .pika.shy .paws { display: inline; pointer-events: none; }
   .pika.shy .paws ellipse { transform-box: fill-box; transform-origin: center; }
   .shy-blink .eye { transform: scaleY(.12); }
+  .shy-happy .eye { display: none; }
+  .shy-happy .heye { display: inline; }
+  .shy-happy .mth { display: none; }
+  .shy-happy .wmouth { display: inline; }
+  .shy-cross:not(.shy-blink) .eye-l { transform: translate(2.2px, 1px) scale(.86); }
+  .shy-cross:not(.shy-blink) .eye-r { transform: translate(-2.4px, 1px) scale(.86); }
+  .shy-look-l:not(.shy-blink) .eye { transform: translateX(-2.2px); }
+  .shy-look-r:not(.shy-blink) .eye { transform: translateX(2.2px); }
   /* Bäckchen werden rot, bei viel Streicheln mit Strichelchen */
   .chk { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .5s, transform .5s; }
   .blush .chk, .shy-red .chk { opacity: .95; transform: scale(1.35, 1.3); }
@@ -793,6 +802,62 @@ const STYLE = `
   .presneeze .hd { transform: rotate(-11deg) translateY(-1px); transition: transform .5s; }
   .sneezing .hop { animation: sneeze .45s ease-out; }
   @keyframes sneeze { 20% { transform: rotate(9deg) scale(1.06, .92); } 55% { transform: rotate(-2deg); } }
+  /* Steh-Varianten (_idle): Hin- und Herwippen, tief durchatmen, Pfötchen abschütteln, Leckerli-Gedanke */
+  .idle-sway .hop { animation: idlesway 1.1s ease-in-out infinite; }
+  @keyframes idlesway {
+    0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+    25% { transform: translateY(-3%) scale(.98, 1.02); }
+    50% { transform: rotate(3.5deg) translateY(0); }
+    75% { transform: translateY(-3%) scale(.98, 1.02); }
+  }
+  .idle-sway .hd { animation: idlesway-h 1.1s ease-in-out infinite; }
+  @keyframes idlesway-h { 0%, 100% { transform: rotate(-4.5deg); } 50% { transform: rotate(5.5deg); } }
+  .idle-sway .ear-l { animation: idlesway-e 1.1s ease-in-out infinite; }
+  .idle-sway .ear-r { animation: idlesway-e 1.1s .18s ease-in-out infinite; }
+  @keyframes idlesway-e { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .idle-sway .ffoot:nth-of-type(2) { animation: idletap 1.1s ease-in-out infinite; }
+  .idle-sway .ffoot:nth-of-type(3) { animation: idletap 1.1s -.55s ease-in-out infinite; }
+  @keyframes idletap { 0%, 55%, 100% { transform: none; } 25% { transform: translateY(-2.4px) rotate(-10deg); } }
+  .pika.idle-sigh.idle-sigh.idle-sigh .br { animation: none; }
+  .idle-sigh .eye { display: none; }
+  .idle-sigh .seye { display: inline; }
+  .idle-sigh .hop { animation: idlesigh 2.8s ease-in-out both; }
+  @keyframes idlesigh {
+    0%, 100% { transform: none; }
+    38%, 50% { transform: translateY(-2.5%) scale(.96, 1.07); }
+    82% { transform: translateY(1.2%) scale(1.06, .93); }
+  }
+  .idle-sigh .face { animation: idlesigh-fc 2.8s ease-in-out both; }
+  @keyframes idlesigh-fc {
+    0%, 100% { transform: none; }
+    38%, 50% { transform: translateY(-1.8px); }
+    82% { transform: translateY(1px); }
+  }
+  .idle-sigh .ear-l { animation: idlesigh-el 2.8s ease-in-out both; }
+  .idle-sigh .ear-r { animation: idlesigh-er 2.8s ease-in-out both; }
+  @keyframes idlesigh-el { 0%, 100% { transform: none; } 38%, 50% { transform: translateY(-2px) rotate(4deg); } 82% { transform: translateY(1px) rotate(-15deg); } }
+  @keyframes idlesigh-er { 0%, 100% { transform: none; } 38%, 50% { transform: translateY(-2px) rotate(-4deg); } 82% { transform: translateY(1px) rotate(15deg); } }
+  .idle-paw .hop { transform: rotate(-3deg); }
+  .idle-paw .hd { transform: rotate(8deg) translateY(1.5px); }
+  .idle-paw .face { transform: translate(2.5px, 3.2px); }
+  .idle-paw .ear-r { transform: rotate(8deg); }
+  .idle-paw .ffoot:nth-of-type(3) { animation: idlepaw 1.4s ease-in-out both; }
+  @keyframes idlepaw {
+    0%, 100% { transform: none; }
+    12% { transform: translate(3px, -5px) rotate(-18deg); }
+    22% { transform: translate(5px, -3px) rotate(22deg); }
+    32% { transform: translate(2px, -6px) rotate(-24deg); }
+    42% { transform: translate(5px, -3px) rotate(20deg); }
+    52% { transform: translate(2px, -5px) rotate(-16deg); }
+    64% { transform: translate(4px, -4px) rotate(12deg); }
+    78% { transform: translate(1px, -2px) rotate(-4deg); }
+  }
+  .idle-tasty .hop { transform: scale(1.03, .98); }
+  .idle-tasty .hd { transform: rotate(-6deg) translateX(1.5px); }
+  .idle-tasty .face { transform: translate(3px, -1.2px); }
+  .idle-tasty .ear-r { transform: rotate(8deg) translateY(-1px); }
+  .idle-tasty .nose { animation: nwig .12s ease-in-out infinite alternate; }
+  .idle-tasty .wsk { animation: wskj .12s ease-in-out infinite alternate; }
   /* Atmen nach Stimmung: aufgeregt schneller, satt und zufrieden ruhiger */
   .excited .br { animation-duration: 1.5s; }
   .calm:not(.excited):not(.sleeping) .br { animation: breathe-calm 4.8s ease-in-out infinite; }
@@ -1526,6 +1591,9 @@ const STYLE = `
     /* Abendritual: Die Mütze sitzt einfach auf, beim Vorlesen wandert der Blick nicht (das Strecken lässt das Skript weg) */
     .rcap .cap { animation: none; }
     .rread .face { animation: none; transform: translate(0, 2px); }
+    .idle-sway .hop, .idle-sway .hd, .idle-sway .ear, .idle-sway .ffoot,
+    .idle-sigh .hop, .idle-sigh .face, .idle-sigh .ear, .idle-paw .ffoot,
+    .idle-tasty .nose, .idle-tasty .wsk { animation: none !important; }
     /* Blitz: nur ein sanftes, einmaliges Aufhellen statt Flackern über die ganze Karte */
     .flash.go { animation: flash-soft 1.2s ease-out; }
     @keyframes flash-soft { 15% { opacity: .18; } }

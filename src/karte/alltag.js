@@ -1,13 +1,77 @@
 // Alltag: umsehen, hoppeln, Aussichtsstein, Bau, putzen, piepsen, hungrig sein
 
-import { Cancel, rnd, pick, clamp } from '../logik/hilfen.js';
+import { Cancel, rnd, pick, clamp, weighted } from '../logik/hilfen.js';
+import { calmMotion } from '../logik/bewegung-reduzieren.js';
 
 export class Alltag {
-  async _idle() {
+  async _idle(variante = null) {
+    const p = this._el.pika;
+    const gewuenscht = variante || this._idleNext;
+    this._idleNext = null;
+    const g = this._get('g');
+    let art = gewuenscht;
+    if (!art && !calmMotion() && !this._roomPk && !p.classList.contains('sad')) {
+      art = weighted([
+        [4.2, 'still'],
+        [g > 50 ? 1.4 : 0.4, 'sway'],
+        [1.2, 'sigh'],
+        [1.1, 'pawshake'],
+        [g > 40 ? 1.1 : 0.4, 'tasty'],
+      ]);
+    }
+    if (art === 'sway') return this._idleSway();
+    if (art === 'sigh') return this._idleSigh();
+    if (art === 'pawshake') return this._idlePawshake();
+    if (art === 'tasty') return this._idleTasty();
     // Glücklich: mit zufriedenem ω-Mund dasitzen
-    if (this._get('g') > 75 && Math.random() < 0.35) this._el.pika.classList.add('content');
-    else if (this._el.pika.classList.contains('sad') && Math.random() < 0.6) this._mimik('sad');
+    if (g > 75 && Math.random() < 0.35) p.classList.add('content');
+    else if (p.classList.contains('sad') && Math.random() < 0.6) this._mimik('sad');
     await this._wait(rnd(2000, 5000));
+  }
+
+  // Gemütliches Hin- und Herwippen mit Füßchen-Tippeln
+  async _idleSway() {
+    const p = this._el.pika;
+    p.classList.add('idle-sway', 'content');
+    await this._wait(rnd(2400, 3400));
+    p.classList.remove('idle-sway', 'content');
+    await this._wait(rnd(350, 600));
+  }
+
+  // Tief durchatmen & entspannen: Augen zu, weich ein- und ausatmen mit ω-Mäulchen
+  async _idleSigh() {
+    const p = this._el.pika;
+    p.classList.add('idle-sigh', 'content');
+    await this._wait(2800);
+    p.classList.remove('idle-sigh');
+    this._blink();
+    await this._wait(450);
+    p.classList.remove('content');
+  }
+
+  // Pfötchen abschütteln: kurz auf die Vorderpfote schauen und einen Grashalm oder Tropfen abschütteln
+  async _idlePawshake() {
+    const p = this._el.pika;
+    p.classList.add('idle-paw');
+    await this._wait(1450);
+    p.classList.remove('idle-paw');
+    this._blink();
+    await this._wait(rnd(400, 650));
+  }
+
+  // Leckerli-Gedanke: witternd schnuppern, genüsslich übers Mäulchen lecken, rote Bäckchen
+  async _idleTasty() {
+    const p = this._el.pika;
+    p.classList.add('idle-tasty');
+    await this._wait(1100);
+    p.classList.remove('idle-tasty');
+    p.classList.add('content');
+    this._blush(1800);
+    this._cls('mlem', 950, true);
+    await this._wait(1050);
+    this._blink();
+    await this._wait(rnd(550, 850));
+    p.classList.remove('content');
   }
 
   async _look() {

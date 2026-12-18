@@ -1,9 +1,11 @@
-// Nahaufnahmen: Dieselbe Figur kommt an den Kartenrand und dreht sich dabei mehr oder weniger zum Betrachter. Drei
-// Bewegungen aus dev/pika-blick-entwurf.html (Maße in dev/nah-entwurf.html auf die echte Karte übertragen):
+// Nahaufnahmen: Dieselbe Figur kommt an den Kartenrand und dreht sich dabei mehr oder weniger zum Betrachter.
 //   A „Ein Hüpfer näher“ (seit 0.54): Er bleibt seitlich sitzen, hebt die Nase, spitzt die Ohren. Zum Zeigen.
 //   B „Ein bisschen schüchtern“ (seit 0.52): halb zum Betrachter gedreht, Pfötchen aneinander, rote Bäckchen.
 //   C „Über den Rand“ (seit 0.54): ganz zum Betrachter gedreht; er duckt sich weg, die Pfötchen kommen zuerst über
 //     den Kartenrand, dann lugt er hoch. Zum Wiedersehen.
+//   D „Am Fenster spähen“: ganz zum Betrachter gedreht, beide Pfötchen am Rand; schaut neugierig erst links, dann rechts.
+//   E „Nase ans Fenster“: noch näher an die Scheibe gerückt, Nase leicht platt gedrückt, schnuppert und schielt, lächelt.
+//   F „Hallo rauswinken“: eine Pfote am Rand, die andere winkt fröhlich aus der Karte heraus mit lächelnden Augen.
 // Die Werte für Kopf, Pfoten und Kontur sind in der viewBox des Pikas (120 × 100).
 import { clamp } from '../logik/hilfen.js';
 import { BODY, zipfelPfad, schirmStiel, schirmDach, schirmAder } from './pika.js';
@@ -40,8 +42,17 @@ const NAH = {
   C: { ms: 6400, h: 286, cut: 70, bot: 0.1, center: 60, face: 60, tilt: 4, look: 0, front: frontC,
     ears: [-29, -27], feet: [10, -18, -19], belly: -22, scarf: -27, hats: -29, shades: [-31, -12],
     paw: { y: 6.75, auf: 15, zu: 15, grad: 8, neigt: 0 }, lim: 0.62 },
+  D: { ms: 6800, h: 248, cut: 75, bot: 0.1, center: 60, face: 60, tilt: 12, look: 0, front: frontC,
+    ears: [-29, -27], feet: [10, -18, -19], belly: -22, scarf: -27, hats: -29, shades: [-31, -12],
+    paw: { y: 6.5, auf: 18, zu: 13.5, grad: 10, neigt: 0 }, lim: 0.67 },
+  E: { ms: 6600, h: 274, cut: 72, bot: 0.1, center: 60, face: 60, tilt: -6, look: 0, front: frontC,
+    ears: [-29, -27], feet: [10, -18, -19], belly: -22, scarf: -27, hats: -29, shades: [-31, -12],
+    paw: { y: 4.5, auf: 20, zu: 15, grad: 18, neigt: 0 }, lim: 0.64 },
+  F: { ms: 6200, h: 242, cut: 77, bot: 0.1, center: 60, face: 60, tilt: -8, look: 0, front: frontC,
+    ears: [-29, -27], feet: [10, -18, -19], belly: -22, scarf: -27, hats: -29, shades: [-31, -12],
+    paw: { y: 6.5, auf: 16, zu: 13, grad: 10, neigt: 0 }, lim: 0.69 },
 };
-const NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms };
+const NAH_MS = { A: NAH.A.ms, B: NAH.B.ms, C: NAH.C.ms, D: NAH.D.ms, E: NAH.E.ms, F: NAH.F.ms };
 // Mit reduzierter Bewegung steht nur die Geste, so lange
 const NAH_RUHIG = 2400;
 
@@ -78,6 +89,62 @@ export function nahPose(k, t) {
   if (k === 'A') {
     return { ...geste(t + 600), near: pulse(200, 1050, 4400, 5230), turn: 0, air: arc(t, 200, 850) + arc(t, 4400, 830), hands: 0 };
   }
+  if (k === 'D') {
+    const lookX = -2.2 * pulse(2180, 2620, 3220, 3580) + 2.2 * pulse(3620, 4020, 4560, 4950);
+    return {
+      near: pulse(600, 2000, 5200, 6550),
+      turn: pulse(650, 1880, 5350, 6520),
+      air: arc(t, 600, 620) + arc(t, 1340, 650) + arc(t, 5200, 620) + arc(t, 5920, 620),
+      hands: pulse(1780, 2220, 4950, 5380),
+      lean: pulse(2120, 2650, 3250, 3650) - 0.95 * pulse(3550, 4050, 4580, 5020),
+      lookX,
+      lookDir: lookX < -1.1 ? -1 : lookX > 1.1 ? 1 : 0,
+      twitchL: -14 * pulse(2480, 2640, 2700, 2940),
+      twitch: 14 * pulse(3880, 4040, 4100, 4340),
+      sniff: t > 4420 && t < 5020 ? Math.sin((t - 4420) * Math.PI * 6 / 600) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3440, 3510, 3570, 3650) + pulse(4920, 4990, 5050, 5130),
+      bob: 0.45 * Math.sin(t / 500),
+    };
+  }
+  if (k === 'E') {
+    const press = pulse(2250, 2680, 3820, 4220);
+    return {
+      near: 0.78 * pulse(600, 1850, 5050, 6350) + 0.22 * pulse(2100, 2650, 3850, 4320),
+      turn: pulse(650, 1800, 5180, 6320),
+      air: arc(t, 600, 600) + arc(t, 1280, 580) + 0.35 * arc(t, 2100, 480) + arc(t, 5050, 600) + arc(t, 5740, 600),
+      hands: pulse(1950, 2450, 4680, 5120),
+      lean: pulse(2200, 2720, 3850, 4350),
+      press,
+      squish: press,
+      cross: pulse(2750, 2850, 3720, 3850),
+      red: pulse(3750, 4050, 4780, 5100) > 0.5,
+      happy: pulse(4050, 4180, 4750, 4920),
+      twitch: 12 * pulse(4100, 4240, 4300, 4520),
+      sniff: t > 2680 && t < 3800 ? Math.sin((t - 2680) * Math.PI * 10 / 1120) : 0,
+      blink: pulse(310, 380, 430, 510) + pulse(3920, 3980, 4030, 4100),
+      bob: 0.45 * Math.sin(t / 500) * (1 - 0.65 * press),
+    };
+  }
+  if (k === 'F') {
+    const waveUp = pulse(2080, 2460, 4180, 4560);
+    const osc = waveUp * Math.sin((t - 2300) * Math.PI * 6 / 1900);
+    return {
+      near: pulse(550, 1900, 4750, 6000),
+      turn: pulse(600, 1800, 4880, 5980),
+      air: arc(t, 550, 600) + arc(t, 1240, 620) + 0.45 * arc(t, 2080, 420) + arc(t, 4750, 600) + arc(t, 5400, 580),
+      hands: pulse(1720, 2150, 4480, 4880),
+      waveUp,
+      wave: 26 * osc,
+      lean: pulse(2180, 2680, 4020, 4480),
+      happy: pulse(2350, 2450, 4050, 4200),
+      red: pulse(2300, 2650, 4150, 4550) > 0.5,
+      twitchL: -6 * osc,
+      twitch: 10 * osc,
+      sniff: t > 4050 && t < 4480 ? Math.sin((t - 4050) * Math.PI * 4 / 430) : 0,
+      blink: pulse(300, 370, 420, 500) + pulse(4350, 4420, 4480, 4560),
+      bob: 0.45 * Math.sin(t / 500) - 0.6 * waveUp * Math.abs(Math.sin((t - 2300) * Math.PI * 3 / 1900)),
+    };
+  }
   return {
     ...geste(t),
     near: pulse(650, 2100, 4700, 6120),
@@ -88,7 +155,13 @@ export function nahPose(k, t) {
   };
 }
 // Die Geste an Ort und Stelle (Bewegung reduzieren): die Pose mitten in der Nahaufnahme, in normaler Größe
-export const nahStill = (k) => ({ ...nahPose(k, k === 'A' ? 2350 : 2950), near: 0, twitch: 0, lift: 0 });
+export const nahStill = (k) => {
+  const base = nahPose(k, k === 'A' ? 2350 : 2950);
+  const still = { ...base, near: 0, twitch: 0, lift: 0 };
+  if (base.twitchL != null) still.twitchL = 0;
+  if (base.wave != null) still.wave = 0;
+  return still;
+};
 
 // Maße der Figur bei near (0 normal, 1 ganz vorn): Höhe, Versatz der Mitte (dx: in Blickrichtung) und nach unten
 // (dy, ohne Sprung und Ducken). H: Größeneinheit, Hs: Höhe der Karte, pH: normale Höhe des Pikas.
@@ -312,12 +385,20 @@ export function shyDrawing(pika, anchor, k = 'B') {
       shades.style.transform = translate(v.shades[0] * turn, v.shades[1] * turn);
     }
     for (const part of head) part.style.transform = `translateY(${bob}px) rotate(${v.tilt * lean}deg)`;
-    face.style.transform = translate(drehX + v.look * lean, -1.7 * lean);
-    ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${-8 * air}deg)`;
+    face.style.transform = translate(drehX + v.look * lean + (pose.lookX || 0), -1.7 * lean + (pose.lookY || 0));
+    ears[0].style.transform = `${translate(v.ears[0] * turn, 1.7 * air)} rotate(${(pose.twitchL || 0) - 8 * air}deg)`;
     ears[1].style.transform = `${translate(v.ears[1] * turn, 1.7 * air)} rotate(${twitch + 8 * air}deg)`;
-    nose.style.transform = `translateY(${.75 * sniff}px) scale(${1 + .09 * sniff})`;
-    c.toggle('shy-red', k === 'B' && lean > .55);
+    nose.style.transform = pose.squish
+      ? `translateY(${.75 * sniff - .5 * pose.squish}px) scale(${1 + .09 * sniff + .24 * pose.squish}, ${1 + .09 * sniff - .16 * pose.squish})`
+      : `translateY(${.75 * sniff}px) scale(${1 + .09 * sniff})`;
+    c.toggle('shy-red', (k === 'B' && lean > .55) || !!pose.red);
     c.toggle('shy-blink', blink > .5);
+    if (pose.happy != null) c.toggle('shy-happy', pose.happy > .5);
+    if (pose.cross != null) c.toggle('shy-cross', pose.cross > .5);
+    if (pose.lookDir != null) {
+      c.toggle('shy-look-l', pose.lookDir < 0);
+      c.toggle('shy-look-r', pose.lookDir > 0);
+    }
     const P = v.paw;
     paws.style.opacity = String(P ? hands : 0);
     // Beim Wiedersehen sieht man kurz nur die Pfötchen über dem Rand.
@@ -325,11 +406,20 @@ export function shyDrawing(pika, anchor, k = 'B') {
     if (P) {
       // (C: Die Pfötchen bleiben am Kartenrand liegen, während er sich duckt und wieder hochkommt)
       const hoch = duck / (height / 100);
+      const press = pose.press || 0;
+      const waveUp = pose.waveUp || 0;
+      const wave = pose.wave || 0;
       tips.forEach((paw, j) => {
         const sign = j ? 1 : -1;
-        const x = drehX + sign * (mix(P.auf, P.zu, hands) - 7);
-        const y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * .6;
-        paw.style.transform = `${translate(x, y)} rotate(${sign * P.grad}deg)`;
+        let x = drehX + sign * (mix(P.auf, P.zu, hands) - 7 + 3 * press);
+        let y = P.y - P.neigt * lean - hoch + 10 * (1 - hands) - j * lean * .6 - 7 * press;
+        let deg = sign * (P.grad + 10 * press);
+        if (j && waveUp) {
+          x += 6 * waveUp + wave * 0.16;
+          y -= 19 * waveUp;
+          deg += wave;
+        }
+        paw.style.transform = `${translate(x, y)} rotate(${deg}deg)`;
       });
     }
   }
