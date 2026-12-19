@@ -6,7 +6,7 @@ import { SELF } from '../logik/zustand.js';
 import { LANE_DY, LANE_S } from '../logik/einstellungen.js';
 import { buehneZ, spurBogen } from '../logik/buehne.js';
 import {
-  FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
+  FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_LAST, FRIEND_GAMES, FRIEND_OWNER, friendGameWeights, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
   FRIEND_DRIN, friendDrin, IGEL,
 } from '../logik/besucher.js';
 import { HOP_MS, hopRound, JUMPS, jumpBusy, chaseFar } from '../logik/beschaeftigungen.js';
@@ -109,18 +109,13 @@ export class Pino {
     // Zusammen zählen sie etwas mehr als alles andere, und die Spiele dauern länger: so verbringt
     // der Pika die meiste Zeit mit Pino, macht aber auch mal Eigenes
     const wet = ctx.wx.wet;
-    // Das eigene Spiel des Gasts (FRIEND_GAME: Rufus holt das Stöckchen, Katzumi jagt, Kirby kullert) gibt es nur,
-    // solange genau er da ist. Beim ersten Mal im Besuch wiegt es am meisten, danach wie ein gemeinsames; direkt
-    // nach sich selbst kommt es nie (fr.last: das letzte Spiel der beiden, _withFriend).
-    const game = FRIEND_GAME[fr.kind];
-    const gw = !game || fr.last === game ? 0 : fr.sig ? FRIEND_GAME_W.again : FRIEND_GAME_W.first;
     return [
       [wet ? 1 : 7, 'chaseFriend'],
       [6, 'sitWithFriend'],
       [wet ? 1 : 4, 'rockWithFriend'],
       [ctx.hasFlowers ? (ctx.s < 50 ? 5 : 3.5) : 0, 'nibbleWithFriend'],
       [3.5, 'squeakDuet'],
-      ...(game ? [[wet ? Math.min(1, gw) : gw, game]] : []),
+      ...friendGameWeights(FRIEND_GAMES[fr.kind], fr.last, fr.sig, wet),
     ];
   }
 
@@ -129,6 +124,7 @@ export class Pino {
     const fr = this._fr;
     if (!fr || !fr.arrived || fr.leaving || this._asleep) return;
     if (fr.busy) {
+      if (fr.ohneSprung) return; // in einem Spiel mit belegten Pfoten bleibt er an seinem Platz
       this._frFace(fr, this._liveX() >= fr.x ? 1 : -1);
       this._frLook(fr, 'look-f', 1500);
       return;
@@ -185,8 +181,8 @@ export class Pino {
       this._frT = setTimeout(() => this._friendDue(), 19000);
       return;
     }
-    if (this._ufer && this._forced) {
-      this._ufer.besuch = true;
+    if (this._ausflug && this._forced) {
+      this._ausflug.besuch = true;
       return;
     }
     // Nur ein erzwungener Besuch kann in dasselbe Fenster fallen.
@@ -306,7 +302,7 @@ export class Pino {
   _friendCome(side, stayMs, force = false, kind = null, drin = null) {
     if (!this._g || this._fr || !this._cfg?.friend) return;
     if (drin && !this._roomOk()) return;
-    if (this._ufer || this._lied) this._interrupt();
+    if (this._ausflug || this._lied) this._interrupt();
     if (side == null || stayMs == null || !kind) {
       const s = this._friendSchedule();
       kind ??= s.kind;
@@ -665,17 +661,22 @@ export class Pino {
 
   // Gemeinsames Spiel: Pino gehört solange der Aktion des Pikas. w(ms) wartet wie _wait und bricht ab,
   // wenn Pino weg ist oder gehen will. keepLane: Pino bleibt auf seiner Spur (Fangen wechselt sie selbst).
-  async _withFriend(fn, keepLane = false) {
+  // ohneSprung: Streicheln während einer Übergabe gibt Herzchen, lässt
+  // aber beide am Platz und unterbricht das Gespräch nicht.
+  async _withFriend(fn, { keepLane = false, ohneSprung = false } = {}) {
     let fr = this._fr;
     for (let i = 0; fr && !fr.arrived && i < 40; i++) {
       await this._wait(200);
       fr = this._fr;
     }
     if (!fr || !fr.arrived || fr.leaving) return;
+    const gast = FRIEND_OWNER.get(this._action);
+    if (gast && (fr.kind !== gast || fr.drin)) return;
     fr.busy = true;
-    // Für die Wahl des nächsten Spiels (_friendActs): das letzte, und ob das eigene Spiel des Gasts schon dran war
+    fr.ohneSprung = ohneSprung;
+    // Für die Wahl des nächsten Spiels (_friendActs): das letzte, und ob schon ein eigenes Spiel dran war
     fr.last = this._action;
-    if (this._action === FRIEND_GAME[fr.kind]) fr.sig = true;
+    if (gast) fr.sig = true;
     this._frTake(fr);
     this._friendSettle(fr);
     const w = async (ms) => {
@@ -689,6 +690,7 @@ export class Pino {
       else if (fr.lane && !keepLane) await this._friendWalkTo(fr, fr.x, 1, w);
       await fn(fr, w);
     } finally {
+      fr.ohneSprung = false;
       this._el.pika.classList.remove('nuzzle', 'wiggle');
       // Spielzeug der eigenen Spiele (Stöckchen in der Luft oder am Boden) ist mit dem Spiel weg, auch bei Abbruch an
       // irgendeiner Wartestelle. Was der Pika im Maul trägt (carry) und seine Haltungen (crouch, sniff, purzel,
@@ -698,6 +700,48 @@ export class Pino {
         fr.busy = false;
         this._friendSettle(fr);
       }
+    }
+  }
+
+  // Zwei Plätze auf der vorderen Spur. Der Abstand zählt in Pika-Breiten.
+  // Auf engen Wiesen darf der Gast die Seite wechseln, damit er vor dem Heu bleibt.
+  async _frGegenueber(fr, w, abstandW) {
+    const { pW, xR } = this._g;
+    const [lo, hi] = this._frRange();
+    const abstand = Math.min(abstandW * pW, hi - 0.45 * pW);
+    const d = fr.x < this._x && lo + abstand <= xR ? -1 : 1;
+    const mitte = (this._x + fr.x) / 2;
+    const f = clamp(mitte + d * abstand / 2, Math.max(lo, 0.45 * pW + d * abstand), Math.min(hi, xR + d * abstand));
+    await Promise.all([this._walkTo(f - d * abstand, 1.15), this._friendWalkTo(fr, f, 1.15, w)]);
+    this._face(d);
+    this._frFace(fr, -d);
+    await w(320);
+  }
+
+  // Ein nativer Knopf pro Geschichte. Die Zwischenbilder laufen während
+  // der Wahl mit der unterbrechbaren Spieluhr, ohne eigene Zeitgeber.
+  async _frWahl(fr, w, taste, bild) {
+    let tipp = false;
+    const schliessen = () => {
+      if (this.shadowRoot?.activeElement === taste) this._el.pika.focus({ preventScroll: true });
+      taste.disabled = true;
+    };
+    const waehlen = (e) => {
+      e.stopPropagation();
+      if (taste.disabled || fr.leaving || fr !== this._fr) return;
+      tipp = true;
+      schliessen();
+    };
+    taste.addEventListener('click', waehlen);
+    try {
+      for (let ms = 0; ms < 5000 && !tipp; ms += 250) {
+        bild?.(ms);
+        await w(250);
+      }
+      return tipp;
+    } finally {
+      schliessen();
+      taste.removeEventListener('click', waehlen);
     }
   }
 
@@ -943,12 +987,13 @@ export class Pino {
     }
   }
 
-  // Knabbern ohne die Blume zu nehmen; endet mit _frEatEnd
-  _frEat(fr, color, ms) {
+  // An einer Blume mitknabbern oder ein eigenes Stück (z. B. die halbe Erdbeere) essen
+  _frEat(fr, color, ms, svg = null) {
     const m = fr.mfood;
     fr.el.style.setProperty('--mf', color);
     fr.el.style.setProperty('--eat', `${Math.round(ms)}ms`);
     m.classList.remove('shrink', 'item');
+    if (svg) this._frCarry(fr, svg);
     void m.getBoundingClientRect();
     m.classList.add('shrink');
     fr.el.classList.add('eating');
@@ -957,6 +1002,7 @@ export class Pino {
   _frEatEnd(fr) {
     fr.el.classList.remove('eating');
     fr.mfood.classList.remove('shrink');
+    if (fr.el.classList.contains('carry')) this._frCarry(fr, null);
   }
 
   _frBlink() {
@@ -984,6 +1030,7 @@ export class Pino {
     if (this._fr !== fr) return;
     this._found('pino');
     this._frHappy(fr);
+    if (fr.ohneSprung) return;
     this._frJump(fr, Math.random() < 0.3 ? 'binky' : 'hop1');
     this._frSay(fr, pick(['mip!', 'iiep!', '♥', 'pip!']), 1000);
   }
@@ -1179,7 +1226,7 @@ export class Pino {
       await w(1100);
       this._say('puh!', 1100);
       await w(rnd(900, 1500));
-    }, true);
+    }, { keepLane: true });
   }
 
   // Zusammen sitzen: nebeneinander, beide schauen in dieselbe Richtung, Ohrenwackeln, einer putzt den anderen
@@ -1419,6 +1466,9 @@ export class Pino {
   }
 
   // ---------- Eigene Spiele der Freunde (ab 0.44) ----------
+  // Neue Spiele in FRIEND_GAMES eintragen und ihren Ablauf in ein eigenes
+  // Modul legen (Beispiel: freunde-beere.js). Die Wahl und die Prüfung des
+  // Gasts in _withFriend gelten für alle Einträge.
   // Rufus holt das Stöckchen (_fetchFriend), Katzumi jagt das Wollknäuel oder eine Feder am Halm (_pounceFriend),
   // Kirby kullert (_rollFriend). Sie laufen wie die gemeinsamen Spiele in _withFriend: Geht der Gast (nach der Uhr),
   // wird gefüttert, ist Schlafenszeit oder verschwindet die Karte, bricht die Wartestelle ab, an der sie gerade
@@ -1510,7 +1560,6 @@ export class Pino {
   // eine kleine Runde und bringt es wieder. Kein Wurf, kein Rennen.
   async _fetchFriend() {
     await this._withFriend(async (fr, w) => {
-      if (fr.kind !== 'rufus') return;
       const { pW, pH, gy, xR } = this._g;
       const P = this._el.pika.classList;
       const F = fr.el.classList;
@@ -1671,7 +1720,6 @@ export class Pino {
   // immer) hält der Pika einen Grashalm mit einer Feder am Faden, im Herbst mit einem Blatt (_frDangleHunt).
   async _pounceFriend() {
     await this._withFriend(async (fr, w) => {
-      if (fr.kind !== 'katzumi') return;
       const calm = calmMotion();
       const yarn = calm ? null : this._frYarnPlan(fr);
       if (yarn) await this._frYarnHunt(fr, w, yarn);
@@ -1881,7 +1929,6 @@ export class Pino {
   // Ruhig (Bewegung reduzieren, oder weniger als gut eine Pika-Breite Platz): Sie sitzen nebeneinander und schunkeln.
   async _rollFriend() {
     await this._withFriend(async (fr, w) => {
-      if (fr.kind !== 'kirby') return;
       const { pW, gy, xR } = this._g;
       const P = this._el.pika.classList;
       const F = fr.el.classList;

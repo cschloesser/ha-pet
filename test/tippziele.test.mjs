@@ -236,13 +236,13 @@ test('Gras und Bach: Gewollte Herzchen zeigen, fremde Rufe und verdecktes Gold b
   c._peep(30, 50, 'piep!');
   c._giftGlint();
   c._roomPk = c._roomOn = false;
-  c._ufer = { h: {} };
+  c._ausflug = { h: {} };
   c._hearts(1);
   c._peep(30, 50, 'quak!');
   c._giftGlint();
   assert.deepEqual(drin, ['squeak', 'heart']);
   assert.deepEqual(wiese, []);
-  c._ufer = null;
+  c._ausflug = null;
   c._giftGlint();
   c._peep(30, 50, 'quak!');
   assert.deepEqual(wiese, ['spark', 'squeak']);

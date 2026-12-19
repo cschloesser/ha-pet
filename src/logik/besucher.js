@@ -72,23 +72,41 @@ const friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) 
 // So lange vor dem Ende des Besuchs beginnen die beiden kein neues Spiel mehr (ms). Die meisten Spiele sind dann
 // vorbei, wenn Pino geht; ein längeres (Zusammensitzen, Fangen auf breiten Karten) bricht der Abschied ab.
 const FRIEND_LAST = 25000;
-// Ab 0.44 hat jeder der drei neuen Freunde ein eigenes Spiel, das es nur gibt, solange er zu Besuch ist: Rufus holt
-// das Stöckchen, Katzumi jagt (das Wollknäuel oder eine Feder am Halm), Kirby kullert. Pino spielt die gemeinsamen.
-const FRIEND_GAME = { kirby: 'rollFriend', rufus: 'fetchFriend', katzumi: 'pounceFriend' };
-// Gewicht des eigenen Spiels in _friendActs: beim ersten Mal im Besuch mehr als jedes gemeinsame (Fangen 7), damit
-// es in den meisten Besuchen zu sehen ist; danach so viel wie ein gemeinsames. Nie zweimal hintereinander (fr.last).
+// Die eigenen Spiele sind nur auf der Wiese und nur mit diesem Gast möglich.
+const FRIEND_GAMES = {
+  pino: ['berryFriend'],
+  kirby: ['rollFriend'],
+  rufus: ['fetchFriend', 'shakeFriend'],
+  katzumi: ['pounceFriend', 'boxFriend'],
+};
+// Auch für den Start aus der Vorschau und den Abbruch beim Abschied gilt
+// dieselbe Zuordnung. Ein Spielname kommt in genau einer Liste vor.
+const FRIEND_OWNER = new Map(Object.entries(FRIEND_GAMES).flatMap(([kind, games]) => games.map((game) => [game, kind])));
+// Bis zum ersten eigenen Spiel des Besuchs wiegen sie zusammen mehr als Fangen (7), danach etwa so viel
+// wie ein gemeinsames Spiel. Weitere Spiele teilen sich dieses Gewicht. Das letzte setzt einmal aus.
 const FRIEND_GAME_W = { first: 12, again: 4.5 };
+const friendGameWeights = (games = [], last, sig, wet) => {
+  const n = games.filter((game) => game !== last).length;
+  const total = wet ? 1 : sig ? FRIEND_GAME_W.again : FRIEND_GAME_W.first;
+  const weight = n ? total / n : 0;
+  return games.map((game) => [game === last ? 0 : weight, game]);
+};
 // Gemeinsame Spiele (Aktionen des Pikas). Solange eine läuft, steuert sie auch Pino.
-const FRIEND_ACTS = new Set(['greetFriend', 'chaseFriend', 'sitWithFriend', 'rockWithFriend', 'nibbleWithFriend', 'squeakDuet',
-  ...Object.values(FRIEND_GAME)]);
+const FRIEND_ACTS = new Set(['greetFriend', 'chaseFriend', 'sitWithFriend', 'rockWithFriend', 'nibbleWithFriend', 'squeakDuet', 'jamFriend',
+  ...FRIEND_OWNER.keys()]);
 // Pinos eigener Ablauf gibt die Kontrolle ab (gemeinsames Spiel, Streicheln, Abschied)
 const FRIEND_YIELD = { friendYield: true };
 // Zustandsklassen an Pino, die beim Übergeben der Kontrolle zurückgesetzt werden
 // (ab 0.44 dazu die Haltungen der eigenen Spiele: carry trägt etwas im Maul, fdash rennt mit fliegenden Ohren, kwig
 // wackelt vor dem Sprung, kroll kullert, crosseye ist schwindlig, lean schunkelt)
-const FRIEND_CLS = ['walking', 'groom', 'eating', 'look-f', 'look-b', 'look-up', 'calling', 'crouch', 'happy', 'nuzzle', 'wiggle', 'carry', 'fdash', 'kwig', 'kroll', 'crosseye', 'lean'];
+const FRIEND_CLS = [
+  'walking', 'groom', 'eating', 'look-f', 'look-b', 'look-up', 'calling', 'crouch', 'happy', 'nuzzle', 'wiggle',
+  'carry', 'fdash', 'kwig', 'kroll', 'crosseye', 'lean',
+  'beere-teilen', 'beere-rot', 'beere-greift', 'beere-schiebt', 'beere-schaut', 'beere-leckt',
+];
 
 export {
   IGEL, igelAbend, frostTag,
-  CRIT, CRIT_KINDS, CRIT_BACK, critJoin, FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_DRIN, friendDrin, FRIEND_LAST, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
+  CRIT, CRIT_KINDS, CRIT_BACK, critJoin, FRIEND_SCALE, FRIENDS, FRIEND_KEYS, friendKind, FRIEND_WIN, FRIEND_DRIN, friendDrin, FRIEND_LAST,
+  FRIEND_GAMES, FRIEND_OWNER, FRIEND_GAME_W, friendGameWeights, FRIEND_ACTS, FRIEND_YIELD, FRIEND_CLS,
 };

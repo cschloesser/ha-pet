@@ -15,6 +15,9 @@ const DEFAULTS = {
   entity: null,
   // Tagesplan (Vorrat, Frühsport, Verlauf der Beschäftigungen) für alle Geräte gemeinsam; ohne: je Gerät
   plan_entity: null,
+  // Das Beet wächst unabhängig vom Tagesplan. Ohne eigenen Helfer bleibt es im Browser.
+  garden: true,
+  garden_entity: null,
   // Chronik: To-do-Liste von HA als Langzeitgedächtnis, je Pika-Tag ein Eintrag mit der Tagesbilanz (siehe
   // src/logik/chronik.js). Nur mit beiden Helfern; ohne: keine Chronik, kein Aufruf an HA
   chronicle_entity: null,
@@ -126,7 +129,7 @@ const cfgEnts = (cfg) => {
   const out = [];
   // (so, wie es dasteht: Ein Leerzeichen am Rand findet die Karte in HA auch nicht)
   const add = (k, v) => typeof v === 'string' && v.trim() && out.push([k, v]);
-  for (const k of ['weather_entity', 'sun_entity', 'precip_entity', 'screen_entity', 'flight_entity']) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
+  for (const k of ['weather_entity', 'sun_entity', 'precip_entity', 'screen_entity', 'flight_entity', 'garden_entity']) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
   const c = cfgObj(cfg?.coffee) ? cfg.coffee : {};
   for (const k of ['active', 'counter', 'selected']) add(`coffee.${k}`, c[k]);
   const s = cfgObj(cfg?.signals) ? cfg.signals : {};
@@ -143,6 +146,7 @@ const EDITOR_LABEL = {
   large_controls: 'Große Bedienelemente', pixel_aspect: 'Pixelbreite geteilt durch Pixelhöhe',
   name: 'Name', areal: 'Bau', entity: 'Zustand (Text-Helfer, max. 100)', plan_entity: 'Tagesplan (Text-Helfer, max. 255)',
   chronicle_entity: 'Chronik (To-do-Liste)',
+  garden: 'Pika besucht seinen Garten', garden_entity: 'Garten (eigener Text-Helfer, max. 64)',
   show_stats: 'Balken anzeigen', gifts: 'Päckchen', friend: 'Pino und Freunde kommen zu Besuch', festive: 'Festtage-Deko',
   sleep_start: 'Schlafenszeit', sleep_end: 'Aufwachzeit', sun_entity: 'Sonne', weather_entity: 'Wetter',
   precip_entity: 'Niederschlag (mm/h)', rain_min: 'Regen ab', shooting_stars: 'Sternschnuppen', fireflies: 'Glühwürmchen',
@@ -158,6 +162,8 @@ const EDITOR_HELP = {
   pixel_aspect: 'Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.',
   entity: 'Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.',
   plan_entity: 'Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.',
+  garden_entity: 'Für ein gemeinsames Beet auf allen Geräten. Ohne Helfer wächst es nur in diesem Browser.',
+  garden: 'Pika sät selbst Erdbeeren, schaut nach dem Beet und kocht aus der Ernte Marmelade.',
   chronicle_entity: 'Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.',
   diary: 'Antippen der Leiste öffnet sein Tagebuch.',
   diary_house: 'Kaffee, Wäsche und Geschirr stehen mit Uhrzeit drin.',

@@ -32,6 +32,8 @@
  *   name: Pika                       # Name in der Statusanzeige
  *   entity: input_text.pika_status   # optional: Zustand geräteübergreifend speichern
  *   plan_entity: input_text.pika_plan       # optional: Tagesplan (Vorrat, Päckchen, Verlauf) für alle Geräte gemeinsam
+ *   garden: true                            # Pika besucht seinen Garten und kocht Erdbeermarmelade
+ *   garden_entity: input_text.pika_garten   # optional: eigener Text-Helfer für ein gemeinsames Beet
  *   chronicle_entity: todo.pikas_chronik    # optional: To-do-Liste als Langzeitgedächtnis, je Pika-Tag ein Eintrag
  *                                           # mit der Tagesbilanz (nur mit entity und plan_entity)
  *   sleep_start: sunset              # Schlafenszeit: "21:00", "sunset" oder z. B. "sunset+01:00"
@@ -107,20 +109,21 @@ import { STYLE_URLAUB } from './stil/urlaub.js';
 import { STYLE_SIG } from './stil/signale.js';
 import { STYLE_FEN } from './stil/fenster.js';
 import { STYLE_A2 } from './stil/album2.js';
-import { STYLE_BACH } from './stil/bach.js';
+import { STYLE_AUSFLUEGE } from './stil/ausfluege.js';
 import { STYLE_WINTERLIED } from './stil/winterlied.js';
 import { STYLE_STUBE } from './stil/stube.js';
 import { STYLE_STUBE_BASTELN } from './stil/stube-basteln.js';
 import { STYLE_STUBE_BETT } from './stil/stube-bett.js';
 import { STYLE_STUBE_TV } from './stil/stube-tv.js';
 import { STYLE_IGEL } from './stil/igel.js';
+import { STYLE_BEET } from './stil/beet.js';
 import { STYLE_REGENSCHEIBE } from './stil/regenscheibe.js';
 import { ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup, ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem } from './logik/stube.js';
 import { roomBack, roomBackFx, roomFront, roomMemSvg } from './grafik/stube.js';
 import { DREAM } from './grafik/momente.js';
 
 // Das Stylesheet der Karte in der Reihenfolge von _build (src/karte/aufbau.js), für die Tests der Bühne
-const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_BACH, STYLE_WINTERLIED, STYLE_STUBE_BETT].join('');
+const STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_AUSFLUEGE, STYLE_WINTERLIED, STYLE_STUBE_BETT, STYLE_BEET].join('');
 import { FIND_GROUPS, FINDS, findsParse, findsSer, diaryDerive } from './logik/tagebuch.js';
 import {
   CHRONIK, chronikDatum, chronikTag, chronikStart, chronikVersatz, chronikZoneOk, chronikKod, chronikLies, chronikMisch, chronikBilanz,
@@ -134,6 +137,8 @@ import { LOOKOUT_SVG, LOOKOUT_RAND } from './grafik/szene.js';
 import { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON } from './grafik/freunde.js';
 import { FRIEND_SVG } from './grafik/besucher.js';
 import { PikaPetCard } from './karte.js';
+import { SEE_VARIANTEN, seeVariante } from './logik/waldsee.js';
+import { gardenSer, gardenParse, gardenStage, gardenDue, gardenMayEat, gardenPortions } from './logik/garten.js';
 
 if (!customElements.get('pika-pet-card')) {
   customElements.define('pika-pet-card', PikaPetCard);
@@ -151,6 +156,7 @@ if (!customElements.get('pika-pet-card')) {
 // __pikaTest, dort passiert nichts.
 if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'function') {
   globalThis.__pikaTest({
+    SEE_VARIANTEN, seeVariante, gardenSer, gardenParse, gardenStage, gardenDue, gardenMayEat, gardenPortions,
     VERSION, PikaPetCard, STYLES, REIHE, RANG, RANG_N, buehneZ, BUEHNE_MAX, BUEHNE, BZ, PLAN_MIN, HAY_MAX, GIFT, ACT_LEN, hasKey, boteRow, clearSpot, sceneUnit,
     planBlank, planSer, planParse, planApply, hayNow, giftLv, pikaDay, MEM_GUT, giftTre, giftMile, giftAllGold, giftKind, giftCode,
     A2_KEYS, A2_N, A2_FULL, giftLv2, giftLvs2, a2Begun, a2AllGold, giftPickTre, planKeep, planOld,

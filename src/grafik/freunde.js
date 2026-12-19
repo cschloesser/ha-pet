@@ -303,9 +303,34 @@ const dangle = (inner) => toy(`<path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE
     <path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE_X} -14" stroke="#7fbf5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
     <g class="fdangle"><path d="M${DANGLE_X} -14 V-4" stroke="#f3ead2" stroke-width=".9" fill="none"/>
       <g transform="translate(${DANGLE_X} -5.6) scale(${TOY_S.dangle}) translate(-12 -3)">${inner}</g></g>`);
+// Pinos Mitbringsel. Ganze Frucht, aufgeschnittene Seite und ein Blatt als Teller.
+// Dieselben Bilder stecken beim Tragen und Essen in der gespiegelten Figur.
+const BEERE = `<path d="M12 22.3C8.7 22.3 2 14.8 2.8 9.7Q3.5 4 12 6Q21 4 21.2 10C21.8 15 15.5 22.3 12 22.3Z"
+    fill="#f44948" stroke="${OUT}" stroke-width="1.1"/>
+  <path d="M19.2 7.6C22 13 14.3 21.8 12 21.6Q10 21.4 7.3 17.9Q15.3 20.7 19.2 7.6" fill="#ca2b45"/>
+  <path d="M5.2 11Q5 9.1 6.7 8.6" fill="none" stroke="#ffb5a6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M8.8 10.1l.2.9 M14.5 10.1l-.2.9 M6.8 13.5l.4.8 M11.6 13l.1 1 M16.7 13.2l-.4.8 M10 16.4l.2.8 M13.7 16.5l-.2.8"
+    fill="none" stroke="#ffed99" stroke-linecap="round" stroke-width="1.2"/>
+  <path d="M12 6Q11 3 14.5 1.4" fill="none" stroke="#476728" stroke-linecap="round" stroke-width="1.7"/>
+  <path d="M11.5 5Q8 2.5 5 4Q6 6 8.1 6.5L6 8Q9.2 8.7 10.7 7.3L12 9.5L13.5 7.4Q16.4 8.6 18.5 7.4L16 6Q18 5.3 19 3.8Q15.4 3 11.5 5Z"
+    fill="#87c750" stroke="${OUT}" stroke-width=".85" stroke-linejoin="round"/>`;
+const HAELFTE = `<path d="M11 22C6 18.8 1.7 7.4 9.4 5L13 5Q20 4.7 19.1 10.8Q17.8 19 11 22Z"
+    fill="#ee3544" stroke="${OUT}" stroke-width="1.1"/>
+  <path d="M10.8 21Q4.7 16.4 6.4 8.8C7.2 5 15 4.1 15.9 9.2Q17.2 14.1 10.8 21Z" fill="#ffb1a0" stroke="#ffede0" stroke-width=".8"/>
+  <path d="M10.8 17.5L8.6 9Q11 8.1 13.4 9Z" fill="#fff2cd"/>
+  <path d="M11 5.8Q6.5 6 6.1 3.5L10.3 4L12 1.7L13.5 4L17 3Q16.9 5.4 11 5.8Z" fill="#8dcc51" stroke="${OUT}" stroke-width=".8"/>
+  <path d="M17.9 9.2l-.1.8 M16.9 13l-.3.8" stroke="#ffe494" stroke-linecap="round"/>`;
+const BEERENBLATT = `<svg viewBox="0 0 64 18" aria-hidden="true">
+  <ellipse cx="32" cy="12" rx="28" ry="5" fill="#4d371a" opacity=".18"/>
+  <path d="M2 9Q14 1 32 2Q49 1.8 62 8Q36 23 2 9Z" fill="#82b947" stroke="#425328" stroke-width="1.5"/>
+  <path d="M4 9Q30 12 60 8Q33 21 4 9Z" fill="#58944a"/>
+  <path d="M6 9Q32 12 58 8M18 10l-6-3M23 10l-4 3M43 10l4 2M47 9l5-3" stroke="#c5e575" fill="none" stroke-linecap="round"/>
+</svg>`;
 // Größen: TOY_S.stick-mal so groß wie das Feld im Maul ist das Stöckchen (im Maul wie am Boden, _frToy rechnet mit
 // derselben Zahl), TOY_S.dangle die Feder am Faden. Ein kleinerer Freund trägt dasselbe Ding: geteilt durch seine Größe.
 const FRIEND_TOY = {
+  berry: toy(BEERE), berryPino: held(BEERE, { s: 2.45, dx: 16, dy: 17, rot: -18 }),
+  leaf: BEERENBLATT, slice: toy(HAELFTE), bite: held(HAELFTE, { s: 1.65, dx: 11, dy: 8, rot: -30 }),
   stick: toy(STICK),
   stickPika: held(STICK, { s: TOY_S.stick }),
   // Rufus ist 0,7-mal so groß wie der Pika, sein Maul sitzt tiefer
@@ -315,4 +340,4 @@ const FRIEND_TOY = {
   catch: { feather: held(FEATHER, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }), leaf: held(LEAF, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }) },
 };
 
-export { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, FRIEND_TOY, TOY_S };
+export { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, FRIEND_TOY, TOY_S, BEERE };

@@ -200,8 +200,9 @@ export class Wetter {
     this._wind = raw.wind;
     this._windDir = fromWest ? -1 : 1; // wohin der Wind im Bild weht (Drachen)
     const key = JSON.stringify([fx, Math.round(raw.wind / 5), fromWest]);
-    // Die genaue Temperatur ist kein Teil des Schlüssels für die Darstellung.
-    if (this._ufer && !this._bachMild(fx)) this._interrupt();
+    // Ausflüge brauchen genaue Temperatur und Windstärke, auch wenn sich
+    // am gerundeten Zeichenschlüssel nichts ändert (z. B. am Waldsee).
+    if (this._ausflug && !this._ausflugWetter(this._ausflug.ort, fx)) this._interrupt();
     if (this._lied && !frostTag(fx, this._dbgElev ?? this._elev)) this._interrupt();
     if (key === this._wxKey) return;
     this._wxKey = key;
@@ -209,6 +210,7 @@ export class Wetter {
     const wasWet = this._wx.wet;
     const wasSnow = this._wx.snowcover;
     this._wx = fx;
+    if (this._gardenKey) this._gardenRender();
     if (this._igel) this._igelCheck();
     if (this._action === 'rainWindow' && !this._glasWetter()) this._interrupt();
 

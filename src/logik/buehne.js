@@ -36,6 +36,7 @@ const RANG = [
   'heu', 'festVorn', 'gras', 'requisitVorn', 'haeufchen',
   'geraet', 'balken', 'geraetVorn', 'tonne', 'sauger', // vorderer Wiesenstreifen
   'reiter', // depth: der Pika, der auf dem Saugroboter mitfährt, vor allem anderen (seit 0.39)
+  'beet', // vor dem Zaun im Garten
 ];
 const RANG_N = 40; // Platz je Reihe (mehr Ränge als Platz: der Bau bricht über den Test ab)
 const SPANNE = 300; // Fußpunkte von −0,3 H bis +0,3 H, in Tausendsteln von H
@@ -52,7 +53,7 @@ const BUEHNE_MAX = buehneZ(SPANNE / 1000, RANG_N - 1);
 // Figuren, deren Platz fest ist: Reihe je Art. Wer sich bewegt (Pika; ab 0.39 Pino und Besucher), rechnet seine
 // Ebene selbst mit buehneZ. Die Namen sind die Arten der Aufnahme (dev/buehne-aufnahme.js).
 const BUEHNE = {
-  maus: 'bau', festHinten: 'bau', bau: 'bau', stein: 'stein', licht: 'bau', tv: 'bau', fenster: 'bau', festBau: 'bau',
+  maus: 'bau', festHinten: 'bau', bau: 'bau', stein: 'stein', licht: 'bau', tv: 'bau', fenster: 'bau', festBau: 'bau', beet: 'bau',
   drachen: 'vorn', blume: 'vorn', futter: 'vorn', schatz: 'vorn', mausVorn: 'vorn', schild: 'vorn', gluehwurm: 'vorn',
   requisit: 'vorn', vogel: 'vorn', pikaBau: 'vorn', pino: 'vorn', pika: 'vorn', arm: 'vorn',
   heu: 'vorn', festVorn: 'vorn', gras: 'vorn', requisitVorn: 'vorn', haeufchen: 'vorn',

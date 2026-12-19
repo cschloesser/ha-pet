@@ -4,6 +4,8 @@ import { BZ } from '../logik/buehne.js';
 import { LANE_S } from '../logik/einstellungen.js';
 import { PK_DIM } from '../grafik/pika.js';
 import { PINO_FILL } from '../grafik/besucher.js';
+import { STYLE_KARTON } from './freunde-karton.js';
+import { STYLE_RUFUS } from './freunde-rufus.js';
 
 // Die Zustandsklassen (walking, blink, twitch-l, happy, groom, calling, look-f, left …) wirken über allgemeine
 // Regeln aus STYLE, die nicht an .pika hängen; Pino trägt sie an seinem eigenen .friend-Element. --ph/--pw
@@ -29,8 +31,7 @@ const STYLE_FRIEND = `
      die Hülle der Blase): Die Untergrenze wächst um so viel, damit auch dort 10 px auf dem Bildschirm stehen. */
   .frsay.lane1 .bubble { font-size: max(${+(10 / LANE_S).toFixed(2)}px, calc(var(--ph) * .15)); }
   /* Kirbys Stummelärmchen (.karm, grafik/freunde.js) sind sonst immer zu sehen. Beim Putzen kommen die Pfoten ans
-     Gesicht (.groom .paws in STYLE): Dann sind die Ärmchen dort, sonst hätte er vier. Putzen ist die einzige Haltung
-     der Freunde (FRIEND_CLS), die Pfoten hervorholt. */
+     Gesicht (.groom .paws in STYLE). Pinos Pfoten beim Teilen bleiben auf .fr-pino beschränkt. */
   .friend.groom .karm { display: none; }
   /* Hintere Spur: wie beim Pika Schatten etwas blasser, tagsüber ein Hauch Dunst. Die Ebene setzt _frZ (Bühne). */
   .friend.lane1 .shadow { opacity: .75; }
@@ -53,6 +54,55 @@ const STYLE_FRIEND = `
   .ftoy { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .4s; }
   .ftoy svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .ftoy.off { opacity: 0; }
+  /* Die letzte Erdbeere. Das Blatt liegt in der Effektebene. Einzig die
+     ganze Frucht ist bedienbar, auch vor der Nase der beiden. */
+  .fr-beerenteller {
+    --beere: max(23px, calc(var(--ph) * .38));
+    position: absolute; width: var(--beere); height: var(--beere); transform: translate(-50%, -50%);
+  }
+  .fr-beerenteller > svg { position: absolute; top: 62%; left: -40%; width: 180%; }
+  .fr-erdbeere {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(44px, var(--beere)); height: max(44px, var(--beere)); padding: 0; border: 0; border-radius: 50%;
+    background: transparent; appearance: none; display: grid; place-items: center;
+    cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  }
+  .fr-erdbeere svg { width: var(--beere); height: var(--beere); pointer-events: none; transform-origin: 50% 88%; }
+  .fr-erdbeere:enabled::before {
+    content: ''; position: absolute; width: 142%; height: 142%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, #fffbbc 15%, #ffef8599 46%, transparent 100%); z-index: -1;
+  }
+  .fr-erdbeere:enabled svg { animation: beerenwink 1.65s ease-in-out infinite; }
+  .fr-erdbeere:disabled { cursor: default; opacity: 1; }
+  .fr-erdbeere:disabled svg { transform: scale(1.09, .88); }
+  @keyframes beerenwink { 38% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } }
+  /* --hin zeigt vom Teilenden zum anderen, egal auf welcher Seite er sitzt.
+     Beim Zurückschieben wandert das größere Stück vorn am kleinen vorbei. */
+  .fr-beerenteller.geteilt { --weg: 29%; }
+  .fr-beerenteller.angebot { --weg: 52%; }
+  .fr-beerenteller.zurueck { --weg: -46%; }
+  .fr-beerenteller > span { position: absolute; inset: 0; transition: transform .68s ease-in-out; }
+  .fr-beerenteller > span svg { display: block; width: 100%; height: 100%; animation: beerenstueck .4s ease-out; }
+  .fr-gross { z-index: 1; transform: translate(calc(var(--hin) * var(--weg)), 8%) rotate(16deg) scale(.93); }
+  .fr-klein { transform: translate(calc(-1 * var(--hin) * var(--weg)), 10%) rotate(-22deg) scale(-.71, .71); }
+  @keyframes beerenstueck { from { transform: scale(.6); } 60% { transform: translateY(-11%); } }
+  .beere-teilen .eye { transform: translate(1.1px, 1.3px); transition: transform .25s; }
+  .beere-teilen.beere-schaut .eye { transform: translate(1.4px, -.5px); }
+  .beere-schaut .hd { transform: rotate(-9deg); }
+  .beere-greift .hop, .beere-schiebt .hop { transform: translateX(4%) rotate(6deg) scale(1.03, .93); }
+  .beere-schiebt .hop { transform: translateX(8%) rotate(8deg) scale(1.04, .91); }
+  .pika.beere-greift .paws, .pika.beere-schiebt .paws, .fr-pino.beere-greift .paws, .fr-pino.beere-schiebt .paws {
+    display: inline; transform: translate(15px, 9px);
+  }
+  .beere-rot .chk { fill: #ff7461; opacity: .9; transform: scale(1.32); }
+  .beere-rot .nsm { display: inline; --nsm: #e63143; transform-box: fill-box; transform-origin: center; transform: scale(1.85); }
+  .beere-leckt .tongue { display: inline; animation: beerenschleck .72s ease-in-out both; }
+  @keyframes beerenschleck { 0%, 100% { transform: scale(0); } 40%, 65% { transform: translateY(-4px) scale(1.5, 1.9); } }
+  @media (prefers-reduced-motion: reduce) {
+    .fr-erdbeere:enabled svg, .fr-beerenteller > span svg, .beere-leckt .tongue { animation: none; }
+    .fr-beerenteller > span, .beere-teilen .hop, .beere-teilen .hd, .beere-teilen .eye { transition: none; }
+    .beere-greift .hop, .beere-schiebt .hop, .beere-schaut .hd { transform: none; }
+  }
   /* Die Feder (das Blatt) pendelt am Faden, aufgehängt an der Spitze des Halms im Maul des Pikas */
   .carry .fdangle { transform-box: fill-box; transform-origin: 50% 0%; animation: fdangle 1.3s ease-in-out infinite alternate; }
   @keyframes fdangle { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
@@ -76,6 +126,8 @@ const STYLE_FRIEND = `
   @media (prefers-reduced-motion: reduce) {
     .carry .fdangle, .friend.fdash .ear-l, .friend.fdash .ear-r, .friend.kwig .hop, .friend.kroll .hop { animation: none; }
   }
+  ${STYLE_KARTON}
+  ${STYLE_RUFUS}
   `;
 
 export { STYLE_FRIEND };

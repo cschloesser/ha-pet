@@ -274,7 +274,7 @@ export class HausBote {
     }
     if (!replay) {
       // Auch „Störung“ und „Hilfe!“ gelten hier noch als laufendes Programm.
-      if (this._ufer && this._bachMeldung()) this._interrupt();
+      if (this._ausflug && this._ausflugMeldung()) this._interrupt();
       this._boteRender(a);
     }
   }

@@ -1,14 +1,13 @@
-// Ausflug mit der echten Aktionsschleife. Die Attrappen zeichnen nichts, halten aber
-// Klassen, Ebenen, Klickziele und gestartete Animationen bis zum Aufräumen fest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { welt, PLAN, ZUSTAND } from './welt.mjs';
+import { PLAN, ZUSTAND } from './welt.mjs';
+import { ausflugswelt, termin, zuhause } from './ausflugswelt.mjs';
 import { bachZeit, bachWetter, bachGeo, bachKurs } from '../src/logik/bach.js';
 import { sceneUnit } from '../src/logik/hilfen.js';
 
 const tag = Math.floor(+new Date(2026, 8, 7, 10) / 1800000) * 1800000 + 27 * 60000;
-let ausflug = tag;
-while (ausflug < tag + 7 * 86400000 && !bachZeit(ausflug)) ausflug += 30 * 60000;
+const ausflug = termin('bach');
+const weltAmBach = (ruhig = false) => ausflugswelt('bach', ruhig, ausflug);
 
 test('Nur bei mildem Tageslicht, im freien Teil des Besuchsfensters', () => {
   assert.ok(bachZeit(ausflug) && bachZeit(ausflug + 115000));
@@ -48,86 +47,11 @@ test('Über die ganze Strömung vorwärts, am Ende wieder beim Pika am Ufer', ()
   }
 });
 
-class Teil {
-  constructor() {
-    const k = new Set();
-    this.classList = {
-      contains: (x) => k.has(x), add: (...xs) => xs.forEach((x) => k.add(x)),
-      remove: (...xs) => xs.forEach((x) => k.delete(x)), toggle: (x, an) => an ? k.add(x) : k.delete(x),
-    };
-    this.style = { setProperty() {}, removeProperty() {} };
-    this.teile = [];
-    this.events = {};
-  }
-  addEventListener(k, f) { this.events[k] = f; }
-  setAttribute(k, v) { this[k] = v; }
-  appendChild(el) { this.teile.push(el); }
-  remove() { this.weg = true; }
-  querySelector() { return null; }
-  querySelectorAll() { return []; }
-  get firstElementChild() { return this.erstes ??= new Teil(); }
-  animate(bilder, zeit) { return { bilder, zeit, cancel() { this.aus = true; } }; }
-  getBoundingClientRect() { return { left: 0, bottom: 248, width: 600, height: 248 }; }
-}
-
-const weltAmBach = async (ruhig = false) => {
-  const W = welt({ start: ausflug, bilder: true, ruhig, stil: () => ({ pointerEvents: 'auto', transform: 'none' }) });
-  W.ha.setze(ZUSTAND, W.T.serialize(W.T.freshStats(W.jetzt())));
-  W.ha.setze(PLAN, W.T.planSer(W.T.planBlank(W.jetzt())), 'anfang', { max: 255 });
-  W.dok.createElement = () => new Teil();
-  const geraet = (name, w, h, areal) => {
-    const K = W.karte(name, { friend: false });
-    const c = K.c;
-    for (const f of ['_start', '_stop', '_interrupt', '_foodFromPlan']) delete c[f];
-    const lauf = c._run;
-    Object.assign(c, {
-      isConnected: true, _arealKey: areal, _W: w, _H: h, _Hs: h,
-      _x: w * .4, _dir: 1, _lift: 0, _lane: 0,
-      _g: { home: h * .38, pW: h * .48, pH: h * .4, gy: h * .9, xR: w - h * .216, fMin: .39, fMax: .71 },
-      _wx: {}, _wxRaw: { temp: 18 }, _dbgElev: 28,
-      _slotArm() { this._slotNext = W.jetzt() + 180000; }, _slotNow: () => null,
-      _pressFx() {}, _cls() {}, _bubbleRefit() {}, _bubble() {}, _twitch() {}, _puff() {}, _giftBell() {},
-      _pose(p) { this._poseName = p; }, _hopTo(x) { this._setX(x, true); return this._wait(500); },
-      _bachKiel() { return { x: this._x + this._g.pW * .27, y: 160, mass: .9 }; },
-      _say(s) { this.worte.push(s); }, worte: [], aktionen: [],
-      _run(a, ...args) {
-        this.aktionen.push(a);
-        if (['bachAusflug', 'eatFood', 'comeOut'].includes(a)) return lauf.call(this, a, ...args);
-        this._action = a;
-        return this._wait(90000);
-      },
-      _approach: () => c._wait(name === 'A' ? 100 : 2000), _eat: () => c._wait(700),
-    });
-    for (const k of ['pika', 'scene', 'mfood', 'foods', 'fx', 'gifts', 'props', 'mice', 'poops']) c._el[k] = new Teil();
-    const item = new Teil();
-    c._el.mfood.querySelector = () => item;
-    K.verstecken();
-    K.zeigen();
-    return K;
-  };
-  const A = geraet('A', 600, 248, 'huegel');
-  const B = geraet('B', 380, 184, 'alpin');
-  await W.vor(40);
-  for (const c of [A.c, B.c]) assert.equal(c._action, 'bachAusflug');
-  return { W, A, B };
-};
-
-const zuhause = (c, s) => {
-  assert.ok(!c._ufer && !c._el.scene.classList.contains('am-bach'));
-  assert.ok(c._el.scene.teile.every((t) => t.weg), 'Busch, Ufer und Boot abgebaut');
-  assert.equal(c._lift, 0);
-  assert.ok(!c.aktionen.includes('hopDown'));
-  assert.ok(!c._el.mfood.querySelector('.mf-item')._svg);
-  for (const k of ['pika', 'props', 'gifts', 'poops', 'mice']) assert.ok(!c._el[k].inert, k);
-  for (const k of ['carry', 'bach-blick', 'bach-neigt', 'bach-auf']) assert.ok(!c._el.pika.classList.contains(k), k);
-  assert.ok(s.animationen.every((a) => a.aus));
-};
-
 for (const ruhig of [false, true]) {
   test('Zwei Karten, ein Tipp, ohne Schreibvorgang in beide Zuhause zurück' + (ruhig ? ' (ruhig)' : ''), async () => {
     const { A, B, W } = await weltAmBach(ruhig);
     const [a, b] = [A.c, B.c];
-    const [s, r] = [a._ufer, b._ufer];
+    const [s, r] = [a._ausflug, b._ausflug];
     await W.vor(13200);
     assert.ok(s.wasser && r.wasser);
     assert.ok(a._el.gifts.inert && !a._el.pika.inert);
@@ -148,7 +72,7 @@ for (const ruhig of [false, true]) {
     assert.deepEqual(b.worte, ['da bist du!']);
     for (const K of [A, B]) {
       assert.equal(K.c.aktionen.filter((k) => k === 'bachAusflug').length, 1);
-      assert.ok(!K.c._bachDran(), 'nur einmal am Tag');
+      assert.ok(!K.c._ausflugDran(), 'nur einmal am Tag');
       assert.deepEqual(K.geschrieben(PLAN), []);
       assert.deepEqual(K.geschrieben(ZUSTAND), []);
     }
@@ -158,13 +82,13 @@ for (const ruhig of [false, true]) {
 test('Auf dem Hinweg, mitten auf dem Wasser und auf dem Rückweg sofort aus- und einblenden', async () => {
   for (const ms of [80, 1750, 2670, 6730, 7450, 9230, 15400, 25650, 28300, 31900, 35300, 37000]) {
     const { A, B, W } = await weltAmBach();
-    const s = A.c._ufer;
+    const s = A.c._ausflug;
     await W.vor(ms);
     A.verstecken();
     zuhause(A.c, s);
     A.zeigen();
     await W.vor(2000);
-    assert.ok(!A.c._ufer && A.c._running && !A.c._el.pika.inert, String(ms));
+    assert.ok(!A.c._ausflug && A.c._running && !A.c._el.pika.inert, String(ms));
     assert.equal(A.c.aktionen.filter((a) => a === 'bachAusflug').length, 1);
     B.verstecken();
   }
@@ -172,7 +96,7 @@ test('Auf dem Hinweg, mitten auf dem Wasser und auf dem Rückweg sofort aus- und
 
 test('Eine neue Portion beendet beide Fahrten. Die zweite Karte verschläft die Mahlzeit und erhält verspätet den Plan', async () => {
   const { A, B, W } = await weltAmBach();
-  const [a, b] = [A.c._ufer, B.c._ufer];
+  const [a, b] = [A.c._ausflug, B.c._ausflug];
   await W.vor(14000);
   a.wasser.events.click({});
   A.c._onFeed();
@@ -206,20 +130,21 @@ test('Haus geht vor, auch beim Wechsel von laufendem Programm zu „Hilfe!“ od
     });
     melden('run');
     await W.vor(12500);
-    const s = c._ufer;
+    const s = c._ausflug;
     assert.ok(s.wasser);
     melden(st);
     await W.vor(200);
     zuhause(c, s);
-    c._bachTag = null;
-    assert.ok(!c._bachDran());
+    c._ausflugTage = {};
+    c._ausflugFenster = null;
+    assert.ok(!c._ausflugDran());
   }
 });
 
 test('Festgefahrener Sauger und die Haustür holen Pika zur Wiese zurück', async () => {
   const { W, A, B } = await weltAmBach();
-  const a = A.c._ufer;
-  const b = B.c._ufer;
+  const a = A.c._ausflug;
+  const b = B.c._ausflug;
   await W.vor(15500);
   A.c._sigV = { state: 'error' };
   A.c._sigVacPos = A.c._sigVacMove = () => {};
@@ -229,8 +154,9 @@ test('Festgefahrener Sauger und die Haustür holen Pika zur Wiese zurück', asyn
   zuhause(A.c, a);
   zuhause(B.c, b);
   assert.equal(A.c._sigVac.mode, 'stuck');
-  A.c._bachTag = null;
-  assert.ok(!A.c._bachDran());
+  A.c._ausflugTage = {};
+  A.c._ausflugFenster = null;
+  assert.ok(!A.c._ausflugDran());
   assert.equal(B.c._action, 'sigDoor');
 });
 
@@ -239,8 +165,9 @@ test('Gerade fälliges Fenster, näher rückender Schlaf oder wichtige Meldung l
   const c = A.c;
   c._interrupt();
   await W.vor(20);
-  c._bachTag = null;
-  assert.ok(c._bachDran());
+  c._ausflugTage = {};
+  c._ausflugFenster = null;
+  assert.equal(c._ausflugDran(), 'bachAusflug');
   for (const [k, v] of [
     ['_slotNext', W.jetzt() + 43000], ['_wakeLeft', () => 48000], ['_winL', { open: true }],
     ['_foods', [{ wartet: true }]], ['_fr', {}], ['_igel', {}], ['_gb', {}], ['_roomOn', true],
@@ -248,11 +175,11 @@ test('Gerade fälliges Fenster, näher rückender Schlaf oder wichtige Meldung l
   ]) {
     const vor = c[k];
     c[k] = v;
-    assert.ok(!c._bachDran(), k);
+    assert.ok(!c._ausflugDran(), k);
     c[k] = vor;
   }
   c._bote = { list: [{ st: 'error', phase: null }] };
-  assert.ok(c._bachDran(), 'nach längerem Ausfall ausgeblendete Meldung');
+  assert.equal(c._ausflugDran(), 'bachAusflug', 'nach längerem Ausfall ausgeblendete Meldung');
 });
 
 test('In der Vorschau wartet ein planmäßiger Freund und meldet sich nach dem Wasserweg erneut', async () => {
@@ -266,8 +193,8 @@ test('In der Vorschau wartet ein planmäßiger Freund und meldet sich nach dem W
   await W.vor(4400);
   c._friendDue();
   await W.vor(10500);
-  assert.ok(c._ufer?.wasser && !c.ankunft);
+  assert.ok(c._ausflug?.wasser && !c.ankunft);
   c._interrupt();
   await W.vor(100);
-  assert.ok(c.ankunft && !c._ufer);
+  assert.ok(c.ankunft && !c._ausflug);
 });

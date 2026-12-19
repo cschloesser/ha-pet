@@ -42,11 +42,13 @@ const piktogramme = {
     <path d="M6 44q6 4 13 0t13 0t13 0t13 0" stroke="#60a6b0" stroke-width="3"/>`),
 };
 
-const szenen = {
+const grundszenen = {
   stein: ['Pika hinter den Stein', 'Erst die Augen, dann das Ohr. Schau auf die Pfoten, wenn Pika um den Stein herumläuft.', 11000],
   igel: ['Igel aus dem Buch', 'Wenn beide schnuppern, tipp auf einer Karte auf den Igel. Auf der anderen fällt das Blatt von selbst.', 42000],
   regen: ['Tropfen am Fenster', 'Pika folgt dem langsameren Tropfen. Klopf an die runde Scheibe, solange du noch zwei Tropfen siehst.', 25000],
   bach: ['Mit dem Holzboot zum Bach', 'Pika holt sein Boot. Tipp aufs Wasser, sobald es schwimmt, und schau, wie die Welle es schaukeln lässt.', 42000],
+  wald: ['Mit dem Specht im Wald', 'Wenn Pika die Ohren spitzt, tipp auf einer Karte an den Stamm. Wer bringt wem den neuen Takt bei?'],
+  waldsee: ['Das Spiegelbild im Waldsee', 'Tipp beim Winken auf ein Spiegelbild. Auf der anderen Karte gibt es Grimassen. Schau auch nach „Bis bald!“ noch auf den See.'],
   schirm: ['Unter dem Blatt', 'Achte am rechten Rand auf die Blattspitze. Beim Wenden kommt der Stiel zwischen den Ohren zum Vorschein.'],
   winter: ['Duett im Schnee', 'Wenn die ersten Töne in der kalten Luft stehen, bitte das Rotkehlchen mit einem Tipp um eine Zugabe.'],
   hallo: ['Wiedersehen', 'Pika schaut über den Kartenrand. Streichle ihn, wenn er ganz nah ist.'],
@@ -62,7 +64,7 @@ const szenen = {
 };
 const tour = ['stein', 'igel', 'regen', 'bach'];
 const ausloeser = {
-  stein: '[data-tief="stein"]', igel: '[data-igel="abend"]', regen: '#regenscheibe', bach: '#holzboot',
+  stein: '[data-tief="stein"]', igel: '[data-igel="abend"]', regen: '#regenscheibe', bach: '#holzboot', wald: '#wald', waldsee: '#waldsee',
   schirm: '[data-tief="stein"]', winter: '#winterlied', hallo: '[data-cute="wieder"]', fangen: '[data-tief="fangen"]', heu: '[data-tief="heu"]',
   spaet: '[data-igel="spaet"]', lesen: '[data-igel="lesen"]', werk: '[data-hob="craft"]',
   topf: '[data-hob="cook"]', bett: '[data-hob="bedread"]', besuch: '[data-frdrin="kirby"]',
@@ -71,6 +73,14 @@ const klick = (sel) => document.querySelector(sel).click();
 
 export function morgentour(karten, wetter) {
   const feld = document.querySelector('.wrap');
+  // Dieselben Titel, Hinweise und Direktlinks wie in der Vorschau. „Verkehrte Welt“ steht dort ganz vorn.
+  const seeVarianten = {};
+  for (const b of document.querySelectorAll('#bar-waldsee button:enabled')) {
+    const hilfe = document.getElementById(b.getAttribute('aria-describedby'));
+    seeVarianten[b.id] = [b.textContent, hilfe.textContent];
+  }
+  const szenen = { ...seeVarianten, ...grundszenen };
+  const amSee = (k) => k === 'waldsee' || Object.hasOwn(seeVarianten, k);
   const knopf = (k) => `<button data-szene="${k}" aria-pressed="false">${piktogramme[k] || ''}<span>${szenen[k][0]}</span></button>`;
   document.title = 'Pika · Morgentour';
   feld.insertAdjacentHTML('beforebegin', `
@@ -135,7 +145,7 @@ export function morgentour(karten, wetter) {
       c._stopCritters();
       c._friendStop();
       c._diaryClose();
-      c._next = c._dbgLied = c._dbgIgel = c._igelMerk = c._dbgSnow = c._dbgWeather = null;
+      c._next = c._dbgSee = c._dbgLied = c._dbgIgel = c._igelMerk = c._dbgSnow = c._dbgWeather = null;
       c._dbgPlanMs = c._dbgShiftMs = Date.parse('2026-07-19T11:26:30Z') - c._haNow();
       c._greetDue = false;
       c._critLast = {};
@@ -170,7 +180,10 @@ export function morgentour(karten, wetter) {
         };
       }
     }
-    wetter([[k === 'schirm' ? 'rainy' : 'partlycloudy', 60, { temperature: 18, cloud_coverage: 32, wind_speed: 9 }]]);
+    // Am See stellt der Vorschauknopf das ruhige Wetter für das Spiegelbild ein.
+    if (!amSee(k)) {
+      wetter([[k === 'schirm' ? 'rainy' : 'partlycloudy', 60, { temperature: 18, cloud_coverage: 32, wind_speed: 9 }]]);
+    }
     if (['werk', 'bett', 'besuch'].includes(k)) klick('[data-tief="daemmerung"]');
   }
 
@@ -201,7 +214,7 @@ export function morgentour(karten, wetter) {
     titel.textContent = begruessung ? 'Guten Morgen, Pika!' : name;
     hinweis.textContent = begruessung
       ? 'Vier Stationen in zwei Minuten. Probier auf einer Karte aus, was ein Tipp verändert, und schau auf der anderen einfach zu.'
-      : tipp;
+      : tipp + (amSee(k) ? ' ' + document.getElementById('spieltasten').textContent : '');
     for (const b of knoepfe) b.setAttribute('aria-pressed', String(!begruessung && b.dataset.szene === k));
     runde.querySelector('small').textContent = automatisch ? `${nr + 1} / 4` : '2 min';
     const ort = feld.getBoundingClientRect();
@@ -225,7 +238,7 @@ export function morgentour(karten, wetter) {
         for (const c of karten) c._sigRideAt = 0;
         klick('[data-sig="vac-ride"]');
       }, 400);
-    } else klick(ausloeser[k]);
+    } else klick(Object.hasOwn(seeVarianten, k) ? '#' + k : ausloeser[k]);
     for (const c of karten) {
       c._startCritters();
       c._friendPlan();

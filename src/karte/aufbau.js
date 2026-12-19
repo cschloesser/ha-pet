@@ -22,13 +22,14 @@ import { STYLE_URLAUB } from '../stil/urlaub.js';
 import { STYLE_SIG } from '../stil/signale.js';
 import { STYLE_FEN } from '../stil/fenster.js';
 import { STYLE_A2 } from '../stil/album2.js';
-import { STYLE_BACH } from '../stil/bach.js';
+import { STYLE_AUSFLUEGE } from '../stil/ausfluege.js';
 import { STYLE_WINTERLIED } from '../stil/winterlied.js';
 import { STYLE_STUBE } from '../stil/stube.js';
 import { STYLE_STUBE_BASTELN } from '../stil/stube-basteln.js';
 import { STYLE_STUBE_BETT } from '../stil/stube-bett.js';
 import { STYLE_STUBE_TV } from '../stil/stube-tv.js';
 import { STYLE_IGEL } from '../stil/igel.js';
+import { STYLE_BEET } from '../stil/beet.js';
 import { STYLE_REGENSCHEIBE } from '../stil/regenscheibe.js';
 
 export class Aufbau {
@@ -44,7 +45,7 @@ export class Aufbau {
     ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join('');
 
     this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_BACH}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_AUSFLUEGE}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}${STYLE_BEET}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -135,6 +136,7 @@ export class Aufbau {
               <svg class="gring" viewBox="0 0 44 44" aria-hidden="true"><circle class="gr0" cx="22" cy="22" r="20"/><circle class="gr1" cx="22" cy="22" r="20" pathLength="100"/></svg>
               <span class="gico">${GIFT_PARCEL}</span><b class="gnum"></b><i class="gcrit"></i>
             </button>
+            <div class="garden" hidden role="img"></div>
             <div class="sr" aria-live="polite"></div>
           </div>
         </ha-card>`;
@@ -159,6 +161,7 @@ export class Aufbau {
     this._el.held = $('.held');
     this._el.anchor = this._el.psay.querySelector('.anchor');
     this._el.sr = this.shadowRoot.querySelector('.sr');
+    this._gardenUi = { beet: $('.garden') };
     this._el.starEls = [...this.shadowRoot.querySelectorAll('.stars i')];
     // Tastatur: Enter oder Leertaste streichelt (ohne Stelle: Rücken). Eine gehaltene Taste wiederholt sich: Das zählt
     // nicht (die Leertaste soll trotzdem nicht die Seite rollen).
@@ -288,6 +291,18 @@ export class Aufbau {
       top: r.top, bottom: r.bottom, height: r.height };
   }
 
+  // In der Stube und unterwegs bleiben Tippziele der verdeckten Wiese
+  // für Finger und Tastatur gesperrt. Leiste und Knöpfe bleiben bedienbar.
+  _wieseSperren(on) {
+    const E = this._el;
+    for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
+      if (el) el.inert = on;
+    }
+    if (this._fr && !this._fr.drin) this._fr.el.inert = on;
+    E.pika.inert = on && !this._roomPk;
+    if (E.pika.inert) this._pressEnd(null);
+  }
+
   _layout() {
     const W = this._el.scene.clientWidth;
     const Hs = this._el.scene.clientHeight;
@@ -295,9 +310,12 @@ export class Aufbau {
     const first = !this._g;
     // Gleiche Größe (z. B. der erste Aufruf des ResizeObservers gleich nach _attach): nichts zu tun
     if (!first && W === this._W && Hs === this._Hs) return;
-    if (this._ufer) {
+    if (this._jamSzene) this._interrupt();
+    // Im geöffneten Garten kann die Karte sich drehen. Während eines Weges
+    // stimmen die alten Laufziele dagegen nicht mehr.
+    if (this._ausflug && !this._gardenVisit?.drin) {
       this._interrupt();
-      this._bachEnde();
+      this._ausflugEnde();
     }
     // H ist die Größeneinheit (this._H, --H), nicht immer die Höhe der Karte (this._Hs): siehe sceneUnit. Was am
     // Boden steht, rechnet von gy aus; nur der Himmel (Flugzeuge, Sternschnuppen, Raketen) nimmt die echte Höhe.
@@ -443,6 +461,7 @@ export class Aufbau {
     this._layoutBote(first);
     this._layoutSig();
     this._layoutGift(first);
+    this._gardenLayout();
     if (!first) {
       this._planeSnap();
       this._placePiles();

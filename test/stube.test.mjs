@@ -851,12 +851,12 @@ test('Stil: Was draußen steht oder aufsteigt, ist bei offener Ansicht verborgen
 test('Nur verdeckte Daueranimationen ruhen, Wetter und Wolken bleiben am Fenster in Bewegung', () => {
   const pausiert = (anfang) => REGELN.find((r) =>
     r.sel.startsWith(anfang) && r.body.includes('animation-play-state: paused !important'))?.sel ?? '';
-  const wiese = pausiert('.scene:is(.raum-offen, .am-bach)');
+  const wiese = pausiert('.scene:is(.raum-offen, .auf-ausflug)');
   for (const k of ['.flower:not(.grow, .picked)', '.hb-i *', '.gwhl', '.ff .fl', '.smoke circle']) assert.ok(wiese.includes(k), k);
   for (const k of ['.friend', '.pika', '.food', '.fxr', '.st-flamme', '.cloud', '.precip', '.fog']) assert.ok(!wiese.includes(k), k);
-  const bach = pausiert('.scene.am-bach');
-  for (const k of ['.cloud', '.precip .pl', '.plane .rotor', '.fog i']) assert.ok(bach.includes(k), k);
-  for (const k of ['.bach-boot', '.bach-glanz', '.pika']) assert.ok(!bach.includes(k), k);
+  const ausflug = pausiert('.scene.auf-ausflug');
+  for (const k of ['.cloud', '.precip .pl', '.plane .rotor', '.fog i']) assert.ok(ausflug.includes(k), k);
+  for (const k of ['.bach-boot', '.bach-glanz', '.wald-h', '.wald-v', '.pika']) assert.ok(!ausflug.includes(k), k);
 });
 
 test('Grafik: Flamme und Dampf stehen nicht im großen Raum-SVG (nur Erde, Wand und Boden tragen das clipPath-Loch)', () => {

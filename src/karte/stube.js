@@ -66,6 +66,7 @@ export class Stube {
       this._roomMemKey = null; // neu gezeichnet: Die Plätze der Erinnerungen sind wieder leer
     }
     this._roomMemSync();
+    this._gardenGlas();
     const { hole } = this._g;
     const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
     raumkreis.style.setProperty('--rx', `${hole.cx.toFixed(1)}px`);
@@ -127,18 +128,6 @@ export class Stube {
     }
   }
 
-  // Der Kreis gibt die Wiese Stück für Stück frei. Solange er sich bewegt, sind auch später eingefügte
-  // Tippziele hinter der Wand für Finger und Tastatur gesperrt. Die Leiste und die Knöpfe bleiben bedienbar.
-  _roomLock(on) {
-    const E = this._el;
-    for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
-      if (el) el.inert = on;
-    }
-    if (this._fr && !this._fr.drin) this._fr.el.inert = on;
-    E.pika.inert = on && !this._roomPk;
-    if (E.pika.inert) this._pressEnd(null);
-  }
-
   _roomBlendeReset() {
     this._roomAnim?.cancel();
     this._roomInAnim?.cancel();
@@ -165,7 +154,7 @@ export class Stube {
       scene.classList.remove('raum-offen');
       if (!jetzt && !ruhig && !waapi) void raumkreis.offsetWidth;
     }
-    if (on || jetzt) this._roomLock(on);
+    if (on || jetzt) this._wieseSperren(on);
     for (const el of [raumkreis, raum, raumv]) {
       el.classList.toggle('cut', jetzt);
       el.classList.toggle('on', on);
@@ -490,6 +479,7 @@ export class Stube {
     // (ein Freund, der draußen auf der Wiese zu Besuch ist, zählt hier nicht)
     const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
     if (acts.length && acts[0][0] >= 80) return acts[0][1];
+    if (this._jamDran() === 'jamFriend') return 'jamFriend';
     if (this._glasDran()) return 'rainWindow';
     return acts.length ? weighted([...acts, [4, 'roomIdle']]) : 'roomIdle';
   }
@@ -591,7 +581,7 @@ export class Stube {
     // und steht gleich wieder etwas im Raum an, öffnet _roomIn die Ansicht neu (_roomAuf).
     await this._roomBlende(false);
     this._roomMarksOff();
-    this._roomLock(false);
+    this._wieseSperren(false);
     this._roomOn = false;
   }
 

@@ -10,7 +10,7 @@ import { urlaubCut } from '../logik/urlaub.js';
 
 // Alles, was im Browser unter „<Schlüssel>:<Name der Karte>“ liegt (siehe _lsRename): Zustand, Tagesplan, Päckchen-Knopf
 // gesehen, Tagebuch (Verlauf ohne Helfer, zuletzt gelesen), Chronik, Entdeckungen (Tagebuch), Postkarte gesehen (Urlaub)
-const LS_KEYS = ['pika-pet-card', 'pika-pet-plan', 'pika-pet-gift', 'pika-pet-diary', 'pika-pet-diary-seen', 'pika-pet-chronik', 'pika-pet-finds', 'pika-pet-post'];
+const LS_KEYS = ['pika-pet-card', 'pika-pet-plan', 'pika-pet-garden', 'pika-pet-gift', 'pika-pet-diary', 'pika-pet-diary-seen', 'pika-pet-chronik', 'pika-pet-finds', 'pika-pet-post'];
 // Zustand speichern: so lange nach dem Senden wird zum ersten Mal nach dem Echo geschaut, danach mit doppelter Pause bis
 // SENT_MAX, und insgesamt höchstens SENT_END lang (siehe _sentLook)
 const SENT_FIRST = 15000;
@@ -22,6 +22,7 @@ export class Zustand {
   // (Vögelchen, Maus, Frosch und Schnecke, die gerade da sind, bleiben; danach wird ohnehin mit der neuen Uhr geplant).
   // by: um so viele ms wurde die Uhr vorgestellt (negativ: zurück)
   _clockMoved(by = 0) {
+    if (this._gardenKey) this._gardenRender();
     if (this._critOn && this._critPlan) {
       for (const k of CRIT_KINDS) {
         if (!this._critT[k]) continue;

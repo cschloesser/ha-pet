@@ -23,6 +23,7 @@ export class Editor {
         { name: 'entity', selector: ent('input_text') },
         { name: 'plan_entity', selector: ent('input_text') },
         { name: 'chronicle_entity', selector: ent('todo') },
+        { name: 'garden_entity', selector: ent('input_text') },
         { type: 'grid', name: '', schema: [
           { name: 'show_stats', selector: bool, default: true },
           { name: 'gifts', selector: bool, default: true },
@@ -32,6 +33,7 @@ export class Editor {
           { name: 'diary_house', selector: bool, default: true },
           { name: 'vacation', selector: bool, default: true },
           { name: 'depth', selector: bool, default: true },
+          { name: 'garden', selector: bool, default: true },
         ] },
         group('Schlaf, Wetter und Himmel', 'mdi:weather-night', [
           { type: 'grid', name: '', schema: [

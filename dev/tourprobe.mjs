@@ -55,20 +55,20 @@ export async function tourProbe({ js, warte, seite, geschluckt }) {
     await erwarte('Klopfen nur links', (a, b) => a._glas?.tipp != null && b._glas && b._glas.tipp == null);
     await filter();
 
-    await erwarte('Boot im Wasser', (a, b) => !!a._ufer?.wasser && !!b._ufer?.wasser, 43);
+    await erwarte('Boot im Wasser', (a, b) => !!a._ausflug?.wasser && !!b._ausflug?.wasser, 43);
     await tipp((a) => {
-      const r = a._ufer.wasser.getBoundingClientRect();
+      const r = a._ausflug.wasser.getBoundingClientRect();
       return [r.left + r.width * .66, r.top + r.height * .6];
     });
-    await erwarte('Welle nur links', (a, b) => !!a._ufer?.tipp && !!b._ufer && !b._ufer.tipp);
+    await erwarte('Welle nur links', (a, b) => !!a._ausflug?.tipp && !!b._ausflug && !b._ausflug.tipp);
     await filter();
   } finally {
     await seite('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
   await erwarte('Heimkehr und Abschluss der Tour', (a, b) =>
     document.getElementById('runde').getAttribute('aria-pressed') === 'false'
-    && [a, b].every((c) => !c._ufer && !c._el.pika.inert && !c._el.gifts.inert && c._running
-      && !c.shadowRoot.querySelector('.bach-h, .bach-v, .bach-busch, .regenscheibe, .igel')), 48);
+    && [a, b].every((c) => !c._ausflug && !c._el.pika.inert && !c._el.gifts.inert && c._running
+      && !c.shadowRoot.querySelector('.ausflug-h, .ausflug-v, .ausflug-busch, .regenscheibe, .igel')), 48);
 
   await js(`document.querySelector('[data-szene="schirm"]').click()`);
   await erwarte('Blattschirm', (a, b) => [a, b].every((c) => c._action === 'wander' && c._wx.wet

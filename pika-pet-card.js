@@ -32,6 +32,8 @@
  *   name: Pika                       # Name in der Statusanzeige
  *   entity: input_text.pika_status   # optional: Zustand geräteübergreifend speichern
  *   plan_entity: input_text.pika_plan       # optional: Tagesplan (Vorrat, Päckchen, Verlauf) für alle Geräte gemeinsam
+ *   garden: true                            # Pika besucht seinen Garten und kocht Erdbeermarmelade
+ *   garden_entity: input_text.pika_garten   # optional: eigener Text-Helfer für ein gemeinsames Beet
  *   chronicle_entity: todo.pikas_chronik    # optional: To-do-Liste als Langzeitgedächtnis, je Pika-Tag ein Eintrag
  *                                           # mit der Tagesbilanz (nur mit entity und plan_entity)
  *   sleep_start: sunset              # Schlafenszeit: "21:00", "sunset" oder z. B. "sunset+01:00"
@@ -61,7 +63,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.58.0";
+  var VERSION = "0.64.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -73,6 +75,9 @@
     entity: null,
     // Tagesplan (Vorrat, Frühsport, Verlauf der Beschäftigungen) für alle Geräte gemeinsam; ohne: je Gerät
     plan_entity: null,
+    // Das Beet wächst unabhängig vom Tagesplan. Ohne eigenen Helfer bleibt es im Browser.
+    garden: true,
+    garden_entity: null,
     // Chronik: To-do-Liste von HA als Langzeitgedächtnis, je Pika-Tag ein Eintrag mit der Tagesbilanz (siehe
     // src/logik/chronik.js). Nur mit beiden Helfern; ohne: keine Chronik, kein Aufruf an HA
     chronicle_entity: null,
@@ -167,7 +172,7 @@
   var cfgEnts = (cfg) => {
     const out = [];
     const add = (k, v) => typeof v === "string" && v.trim() && out.push([k, v]);
-    for (const k of ["weather_entity", "sun_entity", "precip_entity", "screen_entity", "flight_entity"]) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
+    for (const k of ["weather_entity", "sun_entity", "precip_entity", "screen_entity", "flight_entity", "garden_entity"]) if (cfg?.[k] !== DEFAULTS[k]) add(k, cfg?.[k]);
     const c = cfgObj(cfg?.coffee) ? cfg.coffee : {};
     for (const k of ["active", "counter", "selected"]) add(`coffee.${k}`, c[k]);
     const s = cfgObj(cfg?.signals) ? cfg.signals : {};
@@ -184,6 +189,8 @@
     entity: "Zustand (Text-Helfer, max. 100)",
     plan_entity: "Tagesplan (Text-Helfer, max. 255)",
     chronicle_entity: "Chronik (To-do-Liste)",
+    garden: "Pika besucht seinen Garten",
+    garden_entity: "Garten (eigener Text-Helfer, max. 64)",
     show_stats: "Balken anzeigen",
     gifts: "Päckchen",
     friend: "Pino und Freunde kommen zu Besuch",
@@ -221,6 +228,8 @@
     pixel_aspect: "Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.",
     entity: "Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.",
     plan_entity: "Vorrat, Abwechslung, Päckchen und Träume für alle Geräte. Muss ein anderer Helfer sein als der Zustand.",
+    garden_entity: "Für ein gemeinsames Beet auf allen Geräten. Ohne Helfer wächst es nur in diesem Browser.",
+    garden: "Pika sät selbst Erdbeeren, schaut nach dem Beet und kocht aus der Ernte Marmelade.",
     chronicle_entity: "Sein Langzeitgedächtnis: je Tag ein Eintrag mit der Tagesbilanz. Am besten eine eigene Liste; braucht beide Helfer. Leer: keine Chronik.",
     diary: "Antippen der Leiste öffnet sein Tagebuch.",
     diary_house: "Kaffee, Wäsche und Geschirr stehen mit Uhrzeit drin.",
@@ -396,10 +405,10 @@
     const e = RAD * 23.4397;
     const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
     const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
-    const H = RAD * (280.16 + 360.9856235 * d) + RAD * lng - ra;
+    const H2 = RAD * (280.16 + 360.9856235 * d) + RAD * lng - ra;
     const phi = RAD * lat;
-    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
-    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H2));
+    const az = Math.atan2(Math.sin(H2), Math.cos(H2) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
     return { alt: alt / RAD, az: az / RAD + 180 };
   };
   var moonPhase = (date) => {
@@ -1241,8 +1250,20 @@
   var FRIEND_DRIN = 2 | 4;
   var friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) && (!!(bad & 2) || u < 0.5);
   var FRIEND_LAST = 25e3;
-  var FRIEND_GAME = { kirby: "rollFriend", rufus: "fetchFriend", katzumi: "pounceFriend" };
+  var FRIEND_GAMES = {
+    pino: ["berryFriend"],
+    kirby: ["rollFriend"],
+    rufus: ["fetchFriend", "shakeFriend"],
+    katzumi: ["pounceFriend", "boxFriend"]
+  };
+  var FRIEND_OWNER = new Map(Object.entries(FRIEND_GAMES).flatMap(([kind, games]) => games.map((game) => [game, kind])));
   var FRIEND_GAME_W = { first: 12, again: 4.5 };
+  var friendGameWeights = (games = [], last, sig, wet) => {
+    const n = games.filter((game) => game !== last).length;
+    const total = wet ? 1 : sig ? FRIEND_GAME_W.again : FRIEND_GAME_W.first;
+    const weight = n ? total / n : 0;
+    return games.map((game) => [game === last ? 0 : weight, game]);
+  };
   var FRIEND_ACTS = /* @__PURE__ */ new Set([
     "greetFriend",
     "chaseFriend",
@@ -1250,10 +1271,35 @@
     "rockWithFriend",
     "nibbleWithFriend",
     "squeakDuet",
-    ...Object.values(FRIEND_GAME)
+    "jamFriend",
+    ...FRIEND_OWNER.keys()
   ]);
   var FRIEND_YIELD = { friendYield: true };
-  var FRIEND_CLS = ["walking", "groom", "eating", "look-f", "look-b", "look-up", "calling", "crouch", "happy", "nuzzle", "wiggle", "carry", "fdash", "kwig", "kroll", "crosseye", "lean"];
+  var FRIEND_CLS = [
+    "walking",
+    "groom",
+    "eating",
+    "look-f",
+    "look-b",
+    "look-up",
+    "calling",
+    "crouch",
+    "happy",
+    "nuzzle",
+    "wiggle",
+    "carry",
+    "fdash",
+    "kwig",
+    "kroll",
+    "crosseye",
+    "lean",
+    "beere-teilen",
+    "beere-rot",
+    "beere-greift",
+    "beere-schiebt",
+    "beere-schaut",
+    "beere-leckt"
+  ];
 
   // src/logik/haus-bote.js
   var BOTE_K = 4e-3;
@@ -1539,9 +1585,9 @@
   var ROOM_PAD = 12;
   var ROOM_BED_UP = 0.14;
   var ROOM_PAW = { vorn: (98 - 60) / 120, hinten: (84 - 60) / 120, y: 0.61 };
-  var roomGeo = (W, H, pW) => {
-    const Wu = Math.round(W / H * RU);
-    const pw = pW / H * RU;
+  var roomGeo = (W, H2, pW) => {
+    const Wu = Math.round(W / H2 * RU);
+    const pw = pW / H2 * RU;
     const ph = pw / 1.2;
     const top = ROOM_GY - ph * 0.945;
     const bench = Wu >= 480 ? ROOM_W.bench : ROOM_W.benchS;
@@ -1626,13 +1672,13 @@
     ...ROOM_PIC.alltag
   ].find((k) => mem.includes(k)) || null;
   var ROOM_JAR = 4;
-  var roomJars = (farben) => [0, 1, 2].map((k) => farben.slice(k * ROOM_JAR, (k + 1) * ROOM_JAR));
+  var roomJars = (farben2) => [0, 1, 2].map((k) => farben2.slice(k * ROOM_JAR, (k + 1) * ROOM_JAR));
   var ROOM_SHELF = [[1, 4], [1, 3], [2, 3], [2, 4], [2, 1], [2, 6]];
   var ROOM_SHELF_W = 23;
   var roomShelf = (lv1, lv2, slots) => slots < 3 ? [] : ROOM_SHELF.map(([a, t]) => ({ a, t, lv: (a === 1 ? lv1 : lv2)?.[t] || 0 })).filter((e) => e.lv > 0).slice(0, slots).map(({ a, t, lv }) => ({ a, t, gold: lv >= 3 }));
-  var roomMem = ({ d, mem, farben, lv1, lv2, slots }) => ({
+  var roomMem = ({ d, mem, farben: farben2, lv1, lv2, slots }) => ({
     pic: roomPic(d, mem),
-    jars: roomJars(farben.slice(0, 3 * ROOM_JAR)),
+    jars: roomJars(farben2.slice(0, 3 * ROOM_JAR)),
     plush: lv1?.[2] || 0,
     shelf: roomShelf(lv1, lv2, slots)
   });
@@ -2384,8 +2430,10 @@
     "tonne",
     "sauger",
     // vorderer Wiesenstreifen
-    "reiter"
+    "reiter",
     // depth: der Pika, der auf dem Saugroboter mitfährt, vor allem anderen (seit 0.39)
+    "beet"
+    // vor dem Zaun im Garten
   ];
   var RANG_N = 40;
   var SPANNE = 300;
@@ -2403,6 +2451,7 @@
     tv: "bau",
     fenster: "bau",
     festBau: "bau",
+    beet: "bau",
     drachen: "vorn",
     blume: "vorn",
     futter: "vorn",
@@ -2921,7 +2970,7 @@
   Q${53 - 9 * m} ${-18 + 6 * m} ${85 - 11.5 * m} -12 Q${112 - 9 * m} ${-6 - 6 * m} 110 ${16 - 2 * m}
   Q${98 - 5 * m} ${4 - 2 * m} ${86 - 3.5 * m} 6 Q${78 - 4.5 * m} -2 ${69 - 4.5 * m} 6 Q${57 - 3 * m} ${2 * m} 37 ${12 + 2 * m}Z`;
   var schirmAder = (m = 0) => `M41 ${9 + 1.5 * m} Q${72 + 1.5 * m} -12 106 ${12 - 1.5 * m}`;
-  var PIKA_SVG = `
+  var PIKA_FIGUR = `
   <svg class="pk" viewBox="0 0 120 100" aria-hidden="true">
     <defs>
       <radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="88" cy="40" r="72">
@@ -2984,7 +3033,8 @@
         <path d="M70 64 Q87 73.5 105 64.6" stroke="#f6f1ea" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
         <path d="M73 66 L69 80 L76.5 80.6 L79 67.5Z" fill="#d9534f" stroke="#a83a37" stroke-width=".8" stroke-linejoin="round"/>
         <path d="M70.5 75 L77.5 75.6" stroke="#f6f1ea" stroke-width="1.4"/>
-      </g>
+      </g>`;
+  var PIKA_ZUBEHOER = `
       <g class="mfood"><g class="mf-bloom">
         <g class="mf2">
           <path d="M92 58 Q101 55 110 55.3" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
@@ -3052,7 +3102,8 @@
           <ellipse cx="82" cy="82.6" rx="4" ry="2.8"/><ellipse class="tpaw" cx="105" cy="79.6" rx="3.8" ry="2.8"/>
         </g>
       </g>
-      <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK("paw")}" stroke="${OUT}" stroke-width="1.4"/>
+      <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK("paw")}" stroke="${OUT}" stroke-width="1.4"/>`;
+  var PIKA_MUETZEN = `
       <g class="hd"><g class="cap">
         <path d="${zipfelPfad()}" fill="${PK("cap")}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="79" cy="17" r="1.3" fill="${PK("cpw")}" opacity=".8"/>
@@ -3083,7 +3134,9 @@
           <g fill="#f28fb1"><circle cx="86" cy="20.8" r="1.1"/><circle cx="92.8" cy="19.8" r="1.1"/><circle cx="90.4" cy="12.8" r="1"/></g>
           <circle cx="92.5" cy="1.5" r="3.2" fill="#e8584e" stroke="${OUT}" stroke-width="1"/>
         </g>
-      </g>${GIFT_SHADES}</g>
+      </g>${GIFT_SHADES}</g>`;
+  var spiegelPika = () => (PIKA_FIGUR + PIKA_MUETZEN + "</g></svg>").replaceAll('id="', 'id="see-').replaceAll("url(#", "url(#see-");
+  var PIKA_SVG = PIKA_FIGUR + PIKA_ZUBEHOER + PIKA_MUETZEN + `
       ${ACT_FRONT}
       ${GIFT_FRONT}
       ${CUP_SVG}
@@ -5050,6 +5103,145 @@
     </g>
   </svg>`;
 
+  // src/stil/freunde-karton.js
+  var STYLE_KARTON = `
+  .fr-schachtel {
+    position: absolute; transform: translate(-50%, -91.5%);
+    pointer-events: none;
+  }
+  .karton-hinten { z-index: ${BZ.requisit}; }
+  .fr-schachtel > svg { display: block; width: 100%; overflow: visible; }
+  .fr-karton {
+    position: absolute; width: max(44px, calc(var(--pw) * .68)); height: max(44px, calc(var(--pw) * .49));
+    transform: translate(-50%, -50%); appearance: none; background: transparent; padding: 0; border: 0;
+    cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  }
+  .fr-karton:disabled { pointer-events: none; }
+  .karton-hinten.wartet::before {
+    content: ''; position: absolute; inset: -10% -15% -25%; z-index: -1;
+    background: radial-gradient(closest-side, #fffbbc 15%, #ffef8599 48%, transparent);
+  }
+  .karton-pappe { transform-origin: 60px 86px; animation: kartonfalten .55s ease-out reverse; }
+  .fr-schachtel.gefaltet > svg { transform-origin: 50% 91%; animation: kartonfalten .65s ease-in both; }
+  @keyframes kartonfalten {
+    28% { transform: scale(1.05, .72); }
+    68% { transform: scale(.9, .15); opacity: 1; }
+    100% { transform: scale(.08); opacity: 0; }
+  }
+  .fr-katzumi.karton-lugt .hop, .pika.karton-lauscht .hop { transform: translateX(5%) rotate(9deg) scale(1.04, .91); }
+  .fr-katzumi.karton-lugt .eye, .pika.karton-lauscht .eye { transform: translate(1px, 1.8px); }
+  .pika.karton-sucht .hd { transform: rotate(-12deg); }
+  .pika.karton-sucht .face { transform: translateX(-3px); }
+  .pika.karton-lauscht .hd { transform: rotate(7deg); }
+  .pika.karton-lauscht .face { transform: translate(2px, 1px); }
+
+  /* Körpermitte x=78 im 120er Bild. 110 % Weg plus 15 % Versatz
+     ergeben 1,25 Katzenbreiten. Der Rand liegt bei y=29 im 100er
+     Bild. In der Hocke schauen gerade die beiden Ohren darüber. */
+  .fr-katzumi.karton-hinein .hop { animation: kartonsatz .8s ease-in-out both; }
+  .fr-katzumi.karton-heraus .hop { animation: kartonsatz .8s ease-in-out reverse both; }
+  .fr-katzumi.karton-versteckt { pointer-events: none; }
+  .fr-katzumi:is(.karton-hinein, .karton-versteckt, .karton-heraus) .shadow { opacity: 0; }
+  @keyframes kartonsatz {
+    0% { translate: 0; transform: none; }
+    19% { translate: 0; transform: scale(1.09, .76); }
+    53% { translate: 58% -105%; transform: rotate(7deg); }
+    78% { translate: 108% -66%; transform: rotate(3deg); }
+    96%, 100% { translate: 110% -3%; transform: none; }
+  }
+  .fr-katzumi.karton-versteckt .hop { translate: 110% -3%; transition: translate .4s ease-in-out; }
+  .fr-katzumi.karton-oben .hop { translate: 110% -40%; transition-timing-function: cubic-bezier(.3, 1.48, .6, 1); }
+  .fr-katzumi.karton-schlaf .hop { translate: 110% -35%; }
+  .fr-katzumi.karton-schlaf .eye { display: none; }
+  .fr-katzumi.karton-schlaf .seye { display: inline; }
+  .fr-katzumi.karton-versteckt:not(.karton-oben):not(.karton-schlaf) .ear-l { animation: twitch .5s .55s; }
+  .fr-katzumi.karton-versteckt:not(.karton-oben):not(.karton-schlaf) .ear-r { animation: twitch .5s 1.7s reverse; }
+  .frsay.karton-stimme .anchor { left: 175%; top: -50%; }
+  .frsay.karton-stimme.left .anchor { left: -75%; }
+  .karton-pfoetchen, .karton-klopf { opacity: 0; }
+  .fr-schachtel.geklopft .karton-klopf { animation: kartonklopf .58s ease-out; }
+  @keyframes kartonklopf { 15%, 60% { opacity: 1; } 45%, 100% { opacity: 0; } }
+  .fr-schachtel.besetzt:is(.geklopft, .schlummert) .karton-pfoetchen { opacity: 1; transition: opacity .12s .22s; }
+  @media (prefers-reduced-motion: reduce) {
+    .fr-schachtel .karton-pappe, .fr-schachtel.gefaltet > svg, .fr-schachtel.geklopft .karton-klopf,
+    .fr-katzumi.karton-versteckt:not(.karton-oben):not(.karton-schlaf) .ear,
+    .fr-katzumi.karton-hinein .hop, .fr-katzumi.karton-heraus .hop { animation: none; }
+    .fr-katzumi.karton-versteckt .hop, .fr-schachtel.besetzt:is(.geklopft, .schlummert) .karton-pfoetchen { transition: none; }
+    .fr-katzumi.karton-lugt .hop, .pika.karton-lauscht .hop,
+    .pika.karton-lauscht .hd, .pika.karton-sucht .hd { transform: none; }
+  }
+`;
+
+  // src/stil/freunde-rufus.js
+  var STYLE_RUFUS = `
+  .rufus-tropft, .rufus-schild { position: absolute; inset: 0; pointer-events: none; }
+  .rufus-tropft svg, .rufus-schild svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .rufus-rinnt { animation: rinnen 1.65s ease-in infinite; }
+  .rufus-tropft g:first-of-type .rufus-rinnt { animation-delay: -.72s; }
+  @keyframes rinnen {
+    0% { opacity: 0; transform: scale(.2); }
+    20%, 72% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(28px) scale(.8, 1.35); }
+  }
+  button.fr-rufus {
+    position: absolute; transform: translate(-50%, -50%) scaleX(var(--seite)); cursor: pointer;
+    display: grid; place-items: center; padding: 0; border: 0; background: none; appearance: none;
+    width: max(44px, calc(var(--ph) * .52)); height: max(44px, calc(var(--ph) * .52));
+    pointer-events: auto; touch-action: manipulation;
+  }
+  button.fr-rufus::before {
+    content: ''; position: absolute; inset: -18%; z-index: -1; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(closest-side, #ffffc9 20%, #fff28cac 49%, transparent 98%);
+  }
+  button.fr-rufus svg { height: max(27px, calc(var(--ph) * .45)); pointer-events: none; animation: blattwinkt 1.5s ease-in-out infinite alternate; }
+  @keyframes blattwinkt { from { transform: rotate(27deg); } to { transform: translateY(-7%) rotate(42deg); } }
+  .rufus-staunt .hd { transform: rotate(9deg); }
+  .fr-rufus.rufus-feucht .hop, .pika.rufus-nass .hop { transform: scale(1.02, .92); }
+  .rufus-feucht .ear, .rufus-schuettelt .ear { transform-origin: 50% 12%; }
+  .rufus-feucht .ear-l { transform: translateY(2.5px) rotate(17deg) scale(.9, 1.13); }
+  .rufus-feucht .ear-r { transform: translateY(2.5px) rotate(-17deg) scale(.9, 1.13); }
+  .fr-rufus.rufus-holt-luft .hop { transform: scale(.93, 1.09) rotate(-4deg); }
+  .rufus-holt-luft .hd { transform: rotate(-11deg); }
+  .rufus-duckt .hop { transform: scale(1.04, .84) rotate(-3deg); }
+  .rufus-duckt .eye, .rufus-schuettelt .eye { display: none; }
+  .rufus-duckt:not(.happy) .seye, .rufus-schuettelt:not(.happy) .seye { display: inline; }
+  .rufus-flauschig .hop { transform: scale(1.06, 1.1); }
+  .rufus-nass .ear-l { transform: rotate(-49deg); }
+  .rufus-nass .ear-r { transform: rotate(48deg); }
+  .rufus-nass .hd { transform: translateY(3px) rotate(8deg); }
+  .rufus-schuettelt .hop { animation: rufusfell .24s ease-in-out infinite; }
+  .rufus-schuettelt .hd { animation: rufuskopf .24s ease-in-out infinite; }
+  .rufus-schuettelt .ear-l, .rufus-schuettelt .ear-r { animation: rufusohr .24s -.14s ease-in-out infinite; }
+  .rufus-schuettelt .ear-r { animation-delay: -.18s; }
+  @keyframes rufusfell { 25% { transform: rotate(5deg) scale(1.03, .95); } 75% { transform: rotate(-5deg) scale(.98, 1.04); } }
+  @keyframes rufuskopf { 25% { transform: translateX(4px) rotate(10deg); } 75% { transform: translateX(-6px) rotate(-12deg); } }
+  @keyframes rufusohr { 25% { transform: rotate(58deg); } 75% { transform: rotate(-53deg); } }
+  /* Das Blatt in der Pfote sitzt in .br und wendet sich mit der Figur. */
+  .pika.rufus-blatt .paws { display: inline; transform: translate(10px, 5px); }
+  .rufus-schild { inset: auto; left: 80%; top: -1%; width: 40%; height: 72%; transform-origin: 12% 94%; animation: blattauf .42s ease-out; }
+  @keyframes blattauf { from { transform: rotate(65deg) scale(.45); } 80% { transform: rotate(-7deg); } }
+  .rufus-spritzer { position: absolute; transform-origin: 0 0; pointer-events: none; }
+  .rufus-spritzer i {
+    position: absolute; width: max(3px, .054em); height: max(5px, .086em); border-radius: 75% 30% 65% 60%;
+    background: radial-gradient(ellipse at 38% 36%, #fff 10%, #91e6ff 32%, #50acda 75%); box-shadow: 0 0 0 .7px #35769b;
+    opacity: 0; animation: rufusspritzer linear both;
+  }
+  @keyframes rufusspritzer {
+    0% { transform: scale(.45); opacity: 0; }
+    12%, 83% { opacity: 1; }
+    25% { transform: translate(calc(var(--x) * .25), calc(var(--y) * .25 - var(--bogen) * .75)) rotate(calc(-51deg * var(--winkel))); }
+    50% { transform: translate(calc(var(--x) * .5), calc(var(--y) * .5 - var(--bogen))) rotate(calc(-96deg * var(--winkel))); }
+    75% { transform: translate(calc(var(--x) * .75), calc(var(--y) * .75 - var(--bogen) * .75)) rotate(calc(-132deg * var(--winkel))); }
+    100% { transform: translate(var(--x), var(--y)) scale(.55); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rufus-rinnt, button.fr-rufus svg, .rufus-schild, .rufus-spritzer i, .rufus-schuettelt .hop,
+    .rufus-schuettelt .hd, .rufus-schuettelt .ear-l, .rufus-schuettelt .ear-r { animation: none; }
+    .fr-rufus .hop, .fr-rufus .hd, .fr-rufus .ear, .pika.rufus-duckt .hop, .pika.rufus-nass .ear,
+    .pika.rufus-nass .hop, .pika.rufus-nass .hd, .pika.rufus-staunt .hd { transition: none; }
+  }
+`;
+
   // src/stil/pino.js
   var STYLE_FRIEND = `
   .friends { position: absolute; inset: 0; pointer-events: none; }
@@ -5072,8 +5264,7 @@
      die Hülle der Blase): Die Untergrenze wächst um so viel, damit auch dort 10 px auf dem Bildschirm stehen. */
   .frsay.lane1 .bubble { font-size: max(${+(10 / LANE_S).toFixed(2)}px, calc(var(--ph) * .15)); }
   /* Kirbys Stummelärmchen (.karm, grafik/freunde.js) sind sonst immer zu sehen. Beim Putzen kommen die Pfoten ans
-     Gesicht (.groom .paws in STYLE): Dann sind die Ärmchen dort, sonst hätte er vier. Putzen ist die einzige Haltung
-     der Freunde (FRIEND_CLS), die Pfoten hervorholt. */
+     Gesicht (.groom .paws in STYLE). Pinos Pfoten beim Teilen bleiben auf .fr-pino beschränkt. */
   .friend.groom .karm { display: none; }
   /* Hintere Spur: wie beim Pika Schatten etwas blasser, tagsüber ein Hauch Dunst. Die Ebene setzt _frZ (Bühne). */
   .friend.lane1 .shadow { opacity: .75; }
@@ -5096,6 +5287,55 @@
   .ftoy { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .4s; }
   .ftoy svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .ftoy.off { opacity: 0; }
+  /* Die letzte Erdbeere. Das Blatt liegt in der Effektebene. Einzig die
+     ganze Frucht ist bedienbar, auch vor der Nase der beiden. */
+  .fr-beerenteller {
+    --beere: max(23px, calc(var(--ph) * .38));
+    position: absolute; width: var(--beere); height: var(--beere); transform: translate(-50%, -50%);
+  }
+  .fr-beerenteller > svg { position: absolute; top: 62%; left: -40%; width: 180%; }
+  .fr-erdbeere {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: max(44px, var(--beere)); height: max(44px, var(--beere)); padding: 0; border: 0; border-radius: 50%;
+    background: transparent; appearance: none; display: grid; place-items: center;
+    cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  }
+  .fr-erdbeere svg { width: var(--beere); height: var(--beere); pointer-events: none; transform-origin: 50% 88%; }
+  .fr-erdbeere:enabled::before {
+    content: ''; position: absolute; width: 142%; height: 142%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, #fffbbc 15%, #ffef8599 46%, transparent 100%); z-index: -1;
+  }
+  .fr-erdbeere:enabled svg { animation: beerenwink 1.65s ease-in-out infinite; }
+  .fr-erdbeere:disabled { cursor: default; opacity: 1; }
+  .fr-erdbeere:disabled svg { transform: scale(1.09, .88); }
+  @keyframes beerenwink { 38% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } }
+  /* --hin zeigt vom Teilenden zum anderen, egal auf welcher Seite er sitzt.
+     Beim Zurückschieben wandert das größere Stück vorn am kleinen vorbei. */
+  .fr-beerenteller.geteilt { --weg: 29%; }
+  .fr-beerenteller.angebot { --weg: 52%; }
+  .fr-beerenteller.zurueck { --weg: -46%; }
+  .fr-beerenteller > span { position: absolute; inset: 0; transition: transform .68s ease-in-out; }
+  .fr-beerenteller > span svg { display: block; width: 100%; height: 100%; animation: beerenstueck .4s ease-out; }
+  .fr-gross { z-index: 1; transform: translate(calc(var(--hin) * var(--weg)), 8%) rotate(16deg) scale(.93); }
+  .fr-klein { transform: translate(calc(-1 * var(--hin) * var(--weg)), 10%) rotate(-22deg) scale(-.71, .71); }
+  @keyframes beerenstueck { from { transform: scale(.6); } 60% { transform: translateY(-11%); } }
+  .beere-teilen .eye { transform: translate(1.1px, 1.3px); transition: transform .25s; }
+  .beere-teilen.beere-schaut .eye { transform: translate(1.4px, -.5px); }
+  .beere-schaut .hd { transform: rotate(-9deg); }
+  .beere-greift .hop, .beere-schiebt .hop { transform: translateX(4%) rotate(6deg) scale(1.03, .93); }
+  .beere-schiebt .hop { transform: translateX(8%) rotate(8deg) scale(1.04, .91); }
+  .pika.beere-greift .paws, .pika.beere-schiebt .paws, .fr-pino.beere-greift .paws, .fr-pino.beere-schiebt .paws {
+    display: inline; transform: translate(15px, 9px);
+  }
+  .beere-rot .chk { fill: #ff7461; opacity: .9; transform: scale(1.32); }
+  .beere-rot .nsm { display: inline; --nsm: #e63143; transform-box: fill-box; transform-origin: center; transform: scale(1.85); }
+  .beere-leckt .tongue { display: inline; animation: beerenschleck .72s ease-in-out both; }
+  @keyframes beerenschleck { 0%, 100% { transform: scale(0); } 40%, 65% { transform: translateY(-4px) scale(1.5, 1.9); } }
+  @media (prefers-reduced-motion: reduce) {
+    .fr-erdbeere:enabled svg, .fr-beerenteller > span svg, .beere-leckt .tongue { animation: none; }
+    .fr-beerenteller > span, .beere-teilen .hop, .beere-teilen .hd, .beere-teilen .eye { transition: none; }
+    .beere-greift .hop, .beere-schiebt .hop, .beere-schaut .hd { transform: none; }
+  }
   /* Die Feder (das Blatt) pendelt am Faden, aufgehängt an der Spitze des Halms im Maul des Pikas */
   .carry .fdangle { transform-box: fill-box; transform-origin: 50% 0%; animation: fdangle 1.3s ease-in-out infinite alternate; }
   @keyframes fdangle { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
@@ -5119,6 +5359,8 @@
   @media (prefers-reduced-motion: reduce) {
     .carry .fdangle, .friend.fdash .ear-l, .friend.fdash .ear-r, .friend.kwig .hop, .friend.kroll .hop { animation: none; }
   }
+  ${STYLE_KARTON}
+  ${STYLE_RUFUS}
   `;
 
   // src/stil/haus-bote.js
@@ -6908,7 +7150,7 @@
       </g>
     </g></g>
   </svg>`;
-  var SCHEIBE = (glas, vh, sp) => `<circle cx="0" cy="0" r="${FEN.r}" fill="${glas}"/>
+  var SCHEIBE = (glas2, vh, sp) => `<circle cx="0" cy="0" r="${FEN.r}" fill="${glas2}"/>
       <path d="M-3.7 -2.6 Q-1.4 -2 -.6 2.6 L-3.6 2.6Z M3.7 -2.6 Q1.4 -2 .6 2.6 L3.6 2.6Z" fill="${vh}" opacity=".85"/>
       <path d="M0 -${FEN.r} V${FEN.r} M-${FEN.r} 0 H${FEN.r}" stroke="${sp}" stroke-width="1"/>`;
   var FEN_FLUEGEL = `<svg viewBox="${VB}" aria-hidden="true">
@@ -7610,18 +7852,9 @@
 
   // src/stil/bach.js
   var STYLE_BACH = `
-  .bach-h, .bach-v, .bach-busch { position: absolute; inset: 0; overflow: hidden; }
-  .bach-h { z-index: var(--z-st); background: linear-gradient(#91cef3, #e1f4ff 56%); }
-  .bach-v { z-index: var(--z-stv); pointer-events: none; }
+  .bach-h { background: linear-gradient(#91cef3, #e1f4ff 56%); }
   .bach-bild { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
   .bach-v :is(.bach-mitte, .bach-bucht, .bach-nah) { pointer-events: visiblePainted; }
-  .bach-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
-  .bach-busch svg { display: block; width: 100%; height: 100%; }
-  .scene.am-bach :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
-  /* Der eigene Himmel des Bachs verdeckt auch die Wolken und Flieger. Die Wiese
-     ruht wie hinter der offenen Zimmerwand (siehe stube.js). */
-  .scene.am-bach :is(.cloud, .stars b, .precip .pl, .precip .pw, .fog i, .plane .bcn, .plane .strobe,
-    .plane .rotor, .plane .prop, .plane .trotor) { animation-play-state: paused !important; }
   .bach-holz :is(.st-ab1, .st-ab2, .st-dach1) { display: inline; }
   .wendet .bach-holz :is(.st-ab2, .st-dach1 > :last-child) { transform-origin: 11px 0; scale: var(--segel, 1) 1; }
   .bach-boot, .bach-welle {
@@ -7654,6 +7887,289 @@
     .pika.bach-neigt .hop { transform: none; }
     .pika.bach-auf .hop, .pika.bach-neigt .hop, .bach-spiegel { transition: none; }
   }
+`;
+
+  // src/stil/wald.js
+  var STYLE_WALD = `
+  .wald-bild {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; pointer-events: none;
+  }
+  .wald-stamm {
+    position: absolute; min-width: 44px; min-height: 44px; appearance: none;
+    background: transparent; padding: 0; border: 0; cursor: pointer; touch-action: manipulation;
+  }
+  .wald-stamm.ktap:focus-visible { outline: 2px dashed #613b1d; box-shadow: 0 0 0 4px #fff3bb; }
+  .wald-laut {
+    position: absolute; transform: translate(-50%, 50%) rotate(-9deg);
+    color: #fff5c3; font-size: clamp(12px, calc(var(--H) * .073), 32px); font-weight: 900;
+    text-shadow: -1px -1px 0 #5c371e, 1px -1px 0 #5c371e, -1px 1px 0 #5c371e, 1px 1px 0 #5c371e;
+    opacity: 0; transition: opacity .16s ease-out;
+  }
+  .wald-laut.klang { opacity: 1; transition: none; }
+  .pika.wald-horcht .face { transform: translate(1px, -2.5px); }
+  .pika.wald-horcht .ear-r { transform: rotate(12deg); }
+  .pika.wald-kopf .hd { transform: rotate(-12deg); }
+  .pika.wald-pfote .paws { display: inline; }
+  .pika.wald-pfote .paws ellipse:first-child { transform: translate(1px, 9px); }
+  .pika.wald-pfote .paws ellipse:last-child { transform: translate(7px, 4px); }
+  .pika.wald-klopft .paws ellipse:last-child { transform: translate(15px, 4px); }
+  .pika.wald-freut .eye { display: none; }
+  .pika.wald-freut .heye { display: inline; }
+  .ws-kopf { transform-origin: -24px 6px; }
+  .ws-fluegel { transform-origin: -32px 5px; }
+  .ws-auge { transform-origin: -18px -5px; }
+  .ws-lacht, .ws-spaene, .ws-echo { opacity: 0; }
+  .wald-h.specht-horcht .ws-kopf { transform: translate(-4px, .7px) rotate(21deg); }
+  .wald-h.specht-freut .ws-kopf { transform: translate(-1px, -1px) rotate(-8deg); }
+  .wald-h.specht-freut .ws-auge { opacity: 0; }
+  .wald-h.specht-freut .ws-lacht { opacity: 1; }
+  .wald-h.wald-bereit .ws-ringe { stroke: #ffe599; stroke-width: 3; }
+  .wald-h:is(.stamm-klopft, .stamm-antwort) .ws-ringe { stroke: #fff6c4; stroke-width: 3.4; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pika.wald-pfote .paws ellipse:last-child { transition: transform .085s ease-out; }
+    .pika.wald-pfote .hop { transition: transform .09s ease-out; }
+    .pika.wald-klopft .hop { transform: rotate(2deg); }
+    .wald-laut.klang { animation: waldtok .15s ease-out; }
+    @keyframes waldtok { from { transform: translate(-50%, 50%) scale(.6); } }
+    .ws-auge { animation: ws-blinzeln 4.3s infinite; }
+    @keyframes ws-blinzeln { 0%, 62%, 67%, 100% { transform: none; } 64% { transform: scaleY(.1); } }
+    .wald-h.specht-klopft .ws-kopf { animation: ws-klopfen .15s ease-out; }
+    .wald-h.specht-klopft .ws-spaene { animation: ws-holz .15s ease-out; }
+    @keyframes ws-klopfen {
+      15% { transform: translate(-3px, -.5px) rotate(-6deg); }
+      44%, 55% { transform: translateX(3px); }
+      83% { transform: translateX(-1px); }
+    }
+    @keyframes ws-holz {
+      0%, 36% { opacity: 0; }
+      45% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-4px, 2px); }
+    }
+    .wald-h.specht-freut .ws-fluegel { animation: ws-winken .36s ease-in-out 3; }
+    @keyframes ws-winken { 54% { transform: rotate(38deg); } }
+    .wald-h.wald-bereit .ws-ringe { animation: ws-locken 1.65s ease-in-out alternate infinite; }
+    @keyframes ws-locken { from { opacity: .63; } to { opacity: 1; } }
+    .wald-h.stamm-klopft .ws-echo { animation: ws-antwort .15s ease-out; }
+    .wald-h.stamm-antwort .ws-echo { animation: ws-antwort .52s ease-out; }
+    .ws-echo { transform-origin: 29px 150px; }
+    @keyframes ws-antwort {
+      from { transform: scale(.85); opacity: 0; }
+      26% { opacity: 1; }
+      to { transform: scale(1.34); opacity: 0; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pika.wald-pfote .paws ellipse:last-child { transform: translate(15px, 4px); }
+    .pika.wald-kopf .hd { transform: none; }
+    .wald-laut { transition: none; }
+    .wald-h.specht-klopft .ws-spaene, .wald-h:is(.stamm-klopft, .stamm-antwort) .ws-echo { opacity: 1; }
+  }
+`;
+
+  // src/stil/waldsee.js
+  var STYLE_WALDSEE = `
+  .waldsee-bild {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+    overflow: hidden; pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .see-funkeln { animation: see-schimmer 3.6s ease-in-out infinite alternate; }
+    @keyframes see-schimmer { from { opacity: .48; } to { transform: translateX(4px); } }
+    .see-libelle { animation: see-schwimmen 6.4s ease-in-out infinite; }
+    .see-fluegel { transform-origin: 4px -2px; animation: see-flattern .16s ease-in-out infinite alternate; }
+    @keyframes see-schwimmen {
+      24% { transform: translate(-9px, 2px); }
+      43%, 54% { transform: translate(-16px, -6px) rotate(6deg); }
+      78% { transform: translate(4px, -8px) rotate(-5deg); }
+    }
+    @keyframes see-flattern { to { transform: scaleY(.5) skewX(-11deg); } }
+  }
+`;
+
+  // src/stil/spiegel.js
+  var STYLE_SPIEGEL = `
+  .see-spiegel {
+    display: none; position: absolute; inset: 0; pointer-events: none;
+  }
+  .am-waldsee .see-spiegel {
+    display: block; transform-origin: 50% 94.5%;
+    transform: translateY(var(--see-abstand)) scaleY(-.88);
+    opacity: .79;
+  }
+  .see-spiegel:not(.see-lugt) .pk {
+    mask-image: linear-gradient(transparent, #000c 18%, #000 40%, #000 83%, #0009);
+  }
+  /* Ein paar schmale, gebrochene Glanzlinien laufen über das gespiegelte Fell. */
+  .see-spiegel::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 7%, #d2ffff 18%, transparent 42%) 0 29% / 100% 1.4%,
+      linear-gradient(90deg, transparent 54%, #d4ffff 72%, transparent 97%) 0 72% / 100% 1.7%,
+      linear-gradient(90deg, transparent 12%, #ddffff 28%, transparent 75%) 0 85% / 100% 1.7%;
+    background-repeat: no-repeat; opacity: .74;
+  }
+  .see-spiegel.see-lugt {
+    opacity: .94; clip-path: inset(-8% -18% 27% -18%);
+    transform: translate(86%, calc(var(--see-abstand) + var(--ph) * .75)) scale(-.95, .95);
+  }
+  .see-spiegel.see-duckt { opacity: 0; }
+  .see-spiegel.see-duckt > .flip { translate: 0 -41%; scale: 1.12 .14; }
+  .see-spiegel.see-lugt.see-duckt > .flip { translate: 0 62%; scale: 1; }
+  .see-spiegel.see-lugt::after { display: none; }
+  /* Verkehrte Welt. Gleiches Koordinatensystem und gleicher Fußpunkt wie
+     .pika, aber ein fester Platz im Hintergrund statt auf dem Heimweg. */
+  .see-sitz {
+    position: absolute; left: 0; top: calc(var(--gy) - var(--ph) * .945);
+    width: var(--pw); height: var(--ph); transform-origin: 50% 94.5%;
+    pointer-events: none;
+  }
+  .see-schaut-nach .hd { transform: rotate(10deg); }
+  .see-schaut-nach .face { transform: translate(3px, 2px); }
+  .see-schaut-nach .eye { transform: translate(1px, 1px); }
+  .see-schaut-nach .ear-r { transform: rotate(15deg); }
+  /* Das Bild bleibt beim Niesen reglos. Alle Bewegungen gelten nur für
+     den oberen Pika, nicht für das zweite SVG unter derselben Hülle. */
+  .pika.see-kitzelt > .clipw .eye { transform: scaleY(.48); }
+  .pika.see-kitzelt > .clipw .hd { transform: rotate(-13deg) translateY(-2px); }
+  .pika.see-niest > .clipw .omouth { display: inline; }
+  .pika.see-niest > .clipw :is(.mth, .wmouth) { display: none; }
+  .see-spiegel.see-grummelt .ear-l { transform: rotate(-21deg); }
+  .see-spiegel.see-grummelt .ear-r { transform: rotate(19deg); }
+  .see-spiegel.see-grummelt .eye { transform: scaleY(.8); }
+  .see-spiegel.see-grummelt .brow { stroke-width: 2.35; }
+  .pika.see-lacht > .clipw .mth { display: none; }
+  .pika.see-lacht > .clipw .wmouth { display: inline; }
+  .pika.see-duckt > .clipw .hop { transform: scale(1.03, .82) rotate(7deg); }
+  .pika.see-duckt > .clipw .eye, .see-spiegel.see-zwinkert .eye-r,
+  :is(.pika.see-zu > .clipw, .see-spiegel.see-zu, .pika.see-lacht > .clipw, .see-spiegel.see-lacht) .eye { display: none; }
+  .pika.see-duckt > .clipw .seye, .see-spiegel.see-zwinkert .seye-r,
+  :is(.pika.see-zu > .clipw, .see-spiegel.see-zu) .seye,
+  :is(.pika.see-lacht > .clipw, .see-spiegel.see-lacht) .heye { display: inline; }
+  :is(.pika.see-schaut > .clipw, .see-spiegel.see-schaut) .face { transform: translate(1px, 3.2px); }
+  :is(.pika.see-schaut > .clipw, .see-spiegel.see-schaut) .hd { transform: rotate(9deg); }
+  :is(.pika.see-kopf > .clipw, .see-spiegel.see-kopf) .hd { transform: rotate(-12deg); }
+  :is(.pika.see-zunge > .clipw, .see-spiegel.see-zunge) .tongue { display: inline; transform: scale(1.6, 2.3); }
+  .pika.see-staunt > .clipw .eye { transform: scale(1.22); }
+  .pika.see-staunt > .clipw .mth { display: none; }
+  .pika.see-staunt > .clipw .omouth { display: inline; }
+  /* Genau die beiden Vorderpfoten, auf denen er eben noch stand. Das
+     Spiegelbild hängt am Pika, daher oben nur die Figur in .clipw bewegen. */
+  :is(.pika.see-winkt > .clipw, .see-spiegel.see-winkt) .feet > .ffoot:last-child {
+    transform: translate(11px, -27px) rotate(-57deg) scale(1.05, 1.15);
+  }
+  /* Beim Verstecken kneift er die Augen zu und kuschelt sich in die Pfoten. */
+  .pika.see-duckt > .clipw .feet > .ffoot:nth-child(2) { transform: translate(1px, -26px) rotate(-52deg) scale(1.08, 1.15); }
+  .pika.see-duckt > .clipw .feet > .ffoot:last-child { transform: translate(1px, -24px) rotate(52deg) scale(1.08, 1.15); }
+
+  .see-wasser {
+    position: absolute; width: max(44px, var(--pw)); height: max(44px, calc(var(--ph) * .78));
+    transform: translate(-50%, 50%); appearance: none; background: transparent;
+    border: 0; border-radius: 50%; padding: 0; cursor: pointer; touch-action: manipulation;
+  }
+  .see-wasser.ktap:focus-visible { border-radius: 50%; outline: 2px dashed #174550; box-shadow: 0 0 0 4px #fffac9; }
+  .see-wasser::before, .see-wasser::after {
+    content: ''; position: absolute; inset: 14% -4% 5%;
+    border: 2px solid #fff9c6; border-right-color: transparent; border-left-color: transparent;
+    border-radius: 50%; opacity: .8;
+  }
+  .see-wasser::after { inset: 22% -11% -4%; opacity: .55; }
+  .see-ruf {
+    position: absolute; transform: translateY(50%) rotate(-5deg); font-weight: 800;
+    font-size: clamp(11px, calc(var(--ph) * .146), 24px);
+    color: #174755; background: #e4fffc; border: 1.4px solid #40868b; text-align: center;
+    padding: .16em .5em; border-radius: 1em; box-shadow: 0 2px 3px #14586630;
+  }
+  .see-ruf:empty { display: none; }
+  .see-ruf::before, .see-ruf::after {
+    content: ''; position: absolute; width: .32em; height: .32em; top: 74%; left: -.62em;
+    background: #e4fffc; border-radius: 50%; border: 1px solid #40868b;
+  }
+  .see-ruf::after { width: .14em; height: .14em; left: -.9em; top: 100%; }
+  .see-ruf.neben-steg { translate: 0 calc(var(--ph) * -.65); }
+  .see-ruf.neben-steg::before { left: 40%; top: 108%; }
+  .see-ruf.neben-steg::after { left: 32%; top: 147%; }
+  .see-kreise { position: absolute; width: var(--pw); height: calc(var(--ph) * .38); transform: translate(-50%, 50%); }
+  .see-kreise svg { display: none; position: absolute; width: 100%; top: 50%; transform: translateY(-50%); }
+  .see-kreise.see-seitlich svg { display: block; }
+  .see-kreise i { position: absolute; inset: 0; opacity: 0; border-radius: 50%; border: 2px solid #dcfffe; }
+  .see-kreise.wellenschlag i:first-child { opacity: .86; border-top-color: transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pika.see-kitzelt > .clipw .nose { animation: nwig .11s ease-in-out infinite alternate; }
+    .pika.see-niest > .clipw .hop { animation: sneeze .45s ease-out; }
+    .pika.see-niest > .clipw .ear-l { animation: twitch .5s; }
+    .pika.see-niest > .clipw .ear-r { animation: twitch .5s reverse; }
+    .am-waldsee .see-spiegel { transition: opacity .42s ease-in-out; }
+    .see-spiegel > .flip { transition: translate .55s ease-in-out, scale .55s ease-in-out; }
+    .see-kreise.see-seitlich svg { animation: see-saum 1.35s ease-in-out infinite alternate; }
+    @keyframes see-saum { from { translate: -1.5% 0; } to { translate: 1.5% 2%; } }
+    .see-spiegel::after { animation: see-wasserlicht 2.8s ease-in-out infinite alternate; }
+    @keyframes see-wasserlicht { to { translate: 7% 3%; opacity: .46; } }
+    .am-waldsee .pika .feet > .ffoot { transition: transform .28s ease-in-out; }
+    :is(.pika.see-winkt > .clipw, .see-spiegel.see-winkt) .feet > .ffoot:last-child {
+      animation: see-gruss 1.28s ease-in-out;
+    }
+    @keyframes see-gruss {
+      from { transform: none; }
+      20%, 61% { transform: translate(12px, -24px) rotate(-28deg) scale(1.05, 1.15); }
+      39%, 80% { transform: translate(11px, -31px) rotate(-78deg) scale(1.05, 1.15); }
+      to { transform: translate(11px, -27px) rotate(-57deg) scale(1.05, 1.15); }
+    }
+    .see-wasser::after { animation: see-locken 1.6s ease-out infinite; }
+    @keyframes see-locken { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.12); opacity: 0; } }
+    .see-kreise.wellenschlag i { animation: see-kreis 1.42s ease-out both; }
+    .see-kreise.wellenschlag i:nth-child(2) { animation-delay: .24s; }
+    .see-kreise.wellenschlag i:nth-child(3) { animation-delay: .49s; }
+    @keyframes see-kreis { from { transform: scale(.15); opacity: 1; } to { transform: scale(1.64); opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .am-waldsee :is(.pika, .see-sitz) :is(.hop, .hd, .face, .ear, .eye) { transition: none; }
+  }
+`;
+
+  // src/stil/see-seerose.js
+  var STYLE_SEEROSE = `
+  /* Das Bild läuft unsichtbar bis zum Steg. Beim ersten Blick sitzt es
+     schon geduckt hinter dem Blatt und taucht dort auf. */
+  .am-waldsee .see-spiegel.see-fehlt { visibility: hidden; opacity: 0; }
+  .see-seerose {
+    position: absolute; width: var(--pw); transform: translate(-50%, 50%);
+    pointer-events: none;
+  }
+  .see-seerose svg { display: block; width: 100%; overflow: visible; }
+  .see-seerose.versinkt { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .see-seerose { animation: seerose-kommt .52s ease-out; transition: opacity .65s ease-in; }
+    @keyframes seerose-kommt { from { opacity: 0; } }
+    .see-seerose.versinkt svg { animation: seerose-treibt .83s ease-in both; }
+    @keyframes seerose-treibt { to { transform: translate(22%, 6%); } }
+    .see-seerose.bebt .seerosen-blatt { animation: seerose-wiegt 1.15s ease-out; }
+    @keyframes seerose-wiegt {
+      21% { transform: translateY(-2px) rotate(4deg); }
+      47% { transform: translateY(1px) rotate(-3deg); }
+      72% { transform: rotate(1.5deg); }
+    }
+    .see-seerose.bebt .seerosen-wasser { animation: seerose-welle .98s ease-out; }
+    @keyframes seerose-welle { from { transform: scale(.82); } 76% { transform: scale(1.1); opacity: .3; } }
+  }
+`;
+
+  // src/stil/ausfluege.js
+  var STYLE_AUSFLUEGE = `
+  .ausflug-h, .ausflug-v, .ausflug-busch { position: absolute; inset: 0; overflow: hidden; }
+  .ausflug-h { z-index: var(--z-st); }
+  .ausflug-v { z-index: var(--z-stv); pointer-events: none; }
+  .ausflug-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
+  .ausflug-busch svg { display: block; width: 100%; height: 100%; }
+  .scene.auf-ausflug :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
+  /* Hinter den Ausflugszielen ruhen auch die Wolken und Flieger. In der
+     Stube sieht man sie durch das Fenster, dort ruht nur die Wiese. */
+  .scene.auf-ausflug:not(.im-garten) :is(.cloud, .stars b, .precip .pl, .precip .pw, .fog i, .plane .bcn, .plane .strobe,
+    .plane .rotor, .plane .prop, .plane .trotor) { animation-play-state: paused !important; }
+  ${STYLE_BACH}
+  ${STYLE_WALD}
+  ${STYLE_WALDSEE}
+  ${STYLE_SPIEGEL}
+  ${STYLE_SEEROSE}
 `;
 
   // src/stil/winterlied.js
@@ -7694,8 +8210,32 @@
   }
 `;
 
+  // src/stil/stube-marmelade.js
+  var STYLE_ST_MARMELADE = `
+  .st-erdbeeren, .st-konfituere { display: none; }
+  .marmelade-kocht .st-erdbeeren, .marmelade-glas:not(.marmelade-kocht) .st-konfituere { display: inline; }
+  .marmelade-kocht .st-suppe, .marmelade-kocht .st-ruehr ellipse { fill: #dc3048; }
+  .st-konfituere .glas-fuellung { transform-origin: 50px 44px; }
+  .raumkreis[data-portions="3"] .st-konfituere .glas-fuellung { transform: scaleY(.75); }
+  .raumkreis[data-portions="2"] .st-konfituere .glas-fuellung { transform: scaleY(.5); }
+  .raumkreis[data-portions="1"] .st-konfituere .glas-fuellung { transform: scaleY(.25); }
+  .raumkreis[data-portions="0"] .st-konfituere .glas-fuellung { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .marmelade-kocht .st-erdbeeren > g { animation: st-erdbeerwurf .49s ease-in both; }
+    .marmelade-kocht .st-erdbeeren > g + g { animation-delay: .27s; }
+    @keyframes st-erdbeerwurf {
+      0% { translate: 30px -13px; opacity: 0; }
+      22% { opacity: 1; }
+      42% { translate: 14px -24px; }
+      85% { translate: 0 2px; }
+      100% { translate: none; }
+    }
+  }
+`;
+
   // src/stil/stube.js
   var STYLE_STUBE = `
+  ${STYLE_ST_MARMELADE}
   /* Ein gemeinsamer Kreis von der Tür des Hügels aus (--rx, --ry setzt _roomDraw). Er füllt die
      unteren H px der Karte. Auf hohen Karten bleibt darüber der Himmel. */
   .raumkreis {
@@ -7747,7 +8287,7 @@
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
   /* visibility allein hält Endlosschleifen nicht an. Nur verdeckte Bewegungen der Wiese anhalten.
      Das Wachstum einer neuen Blume muss sein animationend erreichen. Im Fenster bleiben Himmel und Wetter live. */
-  .scene:is(.raum-offen, .am-bach) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
+  .scene:is(.raum-offen, .auf-ausflug) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
     .tvw, .tvl .tvg, .ff .fl, .gwhl, .gnet, .gdrift, .gbob, .gshm, .a2lff, .hb-i *, .hb-a, .hb-bar b,
     .hb-sm i, .fen-v1, .fen-v2, .sig-brush, .sig-led, .sig-wear.hang, .fflk, .flm, .fbl, .lsw, .fpn, .fmai .rb,
     .kite .kr, .kite .kb, .kite .kt, .bird.flying .wu, .flid, .mouse.run .mb, .mouse.run .mtail,
@@ -8059,6 +8599,119 @@
   @media (prefers-reduced-motion: reduce) {
     .ig-kopf, .ig-blick { transition: none; }
   }
+`;
+
+  // src/stil/garten.js
+  var STYLE_GARTEN = `
+  .beet-regen { stroke-dasharray: 4 6; }
+  .beet-topf { transform-origin: 49px 26px; }
+  .beet-bedeckt, .beet-guss, .beet-kochen .beet-glanz { opacity: 0; }
+  .beet-kochen .beet-glas { transform-origin: 50px 5px; transform: translate(22px, 12px) scale(.74); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .beet-tuete { transform-origin: 49px 35px; animation: beet-schuetten 2.4s ease-in-out both; }
+    @keyframes beet-schuetten {
+      24%, 46%, 68% { transform: translate(6px, -18px) rotate(-60deg); }
+      35%, 57% { transform: translate(6px, -19px) rotate(-48deg); }
+      72% { opacity: 1; }
+      90%, 100% { opacity: 0; transform: translate(16px, -16px) rotate(-22deg); }
+    }
+    .beet-korn { animation: beet-fallen .72s ease-in both; }
+    @keyframes beet-fallen {
+      from { transform: translate(var(--weg), -21px); opacity: 0; }
+      12%, 86% { opacity: 1; }
+      to { opacity: 0; }
+    }
+    .beet-bedeckt { animation: beet-zudecken 2.4s both; }
+    @keyframes beet-zudecken { 0%, 74% { opacity: 0; transform: translateY(5px); } 94%, 100% { opacity: 1; transform: none; } }
+    .beet-kanne { transform-origin: 53px 17px; animation: beet-giessen 2.4s ease-in-out both; }
+    @keyframes beet-giessen {
+      0%, 100% { transform: translate(10px, 2px) rotate(24deg); opacity: 0; }
+      20%, 80% { transform: none; opacity: 1; }
+      50% { transform: rotate(-3deg); }
+    }
+    .beet-regen { animation: beet-rieseln 2.4s linear both; }
+    @keyframes beet-rieseln {
+      0%, 15%, 90%, 100% { opacity: 0; }
+      23%, 79% { opacity: 1; }
+      to { stroke-dashoffset: -120; }
+    }
+
+    .beet-laub { animation: beet-abraeumen 2.4s both; }
+    @keyframes beet-abraeumen { 20% { opacity: 1; } 64%, 100% { opacity: 0; } }
+    .beet-korb { animation: beet-hinstellen 2.4s both; }
+    @keyframes beet-hinstellen { 0%, 14% { opacity: 0; transform: translateY(9px); } 40% { opacity: 1; transform: none; } }
+    .beet-pfluecken { animation: beet-flug .93s ease-in-out both; }
+    @keyframes beet-flug {
+      42% { transform: translate(calc(var(--weg) * .5), -13px) rotate(-18deg) scale(.92); }
+      81% { transform: translate(var(--weg), calc(var(--hoch) + 2px)) rotate(4deg) scale(.76); }
+      to { transform: translate(var(--weg), var(--hoch)) scale(calc(.88 / 1.15)); }
+    }
+
+    .beet-dampf { animation: beet-dampfen .52s ease-out 2 both; }
+    @keyframes beet-dampfen {
+      from { transform: translateY(5px); opacity: 0; }
+      32% { opacity: .94; }
+      to { transform: translateY(-4px); opacity: 0; }
+    }
+    .beet-topf { animation: beet-kippen 2.4s ease-in-out both; }
+    @keyframes beet-kippen {
+      38% { transform: none; }
+      52%, 72% { transform: translate(18px, -8px) rotate(21deg); opacity: 1; }
+      85%, 100% { transform: translate(-4px, 0); opacity: 0; }
+    }
+    .beet-guss { animation: beet-giessstrahl 2.4s linear both; }
+    @keyframes beet-giessstrahl { 0%, 51%, 73%, 100% { opacity: 0; } 54%, 70% { opacity: 1; } }
+    .beet-kochen .beet-mus { transform-origin: 50px 44px; animation: beet-fuellen 2.4s linear both; }
+    @keyframes beet-fuellen { 0%, 54% { transform: scaleY(0); } 74% { transform: none; } }
+    .beet-kochen .beet-glas { animation: beet-zeigen 2.4s ease-in-out both; }
+    @keyframes beet-zeigen { 78% { transform: translate(22px, 12px) scale(.74); } 94%, 100% { transform: none; } }
+    .beet-kochen .beet-deckel, .beet-kochen .beet-glanz { animation: beet-deckeln 2.4s ease-out both; }
+    @keyframes beet-deckeln {
+      0%, 85% { transform: translateY(-7px); opacity: 0; }
+      95%, 100% { transform: none; opacity: 1; }
+    }
+  }
+`;
+
+  // src/stil/beet.js
+  var STYLE_BEET = `
+  /* Himmel, Wetter und Pika bleiben. Zaun und Gartenweg ersetzen alles am Boden. */
+  .scene.im-garten :is(.land, .lights, .tvl, .birds, .mice, .kites, .flowers, .foods, .friends, .gifts, .props,
+    .acts, .actsf, .held, .fore, .fest-b, .fest-f, .grass, .poops, .ff) { visibility: hidden; }
+  .scene.im-garten .garten-h { z-index: ${BZ.bau}; pointer-events: none; }
+  .garten-h > svg { display: block; width: 100%; height: 100%; }
+  .shade .garten-h { filter: ${LICHT}; }
+  .scene:not(.im-garten) .garden { display: none; }
+  .garden {
+    position: absolute; bottom: calc(var(--gb) - var(--H) * .014); z-index: ${BZ.beet};
+    pointer-events: none; transition: filter 2.5s;
+  }
+  .garden svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .shade .garden { filter: ${LICHT_P}; }
+  .jam-tuch { position: absolute; pointer-events: none; }
+  .jam-tuch svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .jam-tuch .jam-inhalt { transform-origin: 50px 44px; }
+  .jam-brot { position: absolute; top: 66%; width: 23%; transform: translate(-50%, -68%) rotate(-12deg); }
+  .jam-brot.gross { width: 29%; transform: translate(-50%, -68%) rotate(9deg); }
+  .shade .fx .jam-tuch { filter: ${LICHT_P}; }
+  .pika.beet-arbeit .paws { display: inline; transform: translate(11px, 11px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .jam-tuch .jam-inhalt { transition: transform .75s ease-in-out; }
+    .jam-tuch { animation: jam-decke .45s ease-out; }
+    .jam-brot svg { animation: jam-brot .55s ease-out; }
+    @keyframes jam-decke { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes jam-brot { from { opacity: 0; transform: translateY(-45%) scale(.6); } }
+    .pika.beet-arbeit .hop { animation: beet-beugen 1.2s ease-in-out 2; }
+    .pika.beet-arbeit .paws ellipse:last-child { animation: beet-pfote .6s ease-in-out 4; }
+    @keyframes beet-beugen {
+      40%, 65% { transform: scale(1.04, .91) rotate(4deg); }
+    }
+    @keyframes beet-pfote {
+      50% { transform: translate(8px, -4px); }
+    }
+  }
+  ${STYLE_GARTEN}
 `;
 
   // src/stil/regenscheibe.js
@@ -8755,6 +9408,374 @@
   var A2_ITEMS = [A2_FEEDER, A2_LANTERN, A2_SLED, A2_CAMERA, A2_RADIO, A2_TRAMP, A2_PICNIC, A2_POOL];
   var A2_INFO = A2_ITEMS.map((it) => ({ built: !!it.built, mo: it.mo || null }));
 
+  // src/grafik/freunde.js
+  var lcg = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  var f2 = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  var fluff = (cx, cy, rx, ry, n, t, seed) => {
+    const r = lcg(seed);
+    const P = (a, k) => [cx + (rx + k) * Math.cos(a), cy + (ry + k) * Math.sin(a)];
+    const st = 2 * Math.PI / n;
+    let a0 = -Math.PI / 2;
+    let d = `M${f2(P(a0, 0))}`;
+    for (let i = 0; i < n; i++) {
+      const a1 = a0 + st;
+      const k = t * (0.55 + 0.9 * r());
+      const tip = P(a0 + st * (0.55 + 0.3 * r()), k);
+      d += ` Q${f2(P(a0 + st * 0.15, k * 0.85))} ${f2(tip)} Q${f2(P(a1 - st * 0.05, k * 0.3))} ${f2(P(a1, 0))}`;
+      a0 = a1;
+    }
+    return `${d}Z`;
+  };
+  var pathPoints = (d, n) => {
+    const tk = d.match(/[MCZ]|-?(?:\d+\.?\d*|\.\d+)/g);
+    const segs = [];
+    let cur = [0, 0];
+    let start = cur;
+    for (let i = 0; i < tk.length; ) {
+      const c = tk[i++];
+      if (c === "M") start = cur = [+tk[i++], +tk[i++]];
+      else if (c === "C") {
+        while (i < tk.length && !/[MCZ]/.test(tk[i])) {
+          const q = tk.slice(i, i + 6).map(Number);
+          i += 6;
+          segs.push([cur, [q[0], q[1]], [q[2], q[3]], [q[4], q[5]]]);
+          cur = [q[4], q[5]];
+        }
+      } else if (c === "Z") {
+        if (cur[0] !== start[0] || cur[1] !== start[1]) segs.push([cur, cur, start, start]);
+        cur = start;
+      }
+    }
+    const poly = [];
+    for (const [a, b, c, e] of segs) {
+      for (let k = 0; k < 48; k++) {
+        const t = k / 48;
+        const u = 1 - t;
+        const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+        poly.push([0, 1].map((j2) => w[0] * a[j2] + w[1] * b[j2] + w[2] * c[j2] + w[3] * e[j2]));
+      }
+    }
+    poly.push(poly[0]);
+    const len = [0];
+    for (let i = 1; i < poly.length; i++) len.push(len[i - 1] + Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]));
+    const L = len.at(-1);
+    const out = [];
+    let j = 1;
+    for (let i = 0; i < n; i++) {
+      const s = L * i / n;
+      while (len[j] < s) j++;
+      const u = (s - len[j - 1]) / (len[j] - len[j - 1] || 1);
+      out.push([poly[j - 1][0] + (poly[j][0] - poly[j - 1][0]) * u, poly[j - 1][1] + (poly[j][1] - poly[j - 1][1]) * u]);
+    }
+    return out;
+  };
+  var fluffPath = (d, n, t, seed) => {
+    const r = lcg(seed);
+    const pts = pathPoints(d, n);
+    const area = pts.reduce((a, p, i) => {
+      const q = pts[(i + 1) % n];
+      return a + p[0] * q[1] - q[0] * p[1];
+    }, 0);
+    const sg = area > 0 ? 1 : -1;
+    let out = `M${f2(pts[0])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[i];
+      const p1 = pts[(i + 1) % n];
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+      const nx = sg * (p1[1] - p0[1]) / len;
+      const ny = -sg * (p1[0] - p0[0]) / len;
+      const k = t * (0.55 + 0.9 * r());
+      const at = (u, kk) => [p0[0] + (p1[0] - p0[0]) * u + nx * kk, p0[1] + (p1[1] - p0[1]) * u + ny * kk];
+      out += ` Q${f2(at(0.15, k * 0.85))} ${f2(at(0.55 + 0.3 * r(), k))} Q${f2(at(0.95, k * 0.3))} ${f2(p1)}`;
+    }
+    return `${out}Z`;
+  };
+  var furMarks = (cx, cy, rx, ry, n, seed, edge, skip, mark, [dark, light], [od, ol], sw) => {
+    const r = lcg(seed);
+    let out = "";
+    for (let i = 0; i < n; ) {
+      const u = r() * 2 - 1;
+      const v = r() * 2 - 1;
+      if (u * u + v * v > edge) continue;
+      const x = cx + u * rx;
+      const y = cy + v * ry;
+      if (skip(x, y)) continue;
+      i++;
+      const dk = i % 3 !== 0;
+      out += `<path d="${mark(x, y, u, v, r)}" stroke="${dk ? dark : light}" stroke-opacity="${dk ? od : ol}"/>`;
+    }
+    return `<g fill="none" stroke-width="${sw}" stroke-linecap="round">${out}</g>`;
+  };
+  var hook = (x, y, u, v, r) => {
+    let dx = u;
+    let dy = v + 0.9;
+    const l = Math.hypot(dx, dy) || 1;
+    dx /= l;
+    dy /= l;
+    const L = 1.8 + 1.6 * r();
+    const b = (r() - 0.5) * 2.6;
+    return `M${x.toFixed(1)} ${y.toFixed(1)} q${(dx * L / 2 - dy * b).toFixed(1)} ${(dy * L / 2 + dx * b).toFixed(1)} ${(dx * L).toFixed(1)} ${(dy * L).toFixed(1)}`;
+  };
+  var wave = (x, y, u, v, r) => {
+    const a = r() * Math.PI * 2;
+    const s = 0.9 + 0.5 * r();
+    const c = Math.cos(a) * s;
+    const sn = Math.sin(a) * s;
+    return `M${x.toFixed(1)} ${y.toFixed(1)} q${(c - sn).toFixed(1)} ${(sn + c).toFixed(1)} ${(2 * c).toFixed(1)} ${(2 * sn).toFixed(1)} t${(2 * c).toFixed(1)} ${(2 * sn).toFixed(1)}`;
+  };
+  var FRONT2 = PIKA_SVG.split('<g class="bk">')[0];
+  var derive = (n, c) => [
+    ['id="fur"', `id="fur${n}"`],
+    ["url(#fur)", `url(#fur${n})`],
+    ['id="bodyclip"', `id="bodyclip${n}"`],
+    ["url(#bodyclip)", `url(#bodyclip${n})`],
+    ["#d0ad8d", c.fu1],
+    ["#b08a68", c.fu2],
+    ["#8a664b", c.fu3],
+    ["#ecdcc6", c.paw]
+  ].reduce((svg, [a, b]) => svg.split(a).join(b), FRONT2);
+  var body = (svg, n, d, sw = "2.6") => svg.replace(/<clipPath id="bodyclip\d"><path d="[^"]+"\/>/, `<clipPath id="bodyclip${n}"><path d="${d}"/>`).replace(/(<g class="body">\s*<path d=")[^"]+"([^>]*)stroke-width="2.6"/, `$1${d}"$2stroke-width="${sw}"`);
+  var BELLY = /<ellipse cx="82" cy="82"[^>]*\/>/;
+  var EARS = /<g class="ear ear-(\w)">[\s\S]*?<\/g>/g;
+  var FEET = /<g class="feet"[\s\S]*?<\/g>/;
+  var BROWS = /<path class="brow brow-l"[^>]*\/>\s*<path class="brow brow-r"[^>]*\/>/;
+  var WHISKERS = /<path class="wsk"[\s\S]*?\/>/;
+  var SNOUT = /<ellipse cx="91" cy="55" rx="7.5" ry="5.2"[^>]*\/>/;
+  var NOSE = /<path class="nose" d="[^"]+" fill="[^"]+"\/>/;
+  var END = "\n  </svg>";
+  var K = {
+    fu1: "#e2b673",
+    fu2: "#c48c48",
+    fu3: "#93602b",
+    paw: "#c99350",
+    snout: "#e4cda7",
+    snoutRim: "#b8925e",
+    nose: "#3b2218",
+    foot: "#8e5726",
+    ear: "#e4bf85",
+    earIn: "#f2dcb4"
+  };
+  var K_BODY = fluff(77, 56, 39, 35.5, 42, 2.5, 7);
+  var K_ARM = (cx, cy, seed) => `<path class="karm" d="${fluff(cx, cy, 5, 6.2, 10, 1.5, seed)}"
+        fill="url(#fur3)" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  var K_EAR = (cx, cy, side2, seed) => `
+    <g class="ear ear-${side2}">
+      <path d="${fluff(cx, cy, 7.4, 10, 14, 1.6, seed)}" fill="${K.ear}" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="${cx + 0.4}" cy="${cy - 0.6}" rx="3.8" ry="5.6" fill="${K.earIn}" opacity=".85"/>
+      <path d="M${cx - 3.6} ${cy - 4} q1 2 .4 4 M${cx + 3.8} ${cy - 3.4} q-.6 2 0 3.8 M${cx - 1} ${cy - 7.4} q.8 1.6 .2 3"
+        stroke="#b88a4c" stroke-width=".8" stroke-opacity=".45" fill="none" stroke-linecap="round"/>
+    </g>`;
+  var KIRBY_SVG = body(derive(3, K), 3, K_BODY).replace(BELLY, furMarks(
+    77,
+    56,
+    38,
+    34,
+    130,
+    3,
+    0.92,
+    (x, y) => ((x - 91) / 17) ** 2 + ((y - 50) / 11) ** 2 < 1,
+    hook,
+    ["#8a5a26", "#f6d49c"],
+    [0.3, 0.42],
+    ".85"
+  ) + `<path d="M79 28 q2.6 4.4 .8 8 M85.6 27.4 q1.8 4.2 0 7.4 M92 28.4 q1.2 4 -.6 7 M98 30.6 q.6 3.6 -1.2 6" stroke="${K.fu3}" stroke-width="1.1"
+        stroke-opacity=".5" fill="none" stroke-linecap="round"/>`).replace(EARS, (m, s) => s === "l" ? K_EAR(72.5, 21, s, 41) : s === "r" ? K_EAR(101.5, 27.5, s, 43) : `<g class="ear ear-${s}"></g>`).replace(FEET, `<g class="feet" fill="${K.foot}" stroke="${OUT}" stroke-width="1.6">
+        <ellipse class="bfoot" cx="60" cy="91" rx="0" ry="0"/>
+        <ellipse class="ffoot" cx="81.5" cy="89.6" rx="10" ry="5.4"/>
+        <ellipse class="ffoot" cx="103.5" cy="88.8" rx="10.2" ry="5.6"/>
+      </g>
+      ${K_ARM(39.5, 63, 21)}${K_ARM(114, 69, 23)}`).replace(SNOUT, `<ellipse cx="91.3" cy="54.8" rx="8.4" ry="6.1" fill="${K.snout}" stroke="${K.snoutRim}" stroke-width=".7"/>`).replace(NOSE, `<path class="nose" d="M87.6 50.9 q3.4 -1.7 6.8 0 q-.6 3 -3.4 3.6 q-2.8 -.6 -3.4 -3.6z" fill="${K.nose}"/>
+          <ellipse cx="90" cy="51.4" rx="1.2" ry=".6" fill="#fff" opacity=".35"/>`).replace(WHISKERS, "") + END;
+  var R = {
+    fu1: "#fffaf0",
+    fu2: "#f1e5cd",
+    fu3: "#d5c09c",
+    paw: "#f4ead8",
+    muzzle: "#fbf4e7",
+    muzzleRim: "#cfb994",
+    nose: "#b38f74",
+    earIn: "#2b1c15",
+    brow: "#c4a27a"
+  };
+  var R_BODY = fluffPath(PIKA_SVG.match(/<clipPath id="bodyclip"><path d="([^"]+)"/)[1], 84, 1.9, 51);
+  var R_EAR = (cx, cy, rot, side2) => `
+    <g class="ear ear-${side2}"><g transform="rotate(${rot} ${cx} ${cy})">
+      <path d="${fluff(cx, cy, 6, 8.8, 14, 1.8, 61)}" fill="url(#fur4)" stroke="${OUT}" stroke-width="1.7" stroke-linejoin="round"/>
+      <ellipse cx="${cx}" cy="${cy + 2.4}" rx="3.4" ry="4.6" fill="${R.earIn}"/>
+    </g></g>`;
+  var R_FOOT = (cls, cx, cy, rx, ry, seed) => `<path class="${cls}" d="${fluff(cx, cy, rx, ry, 12, 1.3, seed)}"/>`;
+  var R_BROW = (side2, d) => `<path class="rbrow rbrow-${side2}" d="${d}" stroke="${R.brow}" stroke-width="1.2" fill="none"
+          stroke-linecap="round" stroke-linejoin="round"/>`;
+  var RUFUS_SVG = body(derive(4, R), 4, R_BODY, "2.1").replace(BELLY, furMarks(
+    60,
+    62,
+    52,
+    33,
+    150,
+    9,
+    0.95,
+    (x, y) => ((x - 91) / 14) ** 2 + ((y - 51) / 11) ** 2 < 1,
+    wave,
+    ["#c9ad84", "#ffffff"],
+    [0.45, 0.7],
+    ".8"
+  )).replace(EARS, (m, s) => s === "f" ? R_EAR(70.5, 28.5, -24, "l") + R_EAR(111.5, 29.5, 24, "r") : "<g></g>").replace('<g class="hd fear">', '<g class="hd">').replace(FEET, `<g class="feet" fill="${R.paw}" stroke="${OUT}" stroke-width="1.5">
+        ${R_FOOT("bfoot", 31, 90, 9.6, 3.8, 71)}${R_FOOT("ffoot", 83, 90.6, 7.6, 3.6, 73)}${R_FOOT("ffoot", 99, 90.2, 7.6, 3.6, 75)}
+      </g>`).replace(BROWS, R_BROW("l", "M78.4 41 q.6 -2.6 2.4 -1 q1 -2.6 2.6 -.6 q1.2 -1.8 2 .8") + R_BROW("r", "M95.6 41 q.8 -2.4 2 -.8 q1.6 -2 2.6 .6 q1.8 -1.6 2.4 1")).replace(WHISKERS, "").replace(/(<g class="mouth-g">)([\s\S]*?)(<\/g>\s*<path class="cfoam")/, '$1<g transform="translate(0 2)">$2</g>$3').replace(SNOUT, `<ellipse cx="91" cy="55.2" rx="11" ry="7.6" fill="${R.muzzle}" stroke="${R.muzzleRim}" stroke-width=".9"/>
+          <path d="M83 58.6 q8 4 16 0" stroke="#efe2c8" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).replace(NOSE, `<path class="nose" d="M86.2 50 q4.8 -2.6 9.6 0 q-.4 3.8 -4.8 4.3 q-4.4 -.5 -4.8 -4.3z" fill="${R.nose}" stroke="#8f6e57" stroke-width=".6"/>
+          <ellipse cx="89.4" cy="50" rx="1.6" ry=".7" fill="#fff" opacity=".35"/>`) + END;
+  var C = {
+    fu1: "#ffdcab",
+    fu2: "#f6c08a",
+    fu3: "#d9975c",
+    paw: "#fbd2a0",
+    earIn: "#f2a6b4",
+    stripe: "#a9592b",
+    rim: "#c9d46c",
+    nose: "#e9919c",
+    whisk: "#3a2a22"
+  };
+  var C_BODY = fluffPath("M42 84 C35 70 38 46 54 36 C66 28 92 27 104 36 C119 46 121 70 114 84 C110 92 98 93 78 93 C58 93 46 92 42 84Z", 110, 0.8, 101);
+  var C_EAR = (cx, by, tilt, side2) => `
+    <g class="ear ear-${side2}"><g transform="translate(${cx} ${by}) rotate(${tilt})">
+      <path d="M-8.5 2 L-2 -12.4 Q0 -15.6 2 -12.4 L8.5 2Z" fill="url(#fur5)" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-4.8 1 L-1.1 -8.6 Q0 -10.4 1.1 -8.6 L4.8 1Z" fill="${C.earIn}"/>
+    </g></g>`;
+  var C_MARK = `<g fill="${C.stripe}">
+          <path d="M86.4 28.6 Q89.2 27.6 92 28.6 L90.1 42.4 Q89.2 44 88.3 42.4Z"/>
+          <path d="M77.6 33.6 Q81.6 31.4 86 32.4 L85.8 34.6 Q81.4 34.2 78 35.6Z M79.4 38.2 Q82.6 36.6 86.2 37.2 L86 39.2 Q82.6 39.2 79.8 40.2Z"/>
+          <path d="M92.4 32.4 Q96.8 31.4 100.6 33.8 L100.2 35.8 Q96.8 34.2 92.6 34.6Z M92.2 37.2 Q95.8 36.6 98.8 38.4 L98.4 40.4 Q95.6 39.2 92.4 39.2Z"/>
+        </g>`;
+  var cShift = (x) => x < 90 ? -0.8 : 1.2;
+  var KATZUMI_SVG = body(derive(5, C), 5, C_BODY, "2.3").replace(BELLY, `<ellipse cx="66" cy="46" rx="20" ry="12" fill="#fff" opacity=".22"/>${C_MARK}`).replace(EARS, (m, s) => s === "l" ? C_EAR(66, 37, -16, s) : s === "r" ? C_EAR(103, 36, 16, s) : `<g class="ear ear-${s}"></g>`).replace(FEET, `<g class="feet" fill="${C.paw}" stroke="${OUT}" stroke-width="1.3">
+        <ellipse class="bfoot" cx="50" cy="91" rx="0" ry="0"/>
+        <ellipse class="ffoot" cx="83" cy="92" rx="4.6" ry="2.2"/>
+        <ellipse class="ffoot" cx="99" cy="91.6" rx="4.6" ry="2.2"/>
+      </g>`).replace(/(<g class="eye eye-(l|r)">)([\s\S]*?)(<\/g>)/g, (m, a, s, inner2, z) => `${a}<g transform="translate(${s === "l" ? cShift(0) : cShift(99)} 0)">${inner2.replace('fill="#2a1a12"', `fill="#2a1a12" stroke="${C.rim}" stroke-width="1.3"`)}</g>${z}`).replace(/d="M([\d.]+) (46\.6|47\.6) q/g, (m, x, y) => `d="M${(+x + cShift(+x)).toFixed(1)} ${y} q`).replace(BROWS, "").replace(WHISKERS, `<path class="wsk" d="M70.4 48.6 l3.8 1.1 M70 51.2 l4 .3 M70.4 53.8 l3.8 -.6 M106.6 49.7 l3.8 -1.1 M106.4 51.5 l4 -.3 M106.6 53.2 l3.8 .6"
+              stroke="${C.whisk}" stroke-width="1" stroke-linecap="round"/>`).replace(SNOUT, "").replace(NOSE, `<path class="nose" d="M89.3 52.2 q1.7 -.9 3.4 0 q-.4 1.4 -1.7 1.8 q-1.3 -.4 -1.7 -1.8z" fill="${C.nose}" stroke="#b9646e" stroke-width=".5"/>`) + END;
+  var cut = (svg, vb) => svg.replace('class="pk" viewBox="0 0 120 100"', `class="pk fri" viewBox="${vb}"`);
+  var FRIEND_ICON = { kirby: cut(KIRBY_SVG, "33 8 88 88"), rufus: cut(RUFUS_SVG, "14 3 109 109"), katzumi: cut(KATZUMI_SVG, "37 16 82 82") };
+  var STICK = `<path d="M2.8 13.3 L21.2 10.7 M14.2 11.5 l2.9 -4.3" stroke="${OUT}" stroke-width="3.9" stroke-linecap="round" fill="none"/>
+    <path d="M14.2 11.5 l2.9 -4.3" stroke="#a5743f" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M2.8 13.3 L21.2 10.7" stroke="#b98a55" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M5.4 12.3 l4.6 -.65 M11.6 12.9 l5 -.7" stroke="#dbb382" stroke-width=".7" stroke-linecap="round" fill="none"/>
+    <path d="M8 13.4 l2.4 -.3" stroke="#8a5c30" stroke-width=".7" stroke-linecap="round" fill="none"/>
+    <ellipse cx="21.3" cy="10.7" rx=".7" ry="1.1" fill="#ecd3a6" transform="rotate(-8 21.3 10.7)"/>
+    <ellipse cx="17.2" cy="7.1" rx=".6" ry=".8" fill="#ecd3a6" transform="rotate(34 17.2 7.1)"/>`;
+  var FEATHER = `<path d="M12 3 Q7.2 8.6 9.2 16.4 Q10.6 20.6 12 21 Q13.4 20.6 14.8 16.4 Q16.8 8.6 12 3Z" fill="#f6f9ff" stroke="${OUT}" stroke-width="1"
+      stroke-linejoin="round"/>
+    <path d="M12 3 Q14.9 8 14.8 16.4 Q13.4 20.6 12 21Z" fill="#bcd9f4"/>
+    <path d="M12 4.6 V21 M12 9 l-2.2 2 M12 12.4 l-2.6 2.2 M12 9.6 l2.4 2 M12 13.2 l2.6 2.2" stroke="#7d9fc4" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
+  var LEAF = `<path d="M12 5.4 Q6 8.4 6.6 14.6 Q7.4 19.6 12 21.2 Q16.6 19.6 17.4 14.6 Q18 8.4 12 5.4Z" fill="#e98a35" stroke="${OUT}" stroke-width="1"
+      stroke-linejoin="round"/>
+    <path d="M12 5.4 Q18 8.4 17.4 14.6 Q16.6 19.6 12 21.2Z" fill="#d36a24"/>
+    <path d="M12 2.6 V20 M12 10 l-3 2 M12 13.6 l-3.2 2 M12 10.6 l3 2 M12 14.2 l3.2 2" stroke="#8a4318" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
+  var TOY_S = { stick: 1.9, dangle: 1.6, reach: 0.56 };
+  var toy = (inner2) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner2}</svg>`;
+  var held = (inner2, { dy = 0, s = 1, rot = 0, dx = 0 } = {}) => toy(`<g transform="translate(${(-5.6 + dx).toFixed(1)} ${(7.8 + dy).toFixed(1)}) scale(${s.toFixed(2)}) rotate(${rot}) translate(-12 -12)">${inner2}</g>`);
+  var DANGLE_X = 47.6;
+  var dangle = (inner2) => toy(`<path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE_X} -14" stroke="${OUT}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE_X} -14" stroke="#7fbf5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <g class="fdangle"><path d="M${DANGLE_X} -14 V-4" stroke="#f3ead2" stroke-width=".9" fill="none"/>
+      <g transform="translate(${DANGLE_X} -5.6) scale(${TOY_S.dangle}) translate(-12 -3)">${inner2}</g></g>`);
+  var BEERE = `<path d="M12 22.3C8.7 22.3 2 14.8 2.8 9.7Q3.5 4 12 6Q21 4 21.2 10C21.8 15 15.5 22.3 12 22.3Z"
+    fill="#f44948" stroke="${OUT}" stroke-width="1.1"/>
+  <path d="M19.2 7.6C22 13 14.3 21.8 12 21.6Q10 21.4 7.3 17.9Q15.3 20.7 19.2 7.6" fill="#ca2b45"/>
+  <path d="M5.2 11Q5 9.1 6.7 8.6" fill="none" stroke="#ffb5a6" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M8.8 10.1l.2.9 M14.5 10.1l-.2.9 M6.8 13.5l.4.8 M11.6 13l.1 1 M16.7 13.2l-.4.8 M10 16.4l.2.8 M13.7 16.5l-.2.8"
+    fill="none" stroke="#ffed99" stroke-linecap="round" stroke-width="1.2"/>
+  <path d="M12 6Q11 3 14.5 1.4" fill="none" stroke="#476728" stroke-linecap="round" stroke-width="1.7"/>
+  <path d="M11.5 5Q8 2.5 5 4Q6 6 8.1 6.5L6 8Q9.2 8.7 10.7 7.3L12 9.5L13.5 7.4Q16.4 8.6 18.5 7.4L16 6Q18 5.3 19 3.8Q15.4 3 11.5 5Z"
+    fill="#87c750" stroke="${OUT}" stroke-width=".85" stroke-linejoin="round"/>`;
+  var HAELFTE = `<path d="M11 22C6 18.8 1.7 7.4 9.4 5L13 5Q20 4.7 19.1 10.8Q17.8 19 11 22Z"
+    fill="#ee3544" stroke="${OUT}" stroke-width="1.1"/>
+  <path d="M10.8 21Q4.7 16.4 6.4 8.8C7.2 5 15 4.1 15.9 9.2Q17.2 14.1 10.8 21Z" fill="#ffb1a0" stroke="#ffede0" stroke-width=".8"/>
+  <path d="M10.8 17.5L8.6 9Q11 8.1 13.4 9Z" fill="#fff2cd"/>
+  <path d="M11 5.8Q6.5 6 6.1 3.5L10.3 4L12 1.7L13.5 4L17 3Q16.9 5.4 11 5.8Z" fill="#8dcc51" stroke="${OUT}" stroke-width=".8"/>
+  <path d="M17.9 9.2l-.1.8 M16.9 13l-.3.8" stroke="#ffe494" stroke-linecap="round"/>`;
+  var BEERENBLATT = `<svg viewBox="0 0 64 18" aria-hidden="true">
+  <ellipse cx="32" cy="12" rx="28" ry="5" fill="#4d371a" opacity=".18"/>
+  <path d="M2 9Q14 1 32 2Q49 1.8 62 8Q36 23 2 9Z" fill="#82b947" stroke="#425328" stroke-width="1.5"/>
+  <path d="M4 9Q30 12 60 8Q33 21 4 9Z" fill="#58944a"/>
+  <path d="M6 9Q32 12 58 8M18 10l-6-3M23 10l-4 3M43 10l4 2M47 9l5-3" stroke="#c5e575" fill="none" stroke-linecap="round"/>
+</svg>`;
+  var FRIEND_TOY = {
+    berry: toy(BEERE),
+    berryPino: held(BEERE, { s: 2.45, dx: 16, dy: 17, rot: -18 }),
+    leaf: BEERENBLATT,
+    slice: toy(HAELFTE),
+    bite: held(HAELFTE, { s: 1.65, dx: 11, dy: 8, rot: -30 }),
+    stick: toy(STICK),
+    stickPika: held(STICK, { s: TOY_S.stick }),
+    // Rufus ist 0,7-mal so groß wie der Pika, sein Maul sitzt tiefer
+    stickRufus: held(STICK, { dy: 3.4, s: TOY_S.stick / 0.7 }),
+    dangle: { feather: dangle(FEATHER), leaf: dangle(LEAF) },
+    // Katzumi (halb so groß) hat die Beute quer im Maul
+    catch: { feather: held(FEATHER, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }), leaf: held(LEAF, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }) }
+  };
+
+  // src/grafik/fruehstueck.js
+  var marmeladenglas = (rest = 4) => {
+    const stand = [0, 0.25, 0.5, 0.75, 1][rest] ?? 1;
+    return `<g stroke="${OUT}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 14H65V19Q70 21 70 26V41Q70 47 63 47H37Q30 47 30 41V26Q30 21 35 19Z" fill="#d5e9e9"/>
+    <g class="beet-mus jam-inhalt" stroke="none">
+      <g class="glas-fuellung" transform="translate(0 ${44 * (1 - stand)}) scale(1 ${stand})">
+        <path d="M33 25Q39 22 49 24T67 25V41Q67 44 62 44H38Q33 44 33 40Z" fill="#bc2743"/>
+        <path d="M33 25Q39 22 49 24T67 25V29Q62 40 33 40Z" fill="#eb4052"/>
+      </g>
+    </g>
+    <path d="M50 40C32 29 47 24 50 30C54 24 67 29 50 40Z" fill="#fff1c6" stroke="#b97648" stroke-width="1"/>
+    <path d="M36 27V33M36 37V38" stroke="#fff" stroke-width="2.8"/>
+    <g class="beet-deckel">
+      <path d="M34 8Q50 5 66 8L73 19Q71 23 64 19Q60 24 54 20Q48 24 43 20Q36 24 34 19Q28 22 27 18Z" fill="#fff2d6"/>
+      <path d="M39 9L35 18M47 8L46 20M55 8L56 20M63 10L66 18M32 15H68" stroke="#e94a42" stroke-width="4" opacity=".78"/>
+      <path d="M33 12Q50 10 67 12" stroke-width="3"/>
+    </g>
+  </g>`;
+  };
+  var teller = (x) => `<g transform="translate(${x} 45)">
+  <ellipse cy="2" rx="14" ry="6.8" fill="#665849" opacity=".38"/>
+  <ellipse rx="14" ry="6.6" fill="#fffef0" stroke="#715444" stroke-width="1.4"/>
+  <ellipse rx="10.2" ry="4" fill="#e1eff0" stroke="#6494a0" stroke-width="1.1"/>
+</g>`;
+  var fruehstueckSvg = (rest, zuZweit) => `<svg viewBox="0 0 100 66" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="50" cy="58" rx="48" ry="6" fill="#443617" opacity=".24"/>
+  <path d="M13 28H87L98 56Q50 62 2 56Z" fill="#fff6e2" stroke="#8f493c" stroke-width="1.8"/>
+  <path d="M14 29H21L13 57L5 56ZM28 29H34L29 58H21ZM42 29H47L46 58H38ZM53 29H58L62 58H54ZM66 29H72L79 58H71ZM79 29H86L95 56L87 57Z"
+    fill="#e64a4b" opacity=".6"/>
+  <path d="M13 30H87L89 35H11ZM9 40H91L94 45H6ZM5 50H95L97 55Q50 60 3 55Z" fill="#da373d" opacity=".6"/>
+  <path d="M6 57L5 60M94 57L95 60M13 58L12 61M87 58L88 61M24 59L23 62M76 59L77 62M34 59V62M66 59V62M45 60V63M55 60V63" stroke="#fff4dd" stroke-width="2.3"/>
+  <g transform="translate(${zuZweit ? 0 : 14} -2)">
+    <ellipse cx="50" cy="46" rx="21" ry="4" fill="#7b3923" opacity=".35"/>
+    ${marmeladenglas(rest)}
+  </g>
+  ${zuZweit ? teller(19) + teller(81) : teller(27)}
+</svg>`;
+  var brot = (biss) => `<svg viewBox="0 0 24 24" aria-hidden="true">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20V10${biss ? "Q8 11 8 7Q12 8 12 3" : "C-2 6 4 2 12 2"}C20 2 26 6 20 10V20Q20 22 18 22H6Q4 22 4 20Z"
+      fill="#d88a3d" stroke="${OUT}" stroke-width="1.2"/>
+    <path d="M6 20V11${biss ? "Q9 11 9 8Q13 8 13 4" : "C0 5 8 4 12 4"}Q24 4 18 10V20Z" fill="#ffefb6"/>
+    <path d="M7 16Q6 12 10 11Q12 10 13 7Q19 5 17 10Q15 12 17 15Q18 19 13 18Q6 20 7 16Z" fill="#d92742"/>
+    <path d="M9 15Q9 13 11 13M14 10L15 9" fill="none" stroke="#ff9e92" stroke-width="1.5"/>
+  </g>
+</svg>`;
+  var MARMELADENBROT = brot(false);
+  var MARMELADENBISS = brot(true);
+
+  // src/grafik/stube-marmelade.js
+  var ST_MARMELADE = `
+  <g class="st-erdbeeren">
+    <g transform="translate(37 162) rotate(-23) scale(.52) translate(-12 -12)">${BEERE}</g>
+    <g transform="translate(48 162) rotate(19) scale(.48) translate(-12 -12)">${BEERE}</g>
+    <path d="M32 167Q36 164 40 167Q45 164 54 167Q45 171 32 167" fill="#dc3048"/>
+    <path d="M36 167H38M44 168H49" fill="none" stroke="#ffbaa4" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+  <g class="st-konfituere" transform="translate(14 180) scale(.5) translate(-50 -47)">
+    ${marmeladenglas()}
+  </g>`;
+
   // src/grafik/stube.js
   var O = OUT;
   var DY = Math.round(ROOM_GY - 218);
@@ -8803,7 +9824,8 @@
   <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
   ${GLAS_X.map((d) => `
   <rect x="${d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
-  <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}</g>`;
+  <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join("")}
+  ${ST_MARMELADE}</g>`;
   var halm = (d, c = "#f6d77a", b = 2) => `<path d="${d}" stroke="${O}" stroke-width="${b + 1.4}" stroke-linecap="round"/>
       <path d="${d}" stroke="${c}" stroke-width="${b}" stroke-linecap="round"/>`;
   var HOLZBOOT = `<path d="M-3 -17 H25 Q23.5 -7 18 -5 H5 Q-1 -7 -3 -17Z" fill="#d2a46c" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
@@ -8914,7 +9936,7 @@
   var glanz = (x, y) => `<path d="M${r1(x)} ${r1(y - 4)} l1.1 2.9 l2.9 1.1 l-2.9 1.1 l-1.1 2.9 l-1.1 -2.9 l-2.9 -1.1 l2.9 -1.1z" fill="#fff7d6" stroke="#e0a032" stroke-width=".6" stroke-linejoin="round"/>`;
   var BILD_HIMMEL = ["bird", "bfly", "plane"];
   var bildInhalt = (pic) => !pic || !DREAM[pic] ? BLUMENBILD : `<rect x="2.5" y="2.5" width="29" height="22" fill="${BILD_HIMMEL.includes(pic) ? "#bfe0f5" : "#fbefd2"}"/>${setz(DREAM[pic], 7.5, 4, 19)}`;
-  var glasInhalt = (G, jars) => jars.map((farben, k) => farben.map((c, i) => `<rect x="${r1(G.stove + GLAS_X[k] + 1.2)}" y="${r1(123.3 - 2.65 * (i + 1))}" width="7.6" height="2.65" rx="${i ? 0.3 : 1}" fill="${c}" stroke="rgba(0,0,0,.22)" stroke-width=".3"/>`).join("")).join("");
+  var glasInhalt = (G, jars) => jars.map((farben2, k) => farben2.map((c, i) => `<rect x="${r1(G.stove + GLAS_X[k] + 1.2)}" y="${r1(123.3 - 2.65 * (i + 1))}" width="7.6" height="2.65" rx="${i ? 0.3 : 1}" fill="${c}" stroke="rgba(0,0,0,.22)" stroke-width=".3"/>`).join("")).join("");
   var BRETT_TIEF = { "1/3": 6, "1/4": 2.2, "2/3": 2.2 };
   var brettInhalt = (G, shelf) => {
     if (!shelf.length) return "";
@@ -9479,11 +10501,11 @@
       return null;
     }
   };
-  var chronikZoneOk = (zone, zeiten, lokal = (t) => -new Date(t).getTimezoneOffset()) => {
+  var chronikZoneOk = (zone, zeiten, lokal2 = (t) => -new Date(t).getTimezoneOffset()) => {
     for (const t of zeiten) {
       const v = chronikVersatz(zone, t);
       if (v == null) return true;
-      if (v !== lokal(t)) return false;
+      if (v !== lokal2(t)) return false;
     }
     return true;
   };
@@ -9718,286 +10740,6 @@
     return diaryPick(RUECK_TXT.fazit, "rb", t0, S.n).replace("{a}", rueckDatum(S.erster, { jahr })).replace("{n}", S.n === 1 ? "ein Tag steht" : `${S.n} Tage stehen`).replace("{g}", diaryPick(g, "rbg", t0, S.n).replace("{z}", S.gut));
   };
 
-  // src/grafik/freunde.js
-  var lcg = (s) => () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
-  var f2 = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-  var fluff = (cx, cy, rx, ry, n, t, seed) => {
-    const r = lcg(seed);
-    const P = (a, k) => [cx + (rx + k) * Math.cos(a), cy + (ry + k) * Math.sin(a)];
-    const st = 2 * Math.PI / n;
-    let a0 = -Math.PI / 2;
-    let d = `M${f2(P(a0, 0))}`;
-    for (let i = 0; i < n; i++) {
-      const a1 = a0 + st;
-      const k = t * (0.55 + 0.9 * r());
-      const tip = P(a0 + st * (0.55 + 0.3 * r()), k);
-      d += ` Q${f2(P(a0 + st * 0.15, k * 0.85))} ${f2(tip)} Q${f2(P(a1 - st * 0.05, k * 0.3))} ${f2(P(a1, 0))}`;
-      a0 = a1;
-    }
-    return `${d}Z`;
-  };
-  var pathPoints = (d, n) => {
-    const tk = d.match(/[MCZ]|-?(?:\d+\.?\d*|\.\d+)/g);
-    const segs = [];
-    let cur = [0, 0];
-    let start = cur;
-    for (let i = 0; i < tk.length; ) {
-      const c = tk[i++];
-      if (c === "M") start = cur = [+tk[i++], +tk[i++]];
-      else if (c === "C") {
-        while (i < tk.length && !/[MCZ]/.test(tk[i])) {
-          const q = tk.slice(i, i + 6).map(Number);
-          i += 6;
-          segs.push([cur, [q[0], q[1]], [q[2], q[3]], [q[4], q[5]]]);
-          cur = [q[4], q[5]];
-        }
-      } else if (c === "Z") {
-        if (cur[0] !== start[0] || cur[1] !== start[1]) segs.push([cur, cur, start, start]);
-        cur = start;
-      }
-    }
-    const poly = [];
-    for (const [a, b, c, e] of segs) {
-      for (let k = 0; k < 48; k++) {
-        const t = k / 48;
-        const u = 1 - t;
-        const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-        poly.push([0, 1].map((j2) => w[0] * a[j2] + w[1] * b[j2] + w[2] * c[j2] + w[3] * e[j2]));
-      }
-    }
-    poly.push(poly[0]);
-    const len = [0];
-    for (let i = 1; i < poly.length; i++) len.push(len[i - 1] + Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]));
-    const L = len.at(-1);
-    const out = [];
-    let j = 1;
-    for (let i = 0; i < n; i++) {
-      const s = L * i / n;
-      while (len[j] < s) j++;
-      const u = (s - len[j - 1]) / (len[j] - len[j - 1] || 1);
-      out.push([poly[j - 1][0] + (poly[j][0] - poly[j - 1][0]) * u, poly[j - 1][1] + (poly[j][1] - poly[j - 1][1]) * u]);
-    }
-    return out;
-  };
-  var fluffPath = (d, n, t, seed) => {
-    const r = lcg(seed);
-    const pts = pathPoints(d, n);
-    const area = pts.reduce((a, p, i) => {
-      const q = pts[(i + 1) % n];
-      return a + p[0] * q[1] - q[0] * p[1];
-    }, 0);
-    const sg = area > 0 ? 1 : -1;
-    let out = `M${f2(pts[0])}`;
-    for (let i = 0; i < n; i++) {
-      const p0 = pts[i];
-      const p1 = pts[(i + 1) % n];
-      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
-      const nx = sg * (p1[1] - p0[1]) / len;
-      const ny = -sg * (p1[0] - p0[0]) / len;
-      const k = t * (0.55 + 0.9 * r());
-      const at = (u, kk) => [p0[0] + (p1[0] - p0[0]) * u + nx * kk, p0[1] + (p1[1] - p0[1]) * u + ny * kk];
-      out += ` Q${f2(at(0.15, k * 0.85))} ${f2(at(0.55 + 0.3 * r(), k))} Q${f2(at(0.95, k * 0.3))} ${f2(p1)}`;
-    }
-    return `${out}Z`;
-  };
-  var furMarks = (cx, cy, rx, ry, n, seed, edge, skip, mark, [dark, light], [od, ol], sw) => {
-    const r = lcg(seed);
-    let out = "";
-    for (let i = 0; i < n; ) {
-      const u = r() * 2 - 1;
-      const v = r() * 2 - 1;
-      if (u * u + v * v > edge) continue;
-      const x = cx + u * rx;
-      const y = cy + v * ry;
-      if (skip(x, y)) continue;
-      i++;
-      const dk = i % 3 !== 0;
-      out += `<path d="${mark(x, y, u, v, r)}" stroke="${dk ? dark : light}" stroke-opacity="${dk ? od : ol}"/>`;
-    }
-    return `<g fill="none" stroke-width="${sw}" stroke-linecap="round">${out}</g>`;
-  };
-  var hook = (x, y, u, v, r) => {
-    let dx = u;
-    let dy = v + 0.9;
-    const l = Math.hypot(dx, dy) || 1;
-    dx /= l;
-    dy /= l;
-    const L = 1.8 + 1.6 * r();
-    const b = (r() - 0.5) * 2.6;
-    return `M${x.toFixed(1)} ${y.toFixed(1)} q${(dx * L / 2 - dy * b).toFixed(1)} ${(dy * L / 2 + dx * b).toFixed(1)} ${(dx * L).toFixed(1)} ${(dy * L).toFixed(1)}`;
-  };
-  var wave = (x, y, u, v, r) => {
-    const a = r() * Math.PI * 2;
-    const s = 0.9 + 0.5 * r();
-    const c = Math.cos(a) * s;
-    const sn = Math.sin(a) * s;
-    return `M${x.toFixed(1)} ${y.toFixed(1)} q${(c - sn).toFixed(1)} ${(sn + c).toFixed(1)} ${(2 * c).toFixed(1)} ${(2 * sn).toFixed(1)} t${(2 * c).toFixed(1)} ${(2 * sn).toFixed(1)}`;
-  };
-  var FRONT2 = PIKA_SVG.split('<g class="bk">')[0];
-  var derive = (n, c) => [
-    ['id="fur"', `id="fur${n}"`],
-    ["url(#fur)", `url(#fur${n})`],
-    ['id="bodyclip"', `id="bodyclip${n}"`],
-    ["url(#bodyclip)", `url(#bodyclip${n})`],
-    ["#d0ad8d", c.fu1],
-    ["#b08a68", c.fu2],
-    ["#8a664b", c.fu3],
-    ["#ecdcc6", c.paw]
-  ].reduce((svg, [a, b]) => svg.split(a).join(b), FRONT2);
-  var body = (svg, n, d, sw = "2.6") => svg.replace(/<clipPath id="bodyclip\d"><path d="[^"]+"\/>/, `<clipPath id="bodyclip${n}"><path d="${d}"/>`).replace(/(<g class="body">\s*<path d=")[^"]+"([^>]*)stroke-width="2.6"/, `$1${d}"$2stroke-width="${sw}"`);
-  var BELLY = /<ellipse cx="82" cy="82"[^>]*\/>/;
-  var EARS = /<g class="ear ear-(\w)">[\s\S]*?<\/g>/g;
-  var FEET = /<g class="feet"[\s\S]*?<\/g>/;
-  var BROWS = /<path class="brow brow-l"[^>]*\/>\s*<path class="brow brow-r"[^>]*\/>/;
-  var WHISKERS = /<path class="wsk"[\s\S]*?\/>/;
-  var SNOUT = /<ellipse cx="91" cy="55" rx="7.5" ry="5.2"[^>]*\/>/;
-  var NOSE = /<path class="nose" d="[^"]+" fill="[^"]+"\/>/;
-  var END = "\n  </svg>";
-  var K = {
-    fu1: "#e2b673",
-    fu2: "#c48c48",
-    fu3: "#93602b",
-    paw: "#c99350",
-    snout: "#e4cda7",
-    snoutRim: "#b8925e",
-    nose: "#3b2218",
-    foot: "#8e5726",
-    ear: "#e4bf85",
-    earIn: "#f2dcb4"
-  };
-  var K_BODY = fluff(77, 56, 39, 35.5, 42, 2.5, 7);
-  var K_ARM = (cx, cy, seed) => `<path class="karm" d="${fluff(cx, cy, 5, 6.2, 10, 1.5, seed)}"
-        fill="url(#fur3)" stroke="${OUT}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  var K_EAR = (cx, cy, side2, seed) => `
-    <g class="ear ear-${side2}">
-      <path d="${fluff(cx, cy, 7.4, 10, 14, 1.6, seed)}" fill="${K.ear}" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
-      <ellipse cx="${cx + 0.4}" cy="${cy - 0.6}" rx="3.8" ry="5.6" fill="${K.earIn}" opacity=".85"/>
-      <path d="M${cx - 3.6} ${cy - 4} q1 2 .4 4 M${cx + 3.8} ${cy - 3.4} q-.6 2 0 3.8 M${cx - 1} ${cy - 7.4} q.8 1.6 .2 3"
-        stroke="#b88a4c" stroke-width=".8" stroke-opacity=".45" fill="none" stroke-linecap="round"/>
-    </g>`;
-  var KIRBY_SVG = body(derive(3, K), 3, K_BODY).replace(BELLY, furMarks(
-    77,
-    56,
-    38,
-    34,
-    130,
-    3,
-    0.92,
-    (x, y) => ((x - 91) / 17) ** 2 + ((y - 50) / 11) ** 2 < 1,
-    hook,
-    ["#8a5a26", "#f6d49c"],
-    [0.3, 0.42],
-    ".85"
-  ) + `<path d="M79 28 q2.6 4.4 .8 8 M85.6 27.4 q1.8 4.2 0 7.4 M92 28.4 q1.2 4 -.6 7 M98 30.6 q.6 3.6 -1.2 6" stroke="${K.fu3}" stroke-width="1.1"
-        stroke-opacity=".5" fill="none" stroke-linecap="round"/>`).replace(EARS, (m, s) => s === "l" ? K_EAR(72.5, 21, s, 41) : s === "r" ? K_EAR(101.5, 27.5, s, 43) : `<g class="ear ear-${s}"></g>`).replace(FEET, `<g class="feet" fill="${K.foot}" stroke="${OUT}" stroke-width="1.6">
-        <ellipse class="bfoot" cx="60" cy="91" rx="0" ry="0"/>
-        <ellipse class="ffoot" cx="81.5" cy="89.6" rx="10" ry="5.4"/>
-        <ellipse class="ffoot" cx="103.5" cy="88.8" rx="10.2" ry="5.6"/>
-      </g>
-      ${K_ARM(39.5, 63, 21)}${K_ARM(114, 69, 23)}`).replace(SNOUT, `<ellipse cx="91.3" cy="54.8" rx="8.4" ry="6.1" fill="${K.snout}" stroke="${K.snoutRim}" stroke-width=".7"/>`).replace(NOSE, `<path class="nose" d="M87.6 50.9 q3.4 -1.7 6.8 0 q-.6 3 -3.4 3.6 q-2.8 -.6 -3.4 -3.6z" fill="${K.nose}"/>
-          <ellipse cx="90" cy="51.4" rx="1.2" ry=".6" fill="#fff" opacity=".35"/>`).replace(WHISKERS, "") + END;
-  var R = {
-    fu1: "#fffaf0",
-    fu2: "#f1e5cd",
-    fu3: "#d5c09c",
-    paw: "#f4ead8",
-    muzzle: "#fbf4e7",
-    muzzleRim: "#cfb994",
-    nose: "#b38f74",
-    earIn: "#2b1c15",
-    brow: "#c4a27a"
-  };
-  var R_BODY = fluffPath(PIKA_SVG.match(/<clipPath id="bodyclip"><path d="([^"]+)"/)[1], 84, 1.9, 51);
-  var R_EAR = (cx, cy, rot, side2) => `
-    <g class="ear ear-${side2}"><g transform="rotate(${rot} ${cx} ${cy})">
-      <path d="${fluff(cx, cy, 6, 8.8, 14, 1.8, 61)}" fill="url(#fur4)" stroke="${OUT}" stroke-width="1.7" stroke-linejoin="round"/>
-      <ellipse cx="${cx}" cy="${cy + 2.4}" rx="3.4" ry="4.6" fill="${R.earIn}"/>
-    </g></g>`;
-  var R_FOOT = (cls, cx, cy, rx, ry, seed) => `<path class="${cls}" d="${fluff(cx, cy, rx, ry, 12, 1.3, seed)}"/>`;
-  var R_BROW = (side2, d) => `<path class="rbrow rbrow-${side2}" d="${d}" stroke="${R.brow}" stroke-width="1.2" fill="none"
-          stroke-linecap="round" stroke-linejoin="round"/>`;
-  var RUFUS_SVG = body(derive(4, R), 4, R_BODY, "2.1").replace(BELLY, furMarks(
-    60,
-    62,
-    52,
-    33,
-    150,
-    9,
-    0.95,
-    (x, y) => ((x - 91) / 14) ** 2 + ((y - 51) / 11) ** 2 < 1,
-    wave,
-    ["#c9ad84", "#ffffff"],
-    [0.45, 0.7],
-    ".8"
-  )).replace(EARS, (m, s) => s === "f" ? R_EAR(70.5, 28.5, -24, "l") + R_EAR(111.5, 29.5, 24, "r") : "<g></g>").replace('<g class="hd fear">', '<g class="hd">').replace(FEET, `<g class="feet" fill="${R.paw}" stroke="${OUT}" stroke-width="1.5">
-        ${R_FOOT("bfoot", 31, 90, 9.6, 3.8, 71)}${R_FOOT("ffoot", 83, 90.6, 7.6, 3.6, 73)}${R_FOOT("ffoot", 99, 90.2, 7.6, 3.6, 75)}
-      </g>`).replace(BROWS, R_BROW("l", "M78.4 41 q.6 -2.6 2.4 -1 q1 -2.6 2.6 -.6 q1.2 -1.8 2 .8") + R_BROW("r", "M95.6 41 q.8 -2.4 2 -.8 q1.6 -2 2.6 .6 q1.8 -1.6 2.4 1")).replace(WHISKERS, "").replace(/(<g class="mouth-g">)([\s\S]*?)(<\/g>\s*<path class="cfoam")/, '$1<g transform="translate(0 2)">$2</g>$3').replace(SNOUT, `<ellipse cx="91" cy="55.2" rx="11" ry="7.6" fill="${R.muzzle}" stroke="${R.muzzleRim}" stroke-width=".9"/>
-          <path d="M83 58.6 q8 4 16 0" stroke="#efe2c8" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).replace(NOSE, `<path class="nose" d="M86.2 50 q4.8 -2.6 9.6 0 q-.4 3.8 -4.8 4.3 q-4.4 -.5 -4.8 -4.3z" fill="${R.nose}" stroke="#8f6e57" stroke-width=".6"/>
-          <ellipse cx="89.4" cy="50" rx="1.6" ry=".7" fill="#fff" opacity=".35"/>`) + END;
-  var C = {
-    fu1: "#ffdcab",
-    fu2: "#f6c08a",
-    fu3: "#d9975c",
-    paw: "#fbd2a0",
-    earIn: "#f2a6b4",
-    stripe: "#a9592b",
-    rim: "#c9d46c",
-    nose: "#e9919c",
-    whisk: "#3a2a22"
-  };
-  var C_BODY = fluffPath("M42 84 C35 70 38 46 54 36 C66 28 92 27 104 36 C119 46 121 70 114 84 C110 92 98 93 78 93 C58 93 46 92 42 84Z", 110, 0.8, 101);
-  var C_EAR = (cx, by, tilt, side2) => `
-    <g class="ear ear-${side2}"><g transform="translate(${cx} ${by}) rotate(${tilt})">
-      <path d="M-8.5 2 L-2 -12.4 Q0 -15.6 2 -12.4 L8.5 2Z" fill="url(#fur5)" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M-4.8 1 L-1.1 -8.6 Q0 -10.4 1.1 -8.6 L4.8 1Z" fill="${C.earIn}"/>
-    </g></g>`;
-  var C_MARK = `<g fill="${C.stripe}">
-          <path d="M86.4 28.6 Q89.2 27.6 92 28.6 L90.1 42.4 Q89.2 44 88.3 42.4Z"/>
-          <path d="M77.6 33.6 Q81.6 31.4 86 32.4 L85.8 34.6 Q81.4 34.2 78 35.6Z M79.4 38.2 Q82.6 36.6 86.2 37.2 L86 39.2 Q82.6 39.2 79.8 40.2Z"/>
-          <path d="M92.4 32.4 Q96.8 31.4 100.6 33.8 L100.2 35.8 Q96.8 34.2 92.6 34.6Z M92.2 37.2 Q95.8 36.6 98.8 38.4 L98.4 40.4 Q95.6 39.2 92.4 39.2Z"/>
-        </g>`;
-  var cShift = (x) => x < 90 ? -0.8 : 1.2;
-  var KATZUMI_SVG = body(derive(5, C), 5, C_BODY, "2.3").replace(BELLY, `<ellipse cx="66" cy="46" rx="20" ry="12" fill="#fff" opacity=".22"/>${C_MARK}`).replace(EARS, (m, s) => s === "l" ? C_EAR(66, 37, -16, s) : s === "r" ? C_EAR(103, 36, 16, s) : `<g class="ear ear-${s}"></g>`).replace(FEET, `<g class="feet" fill="${C.paw}" stroke="${OUT}" stroke-width="1.3">
-        <ellipse class="bfoot" cx="50" cy="91" rx="0" ry="0"/>
-        <ellipse class="ffoot" cx="83" cy="92" rx="4.6" ry="2.2"/>
-        <ellipse class="ffoot" cx="99" cy="91.6" rx="4.6" ry="2.2"/>
-      </g>`).replace(/(<g class="eye eye-(l|r)">)([\s\S]*?)(<\/g>)/g, (m, a, s, inner2, z) => `${a}<g transform="translate(${s === "l" ? cShift(0) : cShift(99)} 0)">${inner2.replace('fill="#2a1a12"', `fill="#2a1a12" stroke="${C.rim}" stroke-width="1.3"`)}</g>${z}`).replace(/d="M([\d.]+) (46\.6|47\.6) q/g, (m, x, y) => `d="M${(+x + cShift(+x)).toFixed(1)} ${y} q`).replace(BROWS, "").replace(WHISKERS, `<path class="wsk" d="M70.4 48.6 l3.8 1.1 M70 51.2 l4 .3 M70.4 53.8 l3.8 -.6 M106.6 49.7 l3.8 -1.1 M106.4 51.5 l4 -.3 M106.6 53.2 l3.8 .6"
-              stroke="${C.whisk}" stroke-width="1" stroke-linecap="round"/>`).replace(SNOUT, "").replace(NOSE, `<path class="nose" d="M89.3 52.2 q1.7 -.9 3.4 0 q-.4 1.4 -1.7 1.8 q-1.3 -.4 -1.7 -1.8z" fill="${C.nose}" stroke="#b9646e" stroke-width=".5"/>`) + END;
-  var cut = (svg, vb) => svg.replace('class="pk" viewBox="0 0 120 100"', `class="pk fri" viewBox="${vb}"`);
-  var FRIEND_ICON = { kirby: cut(KIRBY_SVG, "33 8 88 88"), rufus: cut(RUFUS_SVG, "14 3 109 109"), katzumi: cut(KATZUMI_SVG, "37 16 82 82") };
-  var STICK = `<path d="M2.8 13.3 L21.2 10.7 M14.2 11.5 l2.9 -4.3" stroke="${OUT}" stroke-width="3.9" stroke-linecap="round" fill="none"/>
-    <path d="M14.2 11.5 l2.9 -4.3" stroke="#a5743f" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <path d="M2.8 13.3 L21.2 10.7" stroke="#b98a55" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <path d="M5.4 12.3 l4.6 -.65 M11.6 12.9 l5 -.7" stroke="#dbb382" stroke-width=".7" stroke-linecap="round" fill="none"/>
-    <path d="M8 13.4 l2.4 -.3" stroke="#8a5c30" stroke-width=".7" stroke-linecap="round" fill="none"/>
-    <ellipse cx="21.3" cy="10.7" rx=".7" ry="1.1" fill="#ecd3a6" transform="rotate(-8 21.3 10.7)"/>
-    <ellipse cx="17.2" cy="7.1" rx=".6" ry=".8" fill="#ecd3a6" transform="rotate(34 17.2 7.1)"/>`;
-  var FEATHER = `<path d="M12 3 Q7.2 8.6 9.2 16.4 Q10.6 20.6 12 21 Q13.4 20.6 14.8 16.4 Q16.8 8.6 12 3Z" fill="#f6f9ff" stroke="${OUT}" stroke-width="1"
-      stroke-linejoin="round"/>
-    <path d="M12 3 Q14.9 8 14.8 16.4 Q13.4 20.6 12 21Z" fill="#bcd9f4"/>
-    <path d="M12 4.6 V21 M12 9 l-2.2 2 M12 12.4 l-2.6 2.2 M12 9.6 l2.4 2 M12 13.2 l2.6 2.2" stroke="#7d9fc4" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
-  var LEAF = `<path d="M12 5.4 Q6 8.4 6.6 14.6 Q7.4 19.6 12 21.2 Q16.6 19.6 17.4 14.6 Q18 8.4 12 5.4Z" fill="#e98a35" stroke="${OUT}" stroke-width="1"
-      stroke-linejoin="round"/>
-    <path d="M12 5.4 Q18 8.4 17.4 14.6 Q16.6 19.6 12 21.2Z" fill="#d36a24"/>
-    <path d="M12 2.6 V20 M12 10 l-3 2 M12 13.6 l-3.2 2 M12 10.6 l3 2 M12 14.2 l3.2 2" stroke="#8a4318" stroke-width=".7" fill="none" stroke-linecap="round"/>`;
-  var TOY_S = { stick: 1.9, dangle: 1.6, reach: 0.56 };
-  var toy = (inner2) => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner2}</svg>`;
-  var held = (inner2, { dy = 0, s = 1, rot = 0, dx = 0 } = {}) => toy(`<g transform="translate(${(-5.6 + dx).toFixed(1)} ${(7.8 + dy).toFixed(1)}) scale(${s.toFixed(2)}) rotate(${rot}) translate(-12 -12)">${inner2}</g>`);
-  var DANGLE_X = 47.6;
-  var dangle = (inner2) => toy(`<path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE_X} -14" stroke="${OUT}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-    <path d="M-6 8.2 Q14 7.4 30 -3.6 Q40 -11 ${DANGLE_X} -14" stroke="#7fbf5a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-    <g class="fdangle"><path d="M${DANGLE_X} -14 V-4" stroke="#f3ead2" stroke-width=".9" fill="none"/>
-      <g transform="translate(${DANGLE_X} -5.6) scale(${TOY_S.dangle}) translate(-12 -3)">${inner2}</g></g>`);
-  var FRIEND_TOY = {
-    stick: toy(STICK),
-    stickPika: held(STICK, { s: TOY_S.stick }),
-    // Rufus ist 0,7-mal so groß wie der Pika, sein Maul sitzt tiefer
-    stickRufus: held(STICK, { dy: 3.4, s: TOY_S.stick / 0.7 }),
-    dangle: { feather: dangle(FEATHER), leaf: dangle(LEAF) },
-    // Katzumi (halb so groß) hat die Beute quer im Maul
-    catch: { feather: held(FEATHER, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }), leaf: held(LEAF, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }) }
-  };
-
   // src/karte/editor.js
   var Editor = class {
     // Karten-Editor (HA-Formular): die häufigen Optionen mit Auswahlfeldern, Geräte, Kaffee und Geburtstage als YAML-Felder.
@@ -10022,6 +10764,7 @@
           { name: "entity", selector: ent("input_text") },
           { name: "plan_entity", selector: ent("input_text") },
           { name: "chronicle_entity", selector: ent("todo") },
+          { name: "garden_entity", selector: ent("input_text") },
           { type: "grid", name: "", schema: [
             { name: "show_stats", selector: bool, default: true },
             { name: "gifts", selector: bool, default: true },
@@ -10030,7 +10773,8 @@
             { name: "diary", selector: bool, default: true },
             { name: "diary_house", selector: bool, default: true },
             { name: "vacation", selector: bool, default: true },
-            { name: "depth", selector: bool, default: true }
+            { name: "depth", selector: bool, default: true },
+            { name: "garden", selector: bool, default: true }
           ] },
           group("Schlaf, Wetter und Himmel", "mdi:weather-night", [
             { type: "grid", name: "", schema: [
@@ -10384,7 +11128,7 @@
         [18, 0.95, 120, -95]
       ].map(([top, s, d, dl]) => `<div class="cloud" style="top:${top}%;--s:${s};--d:${d}s;--dl:${dl}s"></div>`).join("");
       this.shadowRoot.innerHTML = `
-        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_BACH}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}</style>
+        <style>${STYLE}${STYLE_SKY}${STYLE_FEST}${STYLE_FRIEND}${STYLE_IGEL}${STYLE_BOTE}${STYLE_COFFEE}${STYLE_ACT}${STYLE_GIFT}${STYLE_DIARY_BTN}${STYLE_URLAUB}${STYLE_SIG}${STYLE_FEN}${STYLE_A2}${STYLE_STUBE}${STYLE_STUBE_TV}${STYLE_REGENSCHEIBE}${STYLE_STUBE_BASTELN}${STYLE_AUSFLUEGE}${STYLE_WINTERLIED}${STYLE_STUBE_BETT}${STYLE_BEET}</style>
         <ha-card>
           <div class="scene day">
             <div class="sky sky-day"></div><div class="sky sky-dusk"></div><div class="sky sky-night"></div>
@@ -10475,6 +11219,7 @@
               <svg class="gring" viewBox="0 0 44 44" aria-hidden="true"><circle class="gr0" cx="22" cy="22" r="20"/><circle class="gr1" cx="22" cy="22" r="20" pathLength="100"/></svg>
               <span class="gico">${GIFT_PARCEL}</span><b class="gnum"></b><i class="gcrit"></i>
             </button>
+            <div class="garden" hidden role="img"></div>
             <div class="sr" aria-live="polite"></div>
           </div>
         </ha-card>`;
@@ -10548,6 +11293,7 @@
       this._el.held = $(".held");
       this._el.anchor = this._el.psay.querySelector(".anchor");
       this._el.sr = this.shadowRoot.querySelector(".sr");
+      this._gardenUi = { beet: $(".garden") };
       this._el.starEls = [...this.shadowRoot.querySelectorAll(".stars i")];
       this._el.pika.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
@@ -10666,17 +11412,29 @@
         height: r.height
       };
     }
+    // In der Stube und unterwegs bleiben Tippziele der verdeckten Wiese
+    // für Finger und Tastatur gesperrt. Leiste und Knöpfe bleiben bedienbar.
+    _wieseSperren(on) {
+      const E = this._el;
+      for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
+        if (el) el.inert = on;
+      }
+      if (this._fr && !this._fr.drin) this._fr.el.inert = on;
+      E.pika.inert = on && !this._roomPk;
+      if (E.pika.inert) this._pressEnd(null);
+    }
     _layout() {
       const W = this._el.scene.clientWidth;
       const Hs = this._el.scene.clientHeight;
       if (!W || !Hs) return;
       const first = !this._g;
       if (!first && W === this._W && Hs === this._Hs) return;
-      if (this._ufer) {
+      if (this._jamSzene) this._interrupt();
+      if (this._ausflug && !this._gardenVisit?.drin) {
         this._interrupt();
-        this._bachEnde();
+        this._ausflugEnde();
       }
-      const H = sceneUnit(W, Hs);
+      const H2 = sceneUnit(W, Hs);
       const fahrt = !first && this._sigVac?.hold && this._action === "sigRide";
       const lauf = !first && !this._inside && !(this._lift > 0) && this._el.pika.classList.contains("walking");
       const flug = !first && this._steinFlug;
@@ -10691,22 +11449,22 @@
       }
       const ratio = first ? 1 : W / this._W;
       this._W = W;
-      this._H = H;
+      this._H = H2;
       this._Hs = Hs;
       this._btnFit();
-      const pH = clamp(H * 0.4, 48, 170);
+      const pH = clamp(H2 * 0.4, 48, 170);
       const pW = pH * 1.2;
-      const gy = Hs - H * 0.1;
+      const gy = Hs - H2 * 0.1;
       const A = this._areal();
-      const bW = H * A.w;
+      const bW = H2 * A.w;
       const bL0 = bW * A.left;
       const S = A.stash;
       const hay0 = bL0 + (S ? bW * S.x1 / 100 : bW * A.hay);
       const gap = pW * 0.4;
       const sW = S ? bW * (S.x2 - S.x1) / 100 : 0;
-      const sk = S ? clamp((W - hay0 - sW - gap) / (H * 0.6), 0.6, 1) : clamp((W - hay0 - H * 0.26 * 0.75 - gap) / (H * 0.26 * 0.25 + H * 0.6), 0.6, 1);
-      const hW = S ? sW : H * 0.26 * (0.75 + 0.25 * sk);
-      const kW = H * 0.6 * sk;
+      const sk = S ? clamp((W - hay0 - sW - gap) / (H2 * 0.6), 0.6, 1) : clamp((W - hay0 - H2 * 0.26 * 0.75 - gap) / (H2 * 0.26 * 0.25 + H2 * 0.6), 0.6, 1);
+      const hW = S ? sW : H2 * 0.26 * (0.75 + 0.25 * sk);
+      const kW = H2 * 0.6 * sk;
       const bL = bL0 + clamp(W - (hay0 + hW + gap + kW), 0, Math.max(0, -bL0 * 0.5));
       const u = bW / 100;
       const Y = (v) => gy - (A.vh - A.sink - v) * u;
@@ -10737,12 +11495,12 @@
         stash: !!S,
         // Fläche am Boden, die Heuhaufen (volle Größe) bzw. Nische einnehmen, und wo der Pika zum Ablegen steht:
         // am Haufen rechts davon, an der Nische rechts neben ihr (wirft hinein, sie bleibt sichtbar)
-        hayL: S ? hL : hL + hW / 2 - H * 0.138,
-        hayR: S ? hL + hW : hL + hW / 2 + H * 0.138,
+        hayL: S ? hL : hL + hW / 2 - H2 * 0.138,
+        hayR: S ? hL + hW : hL + hW / 2 + H2 * 0.138,
         stand: S ? hL + hW + pW * 0.5 : hL + hW / 2 + pW * 0.34,
         // Blumen und Futter zwischen Heuhaufen und Stein
         fMin: (hL + hW + pW * 0.3) / W,
-        fMax: Math.max((hL + hW + pW * 0.3) / W + 0.08, (kL - H * 0.03) / W),
+        fMax: Math.max((hL + hW + pW * 0.3) / W + 0.08, (kL - H2 * 0.03) / W),
         // Rechte Grenze am Boden: ganz im Bild wie links (die Knöpfe sitzen oben rechts)
         xR: Math.max(pW * 0.45, W - pW * 0.45)
       };
@@ -10758,8 +11516,8 @@
       ts.width = `${tw}px`;
       ts.height = `${hole.lip - hole.top}px`;
       ts.borderRadius = `${tw / 2}px ${tw / 2}px 0 0`;
-      const vars = { W, H, Hs, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H * 0.085, dw: H * 0.13 };
-      this._el.scene.classList.toggle("hoch", Hs > H);
+      const vars = { W, H: H2, Hs, pw: pW, ph: pH, gy, gb: Hs - gy, hw: hW, hl: hL, fw: H2 * 0.085, dw: H2 * 0.13 };
+      this._el.scene.classList.toggle("hoch", Hs > H2);
       for (const [k, v] of Object.entries(vars)) this._el.scene.style.setProperty(`--${k}`, `${v}px`);
       const stubeZu = !first && this._roomOn;
       if (stubeZu) this._roomShut();
@@ -10802,6 +11560,7 @@
       this._layoutBote(first);
       this._layoutSig();
       this._layoutGift(first);
+      this._gardenLayout();
       if (!first) {
         this._planeSnap();
         this._placePiles();
@@ -11215,6 +11974,7 @@
     }
     _stop() {
       this._running = false;
+      this._gardenCancel();
       clearTimeout(this._donnerT);
       this._donnerT = null;
       this._waitDue = 0;
@@ -11252,7 +12012,7 @@
     // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
     _cleanup(hold = false) {
       this._steinFlug = null;
-      if (this._ufer) this._bachEnde();
+      if (this._ausflug) this._ausflugEnde();
       if (this._lied) this._liedAus();
       const p = this._el.pika;
       this._shyEnd();
@@ -11395,10 +12155,15 @@
       if (food) return this._run("eatFood", food);
       const gd = this._giftDue();
       if (gd) return this._run(gd);
+      const brot3 = this._jamDran();
+      if (brot3 && (wx.shelter || this._fr)) return this._run(brot3);
       if (wx.shelter) return this._run(this._inside ? "hideout" : "shelter");
       if (this._igel && this._igelFrei()) return this._run("watchIgel");
       if (this._bird?.liedBis && this._liedFrei(this._bird)) return this._run("winterLied");
-      if (this._bachDran()) return this._run("bachAusflug");
+      const ausflug = this._ausflugDran();
+      if (ausflug) return this._run(ausflug);
+      if (this._gardenDran()) return this._run("gardenTrip");
+      if (brot3) return this._run(brot3);
       const s = this._get("s");
       const g = this._get("g");
       const { piles, clean } = this._poops();
@@ -11478,6 +12243,7 @@
         this._tickCoffee,
         this._tickGift,
         this._tickUrlaub,
+        this._tickGarden,
         this._tickSig,
         this._diaryDot
       ]) {
@@ -12201,7 +12967,7 @@
       }
     }
     _foodAdd(f3, drop, vormerken = false) {
-      if (this._ufer) this._interrupt();
+      if (this._ausflug) this._interrupt();
       const { fMin, fMax } = this._g;
       const xf = fMin + f3.x / 99 * (fMax - fMin);
       const kind = FOOD_KINDS[f3.k] || "lz";
@@ -12377,6 +13143,942 @@
         void hay.offsetWidth;
         hay.classList.add("boing");
       }
+    }
+  };
+
+  // src/logik/garten.js
+  var H = 36e5;
+  var SORTEN = {
+    erdbeere: { keim: 6 * H, bluete: 24 * H, reif: 48 * H }
+  };
+  var SCHRITTE = ["saat", "ernte", "glas"];
+  var PORTIONEN = 4;
+  var gardenRipeAt = (beet2) => beet2 ? beet2.saat + SORTEN[beet2.sorte].reif : null;
+  var gardenStage = (beet2, jetzt) => {
+    if (!beet2) return "leer";
+    if (beet2.schritt !== "saat") return beet2.schritt;
+    const alter = jetzt - beet2.saat;
+    const { keim: keim2, bluete: bluete2, reif } = SORTEN[beet2.sorte];
+    return alter >= reif ? "reif" : alter >= bluete2 ? "bluete" : alter >= keim2 ? "keim" : "saat";
+  };
+  var gardenPortions = (beet2) => beet2?.portionen ?? (beet2?.schritt === "glas" ? PORTIONEN : 0);
+  var gardenMayEat = (beet2, aktion, jetzt) => gardenPortions(beet2) > 0 && (aktion === "fruehstueck" || aktion === "teilen") && pikaDay(jetzt) > (beet2[aktion] ?? -Infinity);
+  var gardenDue = (beet2, jetzt) => {
+    const stufe = gardenStage(beet2, jetzt);
+    if (stufe === "glas") return jetzt >= gardenRipeAt(beet2) + 24 * H;
+    if (stufe === "saat") return jetzt >= beet2.saat + H;
+    return true;
+  };
+  var gardenWork = (stufe) => {
+    if (stufe === "leer" || stufe === "glas") return ["saeen", "giessen"];
+    if (stufe === "reif") return ["ernten", "kochen"];
+    if (stufe === "ernte") return ["kochen"];
+    return ["giessen"];
+  };
+  var gardenSer = (beet2) => {
+    if (!beet2) return "";
+    const { id, sorte, saat: saat2, schritt, portionen, fruehstueck, teilen } = beet2;
+    if (portionen == null) return `1|${id}|${sorte}|${saat2}|${schritt}`;
+    const version = schritt === "glas" ? 2 : 3;
+    return `${version}|${id.toString(36)}|${sorte}|${saat2.toString(36)}|${schritt}|${portionen}|${fruehstueck ?? ""}|${teilen ?? ""}`;
+  };
+  var gardenParse = (text) => {
+    if (text === "") return null;
+    if (typeof text !== "string" || text.length > 64) return void 0;
+    const [version, nr, sorte, zeit, schritt, rest, frueh, gast] = text.split("|");
+    const mitVorrat = version === "2" || version === "3";
+    const zahl = (v) => mitVorrat ? parseInt(v, 36) : Number(v);
+    const beet2 = { id: zahl(nr), sorte, saat: zahl(zeit), schritt };
+    if (mitVorrat) {
+      if (!/^[0-4]$/.test(rest)) return void 0;
+      beet2.portionen = Number(rest);
+      for (const [k, tag] of [["fruehstueck", frueh], ["teilen", gast]]) {
+        if (tag === "") continue;
+        if (!Number.isInteger(Number(tag)) || Number(tag) < -1 || Number(tag) > 1e8) return void 0;
+        beet2[k] = Number(tag);
+      }
+    }
+    if (!Number.isSafeInteger(beet2.id) || beet2.id < 1 || !Number.isSafeInteger(beet2.saat) || beet2.saat < 0 || !hasKey(SORTEN, sorte) || !SCHRITTE.includes(schritt) || gardenSer(beet2) !== text) return void 0;
+    return beet2;
+  };
+  var gardenApply = (beet2, aktion, id, jetzt, vorherigePortionen, vorherigerSchritt) => {
+    if (beet2 === void 0 || id !== (beet2?.id ?? null) || !Number.isSafeInteger(Math.floor(jetzt)) || jetzt < 0) return beet2;
+    const stufe = gardenStage(beet2, jetzt);
+    if (aktion === "saeen" && (stufe === "leer" || stufe === "glas") && gardenDue(beet2, jetzt) && id !== Number.MAX_SAFE_INTEGER) {
+      const neu = { ...beet2, id: (id ?? 0) + 1, sorte: "erdbeere", saat: Math.floor(jetzt), schritt: "saat" };
+      if (beet2) neu.portionen = gardenPortions(beet2);
+      return neu;
+    }
+    if (aktion === "ernten" && stufe === "reif") return { ...beet2, schritt: "ernte" };
+    if (aktion === "kochen" && stufe === "ernte") return { ...beet2, schritt: "glas", portionen: PORTIONEN };
+    const gleichesGlas = vorherigerSchritt == null || vorherigerSchritt === "glas" === (stufe === "glas");
+    if (gleichesGlas && vorherigePortionen === gardenPortions(beet2) && gardenMayEat(beet2, aktion, jetzt)) {
+      return { ...beet2, portionen: vorherigePortionen - 1, [aktion]: pikaDay(jetzt) };
+    }
+    return beet2;
+  };
+  var gardenAhead = (a, b) => {
+    if (!a || !b || a.id !== b.id) return (a?.id ?? 0) > (b?.id ?? 0);
+    if (a.schritt !== b.schritt) return SCHRITTE.indexOf(a.schritt) > SCHRITTE.indexOf(b.schritt);
+    if (a.portionen != null || b.portionen != null) {
+      if (a.schritt !== "glas" && (a.portionen == null || b.portionen == null)) return a.portionen != null;
+      if (gardenPortions(a) !== gardenPortions(b)) return gardenPortions(a) < gardenPortions(b);
+      if (a.portionen !== b.portionen) return a.portionen != null;
+      for (const k of ["fruehstueck", "teilen"]) {
+        if (a[k] !== b[k]) return (a[k] ?? -Infinity) > (b[k] ?? -Infinity);
+      }
+    }
+    return a.saat < b.saat;
+  };
+  var jahrgang = (beet2) => beet2.schritt === "glas" ? beet2.id : beet2.id - 1;
+  var gardenMerge = (a, b) => {
+    const [neu, alt] = gardenAhead(a, b) ? [a, b] : [b, a];
+    if (!alt || alt.portionen == null && alt.schritt !== "glas") return neu;
+    const gleich = jahrgang(neu) === jahrgang(alt);
+    if (!gleich && neu.id !== alt.id) return neu;
+    const stand = { ...neu };
+    if (gleich && (gardenPortions(alt) < gardenPortions(neu) || neu.portionen == null && neu.schritt !== "glas")) {
+      stand.portionen = gardenPortions(alt);
+    }
+    for (const k of ["fruehstueck", "teilen"]) {
+      if (alt[k] > (neu[k] ?? -Infinity)) {
+        stand[k] = alt[k];
+        stand.portionen ??= gardenPortions(neu);
+      }
+    }
+    return stand;
+  };
+
+  // src/grafik/garten.js
+  var beere = (x, y, winkel, groesse) => `<g transform="translate(${x} ${y}) rotate(${winkel}) scale(${groesse}) translate(-12 -12)" stroke="none">${BEERE}</g>`;
+  var beet = (regen) => `
+  <ellipse cx="50" cy="62" rx="49" ry="4" fill="#433317" opacity=".26" stroke="none"/>
+  <path d="M5 47L16 32H84L95 47Z" fill="#df9c58"/>
+  <path d="M11 47L19 36Q23 33 29 35Q40 32 48 35Q60 31 69 35Q77 34 81 36L89 47Z"
+    fill="${regen ? "#704634" : "#985f3e"}" stroke-width="1.4"/>
+  <path d="M21 40l3 -1M35 44h3M50 39h2M69 43l2 -1M80 41h1" stroke="${regen ? "#a67451" : "#d39460"}" stroke-width="2.5"/>
+  ${regen ? '<path d="M16 45h7M53 43h8M74 39h4" stroke="#bceff2" stroke-width="1.6"/>' : ""}`;
+  var brett = `
+  <path d="M5 47H95L94 61Q94 63 91 63H9Q6 63 6 61Z" fill="#d78a4a"/>
+  <path d="M8 49H92" stroke="#ffd18a" stroke-width="2.4"/>
+  <path d="M8 61H92M19 55Q31 54 38 56T54 56M66 55H81" stroke="#a86435" stroke-width="1.4"/>
+  <path d="M12 46V60M88 46V60" stroke="${OUT}" stroke-width="9"/>
+  <path d="M12 46V60M88 46V60" stroke="#f4b76c" stroke-width="5.5"/>
+  <path d="M12 51v.4M88 51v.4" stroke-width="2.6"/>`;
+  var tuete = `
+  <g transform="translate(49 35) rotate(-51)" stroke-width="1.4">
+    <path d="M-10 -12H10Q12 0 10 12H-10Q-12 0 -10 -12Z" fill="#fff1c8"/>
+    <path d="M-10 -13H10V-9H-10ZM-10 9H10V12H-10Z" fill="#79ac4c"/>
+    <path d="M-7 -11H3" stroke="#d4e994"/>
+    ${beere(0, 0, 24, 0.69)}
+  </g>`;
+  var aussaat = `
+  <g class="beet-tuete">${tuete}</g>
+  <g fill="#ffdf81" stroke-width="1.4">
+    ${[22, 43, 62].map((x, i) => `<ellipse class="beet-korn" cx="${x}" cy="42" rx="2.5" ry="3.3"
+      style="--weg:${44 - x}px;animation-delay:${0.65 + 0.32 * i}s"/>`).join("")}
+  </g>`;
+  var saat = `
+  <g transform="translate(75 43) rotate(10) scale(.8) translate(-75 -43)">
+    <path d="M75 41V29" stroke-width="6"/><path d="M75 41V29" stroke="#efb377" stroke-width="3"/>
+    <rect x="63" y="11" width="24" height="21" rx="3" fill="#ffe5aa"/>
+    ${beere(75, 21, 14, 0.8)}
+  </g>
+  <path d="M14 45Q22 32 31 45M34 45Q43 30 52 45M54 45Q62 34 69 45" fill="#b5774e" stroke-width="1.5"/>
+  <path d="M20 41l2 -1M40 40l3 -1M61 42h1" stroke="#f0b879"/>`;
+  var keim = `
+  <path d="M0 0Q-3 -9 1 -16" stroke="#385d32" stroke-width="3.4"/>
+  <path d="M-1 -8Q-15 -6 -15 -19Q-2 -21 -1 -8ZM0 -12Q-1 -26 15 -26Q15 -13 0 -12Z" fill="#a2d94f" stroke="#385d32"/>
+  <path d="M-2 -9L-10 -15M1 -13L9 -21" stroke="#609139"/>`;
+  var blatt2 = `
+  <path d="M0 0Q-11 -3 -9 -12L-7 -11Q-9 -16 -6 -19L-4 -17Q-5 -21 0 -24Q5 -21 4 -17L6 -19Q9 -16 7 -11L9 -12Q11 -3 0 0Z" stroke="#355a30"/>
+  <path d="M0 -1V-17M0 -7L-5 -11M0 -10L5 -14" stroke="#c5e874" stroke-width="1.45"/>`;
+  var laub = `<g stroke="#385d32" stroke-width="3.5">
+  <path d="M28 46Q31 25 24 22M50 46Q45 21 51 18M72 46Q66 27 76 22"/>
+  ${[[31, 43, -69], [32, 38, -20], [49, 35, -11], [58, 40, 35], [73, 43, 62], [44, 46, -44], [53, 46, 48]].map(([x, y, w], i) => `<g transform="translate(${x} ${y}) rotate(${w})" fill="${i % 2 ? "#80bf47" : "#579941"}" stroke-width="1.6">${blatt2}</g>`).join("")}
+</g>`;
+  var bluete = `
+  <path d="M-4 -5C-3 -13 5 -12 5 -5C13 -6 13 3 6 3C10 10 1 13 0 7C-4 14 -11 8 -6 3C-14 3 -12 -6 -4 -5Z"
+    fill="#fffdf2" stroke-width="1.4"/>
+  <circle r="4.3" fill="#ffca37" stroke="#c17d24" stroke-width="1.2"/>`;
+  var pflanze = (stufe, regen) => {
+    const keime = stufe === "keim";
+    return `${keime ? `<g transform="translate(24 43) scale(.8)">${keim}</g>
+    <g transform="translate(50 45) scale(1.13)">${keim}</g>
+    <g transform="translate(77 42) scale(.72)">${keim}</g>` : laub}
+    ${regen ? `<g fill="#a3e6ee" stroke="#437c81" stroke-width="1.1">
+      <ellipse cx="19" cy="32" rx="3.1" ry="2.4"/><ellipse cx="57" cy="22" rx="2.8" ry="2.4"/>
+      <path d="M18 31h.6M56 21h.6" stroke="white" stroke-width="1.7"/></g>` : ""}
+    ${stufe === "bluete" ? `<g transform="translate(23 24)">${bluete}</g>
+      <g transform="translate(50 17) scale(1.15)">${bluete}</g>
+      <g transform="translate(76 24) rotate(25)">${bluete}</g>` : ""}`;
+  };
+  var kanne = `
+  <g class="beet-kanne">
+    <path d="M88 11Q102 17 90 25M73 9Q77 -4 88 8" stroke-width="5"/>
+    <path d="M88 11Q102 17 90 25M73 9Q77 -4 88 8" stroke="#b1d86e" stroke-width="2"/>
+    <path d="M76 22L61 13L58 17L74 30Z" fill="#5ca344"/>
+    <path d="M63 15L56 10L50 21L59 20Z" fill="#f3c35f"/>
+    <path d="M67 11L87 6L92 24Q93 27 90 28L76 32Q73 33 72 29Z" fill="#72be4e"/>
+    <path d="M71 14L85 10M74 20L76 27" stroke="#c6ef91" stroke-width="2.7"/>
+  </g>
+  <g class="beet-regen" stroke="#8bdffb" stroke-width="3">
+    <path d="M49 17Q35 18 23 38M52 20Q44 25 42 39M55 22L59 40"/>
+    <path d="M49 17Q35 18 23 38M52 20Q44 25 42 39M55 22L59 40" stroke="#e5fcff" stroke-width="1"/>
+  </g>`;
+  var henkel = `
+  <path d="M30 34C30 0 70 0 70 34" stroke-width="7"/>
+  <path d="M30 34C30 0 70 0 70 34" stroke="#ebaa55" stroke-width="3.6"/>
+  <ellipse cx="50" cy="34" rx="26" ry="5" fill="#8a512e"/>`;
+  var korb = `
+  <path d="M24 33Q26 47 33 48H67Q74 47 76 33Z" fill="#eda952"/>
+  <path d="M30 41Q50 44 70 41M35 35L38 46M45 35L46 46M55 35L54 46M65 35L62 46" stroke="#b86c32"/>
+  <path d="M23 32Q50 36 77 32L76 37Q50 41 24 37Z" fill="#ffd579"/>`;
+  var fruechte = (stufe) => [
+    [24, 32, 35, 29, -17],
+    [76, 32, 65, 29, 17],
+    [50, 25, 50, 25, 8]
+  ].map(([x, y, u, v, w], i) => {
+    if (stufe === "ernte") return beere(u, v, w, 0.88);
+    const rot = beere(x, y, w, 1.15);
+    return stufe === "ernten" ? `<g class="beet-pfluecken" style="transform-origin:${x}px ${y}px;--weg:${u - x}px;--hoch:${v - y}px;animation-delay:${220 + i * 470}ms">${rot}</g>` : rot;
+  }).join("");
+  var ernteKorb = `<g class="beet-tragekorb" transform="translate(6 7) translate(-50 -8)"
+  fill="none" stroke="${OUT}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  ${henkel}${fruechte("ernte")}${korb}</g>`;
+  var topf = `
+  <g class="beet-topf">
+    <path d="M12 31H4V36H14" fill="#a36c40"/>
+    <path d="M10 26L12 41Q13 46 18 46H39Q44 46 45 41L49 26Z" fill="#d6e5e6"/>
+    <path d="M39 32L37 42H21" stroke="#98b9c9" stroke-width="3"/>
+    <path d="M16 33L17 39" stroke="white" stroke-width="2.8"/>
+    <ellipse cx="29.5" cy="26" rx="19.5" ry="4.6" fill="#ec4051"/>
+    <path d="M16 25Q20 23 23 25M30 27h5" stroke="#ffb38d"/>
+    <g class="beet-dampf" stroke="#fff9e6" stroke-width="3.4">
+      <path d="M20 17Q25 14 21 10T23 4M32 17Q28 14 33 9"/>
+    </g>
+  </g>
+  <path class="beet-guss" d="M66 18Q71 18 72 31" stroke="#eb3543" stroke-width="5.5"/>`;
+  var glanz2 = `<path class="beet-glanz" d="M19 14L21 20L26 22L21 24L19 30L17 24L12 22L17 20ZM80 28L82 33L86 35L82 37L80 42L78 37L74 35L78 33Z"
+    fill="#fff5a2" stroke="#cc7c25" stroke-width="1.3"/>`;
+  var glas = (rest) => `<g class="beet-glas">${marmeladenglas(rest)}</g>${rest === 0 ? "" : glanz2}`;
+  var inhalt = (stufe, aktion, regen, rest) => {
+    if (stufe === "getragen") return "";
+    if (aktion === "saeen") return `<g class="beet-bedeckt">${saat}</g>${aussaat}`;
+    if (aktion === "kochen") return `<g class="beet-kochen">${topf}${glas(4)}</g>`;
+    if (aktion === "ernten") return `<g class="beet-laub">${pflanze("reif", regen)}</g>
+    <g class="beet-korb">${henkel}</g>${fruechte(aktion)}<g class="beet-korb">${korb}</g>`;
+    if (stufe === "glas") return glas(rest);
+    if (stufe === "ernte") return henkel + fruechte(stufe) + korb;
+    if (stufe === "reif") return pflanze(stufe, regen) + fruechte(stufe);
+    if (stufe === "bluete" || stufe === "keim") return pflanze(stufe, regen);
+    if (stufe === "saat") return saat;
+    return tuete;
+  };
+  var gardenSvg = (stufe, aktion = "", regen = false, rest = 4) => `
+  <svg viewBox="0 0 100 66" aria-hidden="true" fill="none" stroke="${OUT}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    ${beet(regen)}${inhalt(stufe, aktion, regen, rest)}${brett}
+    ${aktion === "giessen" ? kanne : ""}
+  </svg>`;
+
+  // src/karte/garten.js
+  var BEET = {
+    leer: "Erdbeersamen",
+    saat: "Frische Saat",
+    keim: "Keimlinge",
+    bluete: "Erdbeerblüten",
+    reif: "Reife Erdbeeren",
+    ernte: "Korb voller Erdbeeren",
+    glas: "Erdbeermarmelade",
+    getragen: "Abgeerntetes Beet"
+  };
+  var RUF = { saeen: "Wachs schön!", giessen: "Plitsch!", ernten: "Alle reif!", kochen: "Mmmh!" };
+  var Garten = class {
+    _gardenNow() {
+      return this._haNow() + (this._dbgGardenMs || 0);
+    }
+    _gardenLayout() {
+      const ui = this._gardenUi;
+      if (!ui) return;
+      const breite = Math.min(this._W * 0.36, this._H * 0.56);
+      const x = Math.max(this._W * 0.34, this._W * 0.5 - breite * 0.65);
+      ui.platz = Math.min(this._g.xR, x + breite * 0.5 + this._g.pW * 0.34);
+      ui.beet.style.width = `${breite}px`;
+      ui.beet.style.left = `${x - breite / 2}px`;
+      if (this._gardenVisit?.drin) {
+        this._gardenOrt(this._gardenVisit);
+        this._setX(ui.platz, true);
+      }
+      this._gardenRender();
+    }
+    _tickGarden() {
+      if (!this._gardenKey) return;
+      this._gardenSync();
+      this._gardenRender();
+    }
+    _gardenRender() {
+      if (this._roomOn) this._gardenGlas();
+      const ui = this._gardenUi;
+      if (!ui) return;
+      const { beet: beet2 } = ui;
+      const s = this._gardenVisit;
+      beet2.hidden = !s?.h;
+      if (beet2.hidden) return;
+      const stufe = s.stufe === "glas" && this._roomOk() ? "leer" : s.stufe;
+      const aktion = this._gardenJob?.aktion || "";
+      const regen = this._gardenJob?.regen ?? this._wx.rain > 0;
+      const rest = stufe === "glas" ? gardenPortions(this._gardenState) : 4;
+      const key = `${stufe}/${aktion}/${regen}/${rest}`;
+      if (ui.bild === key) return;
+      ui.bild = key;
+      beet2.innerHTML = gardenSvg(stufe, aktion, regen, rest);
+      beet2.dataset.stufe = stufe;
+      beet2.setAttribute("aria-busy", String(!!aktion));
+      beet2.setAttribute("aria-label", stufe === "glas" && rest === 0 ? "Leeres Marmeladenglas" : BEET[stufe]);
+    }
+    // Beide Karten dürfen dieselbe Arbeit zeigen. Bestätigt der Helfer
+    // inzwischen schon das Ergebnis der anderen, gilt dieser Schritt auch hier.
+    async _gardenErgebnis(s, aktion) {
+      if (aktion === "giessen") return true;
+      const id = s.stand?.id ?? null;
+      await this._gardenCommit(aktion, id);
+      if (this._gardenVisit !== s && this._gardenKitchen !== s || s.signal.aborted || this._gardenProblem) return false;
+      const beet2 = this._gardenState;
+      if (aktion === "saeen") return beet2?.id === (id ?? 0) + 1 && beet2.schritt === "saat";
+      if (beet2?.id !== id) return false;
+      if (aktion === "kochen" && beet2.schritt === "glas") this._jamPause = this._gardenNow() + 6e4;
+      return beet2.schritt === "glas" || aktion === "ernten" && beet2.schritt === "ernte";
+    }
+    async _gardenArbeit(s) {
+      const p = this._el.pika.classList;
+      const arbeit = gardenWork(s.stufe);
+      p.add("look-f");
+      if (s.stufe === "reif") this._say("Oh, Erdbeeren!", 1450);
+      else if (s.stufe === "bluete") this._say("Es blüht!", 1350);
+      else if (s.stufe === "keim") this._say("Die ersten Blätter!", 1350);
+      await this._wait(1650);
+      for (const aktion of arbeit) {
+        if (s.signal.aborted || this._gardenVisit !== s || !this._gardenMayWrite() || this._gardenProblem) return;
+        if (aktion === "kochen" && this._roomOk()) {
+          p.remove("look-f");
+          s.stufe = "getragen";
+          this._gardenKorb(true);
+          this._gardenRender();
+          await this._wait(450);
+          return;
+        }
+        this._gardenJob = { aktion, regen: this._wx.rain > 0 };
+        this._gardenRender();
+        p.add("beet-arbeit");
+        await this._wait(850);
+        this._say(RUF[aktion], 1300);
+        await this._wait(1550);
+        p.remove("beet-arbeit");
+        if (!await this._gardenErgebnis(s, aktion)) return;
+        this._gardenJob = null;
+        if (aktion === "saeen") s.stufe = "saat";
+        if (aktion === "ernten") s.stufe = "ernte";
+        if (aktion === "kochen") s.stufe = "glas";
+        this._gardenRender();
+        if (aktion === "ernten") this._say("Marmelade?", 1450);
+        if (aktion !== arbeit[arbeit.length - 1]) await this._wait(1700);
+      }
+      p.add("happy");
+      if (s.stufe === "glas") this._say("Fertig!", 1600);
+      await this._wait(s.stufe === "glas" ? 3500 : 2100);
+      p.remove("look-f", "happy");
+      this._gardenPause = this._gardenNow() + 3 * 36e5;
+    }
+    _gardenKorb(an) {
+      this._el.pika.classList.toggle("carry", an);
+      this._mouth("#c49762", an ? ernteKorb : null);
+    }
+    // Das Glas steht auch dann noch am Herd, wenn die nächste Saat wächst.
+    _gardenGlas() {
+      const raum = this._el.raumkreis;
+      const vorhanden = this._gardenState?.schritt === "glas" || gardenPortions(this._gardenState) > 0;
+      const fertig = vorhanden && (!this._gardenKitchen || this._gardenKitchen.stufe === "glas");
+      raum.classList.toggle("marmelade-glas", fertig && !this._jamSzene?.tuch);
+      if (fertig) raum.setAttribute("data-portions", String(gardenPortions(this._gardenState)));
+    }
+    // Erst nach dem Ende des Weges wechseln wir in den ganz normalen Raum.
+    // Die Marmelade braucht weder eine weitere Planzeit noch Wiesenblüten.
+    async _gardenEinkochen(s) {
+      if (s.signal.aborted || !this._roomOk() || this._roomRaus() || this._urlaubFern()) return;
+      const p = this._el.pika.classList;
+      const raum = this._el.raumkreis.classList;
+      this._gardenKitchen = s;
+      try {
+        this._gardenKorb(true);
+        await this._roomIn({ k: -1 });
+        await this._roomGo("cook");
+        await this._wait(380);
+        this._gardenKorb(false);
+        this._gardenJob = { aktion: "kochen" };
+        raum.add("marmelade-kocht");
+        this._say("Erdbeermarmelade!", 1700);
+        await this._wait(880);
+        p.add("cooking");
+        this._roomTool("cook");
+        await this._wait(2600);
+        this._roomTool("cook", "taste");
+        await this._wait(630);
+        p.add("lick");
+        this._say("Mmmh!", 1150);
+        await this._wait(1e3);
+        p.remove("lick");
+        this._roomTool("cook");
+        await this._wait(630);
+        if (!await this._gardenErgebnis(s, "kochen")) return;
+        this._gardenJob = null;
+        this._roomTool(null);
+        p.remove("cooking");
+        raum.remove("marmelade-kocht");
+        s.stufe = "glas";
+        this._gardenGlas();
+        this._say("Fertig!", 1600);
+        this._mimik("proud", 1600);
+        this._gardenPause = this._gardenNow() + 3 * 36e5;
+        await this._wait(3200);
+      } finally {
+        if (this._gardenKitchen === s) this._gardenCancel();
+      }
+    }
+    _gardenCancel() {
+      if (this._jamSzene) this._jamEnde(this._jamSzene);
+      if (this._next === "jamBreakfast" || this._next === "jamFriend") this._next = null;
+      this._jamDemo = null;
+      if (this._next === "gardenTrip") this._next = null;
+      this._gardenDemo = null;
+      if (this._gardenKitchen) {
+        this._gardenKitchen = null;
+        this._gardenKorb(false);
+        this._roomTool(null);
+        this._el.pika.classList.remove("cooking", "lick");
+        this._el.raumkreis.classList.remove("marmelade-kocht");
+        this._gardenGlas();
+      }
+      if (!this._gardenJob) return;
+      this._gardenJob = null;
+      this._el.pika.classList.remove("beet-arbeit");
+    }
+  };
+
+  // src/grafik/gartenblick.js
+  var farben = {
+    // Krone von unten nach oben, Wiese von hinten nach vorn
+    spring: ["#376e4c", "#59964d", "#94c959", "#e3ef8f", "#cae67c", "#83bf60", "#55994f"],
+    summer: ["#2b6548", "#4b8b45", "#84b946", "#c8e46f", "#c4df72", "#87be58", "#548b47"],
+    autumn: ["#7e553c", "#b96b35", "#e69e33", "#ffe17c", "#d2d87b", "#a8bb5c", "#688847"],
+    winter: ["#385856", "#507969", "#81a080", "#c3d3ab", "#c1d2a2", "#95b386", "#698d73"]
+  };
+  var blume = (x, y, s, farbe) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-3 -3C-6 -11 4 -11 3 -4C10 -9 13 1 5 1C13 6 4 11 2 5C2 13 -7 10 -4 4C-12 9 -12 -2 -5 -1C-11 -7 -3 -9 -3 -3Z"
+    fill="${farbe}" stroke="#735037" stroke-width=".8"/>
+  <circle r="3.1" fill="#ffc947" stroke="#dc8431"/>
+</g>`;
+  var apfel = (x, y, s, d) => `<g transform="translate(${x} ${y}) scale(${d * s} ${s})">
+  <path d="M0 -3C-13 -10 -10 8 -4 9Q0 8 3 9C10 10 14 -10 0 -3Z" fill="#e85739" stroke="#823e28" stroke-width="1.5"/>
+  <path d="M-7 3Q-2 7 3 5Q8 3 8 -2Q10 5 4 8Q0 7 -3 8Q-6 7 -7 3Z" fill="#c7352f"/>
+  <path d="M-5 1Q-5 -1 -3 -1" stroke="#ffcd8b" stroke-width="2.7" fill="none"/>
+  <path d="M0 -2L-2 -10" stroke="#573727" stroke-width="2"/>
+  <path d="M-1 -6Q3 -15 10 -11Q8 -5 -1 -6Z" fill="#b5d854" stroke="#436131"/>
+</g>`;
+  var baum = (f3, season) => {
+    const schmuck = [[12, 72, 0.87], [42, 44, 0.75], [61, 89, 0.93], [92, 63, 0.85]];
+    return `
+    <ellipse cx="22" cy="181" rx="74" ry="12" fill="#2b522c" opacity=".19"/>
+    <path d="M-9 183Q19 170 12 118L-7 98L-6 78L13 102L18 60L37 70L32 111L70 78L77 86Q44 112 37 127Q28 159 56 179L37 177L31 185L15 179Z"
+      fill="#996343" stroke="#64412f" stroke-width="2.2"/>
+    <path d="M10 175Q26 163 17 111L25 123Q33 115 56 100L34 124Q24 155 32 169L25 165Z" fill="#c78852"/>
+    <path d="M15 171Q24 158 21 146M22 133Q21 127 26 123L40 112M31 172L36 175" fill="none" stroke="#efb46f" stroke-width="2.3"/>
+    <path d="M-4 22Q14 5 29 18Q44 3 61 24Q86 16 93 37Q120 44 112 65Q122 83 97 91Q85 113 64 101Q40 114 28 98Q9 112 -6 99Z"
+      fill="${f3[0]}" stroke="${f3[0]}" stroke-width="3"/>
+    <path d="M-6 19Q16 3 29 17Q48 0 62 23Q87 13 94 36Q120 40 112 65Q108 78 90 76Q82 96 62 86Q46 99 30 81Q20 95 -4 85Z" fill="${f3[1]}"/>
+    <path d="M-6 19Q14 3 29 17Q48 0 62 23Q84 16 92 37Q114 38 112 60Q102 51 84 57Q68 46 58 65Q36 56 26 70Q10 58 -5 72Z" fill="${f3[2]}"/>
+    <path d="M-3 24Q12 10 27 21Q8 18 2 38ZM33 19Q48 4 59 26Q47 15 33 19ZM66 28Q76 18 84 33Q72 35 66 28Z
+      M15 50Q14 39 29 40Q28 49 15 50ZM70 51Q60 54 57 43Q68 39 70 51ZM97 46Q104 44 107 52Q98 52 97 46Z" fill="${f3[3]}"/>
+    <path d="M32 79Q31 67 18 68Q22 78 32 79M78 80Q75 67 65 69Q68 80 78 80M92 79Q106 69 110 81Q102 87 92 79M83 100Q93 111 104 103Q96 95 83 100" fill="${f3[2]}"/>
+    ${season === "winter" ? '<path d="M-4 27Q16 9 30 22Q53 3 62 28M66 31Q87 24 93 41Q109 42 110 55" stroke="#e1edd8" stroke-width="4" fill="none"/>' : schmuck.map(([x, y, s], i) => season === "spring" ? blume(x, y, s, "#ffe4ed") : apfel(x, y, s, i % 2 ? -1 : 1)).join("")}`;
+  };
+  var zaun = (ende) => {
+    const n = Math.min(96, Math.round(ende / 21));
+    const abstand = ende / n;
+    const reihe2 = (d) => Array.from({ length: n }, (_, i) => `M${((i + 0.5) * abstand).toFixed(1)} ${141 + i % 3}${d}`).join("");
+    return `
+    <path d="M0 153H${ende}M0 168H${ende}" stroke="#976940" stroke-width="9"/>
+    <path d="M0 152H${ende}M0 167H${ende}" stroke="#d09c64" stroke-width="6"/>
+    <path d="${reihe2("l7 6v31h-14v-31z")}" fill="#f2d89e" stroke="#b48153" stroke-width="1.5"/>
+    <path d="${reihe2("l-5 6v22")}" fill="none" stroke="#fff2c8" stroke-width="2.4"/>
+    <path d="${reihe2("m5 7v29h-10v-4h7v-27z")}" fill="#d7ad79"/>
+    <path d="${reihe2("m0 11v.2m0 15v.2")}" stroke="#aa8050" stroke-width="2.8"/>`;
+  };
+  var pfosten = (x) => `<g transform="translate(${x} 131)">
+  <rect x="-9" y="6" width="18" height="46" rx="1.5" fill="#dba670" stroke="#89593d" stroke-width="1.6"/>
+  <path d="M-7 13H3V48H-7Z" fill="#f7cf8e"/>
+  <path d="M-5 16V35" stroke="#ffe8b6" stroke-width="2.3"/>
+  <path d="M-12 5L0 -3L12 5V11H-12Z" fill="#f1bc72" stroke="#89593d" stroke-width="1.6"/>
+  <path d="M-10 5L0 0L7 5Z" fill="#ffe4a0"/>
+</g>`;
+  var rose = (x, f3, winter) => `<g transform="translate(${x} 181)">
+  <path d="M-166 -6Q-172 -37 -154 -45Q-132 -58 -112 -44Q-95 -66 -78 -58Q-72 -77 -53 -74Q-29 -77 -29 -58Q-8 -55 -13 -37Q-4 -23 -22 -12Z"
+    fill="${f3[1]}"/>
+  <path d="M-158 -39Q-150 -56 -111 -41Q-99 -60 -77 -55Q-69 -75 -51 -70Q-31 -69 -32 -54Q-12 -49 -18 -36Q-33 -49 -53 -38Q-66 -49 -86 -37Q-110 -47 -116 -33Z"
+    fill="${f3[2]}"/>
+  <path d="M-104 -41Q-100 -52 -90 -50Q-90 -42 -104 -41M-68 -60Q-73 -51 -61 -50Q-59 -56 -68 -60M-47 -50Q-46 -61 -36 -60Q-36 -51 -47 -50" fill="${f3[3]}"/>
+  ${winter ? "" : blume(-82, -47, 0.54, "#ffd4d3") + blume(-53, -61, 0.85, "#ffa7a9") + blume(-27, -43, 0.6, "#fff0d6")}
+</g>`;
+  var gras = (x, y, s, f3) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-23 0Q-26 -13 -33 -14Q-19 -15 -14 -6Q-15 -19 -25 -24Q-10 -25 -7 -10L0 -27L3 -9Q8 -19 20 -20L12 -7Q22 -17 32 -10Q23 -9 20 -1Z" fill="${f3[0]}"/>
+  <path d="M-20 1Q-24 -7 -29 -9Q-13 -10 -10 -3L-9 -16L-3 -5L-1 -9L3 -2Q6 -8 17 -13L13 -3L25 -6L21 1Z" fill="${f3[2]}"/>
+  <path d="M-15 -2L-20 -6M-6 -3L-7 -8M5 -2L9 -6" stroke="${f3[3]}" stroke-width="1.9"/>
+</g>`;
+  var topf2 = (x, winter) => `<g transform="translate(${x} 227)">
+  <ellipse cy="1" rx="24" ry="4" fill="#23492e" opacity=".3"/>
+  <path d="M-14 -20L-10 -2Q0 2 10 -2L14 -20Z" fill="#dc7044" stroke="#754830" stroke-width="1.7"/>
+  <path d="M-10 -18L-8 -5L1 -3L3 -18Z" fill="#f6985c"/>
+  <path d="M-16 -23H16V-16H-16Z" fill="#f5a46d" stroke="#754830" stroke-width="1.7"/>
+  <path d="M-12 -20H1" stroke="#ffd199" stroke-width="2.2"/>
+  <path d="M0 -23Q-6 -32 -12 -38M1 -23Q1 -36 2 -47M6 -23Q9 -31 14 -35" stroke="#456736" stroke-width="2.2" fill="none"/>
+  <path d="M-10 -23Q-17 -32 -21 -30Q-21 -23 -10 -23M-3 -23Q-11 -26 -9 -35Q1 -31 -3 -23M3 -23Q1 -38 11 -39Q11 -30 3 -23M10 -23Q13 -32 23 -29Q20 -23 10 -23" fill="#82ae43" stroke="#42603a" stroke-width="1.4"/>
+  ${blume(-12, -38, 0.77, "#fff8df")}${blume(2, -47, 0.93, winter ? "#d9c8ec" : "#f795a0")}${blume(14, -35, 0.63, "#fff8df")}
+</g>`;
+  function gartenBlick(W, H2, Hs, season) {
+    const s = H2 / 240;
+    const w = W / s;
+    const f3 = farben[season] || farben.summer;
+    const tor = w - Math.min(104, w * 0.24);
+    const winter = season === "winter";
+    return `<svg viewBox="0 0 ${W} ${Hs}" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="garten-rasen" x2="0" y2="1">
+        <stop stop-color="${f3[4]}"/><stop offset=".7" stop-color="${f3[5]}"/><stop offset="1" stop-color="${f3[6]}"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate(0 ${Hs - H2}) scale(${s})">
+      <path d="M0 160Q${w * 0.27} 144 ${w * 0.55} 161T${w} 154V240H0Z" fill="url(#garten-rasen)"/>
+      <path d="M0 167V128Q43 102 73 128Q83 118 106 133Q127 118 139 138Q149 130 175 149L189 164Z" fill="${f3[1]}"/>
+      <path d="M0 165V134Q38 118 73 135Q92 126 102 143Q128 129 144 153L159 165Z" fill="${f3[2]}"/>
+      <path d="M0 176Q${tor / 2} 186 ${tor} 175L${tor + 16} 186Q${tor * 0.57} 181 0 194Z" fill="${f3[6]}" opacity=".6"/>
+      <g transform="translate(${w} 0)">
+        <path d="M-3 154C-44 157 -9 169 -58 178Q-121 194 0 222H3V154Z" fill="#d2a35e"/>
+        <path d="M0 154C-40 158 -5 171 -55 180Q-104 194 0 218Z" fill="#f2cf89"/>
+        <path d="M-11 164Q-11 175 -38 181Q-88 191 -19 201Q-55 190 -26 181Q-8 177 -11 164" fill="#ffe1a4"/>
+        <path d="M-63 188h5M-32 174h3M-34 202h7M-19 189h4" stroke="#c49159" stroke-width="2.6"/>
+      </g>
+      ${w > 580 ? rose(tor, f3, winter) : ""}
+      ${zaun(tor)}
+      ${pfosten(tor)}${pfosten(w - 5)}
+      <path d="M${tor + 4} 151h10v4h-10zM${tor + 4} 169h10v4h-10z" fill="#94664e" stroke="#674735"/>
+      ${baum(f3, season)}
+      ${gras(18, 188, 1, f3)}${gras(tor - 8, 184, 0.72, f3)}
+      ${blume(tor - 20, 169, 0.61, "#fff9e4")}${blume(tor - 10, 175, 0.48, "#ffd870")}
+      ${w > 470 ? gras(74, 185, 0.67, f3) + blume(72, 174, 0.57, "#fff9e4") : ""}
+      ${w > 640 ? gras(w * 0.47, 183, 0.8, f3) + blume(w * 0.47, 165, 0.62, "#fff9e4") + gras(tor - 66, 185, 1, f3) : ""}
+      <path d="M8 204l7 5l4 -8M${w * 0.21} 228l7 4l5 -5M${w * 0.51} 220l5 4l4 -7M${w * 0.82} 230l5 4l3 -4"
+        fill="none" stroke="${f3[4]}" stroke-width="2.5"/>
+      <path d="M48 222h12M${w * 0.38} 231h16M${w * 0.59} 227h10M${w * 0.77} 211h9" stroke="${f3[6]}" stroke-width="3"/>
+      ${topf2(w - 25, winter)}
+      ${gras(10, 241, 1.15, f3)}${gras(w, 244, 0.86, f3)}
+      ${blume(17, 222, 0.8, "#fff9e4")}${blume(32, 231, 0.53, "#ffd460")}
+    </g>
+  </svg>`;
+  }
+
+  // src/karte/gartenweg.js
+  var Gartenweg = class {
+    get _gardenVisit() {
+      return this._ausflug?.ort === "garten" ? this._ausflug : null;
+    }
+    _gardenDran() {
+      if (!this._gardenKey || !this._gardenUi || this._gardenProblem || this._gardenPending || this._gardenNow() < this._gardenPause || !this._ausflugFrei() || !this._gardenMayWrite() || this._wx.shelter || this._sigVac?.hold || this._ausflugMeldung()) return false;
+      const jetzt = this._planNow();
+      if (Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt)) < 4e4) return false;
+      return gardenDue(this._gardenState, this._gardenNow());
+    }
+    // Nur preview.html stellt einen Besuch zu einem bestimmten Stand nach.
+    _gardenEnter(stand = this._gardenState) {
+      this._gardenDemo = { stand };
+      this._greetDue = false;
+      this._next = "gardenTrip";
+      this._interrupt();
+    }
+    // _walkTo hält an der Bildkante an. Hier geht der letzte Hopser ganz hinaus.
+    _gardenGang(x) {
+      const tempo = Math.max(1.55, Math.abs(x - this._x) / this._g.pW);
+      return this._walkTeil(x, tempo, true, 0);
+    }
+    _gardenOrt(s) {
+      const rand = this._g.pW * 0.64;
+      s.rand = -rand;
+      s.einstieg = this._W + rand;
+      s.heim = this._g.home + this._g.pW * 0.6;
+      if (s.h) s.h.innerHTML = gartenBlick(this._W, this._H, this._Hs, this._seasonK);
+    }
+    async _gardenTrip() {
+      const demo = this._gardenDemo;
+      this._gardenDemo = null;
+      if (!this._gardenKey || !this._ausflugFrei() || this._urlaubFern() || this._wx.shelter) return;
+      this._gardenSync();
+      if (!demo && !this._gardenDran()) return;
+      const stand = demo ? demo.stand : this._gardenState;
+      const stufe = gardenStage(stand, this._gardenNow());
+      this._gardenPause = this._gardenNow() + 5 * 6e4;
+      const s = this._ausflug = {
+        ort: "garten",
+        klasse: "im-garten",
+        nachLinks: true,
+        animationen: [],
+        ruhig: calmMotion(),
+        hoehe: 0,
+        stand,
+        stufe,
+        signal: this._ac.signal,
+        ziel: {
+          aufbauen: (besuch) => {
+            this._gardenOrt(besuch);
+            this._gardenRender();
+          },
+          ende: (besuch) => {
+            if (besuch.stufe === "getragen") this._gardenKorb(false);
+            besuch.rand = besuch.heim;
+            this._el.pika.classList.remove("walking", "look-f", "happy", "beet-arbeit");
+            this._lane = 0;
+            if (!besuch.h) this._setX(besuch.heim, true);
+            this._gardenCancel();
+            this._gardenRender();
+          }
+        }
+      };
+      this._gardenOrt(s);
+      try {
+        if (!s.ruhig) await this._gardenGang(s.rand);
+        await this._ausflugWechsel(s, true);
+        const platz = this._gardenUi.platz;
+        if (s.ruhig) this._setX(platz, true);
+        else await this._gardenGang(platz);
+        this._face(-1, true);
+        s.drin = true;
+        await this._gardenArbeit(s);
+        if (s.signal.aborted || this._ausflug !== s) return;
+        s.drin = false;
+        if (!s.ruhig) await this._gardenGang(s.einstieg);
+        await this._ausflugWechsel(s, false);
+        this._face(1, true);
+        if (!s.ruhig) await this._gardenGang(s.heim);
+      } finally {
+        if (this._ausflug === s) this._ausflugEnde();
+      }
+      if (s.stufe === "getragen") await this._gardenEinkochen(s);
+    }
+  };
+
+  // src/karte/garten-speicher.js
+  var lokal = (cfg) => `pika-pet-garden:${cfg.name}`;
+  var KURZ = "Gartenhelfer zu kurz. Bitte auf 64 Zeichen stellen.";
+  var GartenSpeicher = class {
+    _gardenReset() {
+      this._gardenDetach();
+      this._gardenPending = null;
+      this._gardenState = null;
+      this._gardenStamp = 0;
+      this._gardenPruefung = null;
+      this._gardenProblem = "";
+      if (this._cfg.garden !== false) this._gardenSync();
+    }
+    _gardenDetach() {
+      if (this._gardenPending) this._gardenFinish(this._gardenPending, false);
+    }
+    // Erst nach bestätigter Sichtbarkeit (_sichtArm) handeln. Auch ein Garten im Browser
+    // wartet auf den frischen Tagesplan, damit er keinen Urlaub übersieht.
+    _gardenMayWrite() {
+      return !!this._attached && !!this._running && !!this._sicht && !this._away() && this.preview !== true && this._cfg.garden !== false && (!this._cfg.garden_entity || !!this._hass) && !this._bildAlt() && !this._planNewer && !this._urlaubFern();
+    }
+    // Beim Öffnen, nach einer Pause, bei jeder Meldung zum Helfer und unmittelbar vor einer
+    // Entscheidung. Ohne Helfer liest die Karte auch, was ein anderer Tab gespeichert hat.
+    _gardenSync() {
+      if (this._cfg.garden === false) return;
+      const altauftrag = this._gardenPending;
+      if (altauftrag && altauftrag.lauf !== this._runId) this._gardenFinish(altauftrag, false);
+      const id = this._cfg.garden_entity;
+      const ent = id && this._hass?.states[id];
+      let text, problem = "";
+      if (id) {
+        text = ent?.state;
+        if (!this._hass || this._getrennt()) problem = "Keine Verbindung zum Garten.";
+        else if (!ent || text === "unavailable" || text === "unknown") problem = "Gartenhelfer nicht bereit.";
+        else if (Number(ent.attributes?.max) < 64) problem = KURZ;
+      } else {
+        try {
+          text = localStorage.getItem(lokal(this._cfg)) ?? "";
+        } catch {
+          problem = "Browserspeicher gesperrt.";
+        }
+      }
+      const vorher = this._gardenState;
+      const beet2 = gardenParse(text);
+      if (!problem && beet2 === void 0) problem = "Unbekanntes Gartenformat. Bitte Karte aktualisieren.";
+      if (!problem) {
+        const stamp = Date.parse(ent?.last_updated) || 0;
+        const auftrag = this._gardenPending;
+        if (auftrag && text !== auftrag.vorher && text !== auftrag.nachher) {
+          const gemeinsam = auftrag.gesendet && beet2 && this._gardenStamp && stamp >= this._gardenStamp && !gardenAhead(this._gardenState, beet2) && this._gardenMayWrite();
+          if (gemeinsam && !auftrag.bestaetigt) {
+            auftrag.frist ??= setTimeout(auftrag.abbruch, 500);
+            return;
+          }
+          if (gemeinsam) this._gardenState = gardenMerge(gardenParse(auftrag.nachher), beet2);
+          this._gardenFinish(auftrag, !!gemeinsam);
+        }
+        const alt = this._gardenState;
+        const ziel = id && this._gardenStamp !== null ? gardenMerge(alt, beet2) : beet2;
+        if (id && (gardenAhead(alt, beet2) || gardenSer(ziel) !== text)) {
+          if (!beet2 && stamp >= this._gardenStamp) this._gardenStamp = null;
+          const probe = this._gardenPruefung;
+          const warten = probe?.stamp === stamp && probe.lauf === this._runId && Date.now() < probe.bis;
+          if (beet2 && stamp >= this._gardenStamp && this._gardenStamp && !warten && !this._gardenPending && this._gardenMayWrite()) {
+            this._gardenPruefung = { stamp, lauf: this._runId, bis: Date.now() + 2e4 };
+            this._gardenSend(text, gardenSer(ziel), stamp);
+          }
+          if (this._gardenPending) return;
+          problem = beet2 && this._gardenStamp !== null ? "Warte auf den aktuellen Gartenstand." : "Gartenhelfer geleert. Bitte Karte neu laden.";
+        } else {
+          this._gardenStamp = Math.max(this._gardenStamp, stamp);
+          if (gardenSer(alt) !== text) this._gardenState = beet2;
+        }
+      }
+      const neu = problem !== this._gardenProblem || vorher !== this._gardenState;
+      this._gardenProblem = problem;
+      const offen = this._gardenPending;
+      if (offen && (problem || text !== offen.vorher)) this._gardenFinish(offen, !problem && text === offen.nachher);
+      else if (neu) this._gardenRender();
+    }
+    async _gardenCommit(aktion, id, vorherigePortionen, vorherigerSchritt) {
+      if (this._gardenPending || !this._gardenMayWrite() || this._asleep || this._ac?.signal.aborted) return false;
+      this._gardenSync();
+      if (this._gardenProblem || this._gardenPending) return false;
+      const alt = this._gardenState;
+      const neu = gardenApply(alt, aktion, id, this._gardenNow(), vorherigePortionen, vorherigerSchritt);
+      if (neu === alt) return false;
+      const text = gardenSer(neu);
+      if (this._cfg.garden_entity) return this._gardenSend(gardenSer(alt), text);
+      try {
+        localStorage.setItem(lokal(this._cfg), text);
+      } catch {
+        this._gardenProblem = "Speichern im Browser fehlgeschlagen.";
+        this._gardenRender();
+        return false;
+      }
+      this._gardenSync();
+      return gardenSer(this._gardenState) === text;
+    }
+    // Vor dem Schreiben den Helfer erneut lesen. Auch während der Antwort kann eine andere
+    // Karte geerntet haben, der Urlaub begonnen oder ein anderer Helfer ausgewählt worden sein.
+    // Bei Verbindungsverlust oder ausbleibendem Echo keine veralteten Befehle
+    // in eine Warteschlange stellen.
+    _gardenSend(vorher, nachher, korrektur = null) {
+      const id = this._cfg.garden_entity;
+      const offen = { vorher, nachher, lauf: this._runId, signal: korrektur ? null : this._ac?.signal };
+      const fertig = new Promise((resolve) => {
+        offen.resolve = resolve;
+      });
+      this._gardenPending = offen;
+      offen.abbruch = () => {
+        if (this._gardenPending !== offen) return;
+        this._gardenFinish(offen, false);
+        if (offen.frist) this._gardenSync();
+      };
+      offen.signal?.addEventListener("abort", offen.abbruch, { once: true });
+      offen.timer = setTimeout(offen.abbruch, 1e4);
+      this._gardenRender();
+      const senden = async () => {
+        const h = this._hass;
+        const frisch = h.callApi ? await h.callApi("GET", `states/${id}`) : h.states[id];
+        if (this._gardenPending !== offen) return;
+        if (offen.lauf !== this._runId || !this._gardenMayWrite() || !korrektur && this._asleep || frisch?.state !== vorher || this._hass.states[id]?.state !== vorher || Number(frisch.attributes?.max) < nachher.length) return offen.abbruch();
+        if (korrektur) {
+          this._gardenStamp = korrektur;
+          this._gardenPruefung.bis = Infinity;
+        } else offen.gesendet = true;
+        await this._hass.callService("input_text", "set_value", { entity_id: id, value: nachher });
+        if (offen.gesendet && this._gardenPending === offen) {
+          offen.bestaetigt = true;
+          if (offen.frist) this._gardenSync();
+        }
+      };
+      senden().catch(offen.abbruch);
+      return fertig;
+    }
+    _gardenFinish(offen, ok) {
+      if (this._gardenPending !== offen) return;
+      offen.signal?.removeEventListener("abort", offen.abbruch);
+      clearTimeout(offen.frist);
+      clearTimeout(offen.timer);
+      this._gardenPending = null;
+      offen.resolve(ok);
+      this._gardenRender();
+    }
+  };
+
+  // src/karte/fruehstueck.js
+  var brot2 = (bild3, mass) => `<g transform="translate(9 17) rotate(-17) scale(${mass}) translate(-12 -12)">${bild3.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
+  var SCHEIBE2 = brot2(MARMELADENBROT, 1.5);
+  var GROSS = brot2(MARMELADENBROT, 1.95);
+  var BISS = brot2(MARMELADENBISS, 1.45);
+  var Fruehstueck = class {
+    _jamDran() {
+      const stand = this._gardenState;
+      if (!gardenPortions(stand) || !this._gardenKey || this._gardenPending || this._gardenProblem || this._jamSzene || this._ausflug || this._foods.length || this._igel || this._gb || this._sigVac?.hold || !this._gardenMayWrite()) return null;
+      const t = this._gardenNow();
+      const plan = this._planNow();
+      if (t < this._jamPause || Math.min(this._slotNext - plan, this._wakeLeft(plan)) < 3e4) return null;
+      const fr = this._fr;
+      if (fr) {
+        if (!this._cfg.friend || fr.kind !== "pino" || !fr.arrived || !fr.greeted || fr.leaving || fr.busy || !!fr.drin !== !!this._roomPk || Date.now() >= fr.until - FRIEND_LAST) return null;
+        return gardenMayEat(stand, "teilen", t) ? "jamFriend" : null;
+      }
+      if (this._roomOn || this._wx.shelter && !this._roomOk()) return null;
+      return new Date(t).getHours() >= 4 && gardenMayEat(stand, "fruehstueck", t) ? "jamBreakfast" : null;
+    }
+    // Nur die Vorschau kann den Zeitpunkt und den Gast vorgeben.
+    _gardenEssenDemo(aktion, stand, spaet = false) {
+      this._jamDemo = { stand, spaet };
+      if (aktion === "teilen") this._friendCome(1, 35e3, true, "pino");
+      this._next = aktion === "teilen" ? "jamFriend" : "jamBreakfast";
+      this._start();
+    }
+    async _jamBreakfast() {
+      await this._jamEssen(null, (ms) => this._wait(ms));
+    }
+    async _jamFriend() {
+      const gast = this._fr;
+      if (gast?.kind !== "pino" || !this._cfg.friend) return;
+      await this._withFriend(async (fr, w) => {
+        if (fr !== gast) return;
+        fr.greeted = true;
+        await this._jamEssen(fr, w);
+      }, { ohneSprung: true });
+    }
+    async _jamEssen(fr, w) {
+      const aktion = fr ? "teilen" : "fruehstueck";
+      const jetzt = this._gardenNow();
+      const stand = this._jamDemo?.stand ?? this._gardenState;
+      const spaet = this._jamDemo?.spaet ?? new Date(jetzt).getHours() >= 12;
+      this._jamDemo = null;
+      if (!gardenMayEat(stand, aktion, jetzt) || this._urlaubFern() || this.preview === true) return;
+      const s = this._jamSzene = { fr, rest: gardenPortions(stand), signal: this._ac.signal };
+      this._jamPause = jetzt + 6e4;
+      const p = this._el.pika.classList;
+      try {
+        if (fr) {
+          if (fr.drin) await this._frMeet(fr, w, 1.25, this._g.pW * 1.62);
+          else await this._frGegenueber(fr, w, 1.62);
+        } else {
+          if (this._roomOk()) await this._roomIn({ k: -1 });
+          await this._walkTo(this._W * 0.42, 1.25);
+          this._face(1);
+        }
+        if (this._jamSzene !== s || s.signal.aborted) return;
+        this._jamDecke(s);
+        this._say(fr ? "Selbst gekocht!" : spaet ? "Marmeladenbrot!" : "Frühstück!", 1500, true);
+        await w(1650);
+        if (fr) {
+          this._frSay(fr, "Für mich?", 1200);
+          await w(1350);
+        }
+        p.add("beere-schiebt");
+        await w(540);
+        if (pikaDay(jetzt) !== pikaDay(this._gardenNow()) || !this._gardenMayWrite()) return;
+        await this._gardenCommit(aktion, stand.id, s.rest, stand.schritt);
+        const neu = this._gardenState;
+        if (s.signal.aborted || this._jamSzene !== s || this._gardenProblem || neu?.id !== stand.id || neu[aktion] !== pikaDay(jetzt) || gardenPortions(neu) !== s.rest - 1) return;
+        const inhalt2 = s.tuch.querySelector(".jam-inhalt");
+        inhalt2.style.transform = `scaleY(${(s.rest - 1) / s.rest})`;
+        s.tuch.setAttribute("data-portions", String(s.rest - 1));
+        s.tuch.setAttribute("aria-label", this._jamText(s.rest - 1));
+        const links = this._dir > 0;
+        const meins = this._jamTeller(s, fr ? links ? 19 : 81 : 27, false);
+        const deins = fr && this._jamTeller(s, links ? 81 : 19, true);
+        await w(650);
+        p.remove("beere-schiebt");
+        if (fr) {
+          this._say("Das große für dich!", 1550);
+          await w(1450);
+          fr.el.classList.add("beere-greift");
+          await w(380);
+          deins.remove();
+          fr.el.classList.remove("beere-greift");
+          this._frCarry(fr, GROSS);
+          this._frHappy(fr, 1e3);
+          await w(480);
+        } else await w(700);
+        meins.remove();
+        this._frPikaCarry(SCHEIBE2);
+        await w(850);
+        this._frPikaCarry(BISS);
+        if (fr) this._frCarry(fr, BISS);
+        await w(620);
+        if (fr) this._frEat(fr, "#d92742", 1350, BISS);
+        await this._eat("#d92742", 1350, BISS);
+        this._frPikaCarry(null);
+        if (fr) this._frEatEnd(fr);
+        p.add("beere-rot", "happy");
+        if (fr) {
+          fr.el.classList.add("beere-rot");
+          this._frSay(fr, "Noch besser als pur!", 1750);
+          this._frHappy(fr, 1600);
+        } else this._say("Mmmh!", 1200);
+        await w(1250);
+        p.add("beere-leckt");
+        if (fr) fr.el.classList.add("beere-leckt");
+        await w(820);
+        if (s.rest === 1) {
+          this._say("Bis zum letzten Klecks!", 1600);
+          await w(1700);
+        }
+      } finally {
+        this._jamEnde(s);
+      }
+    }
+    _jamText(rest) {
+      return rest ? `Erdbeermarmelade, noch ${rest} von 4 Portionen` : "Leeres Marmeladenglas";
+    }
+    _jamDecke(s) {
+      const { pW, gy } = this._g;
+      const breite = pW * 0.86;
+      const mitte = s.fr ? (s.fr.x + this._x) / 2 : this._x + 0.8 * pW;
+      const el = s.tuch = document.createElement("div");
+      el.className = "jam-tuch";
+      el.style.cssText = `width:${breite}px;left:${mitte - breite / 2}px;top:${gy + 0.065 * pW - breite * 0.66}px`;
+      el.innerHTML = fruehstueckSvg(s.rest, !!s.fr);
+      el.setAttribute("role", "img");
+      el.setAttribute("data-portions", String(s.rest));
+      el.setAttribute("aria-label", this._jamText(s.rest));
+      this._fxEl().appendChild(el);
+      if (this._roomOn) this._gardenGlas();
+    }
+    _jamTeller(s, x, gross2) {
+      const toast = document.createElement("span");
+      toast.className = gross2 ? "jam-brot gross" : "jam-brot";
+      toast.style.left = `${x}%`;
+      toast.innerHTML = MARMELADENBROT;
+      s.tuch.appendChild(toast);
+      return toast;
+    }
+    _jamEnde(s) {
+      if (this._jamSzene !== s) return;
+      this._jamSzene = null;
+      s.tuch?.remove();
+      for (const el of [this._el.pika, s.fr?.el]) {
+        el?.classList.remove("beere-schiebt", "beere-greift", "beere-rot", "beere-leckt", "carry", "eating");
+      }
+      if (s.fr) {
+        this._frEatEnd(s.fr);
+        this._frCarry(s.fr, null);
+      }
+      this._mouth("#d92742");
+      this._mouth(null);
+      if (this._roomOn) this._gardenGlas();
     }
   };
 
@@ -13009,7 +14711,7 @@
     async _birdVisit(id, force, pk2, late = 0) {
       const plaetze = this._areal().perches;
       const si = Math.floor(pk2.spot * (plaetze.length + 1));
-      const rockBusy = () => !this._ufer?.h && (this._lift !== 0 || this._action === "lookout");
+      const rockBusy = () => !this._ausflug?.h && (this._lift !== 0 || this._action === "lookout");
       let waited = 0;
       if (si >= plaetze.length) {
         for (; waited < 6e3 && rockBusy(); waited += 500) await this._cw(id, 500);
@@ -13168,7 +14870,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, m);
-        if (m.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+        if (m.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
         if (m.scared) throw FLEE;
       };
       const run = async (x, speed = 1, y = yG) => {
@@ -13331,7 +15033,7 @@
       const FLEE = {};
       const step = async (ms) => {
         await this._cw(id, ms, f3);
-        if (f3.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
+        if (f3.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - f3.x) < pW * 0.55) f3.scare();
         if (f3.scared) throw FLEE;
       };
       const hop = async (x, fast = false, y = f3.y) => {
@@ -13478,7 +15180,7 @@
       };
       let shy = true;
       const near = () => {
-        const n = s.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
+        const n = s.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
         const hit = n && shy;
         shy = !n;
         return hit;
@@ -13676,18 +15378,18 @@
       i.wecker.forEach((weiter) => weiter());
     }
     _igelFlug(i, ab) {
-      const { w, x, y, blatt: blatt2 } = i;
+      const { w, x, y, blatt: blatt3 } = i;
       const wind = !!i.tipp;
       i.fang = !!i.tipp?.fang;
       const n = i.fang ? { x: i.px + this._g.pW * 31 / 120, y: this._g.gy - this._g.pH * 0.43 } : { x: x - w * 0.42, y: y - w * 0.2 };
       const dx = n.x + w * (i.fang ? 0.15 : -0.11) - (x + w * 13 / 96);
       const dy = n.y + w * (i.fang ? 0.04 : -0.095) - (y - w * 52 / 96);
       const bilder = igelFlug(w, dx, dy, wind);
-      if (ab >= IGEL.flug || i.tipp?.fort) blatt2.hidden = true;
+      if (ab >= IGEL.flug || i.tipp?.fort) blatt3.hidden = true;
       else if (i.ruhig) {
-        blatt2.style.transform = wind ? bilder[3].transform : bilder.at(-2).transform;
+        blatt3.style.transform = wind ? bilder[3].transform : bilder.at(-2).transform;
       } else {
-        i.flug = blatt2.animate(bilder, { duration: IGEL.flug, fill: "both" });
+        i.flug = blatt3.animate(bilder, { duration: IGEL.flug, fill: "both" });
         i.flug.currentTime = ab;
       }
     }
@@ -13714,7 +15416,7 @@
     }
     // Nur bei einem Szenenwechsel rechnen. Dazwischen bewegen sich die SVG-Teile im Browser.
     _igelBild(i, t) {
-      const { el, weg, blatt: blatt2 } = i;
+      const { el, weg, blatt: blatt3 } = i;
       const ab = t - (i.tipp?.t ?? IGEL.blatt);
       const bereit = t >= IGEL.da && ab < 0;
       if (bereit !== i.bereit) {
@@ -13738,17 +15440,17 @@
         i.gefallen = true;
         this._igelFlug(i, ab);
       }
-      if (ab >= IGEL.flug || i.ruhig && ab >= IGEL.niesen) blatt2.hidden = true;
+      if (ab >= IGEL.flug || i.ruhig && ab >= IGEL.niesen) blatt3.hidden = true;
       if (!i.dabei) {
         if (i.fang && ab >= IGEL.nase && t >= i.neu + 250) this._igelLos(i);
         return;
       }
       const p = this._el.pika.classList;
-      const himmel = i.fang && ab < IGEL.nase;
+      const himmel2 = i.fang && ab < IGEL.nase;
       const schielt = i.fang && ab >= IGEL.nase && ab < IGEL.niesen;
-      p.toggle("ig-blick", !himmel && !schielt && t >= IGEL.da && t < IGEL.tschuss);
+      p.toggle("ig-blick", !himmel2 && !schielt && t >= IGEL.da && t < IGEL.tschuss);
       p.toggle("look-f", t >= IGEL.heim);
-      p.toggle("look-up", !!himmel);
+      p.toggle("look-up", !!himmel2);
       p.toggle("crosseye", !!schielt);
       if (t >= IGEL.da && t < 15500 && ab < 0 && !i.merk.erkannt) {
         i.merk.erkannt = true;
@@ -13772,7 +15474,7 @@
       const merk = this._igelMerk;
       const zeit = () => Date.now() - merk.start;
       if (zeit() >= IGEL.ende) return;
-      if (this._ufer) this._interrupt();
+      if (this._ausflug) this._interrupt();
       const w = Math.max(54, this._H * 0.32);
       const x = this._festClear(this._W - Math.min(this._W * 0.31, this._H * 0.71), w, this._W * 0.62, this._W - w * 0.65);
       const px = x - Math.max(this._H * 0.32, w / 2 + this._g.pW * 0.36);
@@ -13784,13 +15486,13 @@
       <div class="ig-bild">${igelBild}</div><div class="ig-blatt">${igelBlatt(pk2.gold)}</div>
       </div><div class="ig-gras">${igelGras}</div>`;
       const weg = el.querySelector(".ig-weg");
-      const blatt2 = el.querySelector(".ig-blatt");
+      const blatt3 = el.querySelector(".ig-blatt");
       const i = this._critter({
         at,
         zeit,
         el,
         weg,
-        blatt: blatt2,
+        blatt: blatt3,
         x,
         y,
         w,
@@ -13884,21 +15586,33 @@
     }
   };
 
+  // src/logik/ausflugsweg.js
+  var ausflugsBlock = (t) => Math.floor(t / FRIEND_WIN.win);
+  var ausflugsFenster = (t) => {
+    const seit = t % FRIEND_WIN.win;
+    const ende = FRIEND_WIN.spread + FRIEND_WIN.stay[1] * 6e4;
+    return seit >= ende + 3e4 && seit < FRIEND_WIN.win - 6e4;
+  };
+  var ausflugsGeo = (W, H2, pW, Hs) => {
+    const u = H2 / 248;
+    const w = W / u;
+    const pw = pW / u;
+    return { u, w, pw, oben: (Hs - H2) / u, links: pw * 0.46, rechts: w - pw * 0.46 };
+  };
+
   // src/logik/bach.js
   var bachWetter = (licht, wx, temperatur) => (licht == null || licht >= 15) && temperatur >= 12 && temperatur <= 26 && !(wx.wet || wx.snow || wx.snowcover || wx.hail || wx.windy || wx.storm || wx.shelter || wx.flash || wx.fog);
   var bachZeit = (t) => {
-    const block = 30 * 6e4;
     const h = new Date(t).getHours();
-    return h >= 10 && h < 16 && t % block >= 26.5 * 6e4 && t % block < 29 * 6e4 && seedRnd("holzboot", Math.floor(t / block)) < 0.28;
+    return h >= 10 && h < 16 && ausflugsFenster(t) && seedRnd("holzboot", ausflugsBlock(t)) < 0.28;
   };
-  var bachGeo = (W, H, pW, Hs = H) => {
-    const u = H / 248;
-    const w = W / u;
-    const pw = pW / u;
+  var bachGeo = (W, H2, pW, Hs = H2) => {
+    const g = ausflugsGeo(W, H2, pW, Hs);
+    const { w, pw } = g;
     const ab = Math.max(0.22 * w, 0.63 * pw);
     const an = w * 0.835 - pw * 0.27;
     const mast = pw * 0.27;
-    return { u, w, oben: (Hs - H) / u, pw, ab, an, mast, links: pw * 0.46, rechts: w - pw * 0.46, weg: 162 };
+    return { ...g, ab, an, mast, weg: 162 };
   };
   var BACH_FAHRZEIT = 13200;
   var bachKurs = (g, f3) => {
@@ -13908,6 +15622,244 @@
     });
     const x = f3 + 0.055 * Math.sin((f3 - 0.5) * 2 * Math.PI) + 0.12 * f3 * (1 - f3);
     return a(x, 183 + 23 * Math.sin(f3 * Math.PI) + 3 * Math.sin(f3 * 3 * Math.PI));
+  };
+
+  // src/logik/wald.js
+  var waldWetter = (licht, wx) => (licht == null || licht >= 5) && !(wx.wet || wx.snow || wx.snowcover || wx.hail || wx.windy || wx.storm || wx.shelter || wx.flash || wx.fog);
+  var waldZeit = (t) => {
+    const h = new Date(t).getHours();
+    return h >= 8 && h < 16 && ausflugsFenster(t) && seedRnd("specht", ausflugsBlock(t)) < 0.28;
+  };
+  var waldGeo = (W, H2, pW, Hs = H2, jahreszeit = "summer") => {
+    const g = ausflugsGeo(W, H2, pW, Hs);
+    const stamm = Math.min(g.w * 0.72, g.w - 100);
+    const platz = stamm - 56 / 120 * g.pw * 0.9;
+    const halt = Math.min(g.w * 0.43, platz - g.pw * 0.78);
+    return { ...g, weg: 196, stamm, platz, halt: Math.max(g.links, halt), jahreszeit };
+  };
+  var WALD_RUF = [340, 640, 480];
+  var WALD_ANTWORT = [320, 320, 620, 480];
+
+  // src/logik/waldsee.js
+  var SEE_VARIANTEN = ["verkehrt", "niesen", "grummeln", "seerose"];
+  var seeVariante = (letzte, r) => {
+    const auswahl = SEE_VARIANTEN.filter((k) => k !== letzte);
+    return auswahl[Math.floor(r * auswahl.length)];
+  };
+  var waldseeWetter = (licht, wx, temp, wind = 0) => (licht == null || licht >= 8) && (temp == null || temp >= 4) && wind <= 5 && !(wx.wet || wx.snow || wx.snowcover || wx.hail || wx.windy || wx.storm || wx.shelter || wx.flash || wx.fog);
+  var waldseeZeit = (t) => {
+    const h = new Date(t).getHours();
+    return h >= 9 && h < 16 && ausflugsFenster(t) && seedRnd("waldsee", ausflugsBlock(t)) < 0.28;
+  };
+  var waldseeGeo = (W, H2, pW, Hs = H2, jahreszeit = "summer") => {
+    const g = ausflugsGeo(W, H2, pW, Hs);
+    const platz = g.w * 0.46;
+    return { ...g, weg: 140, platz, kante: platz + g.pw * 0.355, spiegel: 164, jahreszeit };
+  };
+
+  // src/logik/ausfluege.js
+  var AUSFLUEGE = {
+    bach: { aktion: "bachAusflug", klasse: "am-bach", zeit: bachZeit, wetter: bachWetter, geo: bachGeo, reserve: 6e4 },
+    wald: { aktion: "waldAusflug", klasse: "im-wald", zeit: waldZeit, wetter: waldWetter, geo: waldGeo, reserve: 6e4 },
+    waldsee: { aktion: "waldseeAusflug", klasse: "am-waldsee", zeit: waldseeZeit, wetter: waldseeWetter, geo: waldseeGeo, reserve: 6e4 }
+  };
+  var ausflugsZiel = (t, licht, wx, temp, tage = {}, frei = Infinity, wind = 0) => {
+    if (!ausflugsFenster(t)) return null;
+    const tag = localDay(t);
+    const ziele = Object.keys(AUSFLUEGE).filter((ort2) => {
+      const ziel = AUSFLUEGE[ort2];
+      return tage[ort2] !== tag && frei > ziel.reserve && ziel.zeit(t) && ziel.wetter(licht, wx, temp, wind);
+    });
+    if (ziele.length < 2) return ziele[0] ?? null;
+    return ziele[Math.floor(seedRnd("ausflugsziel", ausflugsBlock(t)) * ziele.length)];
+  };
+
+  // src/grafik/ausfluege.js
+  var ausflugsBusch = `<svg viewBox="0 0 600 248" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M22 0H580Q600 28 570 67Q610 109 574 153Q606 192 578 248H21Q-13 216 27 169Q-16 146 20 85Q-11 38 22 0" fill="#87b459"/>
+  <path d="M22 0H580Q592 46 542 46Q520 87 456 72Q401 118 352 67Q311 102 265 65Q224 95 176 70Q145 103 86 69Q41 87 19 66Q0 41 22 0" fill="#a5cb6a"/>
+  <path d="M58 129Q124 127 119 95Q81 85 58 129 M240 144Q182 125 205 97Q238 107 240 144 M333 120Q370 78 394 114Q385 141 333 120 M459 130Q490 100 526 123Q522 163 459 130" fill="#739e4b"/>
+  <path d="M21 248Q8 176 87 184Q124 135 181 178Q230 140 263 191Q297 134 347 165Q400 118 439 179Q490 159 514 193Q577 173 578 248" fill="#659447"/>
+</svg>`;
+
+  // src/karte/ausfluege.js
+  var ausflugsTeil = (parent, klasse, bild3 = "") => {
+    const el = document.createElement("div");
+    el.className = klasse;
+    if (bild3) el.innerHTML = bild3;
+    parent.appendChild(el);
+    return el;
+  };
+  var Ausfluege = class {
+    _ausflugMeldung() {
+      return this._winL?.open || this._sigVac?.mode === "stuck" || this._bote?.list?.some((a) => a.phase === "done" || a.live || a.phase === "run" && (a.st === "error" || a.st === "actionrequired"));
+    }
+    _ausflugFrei() {
+      return !this._ausflug && !this._fr && !this._igel && !this._gb && !this._roomOn && !this._inside && !this._asleep && !this._fort && !this._foods.length;
+    }
+    _ausflugWetter(ort2, wx = this._wx) {
+      if (ort2 === "garten") return !wx.shelter;
+      return AUSFLUEGE[ort2].wetter(this._dbgElev ?? this._elev, wx, this._dbgWeather?.temp ?? this._wxRaw?.temp, this._wind);
+    }
+    _ausflugDran() {
+      const t = this._visitNow();
+      if (!ausflugsFenster(t) || this._ausflugFenster === ausflugsBlock(t) || !this._ausflugFrei() || this._ausflugMeldung() || this._bildAlt()) return null;
+      const jetzt = this._planNow();
+      const frei = Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt));
+      const ort2 = ausflugsZiel(
+        t,
+        this._dbgElev ?? this._elev,
+        this._wx,
+        this._dbgWeather?.temp ?? this._wxRaw?.temp,
+        this._ausflugTage,
+        frei,
+        this._wind
+      );
+      return ort2 ? AUSFLUEGE[ort2].aktion : null;
+    }
+    // Das Ziel zeichnet seine Kulisse in s.h und s.v, spielt eine Szene und
+    // entfernt eigene Haltungen bei jedem Abbruch synchron in ende. Mit einem
+    // Gegenstand beginnt und endet der Weg an der Tür (tragen). Ohne ihn geht
+    // Pika direkt los. Alle Wege sind über die Lebensschleife unterbrechbar.
+    async _aufAusflug(ort2, ziel) {
+      if (!this._ausflugFrei() || !this._ausflugWetter(ort2)) return;
+      const t = this._visitNow();
+      this._ausflugFenster = ausflugsBlock(t);
+      if (!this._forced) (this._ausflugTage ??= {})[ort2] = localDay(t);
+      const g = AUSFLUEGE[ort2].geo(this._W, this._H, this._g.pW, this._Hs, this._seasonK);
+      const s = this._ausflug = {
+        ort: ort2,
+        ziel,
+        g,
+        rand: g.rechts * g.u,
+        ruhig: calmMotion(),
+        animationen: [],
+        klasse: AUSFLUEGE[ort2].klasse,
+        einstieg: g.links * g.u,
+        hoehe: this._H * (0.9 - g.weg / 248)
+      };
+      try {
+        if (ziel.tragen) {
+          await this._enterBurrow(this._ausflugTempo(this._g.home, 1.35));
+          await this._wait(540);
+          this._face(1, true);
+          ziel.tragen(true);
+          await this._to("door", 460);
+          this._inside = false;
+          await this._to("out", 410);
+        }
+        await this._ausflugGang(s.rand, 1.28);
+        this._face(1);
+        await this._ausflugWechsel(s, true);
+        await ziel.spielen(s);
+        this._face(-1);
+        await this._wait(350);
+        await this._ausflugGang(g.links * g.u, 1.23);
+        await this._ausflugWechsel(s, false);
+        if (ziel.tragen) {
+          await this._enterBurrow(this._ausflugTempo(this._g.home, 1.28));
+          ziel.tragen(false);
+          await this._wait(500);
+          await this._comeOut();
+        } else {
+          await this._ausflugGang(Math.max(this._g.home, s.rand - this._g.pW * 0.85));
+        }
+      } finally {
+        if (this._ausflug === s) this._ausflugEnde();
+      }
+    }
+    _ausflugTempo(x, min) {
+      return Math.max(min, Math.abs(x - this._x) / (this._g.pW * 2.85));
+    }
+    _ausflugGang(x, tempo = 0.94) {
+      return this._walkTo(x, this._ausflugTempo(x, tempo), true);
+    }
+    // Für eine Entscheidung am Ziel. Der native Knopf übernimmt auch die
+    // Tastatur. Ein Tipp auf einer Karte ändert nur den dortigen Verlauf.
+    _ausflugTaste(s, klasse, hinweis, antwort) {
+      const taste = s.taste = document.createElement("button");
+      taste.type = "button";
+      taste.className = klasse + " ktap";
+      taste.setAttribute("aria-label", hinweis);
+      s.klick = (e) => {
+        e.stopPropagation();
+        if (this._ausflug !== s || s.taste !== taste || s.tipp || this._away()) return;
+        s.tipp = true;
+        this._ausflugTasteAus(s);
+        antwort();
+      };
+      taste.addEventListener("click", s.klick);
+      s.h.appendChild(taste);
+      return taste;
+    }
+    _ausflugTasteAus(s) {
+      if (!s.taste) return;
+      if (this.shadowRoot?.activeElement === s.taste) this._el.pika.focus({ preventScroll: true });
+      s.taste.removeEventListener("click", s.klick);
+      s.taste.remove();
+      s.taste = s.klick = null;
+    }
+    // Ein naher Busch verdeckt den Übergang von einem Wegrand zum anderen.
+    async _ausflugWechsel(s, hin) {
+      this._wieseSperren(true);
+      s.gesperrt = true;
+      const { scene, pika } = this._el;
+      const mitte = "translateX(0%)";
+      const vonRechts = hin !== !!s.nachLinks;
+      if (!s.ruhig) {
+        const kante = `translateX(${vonRechts ? 100 : -100}%)`;
+        s.busch = ausflugsTeil(scene, "ausflug-busch", ausflugsBusch);
+        s.animationen.push(s.busch.animate([{ transform: kante }, { transform: mitte }], 510));
+        await this._wait(565);
+      }
+      if (hin) {
+        s.h = ausflugsTeil(scene, `ausflug-h ${s.ort}-h`);
+        s.v = ausflugsTeil(scene, `ausflug-v ${s.ort}-v`);
+        s.ziel.aufbauen(s);
+        scene.classList.add("auf-ausflug", s.klasse);
+        this._lift = s.hoehe;
+        this._setX(s.einstieg, true);
+      } else this._ausflugWiese(s);
+      if (s.busch) {
+        const weg = `translateX(${vonRechts ? -100 : 100}%)`;
+        s.animationen.push(s.busch.animate([{ transform: mitte }, { transform: weg }], { duration: 510, fill: "forwards" }));
+        await this._wait(510);
+        s.busch.remove();
+        s.busch = null;
+      }
+      if (!hin) {
+        this._wieseSperren(false);
+        s.gesperrt = false;
+      }
+      pika.inert = false;
+    }
+    _ausflugWiese(s) {
+      if (!s.h) return;
+      this._el.scene.classList.remove("auf-ausflug", s.klasse);
+      s.h.remove();
+      s.v.remove();
+      s.h = s.v = null;
+      this._el.pika.classList.remove("walking");
+      this._lift = this._lane = 0;
+      this._setX(s.rand, true);
+    }
+    // Auch synchron bei _stop und vor _layout, damit die Höhe des Waldwegs
+    // oder Ufers nie als Sitz auf dem Aussichtsstein gilt.
+    _ausflugEnde() {
+      const s = this._ausflug;
+      if (!s) return;
+      this._ausflug = null;
+      try {
+        this._ausflugTasteAus(s);
+        s.ziel.ende(s);
+      } finally {
+        for (const a of s.animationen) a.cancel();
+        s.busch?.remove();
+        this._ausflugWiese(s);
+        if (s.gesperrt) this._wieseSperren(false);
+        if (s.besuch && this._running) this._friendPlan();
+      }
+    }
   };
 
   // src/grafik/bach.js
@@ -13949,7 +15901,7 @@
   <circle cx="-2" cy="-14" r="1.8" fill="#efa74b"/>
   <circle cx="11" cy="-9" r="3.3" fill="#ba93cf"/><circle cx="-15" cy="-7" r="2.2" fill="#ffe5ab"/>
 </g>`;
-  var ufer = (w, oben, inhalt) => `<svg class="bach-bild" viewBox="0 ${-oben} ${w} ${248 + oben}" aria-hidden="true">${inhalt}</svg>`;
+  var ufer = (w, oben, inhalt2) => `<svg class="bach-bild" viewBox="0 ${-oben} ${w} ${248 + oben}" aria-hidden="true">${inhalt2}</svg>`;
   var bachHinten = ({ w, oben }) => ufer(w, oben, `
   <defs>
     <linearGradient id="bach-blau" x2="0" y2="1">
@@ -14018,80 +15970,32 @@
     ${blueten(w - 57, 245, 0.91)}
   </g>
 `);
-  var bachBusch = `<svg viewBox="0 0 600 248" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M22 0H580Q600 28 570 67Q610 109 574 153Q606 192 578 248H21Q-13 216 27 169Q-16 146 20 85Q-11 38 22 0" fill="#87b459"/>
-  <path d="M22 0H580Q592 46 542 46Q520 87 456 72Q401 118 352 67Q311 102 265 65Q224 95 176 70Q145 103 86 69Q41 87 19 66Q0 41 22 0" fill="#a5cb6a"/>
-  <path d="M58 129Q124 127 119 95Q81 85 58 129 M240 144Q182 125 205 97Q238 107 240 144 M333 120Q370 78 394 114Q385 141 333 120 M459 130Q490 100 526 123Q522 163 459 130" fill="#739e4b"/>
-  <path d="M21 248Q8 176 87 184Q124 135 181 178Q230 140 263 191Q297 134 347 165Q400 118 439 179Q490 159 514 193Q577 173 578 248" fill="#659447"/>
-</svg>`;
 
   // src/karte/bach.js
   var ort = ({ x, y }, s, r = 0) => `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
-  var teil = (parent, klasse, bild = "") => {
-    const el = document.createElement("div");
-    el.className = klasse;
-    if (bild) el.innerHTML = bild;
-    parent.appendChild(el);
-    return el;
-  };
   var Bach = class {
-    _bachMild(wx = this._wx) {
-      return bachWetter(this._dbgElev ?? this._elev, wx, this._dbgWeather?.temp ?? this._wxRaw?.temp);
-    }
-    _bachMeldung() {
-      return this._winL?.open || this._sigVac?.mode === "stuck" || this._bote?.list?.some((a) => a.phase === "done" || a.live || a.phase === "run" && (a.st === "error" || a.st === "actionrequired"));
-    }
-    _bachDran() {
-      if (!this._bachMild() || this._fr || this._igel || this._gb || this._roomOn || this._inside || this._foods.length || this._bachMeldung()) return false;
-      const t = this._visitNow();
-      if (!bachZeit(t) || this._bachTag === localDay(t) || this._bildAlt()) return false;
-      const jetzt = this._planNow();
-      return this._slotNext - jetzt > 6e4 && this._wakeLeft(jetzt) > 6e4;
-    }
     async _bachAusflug() {
-      if (!this._bachMild() || this._foods.length || this._roomOn || this._inside || this._fr || this._igel || this._gb) return;
-      if (!this._forced) this._bachTag = localDay(this._visitNow());
-      const g = bachGeo(this._W, this._H, this._g.pW, this._Hs);
-      const s = this._ufer = {
-        g,
-        rand: g.rechts * g.u,
-        ruhig: calmMotion(),
-        animationen: [],
-        // Die Größe des Boots richtet sich wie sein Platz im Maul nach der Figur.
-        mass: this._g.pH / 100
-      };
-      try {
-        await this._enterBurrow(this._bachTempo(this._g.home, 1.35));
-        await this._wait(540);
-        this._face(1, true);
-        this._bachTragen(true);
-        await this._to("door", 460);
-        this._inside = false;
-        await this._to("out", 410);
-        await this._bachGang(s.rand, 1.28);
-        await this._bachWechsel(s, true);
-        await this._bachGang(g.ab * g.u);
-        await this._bachGreifen(s, false);
-        await this._bachFahrt(s);
-        await this._bachGreifen(s, true);
-        await this._wait(490);
-        this._face(-1);
-        await this._wait(350);
-        await this._bachGang(g.links * g.u, 1.23);
-        await this._bachWechsel(s, false);
-        await this._enterBurrow(this._bachTempo(this._g.home, 1.28));
-        this._bachTragen(false);
-        await this._wait(500);
-        await this._comeOut();
-      } finally {
-        if (this._ufer === s) this._bachEnde();
-      }
-    }
-    _bachTempo(x, min) {
-      return Math.max(min, Math.abs(x - this._x) / (this._g.pW * 2.85));
-    }
-    _bachGang(x, tempo = 0.94) {
-      return this._walkTo(x, this._bachTempo(x, tempo), true);
+      await this._aufAusflug("bach", {
+        tragen: (an) => this._bachTragen(an),
+        aufbauen: (s) => {
+          s.mass = this._g.pH / 100;
+          s.h.innerHTML = bachHinten(s.g);
+          s.boot = ausflugsTeil(s.v, "bach-boot", bootImBach);
+          s.boot.hidden = true;
+          ausflugsTeil(s.v, "bach-vorn", bachVorn(s.g));
+        },
+        spielen: async (s) => {
+          await this._ausflugGang(s.g.ab * s.g.u);
+          await this._bachGreifen(s, false);
+          await this._bachFahrt(s);
+          await this._bachGreifen(s, true);
+          await this._wait(490);
+        },
+        ende: () => {
+          this._bachTragen(false);
+          this._el.pika.classList.remove("bach-blick", "bach-neigt", "bach-auf");
+        }
+      });
     }
     _bachTragen(an) {
       const k = this._el.pika.classList;
@@ -14107,68 +16011,6 @@
         }
         this._mouth(null);
       }
-    }
-    // Der vordere Busch verdeckt genau den Augenblick, in dem der Weg am
-    // anderen Rand der Karte weitergeht. Hin- und Rückweg sind spiegelbildlich.
-    async _bachWechsel(s, hin) {
-      this._roomLock(true);
-      s.gesperrt = true;
-      const { scene, pika } = this._el;
-      const kante = `translateX(${hin ? 100 : -100}%)`;
-      const mitte = "translateX(0%)";
-      if (!s.ruhig) {
-        s.busch = teil(scene, "bach-busch", bachBusch);
-        s.animationen.push(s.busch.animate([{ transform: kante }, { transform: mitte }], 510));
-        await this._wait(565);
-      }
-      const g = s.g;
-      if (hin) {
-        s.h = teil(scene, "bach-h", bachHinten(g));
-        s.v = teil(scene, "bach-v");
-        s.boot = teil(s.v, "bach-boot", bootImBach);
-        s.boot.hidden = true;
-        teil(s.v, "bach-vorn", bachVorn(g));
-        scene.classList.add("am-bach");
-        this._lift = this._H * (0.9 - g.weg / 248);
-        this._setX(g.links * g.u, true);
-      } else this._bachWiese(s);
-      if (s.busch) {
-        const weg = `translateX(${hin ? -100 : 100}%)`;
-        s.animationen.push(s.busch.animate([{ transform: mitte }, { transform: weg }], { duration: 510, fill: "forwards" }));
-        await this._wait(510);
-        s.busch.remove();
-        s.busch = null;
-      }
-      if (!hin) {
-        this._roomLock(false);
-        s.gesperrt = false;
-      }
-      pika.inert = false;
-    }
-    _bachWiese(s) {
-      if (!s.h) return;
-      this._el.scene.classList.remove("am-bach");
-      s.h.remove();
-      s.v.remove();
-      s.h = null;
-      this._el.pika.classList.remove("walking");
-      this._lift = 0;
-      this._lane = 0;
-      this._setX(s.rand, true);
-    }
-    // Auch synchron bei _stop und vor einer neuen Größenberechnung. Sonst
-    // hielte _layout die Uferhöhe für einen Sitz auf dem Aussichtsstein.
-    _bachEnde() {
-      const s = this._ufer;
-      if (!s) return;
-      this._ufer = null;
-      s.animationen.forEach((a) => a.cancel());
-      s.busch?.remove();
-      this._bachWiese(s);
-      if (s.gesperrt) this._roomLock(false);
-      this._bachTragen(false);
-      this._el.pika.classList.remove("bach-blick", "bach-neigt", "bach-auf");
-      if (s.besuch && this._running) this._friendPlan();
     }
     // Die Übergabe folgt dem tatsächlich gezeichneten Rumpf, einschließlich
     // des Vorbeugens, der Atmung und einer möglichen äußeren Skalierung.
@@ -14188,14 +16030,14 @@
       await this._wait(420);
       k.add("bach-neigt");
       await this._wait(420);
-      const wasser = bachKurs(s.g, holen ? 1 : 0);
+      const wasser2 = bachKurs(s.g, holen ? 1 : 0);
       if (holen) this._bachTragen(true);
       const kiel = this._bachKiel(s);
       this._bachTragen(false);
       const weg = [
         { transform: ort(kiel, kiel.mass) },
-        { transform: ort({ x: (kiel.x + wasser.x) / 2 + 5, y: (kiel.y + wasser.y) / 2 }, s.mass, 8), offset: 0.5 },
-        { transform: ort(wasser, s.mass) }
+        { transform: ort({ x: (kiel.x + wasser2.x) / 2 + 5, y: (kiel.y + wasser2.y) / 2 }, s.mass, 8), offset: 0.5 },
+        { transform: ort(wasser2, s.mass) }
       ];
       const b = s.boot;
       b.hidden = false;
@@ -14221,7 +16063,7 @@
       const g = s.g;
       const kurs = (f3) => ort(bachKurs(g, f3), s.mass);
       s.start = performance.now();
-      s.wasser = teil(s.h, "bach-wasser");
+      s.wasser = ausflugsTeil(s.h, "bach-wasser");
       s.wasser.setAttribute("role", "button");
       s.wasser.setAttribute("aria-label", "Eine kleine Welle zum Holzboot schicken");
       s.wasser.addEventListener("click", (e) => this._bachWelle(s, e));
@@ -14238,7 +16080,7 @@
           if (s.tipp && performance.now() - s.tipp > 1e3) s.welle.remove();
         }
         const x = bachKurs(g, n / 4).x - g.mast * g.u;
-        await this._bachGang(x, 0.88);
+        await this._ausflugGang(x, 0.88);
         if (n === 2 && !s.ruhig) this._twitch();
         await this._wait(Math.max(80, s.start + BACH_FAHRZEIT * n / 4 - performance.now()));
       }
@@ -14251,7 +16093,7 @@
       await this._wait(940);
     }
     _bachWelle(s, e) {
-      if (s !== this._ufer || !s.wasser || this._away()) return;
+      if (s !== this._ausflug || !s.wasser || this._away()) return;
       const b = s.h.getBoundingClientRect();
       const { u } = s.g;
       const start = e?.detail ? {
@@ -14262,7 +16104,7 @@
       s.wasser.remove();
       s.wasser = null;
       const ziel = bachKurs(s.g, Math.min(1, (s.tipp - s.start + 860) / BACH_FAHRZEIT));
-      const w = s.welle = teil(s.h, "bach-welle", "<i></i><i></i>");
+      const w = s.welle = ausflugsTeil(s.h, "bach-welle", "<i></i><i></i>");
       if (s.ruhig) {
         w.style.transform = ort(start, u * 0.9);
         return;
@@ -14282,6 +16124,960 @@
         { transform: "translateY(-1px) rotate(3deg)" },
         { transform: "none" }
       ], { delay: 710, duration: 1080, easing: "ease-in-out" }));
+    }
+  };
+
+  // src/grafik/wald.js
+  var laub2 = {
+    spring: ["#325e50", "#467e59", "#75a951", "#b7d76c", "#ecf393"],
+    summer: ["#29574b", "#3e7451", "#649746", "#a6c85c", "#e3e995"],
+    autumn: ["#5a4940", "#99563a", "#c97438", "#eda74a", "#ffdb83"],
+    winter: ["#334f4e", "#496a60", "#708765", "#a7b48a", "#e2dda4"]
+  };
+  var fernwald = (w, oben, nah) => {
+    const n = Math.min(24, Math.ceil(w / (nah ? 61 : 34)));
+    const baum3 = (i) => {
+      const ort2 = (i + (i % 3 === 0 ? 0.25 : 0.6)) / n;
+      const x = ort2 * w;
+      const y = (nah ? 142 : 125) - i * 13 % 17;
+      const b = (nah ? 7 : 3) + i % 4;
+      const d = i % 2 ? 1 : -1;
+      if (nah && Math.abs(ort2 - 0.41) < 0.1) return "";
+      return `M${x - b * 1.8} ${y}q${b} -6 ${b} -27l${d * 4} -42l${-d * 23} -24l${d * 23} 16
+      L${x - b + d * 6} ${-oben - 2}h${b * 1.7}L${x + b} 46l${d * 28} -24l${-d * 27} 32L${x + b} ${y - 19}q0 12 ${b} 19Z`;
+    };
+    return Array.from({ length: n }, (_, i) => baum3(i)).join(" ");
+  };
+  var krone = (x, y, s, farbe, richtung = 1) => `<g transform="translate(${x} ${y}) scale(${richtung * s} ${s})">
+  <path fill="${farbe[0]}" d="M-10 -52Q12 -63 33 -53Q63 -78 89 -54Q116 -65 126 -52Q168 -31 148 -12Q159 2 140 10Q133 30 113 24Q107 38 86 31Q73 56 48 41Q31 54 18 42Q3 52 -10 42Z"/>
+  <path fill="${farbe[1]}" d="M-8 -47Q21 -61 37 -48Q65 -69 91 -48Q111 -61 119 -47Q157 -31 143 -12Q146 7 125 4Q117 26 97 17Q86 39 61 24Q47 42 23 30Q4 44 -8 34Z"/>
+  <path fill="${farbe[2]}" d="M-8 -46Q10 -58 38 -44Q62 -69 84 -44Q104 -55 115 -46Q154 -28 131 -8Q103 -10 99 5Q83 14 67 5Q61 24 33 12Q18 32 -8 21Z"/>
+  <path fill="${farbe[3]}" d="M14 13Q14 2 28 3Q27 11 14 13M44 7Q41 -3 56 -4Q54 6 44 7M103 8Q104 -6 115 -5Q114 4 103 8M124 -11Q115 -22 108 -16Q112 -8 124 -11"/>
+  <path fill="${farbe[2]}" d="M77 36q1 11 -10 16q-3 -11 10 -16M94 30q12 -1 12 11q-10 -2 -12 -11M128 19q13 5 10 16q-10 -4 -10 -16"/>
+</g>`;
+  var farn = (x, y, s, d = 1) => `<g transform="translate(${x} ${y}) scale(${s * d} ${s})">
+  <path fill="#336146" d="M-3 1Q-6 -17 -31 -26Q-13 -32 -3 -12Q-10 -28 -4 -44Q5 -30 1 -11Q15 -30 30 -21Q11 -15 5 1Z"/>
+  <path fill="#7ea246" d="M0 0Q-1 -13 -14 -13L-9 -10Q-23 -16 -28 -8Q-12 -8 0 0M3 -1Q13 -16 29 -12L22 -8Q31 -10 34 -4Q16 -6 3 -1"/>
+  <path fill="#9abb58" d="M1 0Q1 -18 15 -34Q23 -41 27 -39L18 -31L25 -31Q23 -25 13 -25L19 -23Q18 -18 9 -18L14 -15Q14 -11 6 -10Z"/>
+  <path d="M1 -1Q5 -20 20 -33M-3 -3Q-7 -16 -21 -22" fill="none" stroke="#cfdd7b" stroke-width="1.7"/>
+</g>`;
+  var pilz = (x, y, s, rot = true) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse rx="13" ry="3" fill="#243f33" opacity=".27"/>
+  <path d="M-4 -14Q-4 -10 -6 -3Q-7 2 4 0Q8 -1 4 -14Z" fill="#fff2cf" stroke="#714b38" stroke-width="1.5"/>
+  <path d="M-4 -13Q7 -9 3 -5L-4 -7Z" fill="#e1bc8e"/>
+  <path d="M-15 -13Q-9 -28 2 -27Q10 -26 15 -15Q15 -10 3 -11Q-16 -9 -15 -13Z"
+    fill="${rot ? "#dc5840" : "#c98742"}" stroke="#793b2d" stroke-width="1.7"/>
+  <path d="M-10 -17Q-5 -24 0 -24" stroke="#ffb57d" stroke-width="2.2" fill="none"/>
+  ${rot ? '<path d="M-6 -15h1 M4 -21h.5M9 -16h.4" stroke="#fff4d9" stroke-width="4"/>' : ""}
+</g>`;
+  var nuss = (x, y, s, winkel) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${winkel})">
+  <path d="M-6 0Q-6 10 0 12Q7 7 6 -1Z" fill="#da9348" stroke="#734429" stroke-width="1.4"/>
+  <path d="M-3 2L-2 6" stroke="#ffd484" stroke-width="2"/>
+  <path d="M0 -6Q0 -9 3 -10" stroke="#633e2e" stroke-width="2"/>
+  <path d="M-7 0C-8 -9 8 -9 7 0Q0 3 -7 0Z" fill="#8a5b3e" stroke="#5d3e2e" stroke-width="1.4"/>
+</g>`;
+  var obenImWald = ({ oben, w, stamm }, f3) => {
+    if (oben < 35) return "";
+    const ast = (x, y, d, k) => `<g transform="translate(${x} ${y}) scale(${k * d} ${k})">
+    <path d="M-5 8Q16 -3 41 -31L46 -65L52 -38Q74 -45 111 -38L109 -34Q78 -36 53 -24L81 -13L79 -10L44 -19Q9 5 -5 34Z"
+      fill="#916448" stroke="#674632" stroke-width="2.8"/>
+    <path d="M4 13Q26 -10 42 -23M57 -31L76 -36" stroke="#c58d5b" stroke-width="3" fill="none"/>
+    <path d="M69 -27Q71 -16 83 -19L81 -13Q93 -10 99 -20Q86 -29 74 -24Z" fill="${f3[2]}"/>
+    <path d="M86 -37Q95 -17 111 -23Q106 -38 86 -37M83 -39Q97 -56 112 -44Q105 -36 83 -39" fill="${f3[3]}"/>
+    ${nuss(65, -7, 0.91, 14)}${nuss(78, -3, 0.86, -26)}
+  </g>`;
+    return `
+    ${oben > 115 ? ast(stamm + 12, -oben * 0.27, -1, 0.84) : ""}
+    ${oben > 180 ? ast(38, -oben * 0.52, 1, 1) : ""}
+    ${oben > 280 ? krone(w, -oben * 0.64, 0.94, f3, -1) : ""}
+    ${krone(w, -oben + 10, 1.38, f3, -1)}
+    ${krone(0, -oben, 1.32, f3)}
+    ${krone(w * 0.25, -oben - 16, 0.95, f3)}
+  `;
+  };
+  var zapfen = (x, y, s, winkel) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${winkel})">
+  <path d="M0 -14Q6 -14 8 -5Q11 3 6 9Q0 14 -6 9Q-11 3 -8 -5Q-6 -14 0 -14Z" fill="#85543a" stroke="#583f32" stroke-width="1.7"/>
+  <path d="M-5 -8Q-2 -10 0 -6Q3 -10 5 -8M-7 -2Q-4 -6 -2 -1Q1 -5 3 -1Q5 -5 7 -2M-6 4Q-4 0 0 5Q2 0 6 4M-2 8L0 7 2 8"
+    fill="none" stroke="#dda366" stroke-width="2.2"/>
+</g>`;
+  var specht = `<g transform="translate(0 76)" stroke-linejoin="round">
+  <path d="M-21 17Q-13 22 -1 30L0 34L-8 32L-5 35Q-18 33 -27 22Z" fill="#303345" stroke="#262435" stroke-width="1.7"/>
+  <path d="M-17 26L-8 31" stroke="#e8e4d9" stroke-width="2.6"/>
+  <path d="M-17 10L-7 14L0 12L3 15 M0 12L2 9 M-17 18L-6 21L0 19L3 22 M0 19L2 17"
+    fill="none" stroke="#775239" stroke-width="3.3"/>
+  <path d="M-15 10L-7 14L0 12M-16 18L-6 21L0 19" fill="none" stroke="#efa952" stroke-width="1.7"/>
+  <path d="M-40 7C-38 -5 -18 -9 -12 1C-5 12 -9 24 -21 26Q-32 28 -40 17Z" fill="#f3e5c7" stroke="#342e35" stroke-width="1.9"/>
+  <path d="M-29 17Q-20 24 -11 18Q-15 28 -26 25Z" fill="#eb5144"/>
+  <g class="ws-fluegel">
+    <path d="M-37 -2C-47 4 -46 22 -35 29L-34 25Q-26 30 -21 26Q-28 22 -23 13Q-18 -3 -37 -2Z"
+      fill="#33384c" stroke="#292734" stroke-width="1.6"/>
+    <path d="M-38 4Q-31 -1 -26 7Q-29 17 -38 11Z" fill="#fcf6df"/>
+    <path d="M-39 16l2 2M-33 17l2 2M-35 22l1 1" stroke="#f4efdf" stroke-width="2.9"/>
+  </g>
+  <g class="ws-kopf">
+    <path d="M-41 -2C-42 -14 -35 -21 -24 -20C-10 -20 -6 -11 -9 -1Q-9 10 -24 9L-36 6Z"
+      fill="#303547" stroke="#282434" stroke-width="1.8"/>
+    <path d="M-40 -13Q-38 -18 -33 -19L-37 -22Q-27 -25 -21 -21Q-13 -21 -10 -13Q-20 -17 -28 -13L-37 -7Z"
+      fill="#e6453e" stroke="#633643" stroke-width="1.4"/>
+    <path d="M-29 -19Q-23 -21 -18 -18" stroke="#ff9b72" stroke-width="2" fill="none"/>
+    <path d="M-35 -4Q-34 -11 -26 -9Q-19 -15 -10 -9L-9 -2L-15 1L-14 8Q-21 8 -24 2Q-34 8 -35 -4Z" fill="#fff9e6"/>
+    <path d="M-27 5Q-25 1 -21 0L-23 4L-21 10Z" fill="#353649"/>
+    <ellipse cx="-27" cy=".1" rx="3.8" ry="2.2" fill="#ffa18a" opacity=".8"/>
+    <g class="ws-auge">
+      <circle cx="-18" cy="-5" r="3.8" fill="#211e27"/>
+      <circle cx="-16.8" cy="-6.6" r="1.35" fill="#fff"/>
+    </g>
+    <path class="ws-lacht" d="M-22 -4Q-18 -9 -14 -4" fill="none" stroke="#292530" stroke-width="2.2"/>
+    <path d="M-12 -3L-3 0L-12 3Z" fill="#edb35b" stroke="#493334" stroke-width="1.4"/>
+    <path d="M-11 0L-5 .3L-11 2Z" fill="#b46d36"/>
+  </g>
+  <g class="ws-spaene">
+    <path d="M-2 -3L-6 -9M2 -4L4 -11M0 5L-2 9" stroke="#ffeb90" stroke-width="2.8"/>
+    <path d="M-4 3l-2 2M1 5l1 2" stroke="#f4c27e" stroke-width="2"/>
+  </g>
+</g>`;
+  var spechtbaum = ({ stamm, oben }) => `<g transform="translate(${stamm} 0)">
+  <ellipse cx="38" cy="191" rx="78" ry="10" fill="#3a5138" opacity=".26"/>
+  <path d="M-27 192Q-14 183 0 174V60Q-4 35 -32 23L-67 -1L-57 -10L1 15L-3 ${-oben - 4}H73L70 41L119 9L124 28Q87 44 71 76L74 166Q79 181 106 188L79 193Q52 187 38 199Q19 186 -27 192Z"
+    fill="#925e43" stroke="#624333" stroke-width="2.6"/>
+  <path d="M2 172V56Q0 34 -29 20Q11 36 15 50Q6 66 13 83Q24 109 11 133Q8 149 14 163Q10 179 -14 188Z" fill="#c38a56"/>
+  <path d="M22 ${-oben - 3}H47Q31 23 35 41Q40 57 52 71Q36 47 28 59Q16 31 22 ${-oben - 3}" fill="#b47b50"/>
+  <path d="M65 ${-oben - 4}L63 37Q64 53 52 78Q48 92 55 112Q62 135 54 164L44 190Q58 179 78 189Q69 182 67 164L65 67Q73 48 109 28L67 47L71 ${-oben - 4}Z" fill="#704a3b"/>
+  <path d="M8 50Q4 64 7 70M6 80L8 92M14 101Q16 117 9 127M6 145L6 156M16 168Q12 180 5 182M18 45Q28 54 25 68M47 132Q54 155 43 171"
+    fill="none" stroke="#e6af6b" stroke-width="3"/>
+  <path d="M15 4Q12 25 21 38M42 13L45 31L40 39M59 22L55 52M15 68Q22 90 19 96M44 69Q46 83 40 95M57 100L63 117L61 141M31 101Q31 116 25 124M21 172L13 182M35 177L36 191M59 169Q57 178 65 184"
+    fill="none" stroke="#674434" stroke-width="3.3"/>
+  <path d="M26 82Q25 70 35 68Q45 73 43 85Q38 96 31 93Q26 90 26 82Z" fill="#714537" stroke="#c58b57" stroke-width="2"/>
+  <ellipse cx="34" cy="81" rx="5.6" ry="8" fill="#432e2b"/>
+  <path d="M32 79Q31 84 35 84L36 78" fill="none" stroke="#241e22" stroke-width="2.4"/>
+  <path d="M60 92Q79 97 85 85Q73 84 60 86Z M55 109Q68 119 87 108L78 102L61 99Z" fill="#e5b176" stroke="#674131" stroke-width="1.8"/>
+  <path d="M60 89Q81 92 85 85Q78 77 63 84Z M55 109Q75 104 87 108Q80 94 58 99Z" fill="#ba6940" stroke="#704431" stroke-width="1.8"/>
+  <path d="M6 124Q24 109 23 93Q28 105 36 107Q47 107 49 120Q34 116 29 128Q15 119 6 124Z" fill="#708543"/>
+  <path d="M18 114Q23 106 30 110M34 112L39 113" stroke="#a8bd59" stroke-width="4" fill="none"/>
+  <path d="M11 146Q12 131 25 125Q46 129 47 148Q47 168 32 176Q10 166 11 146Z" fill="#b77c48" stroke="#724530" stroke-width="2.5"/>
+  <g class="ws-ringe" fill="none" stroke="#f6c981" stroke-width="2.2">
+    <ellipse cx="29" cy="150" rx="15" ry="19"/>
+    <path d="M30 163Q17 161 20 146Q24 132 35 140Q43 149 34 157Q25 161 25 150Q26 143 31 146Q34 153 29 151"/>
+  </g>
+  <g class="ws-echo" fill="none" stroke="#fff4b1" stroke-width="3">
+    <path d="M7 138Q0 156 14 169M47 134Q55 149 49 161"/>
+    <path d="M3 165L7 169M3 174L9 173"/>
+  </g>
+  <path d="M35 188Q53 175 61 181Q70 168 80 175Q99 171 105 188Q80 181 74 190Q66 186 60 194Z" fill="#648043"/>
+  <path d="M53 182Q60 178 65 182M71 178Q83 174 89 179" fill="none" stroke="#acc764" stroke-width="4"/>
+  ${specht}
+</g>`;
+  var bild = ({ w, oben }, inhalt2) => `<svg class="wald-bild" viewBox="0 ${-oben} ${w} ${248 + oben}"
+  aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${inhalt2}</svg>`;
+  var waldHinten = (g) => {
+    const { w, oben, stamm, jahreszeit } = g;
+    const f3 = laub2[jahreszeit] || laub2.summer;
+    const winter = jahreszeit === "winter";
+    const herbst = jahreszeit === "autumn";
+    const gras2 = winter ? "#9ea888" : herbst ? "#c1ae65" : "#93b860";
+    return bild(g, `
+    <defs>
+      <linearGradient id="wa-luft" x2="0" y2="1">
+        <stop stop-color="#88beba"/><stop offset=".67" stop-color="#e1edd6"/><stop offset="1" stop-color="#fff5c3"/>
+      </linearGradient>
+      <radialGradient id="wa-licht">
+        <stop stop-color="#fffbd8" stop-opacity=".96"/><stop offset="1" stop-color="#fff5bd" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="wa-gras" x2="0" y2="1">
+        <stop stop-color="${f3[4]}"/><stop offset=".42" stop-color="${gras2}"/><stop offset="1" stop-color="${winter ? "#6d886c" : "#60833e"}"/>
+      </linearGradient>
+      <linearGradient id="wa-weg" x2="0" y2="1">
+        <stop stop-color="#ffe9ad"/><stop offset=".69" stop-color="#d5aa71"/><stop offset="1" stop-color="#bd8f5a"/>
+      </linearGradient>
+    </defs>
+    <rect y="${-oben}" width="${w}" height="${oben + 145}" fill="url(#wa-luft)"/>
+    <path d="${fernwald(w, oben, false)}" fill="#70a19a" opacity=".39"/>
+    <ellipse cx="${w * 0.41}" cy="58" rx="${w * 0.37}" ry="101" fill="url(#wa-licht)"/>
+    <g transform="scale(${w / 100} 1)">
+      <path d="M0 68Q17 61 24 93Q36 77 41 101Q53 81 63 89Q74 53 89 78L100 67V140H0Z" fill="#a0baa1"/>
+      <path d="M0 103Q19 89 35 108Q44 94 58 110Q77 75 100 96V139H0Z" fill="${winter ? "#a7b59c" : "#b5c884"}"/>
+    </g>
+    <path d="${fernwald(w, oben, true)}" fill="#55796d" opacity=".62"/>
+    <path d="M0 99q39 -9 63 10q30 -20 56 1q14 -9 41 9H0Z" fill="${f3[2]}" opacity=".75"/>
+    <g transform="scale(${w / 100} 1)">
+      <path fill="url(#wa-gras)" d="M0 110Q14 99 32 116Q46 105 53 115Q73 97 100 116V249H0Z"/>
+      <path fill="${f3[1]}" opacity=".48" d="M0 114Q9 130 27 121L40 133Q25 123 31 146Q25 164 0 157ZM100 113Q70 110 57 130Q67 130 62 142Q89 133 100 152Z"/>
+      <path fill="url(#wa-weg)" d="M42 110C53 117 33 126 36 133C40 143 65 146 55 162C48 174 23 177 0 177V224Q34 211 61 218T100 211V183Q86 192 60 181C79 156 56 142 44 135C37 129 54 116 44 110Z"/>
+      <path fill="#ffefb5" opacity=".62" d="M5 183Q24 187 42 177Q28 190 5 188ZM53 166Q59 152 43 143Q66 150 53 166ZM31 208Q49 201 78 209Q58 208 31 208Z"/>
+      <path fill="#faee98" opacity=".37" d="M27 150Q32 143 45 158Q35 165 17 161ZM64 136L86 129Q89 137 64 136ZM2 235Q26 218 55 228Q26 227 24 241Z"/>
+    </g>
+    <g fill="#fff5b4" opacity=".32">
+      <path d="M${w * 0.42} ${-oben}l${-oben * 0.27 - 96} ${oben + 155}l55 -2L${w * 0.49} ${-oben}Z"/>
+      <path d="M${w * 0.53} ${-oben}l${-oben * 0.28 - 71} ${oben + 136}l17 -2L${w * 0.55} ${-oben}Z"/>
+    </g>
+    <g fill="none" stroke-width="2.8">
+      <path d="M41 194h28m8 2h10 M${w * 0.42} 207h15m6 -1h5M${w * 0.54} 187h22m9 2h8M${w * 0.4} 139h13" stroke="#ffe8aa"/>
+      <path d="M103 201h10m3 2h16M${w * 0.61} 199h10m6 2h4M${w * 0.49} 163h9M${w * 0.87} 212h21" stroke="#a97a4e" opacity=".58"/>
+    </g>
+    <path d="M0 164Q36 167 78 162Q100 163 120 170Q58 179 0 174Z" fill="#4d6f44" opacity=".38"/>
+    <path d="M-6 164Q11 142 2 82L-7 ${-oben - 4}H51L43 59Q57 54 86 13L99 13Q85 54 42 78Q37 126 44 147L76 163L46 160L33 171L17 161Z"
+      fill="#795541" stroke="#513e32" stroke-width="2.7"/>
+    <path d="M16 ${-oben - 4}L42 ${-oben - 4}L34 68Q25 88 34 145Q13 123 20 85Z" fill="#9d704d"/>
+    <path d="M9 29L15 79L12 122M31 35Q22 51 24 71M27 99Q28 143 48 155M19 140L10 157" stroke="#563f33" stroke-width="3.7" fill="none"/>
+    <path d="M-3 116Q12 96 24 113Q9 109 4 136L0 139Z M8 157Q19 130 28 145Q42 137 54 158L32 155L21 165Z" fill="#719047"/>
+    ${farn(52, 164, 0.88)}
+    ${pilz(82, 166, 0.9)}
+    ${pilz(101, 168, 0.56, false)}
+    ${spechtbaum(g)}
+    ${farn(stamm + 85, 193, 0.8, -1)}
+    ${pilz(stamm + 62, 196, 0.7, false)}
+    ${nuss(stamm + 39, 203, 0.68, 51)}
+    ${krone(0, -6, Math.min(1.34, w / 350), f3)}
+    ${krone(stamm + 62, -17, 1.13, f3, -1)}
+    ${krone(w, -6, 1.14, f3, -1)}
+    ${obenImWald(g, f3)}
+    <path d="M${w * 0.31} 87h.2M${w * 0.34} 68h.3M${w * 0.38} 95h.3M${w * 0.41} 49h.5M${w * 0.48} 63h1M${w * 0.51} 109h.5"
+      stroke="#fffde1" stroke-width="3.2" opacity=".86"/>
+  `);
+  };
+  var waldVorn = (g) => {
+    const { w, jahreszeit } = g;
+    const f3 = laub2[jahreszeit] || laub2.summer;
+    return bild(g, `
+    <path d="M0 215Q22 207 64 223T172 249H0Z M${w} 205q-44 4 -72 22t-94 22h166Z" fill="#497343"/>
+    <path d="M0 222Q41 209 117 249H0Z M${w} 213q-70 2 -93 36h93Z" fill="#799944"/>
+    ${farn(8, 226, 1.15)}
+    ${pilz(42, 238, 1.31)}
+    ${pilz(65, 241, 0.82)}
+    ${nuss(95, 235, 0.86, -46)}
+    ${nuss(109, 238, 0.62, 68)}
+    ${zapfen(w - 118, 237, 0.92, 63)}
+    ${farn(w - 55, 246, 1.15, -1)}
+    ${zapfen(w - 25, 235, 1.15, -26)}
+    <path d="M0 222Q11 224 14 238L19 224L21 240L32 232L26 248H0Z M${w} 220q-9 6 -11 17l-5 -9l-3 17l-15 -4l7 8h27Z" fill="${f3[0]}"/>
+    <path d="M${w * 0.45} 236q-12 -14 -31 -7q12 13 31 7M${w * 0.56} 228q13 5 24 -7q-14 -5 -24 7" fill="${f3[3]}"/>
+  `);
+  };
+
+  // src/karte/wald.js
+  var HALTUNGEN = ["wald-horcht", "wald-kopf", "wald-pfote", "wald-klopft", "wald-freut"];
+  var Wald = class {
+    async _waldAusflug() {
+      await this._aufAusflug("wald", {
+        aufbauen: (s) => {
+          s.h.innerHTML = waldHinten(s.g);
+          s.v.innerHTML = waldVorn(s.g);
+          s.laut = ausflugsTeil(s.v, "wald-laut");
+          s.laut.setAttribute("aria-hidden", "true");
+          s.laut.style.left = `${(s.g.stamm + 31) * s.g.u}px`;
+        },
+        spielen: (s) => this._waldSpiel(s),
+        ende: () => this._el.pika.classList.remove(...HALTUNGEN)
+      });
+    }
+    // Der native Knopf umfasst auch den Specht. Die Bilder selbst bekommen
+    // keine Listener, die üblichen Gesten am Pika bleiben erreichbar.
+    _waldTaste(s) {
+      const { stamm, u } = s.g;
+      const taste = this._ausflugTaste(s, "wald-stamm", "An den Baum klopfen und Pika einen eigenen Rhythmus spielen lassen", () => {
+        s.h.classList.remove("wald-bereit");
+        s.h.classList.add("stamm-antwort");
+      });
+      Object.assign(taste.style, {
+        left: `${(stamm - 48) * u}px`,
+        bottom: `${58 * u}px`,
+        width: `${120 * u}px`,
+        height: `${142 * u}px`
+      });
+      s.h.classList.add("wald-bereit");
+    }
+    // Jede Bewegung und der dazugehörige Schriftzug hängen am selben Schlag.
+    // Am Schluss fallen Schnabel und Pfote kurz zusammen.
+    async _waldTakt(s, wer, takt) {
+      const pika = wer !== "specht";
+      const specht2 = wer !== "pika";
+      const P = this._el.pika.classList;
+      s.laut.style.bottom = `${(specht2 ? 171 : 123) * s.g.u}px`;
+      for (const [i, pause2] of takt.entries()) {
+        if (specht2) s.h.classList.add("specht-klopft");
+        if (pika) {
+          P.add("wald-klopft");
+          s.h.classList.add("stamm-klopft");
+        }
+        s.laut.textContent = i === takt.length - 1 ? "tok!" : "tok";
+        s.laut.classList.add("klang");
+        await this._wait(155);
+        P.remove("wald-klopft");
+        s.h.classList.remove("specht-klopft", "stamm-klopft");
+        s.laut.classList.remove("klang");
+        await this._wait(pause2 - 155);
+      }
+    }
+    async _waldSpiel(s) {
+      const P = this._el.pika.classList;
+      const { halt, platz, u } = s.g;
+      await this._ausflugGang(halt * u);
+      this._face(1);
+      P.add("wald-horcht");
+      await this._waldTakt(s, "specht", WALD_RUF);
+      P.add("wald-kopf");
+      this._say("Wer klopft da?", 1650);
+      s.h.classList.add("specht-horcht");
+      this._waldTaste(s);
+      for (let ms = 0; ms < 6e3 && !s.tipp; ms += 200) {
+        if (ms === 1600) P.remove("wald-kopf");
+        if (ms === 3e3 && !s.ruhig) this._twitch();
+        if (ms === 4200) P.add("wald-kopf");
+        await this._wait(200);
+      }
+      this._ausflugTasteAus(s);
+      s.h.classList.remove("wald-bereit");
+      P.remove("wald-kopf");
+      this._say(s.tipp ? "Nochmal!" : "Kann ich auch!", 1420);
+      await this._wait(1550);
+      s.h.classList.remove("stamm-antwort", "specht-horcht");
+      if (s.tipp) await this._waldTakt(s, "specht", WALD_RUF);
+      P.remove("wald-horcht");
+      await this._ausflugGang(platz * u);
+      P.add("wald-pfote");
+      s.h.classList.add("specht-horcht");
+      await this._wait(630);
+      const antwort = s.tipp ? WALD_ANTWORT : WALD_RUF;
+      await this._waldTakt(s, "pika", antwort);
+      s.h.classList.remove("specht-horcht");
+      P.add("wald-horcht");
+      await this._wait(690);
+      await this._waldTakt(s, "specht", antwort);
+      await this._wait(620);
+      await this._waldTakt(s, "beide", [350, 520]);
+      P.remove("wald-pfote");
+      P.add("wald-freut");
+      s.h.classList.add("specht-freut");
+      await this._wait(1400);
+      P.remove("wald-freut", "wald-horcht");
+      await this._ausflugGang(halt * u);
+      this._face(1);
+      P.add("wald-horcht");
+      await this._wait(450);
+      this._say("Tschüss, Specht!", 1460);
+      await this._wait(1700);
+      P.remove("wald-horcht");
+    }
+  };
+
+  // src/grafik/waldsee.js
+  var laub3 = {
+    spring: ["#336c56", "#65a34e", "#add064", "#e1ea8f"],
+    summer: ["#2b6151", "#538e4a", "#8bbc57", "#ccde75"],
+    autumn: ["#834d3e", "#bd6234", "#e3953a", "#f9c760"],
+    winter: ["#3e5e56", "#5a7867", "#8ea47d", "#c4ce9d"]
+  };
+  var tanne = (x, y, s, hell = false) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-2 0L-1 -24H1L2 0Z" fill="#604c3e"/>
+  <path d="M0 -77L-11 -52L-6 -54Q-10 -42 -17 -34L-10 -36Q-12 -26 -23 -16L-15 -18L-21 -10Q0 -5 22 -12L15 -20L21 -19L9 -36L15 -35L5 -54L11 -52Z"
+    fill="${hell ? "#427765" : "#285750"}"/>
+  <path d="M0 -77L-11 -52L-5 -54L0 -57L-4 -46L-1 -46L-11 -34L-3 -38L-10 -26L-4 -28L-14 -14L-19 -13L-14 -19L-22 -16L-9 -37L-17 -34L-6 -54Z"
+    fill="${hell ? "#80aa6b" : "#538a65"}"/>
+  <path d="M2 -50L6 -43M-4 -20L-8 -15M8 -27L11 -23" stroke="${hell ? "#adc474" : "#74a579"}" stroke-width="2.3"/>
+</g>`;
+  var baum2 = (x, y, s, f3) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path fill="${f3[0]}" d="M-19 -15Q-34 -21 -26 -36Q-34 -50 -17 -57Q-15 -71 3 -68Q19 -70 20 -53Q36 -45 27 -32Q32 -17 12 -14Q1 -7 -19 -15Z"/>
+  <path fill="${f3[1]}" d="M-27 -25Q-34 -33 -25 -42Q-29 -53 -17 -57Q-11 -72 6 -68Q17 -66 20 -52Q35 -45 24 -34Q10 -38 8 -27Q-3 -35 -10 -25Q-17 -29 -27 -25Z"/>
+  <path fill="${f3[2]}" d="M-25 -42Q-30 -54 -15 -56Q-9 -73 8 -66Q18 -61 14 -53Q2 -58 -4 -49Q-9 -52 -13 -45Q-19 -47 -25 -42Z"/>
+  <path d="M-15 -51l4 -2 M-6 -61l5 -2M15 -43l4 4" stroke="${f3[3]}" stroke-width="3.2"/>
+  <path fill="#77563b" d="M-5 0Q-1 -10 -3 -20L-13 -34L-3 -25L-1 -41L2 -23L14 -32L3 -18Q2 -5 6 0Z"/>
+</g>`;
+  var rohr = (x, y, s, d) => `<g transform="translate(${x} ${y}) scale(${s * d} ${s})">
+  <ellipse rx="39" ry="5" fill="#356661" opacity=".6"/>
+  <path d="M-29 -1Q-22 -19 -37 -39Q-20 -33 -21 -15L-11 -47L-12 -14Q-9 -41 -4 -56L-5 -8Q6 -29 25 -37Q11 -23 10 -12Q27 -25 36 -20L17 0Z" fill="#376246"/>
+  <g fill="none">
+    <path d="M-16 -1Q-15 -37 -23 -60M-6 0Q-2 -39 7 -73M2 0Q11 -35 19 -45" stroke="#698946" stroke-width="2.4"/>
+    <path d="M-22 -58l-3 -13M6 -68l3 -14M18 -43l5 -12" stroke="#744432" stroke-width="6.8"/>
+    <path d="M-23 -60l-3 -11M5 -70l3 -11M17 -44l5 -11" stroke="#c89057" stroke-width="2.3"/>
+  </g>
+  <path fill="#76a14b" d="M-31 0L-37 -21L-20 -7Q-25 -22 -21 -33L-10 -11L-6 -42L-2 -9Q8 -39 18 -38L5 -8Q24 -21 38 -13L17 -2Z"/>
+  <path d="M-18 -2L-29 -12M-10 -3L-15 -15M0 -4L10 -22M9 -3L25 -10" stroke="#c1d369" stroke-width="2" fill="none"/>
+  <path d="M-23 3h16m6 -1h15m4 0h8M-5 6h20" stroke="#bce9cc" stroke-width="1.7"/>
+</g>`;
+  var rose2 = (x, y, s, bluete2 = true) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cy="3" rx="22" ry="5" fill="#2b6964" opacity=".44"/>
+  <path d="M-3 0L-19 -3C-11 -10 19 -7 20 0C22 7 -14 11 -21 1Z" fill="#80b154" stroke="#437b50" stroke-width="1.4"/>
+  <path d="M-12 3Q3 6 13 2" fill="none" stroke="#c5da79" stroke-width="1.5"/>
+  ${bluete2 ? `<g fill="#fff5ed" stroke="#c76980" stroke-width="1" transform="translate(2 0)">
+    <path d="M0 -1Q-10 -6 -9 -14Q-3 -14 0 -8Q4 -14 10 -14Q8 -7 0 -1Z"/>
+    <path d="M0 0Q-9 -9 0 -19Q9 -9 0 0Z"/>
+    <path d="M0 0Q-11 0 -14 -10Q-4 -11 0 -3Q5 -11 14 -10Q10 1 0 0Z" fill="#ffc7d4"/>
+    <ellipse cx="0" cy="-4" rx="4" ry="2.6" fill="#ffcc5a" stroke="#f59a51"/>
+  </g>` : ""}
+</g>`;
+  var wolke2 = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-59 0Q-65 -6 -49 -8Q-45 -23 -25 -19C-17 -45 15 -43 23 -18Q38 -25 44 -10Q61 -12 66 0Z" fill="#ffffef"/>
+  <path d="M-38 0Q-29 -12 -9 -6Q9 -19 20 -4L47 0Z" fill="#fff1cd"/>
+</g>`;
+  var zweig = (x, y, s, f3) => `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})">
+  <path fill="#744d36" d="M-4 -21Q33 6 92 19L137 10L92 24L118 46Q61 17 -4 -6Z"/>
+  <path fill="${f3[0]}" d="M-4 -21H102Q132 -26 143 -12Q159 -3 140 7Q117 25 96 10Q83 24 65 19Q53 36 28 24Q22 40 -5 43Z"/>
+  <path fill="${f3[1]}" d="M-6 -26H133Q135 -6 106 -7Q97 12 70 3Q53 21 29 10Q21 27 -6 26Z"/>
+  <path fill="${f3[2]}" d="M17 11Q12 25 1 27Q1 14 17 11M57 4Q51 17 38 16Q40 3 57 4M95 1Q112 -12 119 2Q110 9 95 1
+    M111 40Q129 35 135 55Q117 55 111 40M95 31Q102 51 84 54Q82 39 95 31M130 12Q145 10 151 21Q137 26 130 12"/>
+  <path fill="${f3[3]}" d="M85 54Q82 40 95 31Z M111 40Q130 35 135 55Z M128 12Q130 0 147 -1Q143 12 128 12"/>
+</g>`;
+  var himmel = ({ w, oben }, sonne) => {
+    const y = 33 - oben * 0.31;
+    return `
+    <rect y="${-oben}" width="${w}" height="${oben + 104}" fill="url(#see-luft)"/>
+    <circle cx="${sonne}" cy="${y}" r="126" fill="url(#see-gold)"/>
+    <circle cx="${sonne}" cy="${y}" r="21" fill="#fff5c3" opacity=".58"/>
+    <circle cx="${sonne}" cy="${y}" r="16" fill="#fffbd8"/>
+    <g opacity=".79">
+      ${wolke2(w * 0.24, 35 - oben * 0.27, 0.7)}
+      ${wolke2(w * 0.82, 43 - oben * 0.09, 0.52)}
+      ${oben > 30 ? wolke2(w * 0.54, -oben * 0.74, 0.55) : ""}
+      ${oben > 120 ? wolke2(w * 0.16, -oben * 0.55, 1.12) + wolke2(w * 0.87, -oben * 0.68, 1.08) : ""}
+      ${oben > 240 ? wolke2(w * 0.39, -oben * 0.93, 0.9) + wolke2(w * 0.7, -oben * 0.47, 0.43) : ""}
+    </g>
+    <path d="M${sonne - 60} ${y - 12}q5 -1 8 4q2 -5 7 -6m-35 11q4 -1 6 3q2 -4 5 -4"
+      fill="none" stroke="#59767b" stroke-width="1.8"/>`;
+  };
+  var bergwald = (w) => {
+    const n = Math.min(100, Math.ceil(w / 9));
+    const baum3 = (i) => {
+      const x = i * w / n;
+      const h = 11 + 7 * Math.sin(i / n * Math.PI * 2.4 + 1.5) ** 2 + i * 13 % 9;
+      const b = w / n * 0.74;
+      return `M${x - b} -3l${b * 0.45} ${-h * 0.39}h${-b * 0.19}L${x} ${-h}l${b} ${h - 3}Z`;
+    };
+    return Array.from({ length: n + 1 }, (_, i) => baum3(i)).join(" ");
+  };
+  var ufer2 = ({ w }, f3) => {
+    const k = Math.min(1.35, w / 480);
+    return `<g id="see-ufer">
+    <g transform="scale(${w / 100} 1)">
+      <path d="M0 -47Q13 -67 25 -45Q32 -32 40 -43Q48 -59 58 -43Q67 -31 78 -53Q90 -72 100 -56V0H0Z" fill="#b3cebd"/>
+      <path d="M0 -39Q17 -53 29 -30C40 -13 56 -48 70 -28Q83 -31 100 -47V0H0Z" fill="#89b1a3"/>
+      <path d="M0 -31C12 -41 22 -21 38 -21S59 -13 68 -17Q83 -29 100 -33V0H0Z" fill="#6d9a8b"/>
+    </g>
+    <path d="${bergwald(w)}" fill="#55867b"/>
+    <g transform="scale(${w / 100} 1)">
+      <path d="M0 -11Q8 -6 17 -5T42 -8Q50 -17 65 -9Q81 -1 100 -10V0H0Z" fill="#55867b"/>
+      <path d="M0 -5Q17 -9 36 -4T77 -5L100 -3V0H0Z" fill="#93b669"/>
+    </g>
+    <g transform="scale(${k} 1)">
+      ${tanne(81, -2, 0.54)}
+      ${tanne(109, -1, 0.37, true)}
+      ${baum2(62, -3, 0.7, f3)}
+      ${tanne(25, -5, 0.99)}
+      ${baum2(3, -2, 0.83, f3)}
+      <path d="M-4 -17Q15 -16 35 -9Q59 -14 86 -7L130 0H-4Z" fill="${f3[0]}"/>
+      <path d="M-4 -9Q30 -10 48 -4L105 -3L115 0H-4Z" fill="${f3[2]}"/>
+    </g>
+    <g transform="translate(${w} 0) scale(${-k} 1)">
+      ${tanne(115, -1, 0.39)}
+      ${baum2(87, -2, 0.65, f3)}
+      ${tanne(65, -2, 0.86, true)}
+      ${tanne(39, -4, 1.11)}
+      ${tanne(14, -5, 0.84, true)}
+      ${baum2(6, -4, 0.73, f3)}
+      <path fill="${f3[0]}" d="M-4 -13Q19 -20 36 -14Q51 -20 62 -8Q94 -18 102 -4Q123 -8 146 0H-4Z"/>
+      <path fill="${f3[2]}" d="M-4 -11Q21 -13 48 -8Q81 -7 124 -1L125 0H-4Z"/>
+      <path fill="#82765d" d="M-4 -4Q26 -7 92 0H-4Z"/>
+    </g>
+  </g>`;
+  };
+  var wasser = (g, sonne) => {
+    const { w } = g;
+    return `
+    <rect y="100" width="${w}" height="149" fill="url(#see-wasser)"/>
+    <g transform="translate(0 100)">
+      ${ufer2(g, laub3[g.jahreszeit] || laub3.summer)}
+      <use href="#see-ufer" transform="scale(1 -.73)" opacity=".51"/>
+      <rect width="${w}" height="71" fill="url(#see-schleier)"/>
+      <path d="M0 0H${w}" stroke="#ecf1bd" stroke-width="1.5"/>
+      <path d="M0 7h${w * 0.25}m${w * 0.48} 1H${w}M${w * 0.27} 2h${w * 0.24}m${w * 0.15} 0h${w * 0.08}" stroke="#f7f4ce" opacity=".8" stroke-width="1.7"/>
+      <path d="M10 19h36m6 2h12M${w - 112} 6h60M${w - 66} 26h51M${w - 124} 18h23M${w * 0.32} 21h41m7 -1h5M${w * 0.6} 12h16"
+        fill="none" stroke="#bcead3" stroke-width="2.8" opacity=".72"/>
+    </g>
+    <g transform="translate(${sonne} 100)">
+      <ellipse cy="28" rx="72" ry="80" fill="url(#see-gold)" opacity=".46"/>
+      <path d="M-26 3H21M-16 7H14M-23 13H6M-7 18H20M-9 24H8M-5 28H4M-16 32H1M-4 38H10"
+        stroke="#fff9cd" stroke-width="2.2" fill="none"/>
+      <path class="see-funkeln" d="M15 10h14M-30 20h15M10 26h9M-14 40h8"
+        stroke="#ffffea" stroke-width="3.1"/>
+    </g>
+    <path d="M0 174q32 2 47 0m17 4h13M${w - 66} 161q25 -2 48 0M${w - 124} 201q19 1 36 -1M${w * 0.25} 228q31 -3 56 0M${w * 0.52} 240h27m8 2h12"
+      stroke="#d4f4db" stroke-width="2.4" fill="none" opacity=".52"/>
+    <path d="M${w * 0.21} 207q23 3 39 1M${w * 0.48} 182q25 2 40 -1M${w * 0.54} 218h18m5 -1h9"
+      stroke="#438f94" stroke-width="1.9" fill="none" opacity=".29"/>`;
+  };
+  var pfosten2 = (x, y) => `<g transform="translate(${x} ${y})">
+  <path d="M-8 1H8L5 24H-5Z" fill="#32646a" opacity=".33"/>
+  <path d="M-14 7h11m5 -1h14M-7 14H4M-4 21H8" stroke="#a9d8bd" stroke-width="2.4"/>
+  <path d="M-8 0L-9 -32H9L8 0Q0 3 -8 0Z" fill="#985a37" stroke="#5d402c" stroke-width="1.8"/>
+  <path d="M1 -28L2 -3L6 -3L7 -28Z" fill="#c88447"/>
+  <path d="M-4 -5L-5 -21" stroke="#72412c" stroke-width="2.5"/>
+  <path d="M-16 1Q-9 3 6 2m4 -1h6" stroke="#f5f2c6" stroke-width="1.8" fill="none"/>
+</g>`;
+  var steg = ({ kante, platz, pw, spiegel, weg }) => {
+    const a = platz - pw * 0.56 - 19;
+    const n = Math.max(3, Math.round(kante / 33));
+    const b = kante / n;
+    const brett2 = (i) => {
+      const x = i * b;
+      const holz = ["#d59656", "#e3a966", "#e8b473", "#da9c5e"][i % 4];
+      return `<path d="M${x - 8} -10h${b}l8 17h${-b}Z" fill="${holz}" stroke="#72482d" stroke-width="1.4"/>
+      <path d="M${x - 5} -8h${b - 3}M${x + 2} 5h${b - 6}" stroke="#ffe0a2" stroke-width="1.6"/>
+      <path d="M${x + 5} -5l2 5m${b * 0.31} -8l4 9" stroke="#bd7e46" stroke-width="1.45" opacity=".8"/>
+      <circle cx="${x + b - 5}" cy="3" r="1.2" fill="#694932"/>`;
+    };
+    return `
+    <path d="M0 ${spiegel + 1}H${a + 11}L${a - 3} ${spiegel + 6}H0Z" fill="#357376" opacity=".65"/>
+    <path d="M0 ${weg - 17}Q14 ${weg - 8} 26 ${weg - 9}" fill="none" stroke="#67472d" stroke-width="5"/>
+    <path d="M0 ${weg - 17}Q14 ${weg - 8} 26 ${weg - 9}" fill="none" stroke="#f8ce90" stroke-width="2.7"/>
+    ${a > 138 ? pfosten2(a * 0.38, spiegel) : ""}
+    ${pfosten2(a, spiegel)}
+    <g transform="translate(0 ${weg})">
+      <path d="M0 7H${kante}v7H0Z" fill="#995c3a" stroke="#593f2e" stroke-width="2"/>
+      <path d="M0 12h${kante - 3}" stroke="#c48244" stroke-width="1.8"/>
+      ${Array.from({ length: n }, (_, i) => brett2(i)).join("")}
+      <path d="M${kante - 20} 1q-3 -5 5 -4q6 4 -5 4" stroke="#a3683d" stroke-width="1.5" fill="none"/>
+      <g transform="translate(26 8)">
+        <path d="M-10 2L-11 -29H11L10 2Q2 6 -10 2Z" fill="#bd7745" stroke="#573c2b" stroke-width="2"/>
+        <path d="M-6 -26V1M1 -28L2 -9" stroke="#925634" stroke-width="3"/>
+        <path d="M7 -27L6 -3" stroke="#efbc7c" stroke-width="3"/>
+        <ellipse cy="-30" rx="11" ry="4.6" fill="#eaba7d" stroke="#724429" stroke-width="1.8"/>
+        <ellipse cy="-30" rx="5.6" ry="2" fill="none" stroke="#af7340" stroke-width="1.6"/>
+        <path d="M-11 -19Q0 -13 11 -19M-11 -14Q0 -8 11 -14" fill="none" stroke="#5c3b28" stroke-width="6.3"/>
+        <path d="M-11 -19Q0 -13 11 -19M-11 -14Q0 -8 11 -14" fill="none" stroke="#f7d197" stroke-width="3.4"/>
+      </g>
+    </g>`;
+  };
+  var libelle = (x, y) => `<g transform="translate(${x} ${y})">
+  <ellipse cx="9" cy="22" rx="12" ry="1.7" fill="#326467" opacity=".3"/>
+  <g class="see-libelle">
+    <path d="M5 -1L22 -4" stroke="#255467" stroke-width="3.6"/>
+    <path d="M7 -1L20 -3.4" stroke="#62e5d7" stroke-width="1.9" stroke-dasharray="2 2"/>
+    <g class="see-fluegel" fill="#f1fffb" stroke="#578898" stroke-width="1.2">
+      <path d="M4 -2Q-8 -14 -2 -16Q5 -17 4 -2Z M5 -2Q11 -21 19 -16Q24 -11 5 -2Z"/>
+      <path d="M5 -2Q21 -12 23 -6Q21 -1 5 -2Z"/>
+    </g>
+    <ellipse cx="4" cy="-1" rx="6" ry="3.3" fill="#42acaa" stroke="#26545b" stroke-width="1.4"/>
+    <circle cx="-2" cy="-2" r="4.3" fill="#65d2af" stroke="#284850" stroke-width="1.45"/>
+    <circle cx="-3.3" cy="-2" r="2.1" fill="#222631"/><circle cx="-3.8" cy="-3" r=".75" fill="#fff"/>
+  </g>
+</g>`;
+  var bild2 = ({ w, oben }, inhalt2) => `<svg class="waldsee-bild" viewBox="0 ${-oben} ${w} ${248 + oben}"
+  aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${inhalt2}</svg>`;
+  var waldseeHinten = (g) => {
+    const { w, oben, jahreszeit } = g;
+    const winter = jahreszeit === "winter";
+    const herbst = jahreszeit === "autumn";
+    const f3 = laub3[jahreszeit] || laub3.summer;
+    const sonne = w * 0.66;
+    const ast = Math.min(1.15, w / 560);
+    return bild2(g, `
+    <defs>
+      <linearGradient id="see-luft" x2="0" y2="1">
+        <stop stop-color="${winter ? "#89b4c8" : "#86cedb"}"/>
+        <stop offset=".58" stop-color="${herbst ? "#ffdaa4" : "#ffedbb"}"/>
+        <stop offset="1" stop-color="#f8d590"/>
+      </linearGradient>
+      <radialGradient id="see-gold">
+        <stop stop-color="#fffad0"/><stop offset="1" stop-color="#ffe886" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="see-wasser" x2="0" y2="1">
+        <stop stop-color="#bbdfce"/><stop offset=".47" stop-color="#88d4cc"/>
+        <stop offset=".8" stop-color="#64bdbe"/><stop offset="1" stop-color="#46a3aa"/>
+      </linearGradient>
+      <linearGradient id="see-schleier" x2="0" y2="1">
+        <stop stop-color="#b8e4d7" stop-opacity=".04"/><stop offset=".68" stop-color="#8cd3cd" stop-opacity=".7"/>
+        <stop offset="1" stop-color="#88d4cc"/>
+      </linearGradient>
+    </defs>
+    ${himmel(g, sonne)}
+    ${wasser(g, sonne)}
+    ${zweig(0, -oben + 5, ast, f3)}
+    ${oben > 90 ? zweig(w, -oben + 12, -ast * 1.26, f3) : ""}
+    ${steg(g)}
+  `);
+  };
+  var waldseeVorn = (g) => {
+    const { w, platz, pw, jahreszeit } = g;
+    const links = Math.min(1.18, (platz - pw * 0.56) / 117);
+    const rechts = Math.min(1.2, (w - platz - pw * 0.93) / 120);
+    const warm = jahreszeit !== "winter";
+    return bild2(g, `
+    <g transform="translate(0 248) scale(${links})">
+      ${rose2(87, -36, 0.86, warm)}
+      ${rose2(100, -23, 0.54, false)}
+      ${rohr(13, -11, 0.83, 1)}
+      ${rohr(50, -3, 0.62, -1)}
+      <path d="M0 -21Q17 -20 27 -12L18 -24L45 -8L43 -16L65 -5L83 0H0Z" fill="#477544"/>
+      <path d="M4 -16L14 -11M26 -7L43 -3M46 -8L53 -5" fill="none" stroke="#89a644" stroke-width="3.1"/>
+    </g>
+    <g transform="translate(${w} 248) scale(${rechts})">
+      ${rose2(-98, -65, 0.68, false)}
+      ${rose2(-79, -58, 1.03, warm)}
+      ${rose2(-49, -74, 0.6, false)}
+      ${rohr(-6, -20, 1.04, -1)}
+      ${rohr(-40, -5, 0.57, 1)}
+      <path d="M0 -32Q-8 -22 -22 -21L-19 -30L-35 -12L-48 -20L-45 -10Q-67 -12 -74 0H0Z" fill="#406e44"/>
+      <path d="M-10 -21L-17 -13M-24 -9L-32 -6M-50 -7L-58 -5" fill="none" stroke="#729242" stroke-width="3.6"/>
+    </g>
+    ${warm ? libelle(w - 69 * rechts, 147) : ""}
+  `);
+  };
+
+  // src/grafik/spiegel.js
+  var SEE_SAUM = `<svg viewBox="0 0 120 22" aria-hidden="true" fill="none" stroke-linecap="round">
+  <ellipse cx="57" cy="12" rx="50" ry="7" fill="#227c85" opacity=".28"/>
+  <path d="M6 9Q14 5 24 9Q36 12 45 9Q50 7 62 10Q83 14 92 8Q104 6 115 10Q105 18 62 16Q12 17 6 9Z" fill="#69c3c4"/>
+  <path d="M7 9Q15 6 22 9Q30 12 41 10M46 9Q52 7 62 10Q80 13 92 9Q103 6 113 10" stroke="#ebffef" stroke-width="1.8"/>
+  <path d="M14 15Q29 19 46 17M77 17Q91 19 104 15M64 14h6" stroke="#aff7e7" stroke-width="1.4"/>
+  <path d="M4 13h6M111 14h7" stroke="#e0fff8" stroke-width="1.5"/>
+</svg>`;
+  var seeFigur = () => `<div class="flip"><div class="jump"><div class="hop"><div class="br">
+  ${spiegelPika()}
+</div></div></div></div>`;
+
+  // src/karte/waldsee.js
+  var HALTUNGEN2 = [
+    "see-schaut",
+    "see-kopf",
+    "see-zu",
+    "see-staunt",
+    "see-winkt",
+    "see-duckt",
+    "see-zunge",
+    "see-lacht",
+    "see-kitzelt",
+    "see-niest"
+  ];
+  var Waldsee = class {
+    async _waldseeAusflug() {
+      const vorgabe = this._dbgSee;
+      this._dbgSee = null;
+      await this._aufAusflug("waldsee", {
+        aufbauen: (s) => this._seeAufbauen(s, vorgabe),
+        spielen: (s) => this._seeSpiel(s),
+        ende: (s) => {
+          if (s.variante === "seerose") this._seeSeeroseEnde(s);
+          if (s.sitz) this._wende(s.bild, 0);
+          s.bild?.remove();
+          s.sitz?.remove();
+          this._el.pika.classList.remove(...HALTUNGEN2);
+        }
+      });
+    }
+    _seeAufbauen(s, vorgabe) {
+      s.variante = SEE_VARIANTEN.includes(vorgabe) ? vorgabe : seeVariante(this._seeLetzte, Math.random());
+      this._seeLetzte = s.variante;
+      const { platz, weg, spiegel, u, pw } = s.g;
+      s.h.innerHTML = waldseeHinten(s.g);
+      s.v.innerHTML = waldseeVorn(s.g);
+      const p = this._el.pika;
+      s.bild = ausflugsTeil(p, "see-spiegel", seeFigur());
+      s.bild.setAttribute("aria-hidden", "true");
+      if (s.variante === "seerose") s.bild.classList.add("see-fehlt");
+      s.bild.style.setProperty("--see-abstand", `${(spiegel - weg) * u / 0.9}px`);
+      s.kreise = ausflugsTeil(s.v, "see-kreise", "<i></i><i></i><i></i>" + SEE_SAUM);
+      s.kreise.setAttribute("aria-hidden", "true");
+      s.ruf = ausflugsTeil(s.v, "see-ruf");
+      s.ruf.setAttribute("aria-hidden", "true");
+      s.ruf.style.left = `${(platz + pw * 0.64) * u}px`;
+      s.ruf.style.bottom = `${(248 - spiegel - pw * 0.32) * u}px`;
+    }
+    _seeWellen(s, rechts = false) {
+      const { platz, pw, spiegel, u } = s.g;
+      const el = s.kreise;
+      el.style.left = `${(platz + pw * (rechts ? 0.78 : 0.12)) * u}px`;
+      el.style.bottom = `${(248 - spiegel - pw * (rechts ? 0.41 : 0.3)) * u}px`;
+      el.classList.toggle("see-seitlich", rechts);
+      el.classList.add("wellenschlag");
+    }
+    _seeTaste(s) {
+      const { platz, spiegel, pw, u } = s.g;
+      const taste = this._ausflugTaste(s, "see-wasser", "Auf das Spiegelbild tippen und mit ihm Verstecken spielen", () => {
+        this._seeWellen(s);
+        s.ruf.textContent = "";
+      });
+      taste.style.left = `${(platz + pw * 0.06) * u}px`;
+      taste.style.bottom = `${Math.max(22, (248 - spiegel - pw * 0.31) * u)}px`;
+    }
+    async _seeSpiel(s) {
+      const P = this._el.pika.classList;
+      const B = s.bild.classList;
+      const beide = [P, B];
+      await this._ausflugGang(s.g.platz * s.g.u);
+      this._face(1);
+      await this._wait(650);
+      if (s.variante === "seerose") await this._seeSeerose(s);
+      else {
+        for (const k of beide) k.add("see-schaut");
+        await this._wait(1120);
+        if (s.variante === "niesen") await this._seeNiesen(s, P);
+        else if (s.variante === "grummeln") await this._seeGrummeln(s, P, B);
+        else {
+          for (const k of beide) k.add("see-kopf");
+          await this._wait(960);
+          for (const k of beide) k.add("see-zu");
+          await this._wait(210);
+          for (const k of beide) k.remove("see-kopf", "see-zu");
+          await this._wait(860);
+        }
+      }
+      B.remove("see-schaut");
+      B.add("see-winkt", "see-lacht");
+      s.ruf.textContent = "Huhu!";
+      this._seeTaste(s);
+      await this._wait(760);
+      P.add("see-staunt");
+      this._say("Du winkst?!", 1950);
+      for (let ms = 0; ms < 6e3 && !s.tipp; ms += 200) {
+        if (ms === 1600) B.remove("see-winkt", "see-lacht");
+        if (ms === 2600) P.remove("see-staunt");
+        if (ms === 3200) B.add("see-winkt");
+        await this._wait(200);
+      }
+      this._ausflugTasteAus(s);
+      s.ruf.textContent = "";
+      B.remove("see-winkt", "see-lacht");
+      P.remove("see-staunt");
+      if (s.tipp) await this._seeVersteck(s, P, B);
+      else await this._seeGrimassen(s, P, B);
+      for (const k of beide) k.add("see-lacht", "see-winkt");
+      this._say("Bis bald!", 1550);
+      await this._wait(1800);
+      P.remove("see-winkt", "see-lacht");
+      await this._wait(700);
+      B.remove("see-winkt", "see-lacht");
+      await this._wait(380);
+      if (s.variante === "verkehrt") await this._seeVerkehrt(s, P, B);
+    }
+    async _seeNiesen(s, P) {
+      P.add("see-kitzelt");
+      this._say("Ha…", 720);
+      await this._wait(810);
+      this._say("Haa…", 760);
+      await this._wait(850);
+      P.remove("see-kitzelt");
+      P.add("see-niest", "see-zu");
+      this._say("Hatschi!", 1250);
+      if (!s.ruhig) {
+        const { platz, pw, weg, u } = s.g;
+        for (const [x, y] of [[0.33, -0.13], [0.23, -0.05], [0.36, 0.04], [0.25, 0.13]]) {
+          const el = ausflugsTeil(s.v, "snz");
+          el.style.left = `${(platz + pw * 0.27) * u}px`;
+          el.style.bottom = `${(248 - weg + pw * 0.25) * u}px`;
+          el.style.setProperty("--px", `${x * pw * u}px`);
+          el.style.setProperty("--py", `${y * pw * u}px`);
+        }
+      }
+      await this._wait(550);
+      P.remove("see-niest", "see-zu");
+      await this._wait(680);
+      s.ruf.textContent = "Gesundheit!";
+      P.add("see-kopf");
+      await this._wait(1720);
+      s.ruf.textContent = "";
+      P.remove("see-kopf");
+      await this._wait(400);
+    }
+    async _seeGrummeln(s, P, B) {
+      P.add("see-lacht");
+      await this._wait(660);
+      s.bild.querySelector(".mim")?.setAttribute("d", MIMIK.defy);
+      B.add("see-grummelt", "mi", "mi-defy");
+      s.ruf.textContent = "Hmpf!";
+      await this._wait(1390);
+      P.remove("see-lacht");
+      P.add("see-kopf");
+      this._say("Was ist denn?", 1500);
+      await this._wait(1400);
+      s.ruf.textContent = "";
+      B.remove("see-grummelt", "mi", "mi-defy");
+      B.add("see-zwinkert");
+      await this._wait(800);
+      B.remove("see-zwinkert");
+      P.remove("see-kopf");
+      await this._wait(390);
+    }
+    async _seeVerkehrt(s, P, B) {
+      const p = this._el.pika;
+      const { platz, pw, links, u } = s.g;
+      const sitz = s.sitz = ausflugsTeil(s.h, "see-sitz");
+      sitz.style.transform = p.style.transform;
+      for (const k of ["calm", "cold", "cool", "content", "fest-witch", "fest-party", "fest-xmas"]) {
+        sitz.classList.toggle(k, P.contains(k));
+      }
+      sitz.appendChild(s.bild);
+      s.kreise.classList.remove("wellenschlag");
+      s.ruf.classList.remove("neben-steg");
+      this._face(-1);
+      await this._wait(460);
+      const halt = platz - Math.min(pw * 1.32, (platz - links) * 0.86);
+      const nachsehen = async () => {
+        await this._wait(550);
+        this._wende(s.bild, -1);
+        B.add("left", "see-schaut-nach");
+      };
+      await Promise.all([this._ausflugGang(halt * u), nachsehen()]);
+      await this._wait(850);
+      this._face(1);
+      await this._wait(430);
+      P.add("see-schaut");
+      this._say("Kommst du?", 1850);
+      await this._wait(860);
+      s.ruf.textContent = "Ich bleib noch!";
+      await this._wait(1040);
+      B.add("see-zwinkert");
+      P.remove("see-schaut");
+      P.add("see-lacht");
+      await this._wait(860);
+      P.remove("see-lacht");
+      B.remove("see-zwinkert");
+      s.ruf.textContent = "";
+    }
+    async _seeVersteck(s, P, B) {
+      B.add("see-duckt");
+      await this._wait(1050);
+      this._say("Ich auch!", 1200);
+      P.add("see-duckt");
+      await this._wait(1160);
+      s.kreise.classList.remove("wellenschlag");
+      B.add("see-lugt");
+      await this._wait(370);
+      this._seeWellen(s, true);
+      B.remove("see-duckt");
+      await this._wait(670);
+      s.ruf.classList.add("neben-steg");
+      s.ruf.textContent = "Kuckuck!";
+      await this._wait(610);
+      P.remove("see-duckt", "see-schaut");
+      P.add("see-staunt");
+      await this._wait(1150);
+      P.remove("see-staunt");
+      P.add("see-winkt");
+      s.ruf.textContent = "";
+      await this._wait(830);
+      B.add("see-lacht", "see-winkt");
+      await this._wait(1340);
+      P.remove("see-winkt");
+      B.remove("see-winkt", "see-lacht");
+      B.add("see-duckt");
+      await this._wait(720);
+      s.kreise.classList.remove("wellenschlag", "see-seitlich");
+      B.remove("see-lugt");
+      await this._wait(350);
+      this._seeWellen(s);
+      B.remove("see-duckt");
+      await this._wait(1150);
+    }
+    async _seeGrimassen(s, P, B) {
+      this._say("Bist du ich?", 1750);
+      P.add("see-kopf");
+      await this._wait(1060);
+      B.add("see-kopf", "see-schaut");
+      await this._wait(750);
+      P.remove("see-kopf");
+      P.add("see-zunge");
+      await this._wait(980);
+      P.remove("see-zunge");
+      B.remove("see-kopf");
+      await this._wait(480);
+      B.add("see-zunge");
+      await this._wait(1100);
+      B.remove("see-zunge");
+      B.add("see-zwinkert");
+      s.ruf.textContent = "Hihi!";
+      await this._wait(940);
+      B.remove("see-zwinkert", "see-schaut");
+      P.remove("see-schaut");
+      P.add("see-lacht");
+      this._say("Erwischt!", 1300);
+      await this._wait(1350);
+      s.ruf.textContent = "";
+      P.remove("see-lacht");
+      await this._wait(500);
+    }
+  };
+
+  // src/grafik/see-seerose.js
+  var seerose = (jahreszeit) => {
+    const [rand, schatten, licht] = {
+      spring: ["#aa547b", "#ec91b7", "#fff2f8"],
+      summer: ["#b55576", "#f694ac", "#fff4ea"],
+      autumn: ["#ad6545", "#ffad6e", "#fff0d9"],
+      winter: ["#686691", "#b6b6e4", "#fafbff"]
+    }[jahreszeit] || ["#b55576", "#f694ac", "#fff4ea"];
+    return `<svg viewBox="-60 -34 120 68" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="1" cy="5" rx="45" ry="7" fill="#26696b" opacity=".48"/>
+    <g class="seerosen-wasser" stroke="#e0fff3" stroke-width="1.8" fill="none">
+      <path d="M-55 0Q-48 -6 -37 -5M-50 7Q-34 13 -15 12M-6 13H7M26 12Q58 9 54 2"/>
+      <path d="M-42 14Q-31 16 -18 16M14 16Q30 16 40 14" opacity=".67"/>
+    </g>
+    <g class="seerosen-blatt">
+      <path d="M-14 3L-47 -1C-45 -16 44 -15 46 -1Q46 10 5 10Q-36 11 -44 4Z"
+        fill="#60954d" stroke="#326452" stroke-width="1.85"/>
+      <path d="M-43 -2Q-22 -13 26 -6Q9 -5 -13 1Z M-35 5L-9 4L-1 8Q-28 8 -35 5Z" fill="#a5c954"/>
+      <path d="M-34 -4Q-24 -7 -12 -7M-2 2L5 7M-9 -4L-2 0" fill="none" stroke="#dae787" stroke-width="1.7"/>
+      <ellipse cx="-24" cy="-2" rx="3.3" ry="2.1" fill="#cbfbec" stroke="#568478"/>
+      <path d="M-25 -3h1M-16 -4h.3" stroke="#fff" stroke-width="1.8"/>
+      <g transform="translate(20 2)" stroke="${rand}" stroke-width="1.4">
+        <ellipse cy="1" rx="19" ry="3" fill="#2f653d" stroke="none" opacity=".65"/>
+        <path d="M0 -1Q-15 -4 -16 -22Q-7 -20 0 -12Q6 -21 16 -22Q17 -8 0 -1Z" fill="${schatten}"/>
+        <path d="M0 -2Q-13 -13 0 -30Q13 -15 0 -2Z" fill="${licht}"/>
+        <path d="M0 -1Q-18 -1 -21 -16Q-11 -16 -5 -9L0 -16L5 -9Q13 -17 22 -16Q17 0 0 -1Z" fill="${licht}"/>
+        <ellipse cy="-7" rx="7" ry="4.6" fill="#ffcd5d" stroke="#ca782e"/>
+        <path d="M-20 -7Q-11 -11 0 -3Q8 -11 19 -7Q12 2 0 2T-20 -7Z" fill="${schatten}"/>
+        <path d="M-3 -8L0 -9M9 -5L13 -6" stroke="#fff0b0" stroke-width="2.1"/>
+      </g>
+    </g>
+  </svg>`;
+  };
+
+  // src/karte/see-seerose.js
+  var SeeSeerose = class {
+    async _seeSeerose(s) {
+      const { platz, pw, spiegel, u, jahreszeit } = s.g;
+      const P = this._el.pika.classList;
+      const B = s.bild.classList;
+      const rose3 = s.seerose = ausflugsTeil(s.v, "see-seerose", seerose(jahreszeit));
+      rose3.setAttribute("aria-hidden", "true");
+      rose3.style.left = `${(platz + pw * 0.78) * u}px`;
+      rose3.style.bottom = `${(248 - spiegel - pw * 0.41) * u}px`;
+      P.add("see-schaut");
+      await this._wait(670);
+      P.add("see-kopf");
+      this._say("Wo bin ich?", 1400);
+      await this._wait(840);
+      B.add("see-duckt", "see-lugt");
+      rose3.classList.add("bebt");
+      await this._wait(500);
+      B.remove("see-fehlt", "see-duckt");
+      await this._wait(720);
+      P.remove("see-kopf");
+      P.add("see-staunt");
+      B.add("see-zwinkert");
+      rose3.classList.remove("bebt");
+      await this._wait(380);
+      B.remove("see-zwinkert");
+      B.add("see-lacht");
+      P.remove("see-staunt");
+      this._say("Da bin ich!", 1450);
+      await this._wait(830);
+      B.remove("see-lacht");
+      B.add("see-duckt");
+      rose3.classList.add("bebt");
+      await this._wait(570);
+      B.remove("see-lugt");
+      B.add("see-schaut");
+      await this._wait(310);
+      B.remove("see-duckt");
+      rose3.classList.add("versinkt");
+      await this._wait(930);
+      rose3.remove();
+      s.seerose = null;
+    }
+    _seeSeeroseEnde(s) {
+      s.seerose?.remove();
+      s.seerose = null;
+      this._el.pika.classList.remove("see-schaut", "see-kopf", "see-staunt");
+      s.bild?.classList.remove("see-fehlt", "see-duckt", "see-lugt", "see-zwinkert", "see-lacht", "see-schaut");
     }
   };
 
@@ -14719,7 +17515,7 @@
       if (!this._g) return;
       const now2 = Date.now();
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const Hs = this._Hs;
       const R2 = Number(this._cfg.flight_radius) || 15;
       const vs = this._viewN() ? -1 : 1;
@@ -14767,14 +17563,14 @@
         p.show = !p.dead && !out && pa > 0.02;
         pos.push({ p, x, y, sc, vis: !out && pa > 0.02 });
       }
-      this._planeSpread(pos.filter((o) => o.vis), H, Hs);
+      this._planeSpread(pos.filter((o) => o.vis), H2, Hs);
       for (const { p, x, y, sc, vis } of pos) {
         if (!vis) p.dy = 0;
         p.y = y;
         p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         p.s.style.transform = `scale(${sc.toFixed(3)})`;
-        const hw = Math.max(44, Math.round(H * 0.3 * sc));
-        const hh = Math.max(36, Math.round(H * 0.12 * sc));
+        const hw = Math.max(44, Math.round(H2 * 0.3 * sc));
+        const hh = Math.max(36, Math.round(H2 * 0.12 * sc));
         if (p.hw !== hw || p.hh !== hh) {
           p.hw = hw;
           p.hh = hh;
@@ -14782,7 +17578,7 @@
           p.hit.style.height = `${hh}px`;
         }
         p.hit.style.transform = `translate(${(x - hw / 2).toFixed(1)}px, ${(y - hh / 2).toFixed(1)}px)`;
-        if (p.show) shown.push({ p, x, y, half: H * 0.06 * sc });
+        if (p.show) shown.push({ p, x, y, half: H2 * 0.06 * sc });
       }
       for (const t of shown) {
         if (!t.p.tw) {
@@ -14824,11 +17620,11 @@
     // derselben Linie in gleicher Höhe, die sich begegnen). Wer sich im Bild nahe kommt, weicht senkrecht aus:
     // ab Berührung der Flügelspitzen langsam, ab halber Breite voll, bis die Mitten 0,7 Flugzeughöhen auseinander
     // liegen. Die Reihenfolge oben/unten bleibt wie beim letzten Mal, sonst tauschen gleich hohe die Plätze.
-    _planeSpread(list, H, Hs = H) {
+    _planeSpread(list, H2, Hs = H2) {
       for (const o of list) {
         o.dy = 0;
-        o.hw = H * 0.15 * o.sc;
-        o.hh = H * 0.06 * o.sc;
+        o.hw = H2 * 0.15 * o.sc;
+        o.hh = H2 * 0.06 * o.sc;
       }
       list.sort((a, b) => a.y + (a.p.dy || 0) - (b.y + (b.p.dy || 0)));
       const top = Hs * 0.1;
@@ -15417,7 +18213,7 @@
       const S = this._slotFor("kite");
       const { pW, pH, gy, fMin, fMax } = this._g;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const kd = this._windDir || -1;
       await this._goSpot(S, clamp(W * (kd < 0 ? 0.64 : 0.38), fMin * W, fMax * W), 0.9);
       this._face(kd);
@@ -15427,7 +18223,7 @@
       const [tx, ty] = kitePaw(pW, pH, KITE_LEAN.tug, KITE_LEAN.sx, KITE_LEAN.sy);
       const px = this._x + kd * rx;
       const py = gy + pH * 0.055 - this._lift + ry;
-      const K2 = H * 0.12;
+      const K2 = H2 * 0.12;
       const kx = clamp(px + kd * W * (0.26 + S.r(2) * 0.12), K2, W - K2) - px;
       const ky = this._sy(0.1 + S.r(3) * 0.07) - py;
       const el = document.createElement("div");
@@ -15768,7 +18564,7 @@
       if (!this._g || bubs.size >= 8) return;
       const { pW, pH } = this._g;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const o = this._svgPt(118, 48.5);
       const el = document.createElement("div");
       el.className = "bub";
@@ -15778,8 +18574,8 @@
       const wind = clamp((this._wind || 6) / 25, 0.2, 1.4);
       const out = this._dir * pW * rnd(0.25, 0.5);
       const dx = kd * W * 0.35 * wind * rnd(0.6, 1.3);
-      const dy = -H * rnd(0.15, 0.45);
-      const at = (t, wob) => ({ x: o.x + out * Math.min(1, t * 3) + dx * t + wob * pW * 0.2, y: o.y + dy * t + Math.abs(wob) * H * 0.03 });
+      const dy = -H2 * rnd(0.15, 0.45);
+      const at = (t, wob) => ({ x: o.x + out * Math.min(1, t * 3) + dx * t + wob * pW * 0.2, y: o.y + dy * t + Math.abs(wob) * H2 * 0.03 });
       const pts = [0, 0.25, 0.5, 0.75, 1].map((t) => at(t, t ? rnd(-1, 1) : 0));
       const frames = pts.map((q) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)` }));
       this._el.fx.appendChild(el);
@@ -16368,20 +19164,20 @@
     if (base.wave != null) still.wave = 0;
     return still;
   };
-  function nahMass(k, near, H, Hs, pH, hat = false) {
+  function nahMass(k, near, H2, Hs, pH, hat = false) {
     const v = NAH[k];
-    const voll = H * v.h / 210;
+    const voll = H2 * v.h / 210;
     const ziel = Math.min(voll, (Hs - 39) / (hat ? v.lim + 0.16 : v.lim));
     const height = mix(pH, ziel, near);
     return {
       height,
       kurz: ziel / voll,
-      dx: (H * 11 / 210 + (60 - v.center) / 100 * height) * near,
-      dy: (H * v.bot + (94.5 - v.cut) / 100 * height) * near
+      dx: (H2 * 11 / 210 + (60 - v.center) / 100 * height) * near,
+      dy: (H2 * v.bot + (94.5 - v.cut) / 100 * height) * near
     };
   }
-  function nahRand(k, x, dir, W, H, Hs, pH, hat = false) {
-    const M = nahMass(k, 1, H, Hs, pH, hat);
+  function nahRand(k, x, dir, W, H2, Hs, pH, hat = false) {
+    const M = nahMass(k, 1, H2, Hs, pH, hat);
     const m = Math.min(W / 2, M.height * 0.48);
     const cx = x + dir * M.dx;
     return clamp(cx, m, W - m) - cx;
@@ -16537,15 +19333,15 @@
     const paws = $(".paws"), tips = [...paws.querySelectorAll("ellipse")];
     const translate = (x, y = 0) => `translate(${x}px, ${y}px)`;
     let lastTurn;
-    function draw(pose, H, Hs, pH, dir, sx = 0) {
+    function draw(pose, H2, Hs, pH, dir, sx = 0) {
       const { near, turn, air, hands, lean, twitch, sniff, blink, bob } = pose;
       const c = pika.classList;
       const hat = c.contains("fest-witch") || c.contains("fest-party") || c.contains("fest-xmas");
-      const M = nahMass(k, near, H, Hs, pH, hat);
+      const M = nahMass(k, near, H2, Hs, pH, hat);
       const { height } = M;
       const scale = height / pH;
-      const jump = H * (16 / 210) * air;
-      const duck = (pose.lift || 0) * (H / 210) * M.kurz;
+      const jump = H2 * (16 / 210) * air;
+      const duck = (pose.lift || 0) * (H2 / 210) * M.kurz;
       const dx = dir * M.dx + sx * near;
       const dy = M.dy - jump + duck;
       const drehX = (v.face - 91) * turn;
@@ -16760,7 +19556,7 @@
     _pikaZ(lane = this._lane) {
       const p = this._el.pika;
       const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
-      p.style.zIndex = this._roomPk || this._ufer?.h ? this._shyState ? "var(--z-stn)" : "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
+      p.style.zIndex = this._roomPk || this._ausflug?.h ? this._shyState ? "var(--z-stn)" : "var(--z-stp)" : String(p.classList.contains("inside") ? buehneZ(0, "pikaBau") : this._reiter ? buehneZ(REIHE.rand, "reiter") : buehneZ(this._shyState?.foot ?? -hinten, "pika"));
     }
     // y für den Anteil f der Größeneinheit, gemessen ab der Oberkante der Bühne (die unteren H px der Karte): für
     // alles in der Luft, das zum Pika gehört (Drachen, Ballon, Funkeln am Himmel). Auf normalen Karten H · f.
@@ -16832,29 +19628,29 @@
       ].some((c) => k.contains(c)) && (!k.contains("carry") || !el.querySelector(".mfood.item") || !!el.querySelector(".bach-holz"));
       const pino = k.contains("fr-pino");
       const ganz = (pika || pino) && frei && "translate" in el.style;
-      const bild = drehung(el, dir, ganz, pino);
+      const bild3 = drehung(el, dir, ganz, pino);
       if (ganz) k.add("wendet");
-      el._dreht = bild;
+      el._dreht = bild3;
       const jetzt = performance.now();
       const start = jetzt - ab;
-      bild.ziel = dir;
-      bild.ende = start + WENDE_MS;
+      bild3.ziel = dir;
+      bild3.ende = start + WENDE_MS;
       let zuletzt = -Infinity;
       const frame = (jetzt2) => {
-        if (el._dreht !== bild) return;
+        if (el._dreht !== bild3) return;
         const t = jetzt2 - start;
         if (t >= WENDE_MS) {
-          bild.clear();
+          bild3.clear();
           k.remove("wendet");
           el._dreht = null;
           return;
         }
         if (jetzt2 - zuletzt >= 14) {
-          bild.zeit = Math.max(0, t);
-          bild.draw(bild.zeit);
+          bild3.zeit = Math.max(0, t);
+          bild3.draw(bild3.zeit);
           zuletzt = jetzt2;
         }
-        bild.raf = requestAnimationFrame(frame);
+        bild3.raf = requestAnimationFrame(frame);
       };
       frame(jetzt);
     }
@@ -16883,10 +19679,10 @@
     }
     // Ein Sträußchen im Maul: bis zu drei Blüten in ihren Farben (die erste in der Mitte, die zweite rechts darüber, die
     // dritte rechts darunter). Leer: nichts mehr. Bis 0.52.0 sah man beim Zutatenholen immer nur die zuletzt gepflückte.
-    _mouthBunch(farben) {
-      this._mouth(farben[0] || null);
-      const n = Math.min(farben.length, 3);
-      for (let i = 1; i < n; i++) this._el.pika.style.setProperty(`--mf${i + 1}`, farben[i]);
+    _mouthBunch(farben2) {
+      this._mouth(farben2[0] || null);
+      const n = Math.min(farben2.length, 3);
+      for (let i = 1; i < n; i++) this._el.pika.style.setProperty(`--mf${i + 1}`, farben2[i]);
       if (n > 1) this._el.mfood.classList.add(`n${n}`);
     }
     // fresh: der Sprung trägt ihn woandershin (_hopTo), er beginnt in jedem Fall neu
@@ -17123,13 +19919,13 @@
     // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
     // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
     _fxEl() {
-      return (this._roomPk || this._ufer?.h) && this._el.fxr || this._el.fx;
+      return (this._roomPk || this._ausflug?.h) && this._el.fxr || this._el.fx;
     }
     // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
     // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
     // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
     _peep(x, y, text, drin = false) {
-      if (this._ufer?.h || this._roomOn && !drin) return;
+      if (this._ausflug?.h || this._roomOn && !drin) return;
       const s = document.createElement("span");
       s.className = "squeak";
       s.textContent = text;
@@ -17196,7 +19992,7 @@
         return;
       }
       this._happy();
-      if (this._ufer || this._lied) return;
+      if (this._ausflug || this._lied || this._fr?.ohneSprung || this._jamSzene) return;
       if (this._shyState) return;
       if (this._ritOn) return this._interrupt();
       if (p.classList.contains("tv")) p.classList.remove("tv");
@@ -17871,12 +20667,12 @@
     }
     // Ein Kiesel hüpft vom Fuß des Steins ein Stück über die Wiese (Bewegung reduzieren: Er blinkt nur auf)
     _pebble(R2, calm) {
-      const H = this._H;
+      const H2 = this._H;
       const el = document.createElement("span");
       el.className = `wpeb${calm ? " calm" : ""}`;
       el.style.left = `${(R2.l + (R2.r - R2.l) * 0.1).toFixed(1)}px`;
-      el.style.top = `${(this._g.gy - H * 0.035).toFixed(1)}px`;
-      el.style.setProperty("--px", `${(-H * rnd(0.13, 0.2)).toFixed(1)}px`);
+      el.style.top = `${(this._g.gy - H2 * 0.035).toFixed(1)}px`;
+      el.style.setProperty("--px", `${(-H2 * rnd(0.13, 0.2)).toFixed(1)}px`);
       this._el.fx.appendChild(el);
       setTimeout(() => el.remove(), 850);
     }
@@ -18015,7 +20811,7 @@
     // Klick in die Szene, den kein Tippziel abgefangen hat: Die Welt antwortet (Blume, Wolke, Stern, Tür, Windrad,
     // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
     _onLookAt(e) {
-      if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
+      if (!this._g || this._roomOn || this._ausflug?.gesperrt) return;
       const p = this._el.pika;
       const sr = this._szeneRect(this._el.scene);
       const x = e.clientX * (this._pixelBreite || 1) - sr.left;
@@ -18288,14 +21084,14 @@
       const d0 = this._diaryDay(0);
       const d1 = this._diaryDay(1);
       let R2;
-      let H = { bote: [], fail: false, none: false, S: [], P: [] };
+      let H2 = { bote: [], fail: false, none: false, S: [], P: [] };
       if (this._dbgDiary) R2 = { stamps: [], pets: {}, ...this._dbgDiary(d0, d1, now2), data: true };
       else {
-        H = await this._diaryHist(d1, now2 + 6e4);
-        R2 = { ...diaryDerive(H.S, H.P, d1, { decayAt: (t, h) => this._decayAt(t, h), until: now2 }), data: H.S.length + H.P.length > 0 };
+        H2 = await this._diaryHist(d1, now2 + 6e4);
+        R2 = { ...diaryDerive(H2.S, H2.P, d1, { decayAt: (t, h) => this._decayAt(t, h), until: now2 }), data: H2.S.length + H2.P.length > 0 };
       }
-      const page = (start, end, today) => this._diaryModel(start, end, R2, H.bote, today, H.fail, !!H.cof);
-      return { fail: H.fail, none: H.none, days: [page(d0, now2 + 1, true), page(d1, d0, false)] };
+      const page = (start, end, today) => this._diaryModel(start, end, R2, H2.bote, today, H2.fail, !!H2.cof);
+      return { fail: H2.fail, none: H2.none, days: [page(d0, now2 + 1, true), page(d1, d0, false)] };
     }
     _diaryParcel(e, t) {
       const it = GIFT_ITEMS[e.it];
@@ -18652,20 +21448,20 @@
         const z2 = rueckSatz(t2, fr);
         return `<button class="tg${t2.gut ? " gut" : ""}${ist ? " heute" : ""}${d === R2.sel ? " sel" : ""}" data-rb="tag" data-tag="${d}" tabindex="${d === anker ? 0 : -1}" aria-pressed="${d === R2.sel}" aria-label="${esc(`${z2.kopf}: ${z2.text}`)}">${n}<i>${t2.gut ? DIARY_PAW : t2.urlaub ? DIARY_CASE : DIARY_PAW_O}</i></button>`;
       };
-      const blatt2 = (dir) => {
+      const blatt3 = (dir) => {
         const ziel = rueckJmPlus(mon, dir);
         const ok = rueckJmVgl(ziel, von) >= 0 && rueckJmVgl(ziel, bis) <= 0;
         return `<button data-rb="mon" data-dir="${dir}" data-mon="${ziel.join("-")}" aria-label="${dir < 0 ? "Monat davor" : "Monat danach"}: ${rueckMonat(ziel[0], ziel[1]).name}"${ok ? "" : " disabled"}>${DIARY_TURN(dir)}</button>`;
       };
       let h = `<p class="fazit">${esc(rueckFazit(sum, heute))}</p>`;
-      h += `<div class="kn">${blatt2(-1)}<b>${K2.name}</b>${blatt2(1)}</div>`;
+      h += `<div class="kn">${blatt3(-1)}<b>${K2.name}</b>${blatt3(1)}</div>`;
       h += `<div class="kw" aria-hidden="true">${["M", "D", "M", "D", "F", "S", "S"].map((w) => `<span>${w}</span>`).join("")}</div>`;
       h += `<div class="kt" role="group" aria-label="${K2.name}">${K2.zellen.map(zelle).join("")}</div>`;
       h += `<div class="kl"><span><i>${DIARY_PAW_O}</i>aufgeschrieben</span><span><i class="g">${DIARY_PAW}</i>guter Tag</span>${sum.urlaub ? `<span><i>${DIARY_CASE}</i>bei ${esc(fr)}</span>` : ""}</div>`;
       const t = M.get(R2.sel);
       const z = rueckSatz(t, fr);
-      const bild = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
-      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild).join("")}</div>` : ""}</div>`;
+      const bild3 = (k) => `<i class="ic" title="${esc(rueckGast(k, fr)[1])}">${this._rueckBild(k)}</i>`;
+      h += `<div class="rt"><div class="rk"><b>${esc(z.kopf)}</b>${t.gut ? `<span class="bdg"><i>${DIARY_PAW}</i>guter Tag</span>` : ""}</div><p>${esc(z.text)}</p>${z.gaeste.length || t.urlaub ? `<div class="gs">${t.urlaub ? `<i class="sg">${URLAUB_SIGN(fr)}</i>` : ""}${z.gaeste.map(bild3).join("")}</div>` : ""}</div>`;
       const chips = (list, kl = "") => list.length ? `<div class="chips sum${kl}">${list.map(([i, text]) => `<span>${i ? `<i>${i}</i>` : ""}${esc(text)}</span>`).join("")}</div>` : "";
       const a = [[DIARY_PAW_O, `${sum.n === 1 ? "1 Tag" : `${sum.n} Tage`} aufgeschrieben`], [DIARY_PAW, sum.gut === 1 ? "1 guter Tag" : `${sum.gut} gute Tage`]];
       if (sum.gut) a.push(["", `Gute Tage am Stück: längstens ${sum.laengste}, gerade ${sum.aktuell}`]);
@@ -20036,9 +22832,9 @@
     _festUmKanne() {
       const k = this._festPos?.cake;
       if (!this._fest?.birthday || !k || !this._g) return false;
-      const kanne = this._festKanne();
-      if (!kanne) return !!this._festKanneDa;
-      return !this._festKanneDa && k.l < kanne[1] && k.l + k.w > kanne[0];
+      const kanne2 = this._festKanne();
+      if (!kanne2) return !!this._festKanneDa;
+      return !this._festKanneDa && k.l < kanne2[1] && k.l + k.w > kanne2[0];
     }
     // Deko aufbauen. Plätze: rechts und links neben der Tür, die Wiese zwischen Heu und Stein, die Bau-Oberkante,
     // hinter dem Bau; Statusleiste links oben und die Knöpfe rechts oben bleiben frei.
@@ -20048,16 +22844,16 @@
       const f3 = this._fest || {};
       const { gy, hole, rock, bur, hayL, hayR } = this._g;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const A = this._areal();
       const back = [];
       const on = [];
       const front2 = [];
       const pos = {};
       const slots = {
-        R: { x: hole.r + H * 0.1, a: hole.r, b: Math.max(hole.r + H * 0.1, hayL) },
-        L: { x: hole.l - H * 0.075, a: 4, b: hole.l + H * 0.01 },
-        M: { x: (hayR + rock.l) / 2, a: hayR, b: Math.max(hayR + H * 0.1, rock.l) }
+        R: { x: hole.r + H2 * 0.1, a: hole.r, b: Math.max(hole.r + H2 * 0.1, hayL) },
+        L: { x: hole.l - H2 * 0.075, a: 4, b: hole.l + H2 * 0.01 },
+        M: { x: (hayR + rock.l) / 2, a: hayR, b: Math.max(hayR + H2 * 0.1, rock.l) }
       };
       const used = /* @__PURE__ */ new Set();
       const slot = (...prefs) => {
@@ -20081,38 +22877,38 @@
         front2.push(item(cls, x, bottom, w2, art, name));
       };
       if (f3.xmas) used.add("M");
-      if (f3.halloween) ground("fpump", ["M", "R", "L"], gy + 1, H * 0.14, FEST_PUMPKIN, "pumpkin");
-      if (f3.boot) ground("fboot", ["M", "R", "L"], gy + 1, H * 0.11, FEST_BOOT(f3.boot.full), "boot");
+      if (f3.halloween) ground("fpump", ["M", "R", "L"], gy + 1, H2 * 0.14, FEST_PUMPKIN, "pumpkin");
+      if (f3.boot) ground("fboot", ["M", "R", "L"], gy + 1, H2 * 0.11, FEST_BOOT(f3.boot.full), "boot");
       if (f3.advent) {
-        ground(`fwreath${this._festCandleOff() ? " unlit" : ""}`, ["R", "L", "M"], gy, H * 0.2, FEST_WREATH(f3.advent.candles, !!f3.advent.neu), "wreath");
+        ground(`fwreath${this._festCandleOff() ? " unlit" : ""}`, ["R", "L", "M"], gy, H2 * 0.2, FEST_WREATH(f3.advent.candles, !!f3.advent.neu), "wreath");
       }
       this._festKanneDa = false;
       if (f3.birthday) {
         let s = slot("R", "L", "M");
-        const kanne = s === slots.L ? this._festKanne() : null;
-        this._festKanneDa = !!kanne;
-        if (kanne && !used.has("M")) s = slot("M");
-        else if (kanne) {
-          const b = kanne[0] - H * 5e-3;
-          s = { x: b - H * 0.07, a: 4, b: Math.max(4, b) };
+        const kanne2 = s === slots.L ? this._festKanne() : null;
+        this._festKanneDa = !!kanne2;
+        if (kanne2 && !used.has("M")) s = slot("M");
+        else if (kanne2) {
+          const b = kanne2[0] - H2 * 5e-3;
+          s = { x: b - H2 * 0.07, a: 4, b: Math.max(4, b) };
         }
-        const [x, w2] = fit(s, H * 0.14);
+        const [x, w2] = fit(s, H2 * 0.14);
         front2.push(item(`fcake${this._festCakeOut ? " out" : ""}`, x, gy + 1, w2, FEST_CAKE, "cake"));
       }
       if (f3.lights) on.push(onBur("flights", FEST_LIGHTS(edge)));
       if (f3.karneval) on.push(onBur("fstream", FEST_STREAMERS(edge)));
       if (f3.martin) {
         const [ex, ey] = edge.reduce((a, p) => Math.abs(p[0] - 88) < Math.abs(a[0] - 88) ? p : a);
-        const w = H * 0.1;
+        const w = H2 * 0.1;
         const ax = bur.l + ex * bur.u;
         const ay = bur.base + ey * bur.u;
         const h = w * 34 / 26;
         on.push(`<div class="fi flan" style="left:${festF1(ax - w / 26)}px;top:${festF1(ay - w * 4.2 / 26)}px;width:${festF1(w)}px;height:${festF1(h)}px">${festSvg(FEST_LANTERN.vb, FEST_LANTERN.b, "b")}${festSvg(FEST_LANTERN.vb, FEST_LANTERN.g, "g")}</div>`);
       }
       if (f3.xmas) {
-        const tw = H * 0.42 * 50 / 66;
+        const tw = H2 * 0.42 * 50 / 66;
         back.push(item("ftree", slots.M.x, gy + 2, tw, FEST_TREE, "tree"));
-        const gw = H * 0.1;
+        const gw = H2 * 0.1;
         front2.push(item("fgift", Math.min(slots.M.x, Math.max(slots.M.x - tw * 0.32, hayR + gw / 2)), gy - 1, gw, FEST_GIFT, "gift"));
       }
       if (f3.maibaum) {
@@ -20123,8 +22919,8 @@
         back.push(`<div class="fi fmai" style="left:${festF1(x - mw / 2)}px;top:${festF1(top)}px;width:${festF1(mw)}px;height:${festF1(mh)}px;--wd:${this._windDir < 0 ? -1 : 1}">${festSvg(FEST_MAI.vb, FEST_MAI.b, "b", RAND_SVG(FEST_MAI.rand, FEST_MAI.vb[0]))}</div>`);
       }
       if (f3.birthday || f3.sommer) back.push(this._festString(f3.birthday ? ["A", "L", "L", "E", "S", "♥", "G", "U", "T", "E"] : null));
-      const lo = hole.r + H * 0.12;
-      const hi = Math.max(lo + H * 0.3, Math.min(W - 10, rock.l + rock.w * 0.75));
+      const lo = hole.r + H2 * 0.12;
+      const hi = Math.max(lo + H2 * 0.3, Math.min(W - 10, rock.l + rock.w * 0.75));
       const taken = Object.values(pos);
       const free = (u, m) => {
         let segs = [[lo, hi]];
@@ -20147,11 +22943,11 @@
         const n = 4 + Math.floor(seeded(f3.year, 7) * 3);
         for (let i = 0; i < n; i++) {
           const r = (k) => seeded(f3.year, i, k);
-          const x = free((i + 0.2 + 0.6 * r(1)) / n, H * 0.05);
+          const x = free((i + 0.2 + 0.6 * r(1)) / n, H2 * 0.05);
           const c1 = FEST_COLORS[Math.floor(r(2) * FEST_COLORS.length)];
           let c2 = FEST_COLORS[Math.floor(r(3) * FEST_COLORS.length)];
           if (c2 === c1) c2 = "#fff";
-          const w = H * 0.06;
+          const w = H2 * 0.06;
           const h = w * 1.25;
           const b = gy + 1 + r(4) * 2.5;
           eggX.push(x);
@@ -20161,8 +22957,8 @@
       }
       if (f3.sticks) {
         [[0.3, -6], [0.68, 9]].forEach(([t, rot], i) => {
-          const x = free(t + (seeded(f3.year, 31, i) - 0.5) * 0.1, H * 0.12);
-          front2.push(item("fstick", x, gy - H * 0.018, H * 0.2, FEST_STICK, `stick${i}`, `;rotate:${rot}deg`));
+          const x = free(t + (seeded(f3.year, 31, i) - 0.5) * 0.1, H2 * 0.12);
+          front2.push(item("fstick", x, gy - H2 * 0.018, H2 * 0.2, FEST_STICK, `stick${i}`, `;rotate:${rot}deg`));
         });
       }
       E.back.innerHTML = back.join("");
@@ -20183,20 +22979,20 @@
     _festString(letters) {
       const { bur, rock } = this._g;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const A = this._areal();
       const top = A.perches.reduce((a, p) => p[1] < a[1] ? p : a);
       const x1 = bur.l + top[0] * bur.u;
       const y1 = bur.base + top[1] * bur.u + 1.5;
       const x2 = rock.l + rock.w * 0.8;
-      const y2 = rock.top0 - H * 0.1;
+      const y2 = rock.top0 - H2 * 0.1;
       const cx = (x1 + x2) / 2;
-      const cy = Math.max(y1, y2) + H * 0.07;
+      const cy = Math.max(y1, y2) + H2 * 0.07;
       const P = (t) => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2];
       const len = Math.hypot(x2 - x1, y2 - y1) * 1.05;
-      const n = letters ? letters.length : Math.max(7, Math.round(len / (H * 0.075)));
+      const n = letters ? letters.length : Math.max(7, Math.round(len / (H2 * 0.075)));
       const spacing = len * 0.88 / n;
-      const pw = letters ? Math.min(spacing * 0.9, H * 0.085) : Math.min(spacing * 0.8, H * 0.06);
+      const pw = letters ? Math.min(spacing * 0.9, H2 * 0.085) : Math.min(spacing * 0.8, H2 * 0.06);
       const ph = pw * (letters ? 1.15 : 1.25);
       let flags = "";
       for (let i = 0; i < n; i++) {
@@ -20209,7 +23005,7 @@
         const ch = letters?.[i];
         flags += `<g transform="translate(${festF1(x)} ${festF1(y)}) rotate(${festF1(a * 0.6)})"><g class="fpn" style="animation-delay:${(-i * 0.29).toFixed(2)}s"><path d="M${festF1(-pw / 2)} 0 L${festF1(pw / 2)} 0 L0 ${festF1(ph)}Z" fill="${c}" stroke="${OUT}" stroke-width=".8" stroke-linejoin="round"/>` + (ch ? `<text x="0" y="${festF1(ph * 0.36)}" text-anchor="middle" dominant-baseline="middle" font-size="${festF1(pw * 0.62)}" font-weight="900" fill="#fff" stroke="rgba(90, 64, 48, .55)" stroke-width=".7" paint-order="stroke">${ch}</text>` : "") + "</g></g>";
       }
-      const sw = Math.max(1.6, H * 0.012);
+      const sw = Math.max(1.6, H2 * 0.012);
       const body2 = `<path d="M${festF1(x2)} ${festF1(y2 - 3)} V${festF1(rock.top0 + 22 * rock.ku)}" stroke="#8a5a3b" stroke-width="${festF1(sw)}" stroke-linecap="round"/><path d="M${festF1(x1)} ${festF1(y1)} Q${festF1(cx)} ${festF1(cy)} ${festF1(x2)} ${festF1(y2)}" stroke="#7a6a5a" stroke-width="1" fill="none"/>${flags}`;
       return `<div class="fi fwim" style="left:0;top:0;width:${W}px;height:${this._Hs}px">${festSvg([W, this._Hs], body2, "b")}</div>`;
     }
@@ -20224,18 +23020,18 @@
       const sky2 = this._festEls?.sky;
       if (!sky2 || !this._g || calmMotion()) return;
       const W = this._W;
-      const H = this._Hs;
+      const H2 = this._Hs;
       const el = document.createElement("div");
       el.className = "fbat";
       el.innerHTML = FEST_BAT;
       sky2.appendChild(el);
       const dir = pick([-1, 1]);
-      const y0 = H * rnd(0.12, 0.4);
+      const y0 = H2 * rnd(0.12, 0.4);
       const kf = [];
       for (let i = 0; i <= 8; i++) {
         const t = i / 8;
         const x = dir > 0 ? -0.08 * W + t * 1.16 * W : 1.08 * W - t * 1.16 * W;
-        const y = y0 + Math.sin(t * Math.PI * 3.2) * H * 0.05 - Math.sin(t * Math.PI) * H * 0.06;
+        const y = y0 + Math.sin(t * Math.PI * 3.2) * H2 * 0.05 - Math.sin(t * Math.PI) * H2 * 0.06;
         kf.push({ transform: `translate(${festF1(x)}px, ${festF1(y)}px)` });
       }
       const dur = rnd(5e3, 8e3);
@@ -20268,11 +23064,11 @@
       const sky2 = this._festEls?.sky;
       if (!sky2 || !this._g || this._away()) return;
       const W = this._W;
-      const H = this._Hs;
+      const H2 = this._Hs;
       const x0 = rnd(0.3, 0.92) * W;
       const x1 = clamp(x0 + rnd(-0.06, 0.06) * W, 0.28 * W, 0.95 * W);
-      const y0 = H * 0.62;
-      const y1 = rnd(0.12, 0.36) * H;
+      const y0 = H2 * 0.62;
+      const y1 = rnd(0.12, 0.36) * H2;
       const r = document.createElement("i");
       r.className = "fwr";
       r.style.left = `${festF1(x0)}px`;
@@ -20292,11 +23088,11 @@
     _festBurst(x, y) {
       const sky2 = this._festEls?.sky;
       if (!sky2 || this._away()) return;
-      const H = this._H;
+      const H2 = this._H;
       const calm = calmMotion();
       const c = pick(FEST_FW_COLORS);
       const c2 = Math.random() < 0.4 ? pick(FEST_FW_COLORS) : c;
-      const R2 = H * rnd(0.09, 0.15);
+      const R2 = H2 * rnd(0.09, 0.15);
       const box = document.createElement("div");
       box.className = "fwb";
       box.style.left = `${festF1(x)}px`;
@@ -20316,7 +23112,7 @@
         p.animate([
           { transform: "translate(0, 0) scale(1.4)", opacity: 1 },
           { transform: `translate(${festF1(Math.cos(a) * d * 0.8)}px, ${festF1(Math.sin(a) * d * 0.8)}px) scale(1)`, opacity: 1, offset: 0.45 },
-          { transform: `translate(${festF1(Math.cos(a) * d)}px, ${festF1(Math.sin(a) * d + H * 0.06)}px) scale(.4)`, opacity: 0 }
+          { transform: `translate(${festF1(Math.cos(a) * d)}px, ${festF1(Math.sin(a) * d + H2 * 0.06)}px) scale(.4)`, opacity: 0 }
         ], { duration: rnd(1300, 1700), easing: "cubic-bezier(.15, .7, .35, 1)", fill: "forwards" });
       }
       for (let i = 0; i < (calm ? 0 : 6); i++) {
@@ -20330,7 +23126,7 @@
           { opacity: 1, offset: 0.25 },
           { opacity: 0.3, offset: 0.5 },
           { opacity: 1, offset: 0.7 },
-          { transform: `translate(${festF1(Math.cos(a) * d)}px, ${festF1(Math.sin(a) * d + H * 0.13)}px)`, opacity: 0 }
+          { transform: `translate(${festF1(Math.cos(a) * d)}px, ${festF1(Math.sin(a) * d + H2 * 0.13)}px)`, opacity: 0 }
         ], { duration: rnd(1600, 2300), delay: 250 + rnd(0, 300), easing: "ease-in", fill: "both" });
       }
       sky2.appendChild(box);
@@ -20350,11 +23146,11 @@
       if (!box || !this._g || this._away()) return;
       const { gy } = this._g;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       const calm = calmMotion();
       for (let i = 0; i < (calm ? 8 : 46); i++) {
         const c = document.createElement("i");
-        const w = H * rnd(0.014, 0.022);
+        const w = H2 * rnd(0.014, 0.022);
         c.style.left = `${rnd(-2, 100).toFixed(1)}%`;
         c.style.width = `${festF1(w)}px`;
         c.style.height = `${festF1(w * (Math.random() < 0.3 ? 1 : rnd(1.5, 2.2)))}px`;
@@ -20695,7 +23491,7 @@
   };
 
   // src/karte/zustand.js
-  var LS_KEYS = ["pika-pet-card", "pika-pet-plan", "pika-pet-gift", "pika-pet-diary", "pika-pet-diary-seen", "pika-pet-chronik", "pika-pet-finds", "pika-pet-post"];
+  var LS_KEYS = ["pika-pet-card", "pika-pet-plan", "pika-pet-garden", "pika-pet-gift", "pika-pet-diary", "pika-pet-diary-seen", "pika-pet-chronik", "pika-pet-finds", "pika-pet-post"];
   var SENT_FIRST = 15e3;
   var SENT_MAX = 3e5;
   var SENT_END = 30 * 6e4;
@@ -20704,6 +23500,7 @@
     // (Vögelchen, Maus, Frosch und Schnecke, die gerade da sind, bleiben; danach wird ohnehin mit der neuen Uhr geplant).
     // by: um so viele ms wurde die Uhr vorgestellt (negativ: zurück)
     _clockMoved(by = 0) {
+      if (this._gardenKey) this._gardenRender();
       if (this._critOn && this._critPlan) {
         for (const k of CRIT_KINDS) {
           if (!this._critT[k]) continue;
@@ -21103,8 +23900,8 @@
           const offen = this._sentGain();
           const heil = !(offen.s || offen.g || offen.c);
           if (heil) {
-            const H = this._heilT = (this._heilT || []).filter((t) => Date.now() - t < HEIL.ms);
-            const cur = H.length >= HEIL.max ? parseStats(st) : null;
+            const H2 = this._heilT = (this._heilT || []).filter((t) => Date.now() - t < HEIL.ms);
+            const cur = H2.length >= HEIL.max ? parseStats(st) : null;
             if (cur) {
               if (!this._heilWarn) console.warn(`pika-pet-card: ${id} wird von mehreren Geräten immer wieder überschrieben, dieses Gerät übernimmt jetzt den Stand aus dem Helfer. Bitte alle Geräte neu laden und ihre Uhren prüfen.`);
               this._heilWarn = true;
@@ -21116,7 +23913,7 @@
               this._renderStats();
               return;
             }
-            H.push(Date.now());
+            H2.push(Date.now());
           }
           const L = this._sent;
           const now2 = Date.now();
@@ -21347,15 +24144,13 @@
       if (Date.now() >= fr.until - FRIEND_LAST) return [];
       if (fr.drin) return [[6, "sitWithFriend"], [3.5, "squeakDuet"]];
       const wet = ctx.wx.wet;
-      const game = FRIEND_GAME[fr.kind];
-      const gw = !game || fr.last === game ? 0 : fr.sig ? FRIEND_GAME_W.again : FRIEND_GAME_W.first;
       return [
         [wet ? 1 : 7, "chaseFriend"],
         [6, "sitWithFriend"],
         [wet ? 1 : 4, "rockWithFriend"],
         [ctx.hasFlowers ? ctx.s < 50 ? 5 : 3.5 : 0, "nibbleWithFriend"],
         [3.5, "squeakDuet"],
-        ...game ? [[wet ? Math.min(1, gw) : gw, game]] : []
+        ...friendGameWeights(FRIEND_GAMES[fr.kind], fr.last, fr.sig, wet)
       ];
     }
     // Der Pika wird gestreichelt: Pino kommt neugierig näher und schaut zu
@@ -21363,6 +24158,7 @@
       const fr = this._fr;
       if (!fr || !fr.arrived || fr.leaving || this._asleep) return;
       if (fr.busy) {
+        if (fr.ohneSprung) return;
         this._frFace(fr, this._liveX() >= fr.x ? 1 : -1);
         this._frLook(fr, "look-f", 1500);
         return;
@@ -21412,8 +24208,8 @@
         this._frT = setTimeout(() => this._friendDue(), 19e3);
         return;
       }
-      if (this._ufer && this._forced) {
-        this._ufer.besuch = true;
+      if (this._ausflug && this._forced) {
+        this._ausflug.besuch = true;
         return;
       }
       if (this._igel?.force) {
@@ -21509,7 +24305,7 @@
     _friendCome(side2, stayMs, force = false, kind = null, drin = null) {
       if (!this._g || this._fr || !this._cfg?.friend) return;
       if (drin && !this._roomOk()) return;
-      if (this._ufer || this._lied) this._interrupt();
+      if (this._ausflug || this._lied) this._interrupt();
       if (side2 == null || stayMs == null || !kind) {
         const s = this._friendSchedule();
         kind ??= s.kind;
@@ -21840,16 +24636,21 @@
     }
     // Gemeinsames Spiel: Pino gehört solange der Aktion des Pikas. w(ms) wartet wie _wait und bricht ab,
     // wenn Pino weg ist oder gehen will. keepLane: Pino bleibt auf seiner Spur (Fangen wechselt sie selbst).
-    async _withFriend(fn, keepLane = false) {
+    // ohneSprung: Streicheln während einer Übergabe gibt Herzchen, lässt
+    // aber beide am Platz und unterbricht das Gespräch nicht.
+    async _withFriend(fn, { keepLane = false, ohneSprung = false } = {}) {
       let fr = this._fr;
       for (let i = 0; fr && !fr.arrived && i < 40; i++) {
         await this._wait(200);
         fr = this._fr;
       }
       if (!fr || !fr.arrived || fr.leaving) return;
+      const gast = FRIEND_OWNER.get(this._action);
+      if (gast && (fr.kind !== gast || fr.drin)) return;
       fr.busy = true;
+      fr.ohneSprung = ohneSprung;
       fr.last = this._action;
-      if (this._action === FRIEND_GAME[fr.kind]) fr.sig = true;
+      if (gast) fr.sig = true;
       this._frTake(fr);
       this._friendSettle(fr);
       const w = async (ms) => {
@@ -21861,12 +24662,53 @@
         else if (fr.lane && !keepLane) await this._friendWalkTo(fr, fr.x, 1, w);
         await fn(fr, w);
       } finally {
+        fr.ohneSprung = false;
         this._el.pika.classList.remove("nuzzle", "wiggle");
         this._frToysAway();
         if (this._fr === fr) {
           fr.busy = false;
           this._friendSettle(fr);
         }
+      }
+    }
+    // Zwei Plätze auf der vorderen Spur. Der Abstand zählt in Pika-Breiten.
+    // Auf engen Wiesen darf der Gast die Seite wechseln, damit er vor dem Heu bleibt.
+    async _frGegenueber(fr, w, abstandW) {
+      const { pW, xR } = this._g;
+      const [lo, hi] = this._frRange();
+      const abstand = Math.min(abstandW * pW, hi - 0.45 * pW);
+      const d = fr.x < this._x && lo + abstand <= xR ? -1 : 1;
+      const mitte = (this._x + fr.x) / 2;
+      const f3 = clamp(mitte + d * abstand / 2, Math.max(lo, 0.45 * pW + d * abstand), Math.min(hi, xR + d * abstand));
+      await Promise.all([this._walkTo(f3 - d * abstand, 1.15), this._friendWalkTo(fr, f3, 1.15, w)]);
+      this._face(d);
+      this._frFace(fr, -d);
+      await w(320);
+    }
+    // Ein nativer Knopf pro Geschichte. Die Zwischenbilder laufen während
+    // der Wahl mit der unterbrechbaren Spieluhr, ohne eigene Zeitgeber.
+    async _frWahl(fr, w, taste, bild3) {
+      let tipp = false;
+      const schliessen = () => {
+        if (this.shadowRoot?.activeElement === taste) this._el.pika.focus({ preventScroll: true });
+        taste.disabled = true;
+      };
+      const waehlen = (e) => {
+        e.stopPropagation();
+        if (taste.disabled || fr.leaving || fr !== this._fr) return;
+        tipp = true;
+        schliessen();
+      };
+      taste.addEventListener("click", waehlen);
+      try {
+        for (let ms = 0; ms < 5e3 && !tipp; ms += 250) {
+          bild3?.(ms);
+          await w(250);
+        }
+        return tipp;
+      } finally {
+        schliessen();
+        taste.removeEventListener("click", waehlen);
       }
     }
     // ---------- Pinos Bausteine ----------
@@ -22075,12 +24917,13 @@
         setTimeout(() => h.remove(), 1700 + i * 110);
       }
     }
-    // Knabbern ohne die Blume zu nehmen; endet mit _frEatEnd
-    _frEat(fr, color, ms) {
+    // An einer Blume mitknabbern oder ein eigenes Stück (z. B. die halbe Erdbeere) essen
+    _frEat(fr, color, ms, svg = null) {
       const m = fr.mfood;
       fr.el.style.setProperty("--mf", color);
       fr.el.style.setProperty("--eat", `${Math.round(ms)}ms`);
       m.classList.remove("shrink", "item");
+      if (svg) this._frCarry(fr, svg);
       void m.getBoundingClientRect();
       m.classList.add("shrink");
       fr.el.classList.add("eating");
@@ -22088,6 +24931,7 @@
     _frEatEnd(fr) {
       fr.el.classList.remove("eating");
       fr.mfood.classList.remove("shrink");
+      if (fr.el.classList.contains("carry")) this._frCarry(fr, null);
     }
     _frBlink() {
       const fr = this._fr;
@@ -22112,6 +24956,7 @@
       if (this._fr !== fr) return;
       this._found("pino");
       this._frHappy(fr);
+      if (fr.ohneSprung) return;
       this._frJump(fr, Math.random() < 0.3 ? "binky" : "hop1");
       this._frSay(fr, pick(["mip!", "iiep!", "♥", "pip!"]), 1e3);
     }
@@ -22286,7 +25131,7 @@
         await w(1100);
         this._say("puh!", 1100);
         await w(rnd(900, 1500));
-      }, true);
+      }, { keepLane: true });
     }
     // Zusammen sitzen: nebeneinander, beide schauen in dieselbe Richtung, Ohrenwackeln, einer putzt den anderen
     async _sitWithFriend() {
@@ -22514,6 +25359,9 @@
       });
     }
     // ---------- Eigene Spiele der Freunde (ab 0.44) ----------
+    // Neue Spiele in FRIEND_GAMES eintragen und ihren Ablauf in ein eigenes
+    // Modul legen (Beispiel: freunde-beere.js). Die Wahl und die Prüfung des
+    // Gasts in _withFriend gelten für alle Einträge.
     // Rufus holt das Stöckchen (_fetchFriend), Katzumi jagt das Wollknäuel oder eine Feder am Halm (_pounceFriend),
     // Kirby kullert (_rollFriend). Sie laufen wie die gemeinsamen Spiele in _withFriend: Geht der Gast (nach der Uhr),
     // wird gefüttert, ist Schlafenszeit oder verschwindet die Karte, bricht die Wartestelle ab, an der sie gerade
@@ -22599,7 +25447,6 @@
     // eine kleine Runde und bringt es wieder. Kein Wurf, kein Rennen.
     async _fetchFriend() {
       await this._withFriend(async (fr, w) => {
-        if (fr.kind !== "rufus") return;
         const { pW, pH, gy, xR } = this._g;
         const P = this._el.pika.classList;
         const F = fr.el.classList;
@@ -22745,7 +25592,6 @@
     // immer) hält der Pika einen Grashalm mit einer Feder am Faden, im Herbst mit einem Blatt (_frDangleHunt).
     async _pounceFriend() {
       await this._withFriend(async (fr, w) => {
-        if (fr.kind !== "katzumi") return;
         const calm = calmMotion();
         const yarn = calm ? null : this._frYarnPlan(fr);
         if (yarn) await this._frYarnHunt(fr, w, yarn);
@@ -22936,7 +25782,6 @@
     // Ruhig (Bewegung reduzieren, oder weniger als gut eine Pika-Breite Platz): Sie sitzen nebeneinander und schunkeln.
     async _rollFriend() {
       await this._withFriend(async (fr, w) => {
-        if (fr.kind !== "kirby") return;
         const { pW, gy, xR } = this._g;
         const P = this._el.pika.classList;
         const F = fr.el.classList;
@@ -23098,6 +25943,419 @@
     }
   };
 
+  // src/karte/freunde-beere.js
+  var FreundeBeere = class {
+    // Der Teller bleibt liegen, nur die ganze Frucht ist ein Tippziel. Der
+    // native Knopf übernimmt Tab, Enter und Leertaste auch im Shadow DOM.
+    _beereTeller(fr) {
+      const { pH, pW, gy } = this._g;
+      const teller2 = document.createElement("div");
+      teller2.className = "fr-beerenteller";
+      teller2.style.left = `${(this._x + fr.x) / 2 + this._dir * pW * 0.03}px`;
+      teller2.style.top = `${gy - pH * 0.22}px`;
+      teller2.innerHTML = FRIEND_TOY.leaf;
+      const taste = document.createElement("button");
+      taste.type = "button";
+      taste.className = "fr-erdbeere ktap";
+      taste.setAttribute("aria-label", `${this._cfg.name} die Erdbeere mit ${this._frName()} teilen lassen`);
+      taste.innerHTML = FRIEND_TOY.berry;
+      teller2.appendChild(taste);
+      this._el.fx.appendChild(teller2);
+      return { teller: teller2, taste };
+    }
+    async _berryFriend() {
+      await this._withFriend(async (fr, w) => {
+        const P = this._el.pika.classList;
+        const F = fr.el.classList;
+        let teller2;
+        let taste;
+        try {
+          P.add("beere-teilen");
+          F.add("beere-teilen");
+          this._frCarry(fr, FRIEND_TOY.berryPino);
+          await this._frGegenueber(fr, w, 1.13);
+          this._frSay(fr, "Die letzte …", 1400);
+          F.add("beere-greift");
+          await w(680);
+          this._frCarry(fr, null);
+          ({ teller: teller2, taste } = this._beereTeller(fr));
+          P.add("beere-greift");
+          const pikaTeilt = await this._frWahl(fr, w, taste, (ms) => {
+            if (ms === 750) {
+              P.remove("beere-greift");
+              F.remove("beere-greift");
+              P.add("beere-schaut");
+              F.add("beere-schaut");
+              this._say("Nur eine?", 1500);
+            }
+            if (ms === 2750) {
+              P.remove("beere-schaut");
+              F.remove("beere-schaut");
+            }
+          });
+          for (const k of [P, F]) k.remove("beere-greift", "beere-schaut");
+          const teilt = pikaTeilt ? P : F;
+          const bekommt = pikaTeilt ? F : P;
+          const richtung = pikaTeilt ? this._dir : -this._dir;
+          const pika = (text) => this._say(text, 1350);
+          const pino = (text) => this._frSay(fr, text, 1350);
+          const ich = pikaTeilt ? pika : pino;
+          const du = pikaTeilt ? pino : pika;
+          ich("Wir teilen!");
+          teilt.add("beere-schiebt");
+          await w(620);
+          taste.remove();
+          teller2.classList.add("geteilt");
+          teller2.style.setProperty("--hin", richtung);
+          teller2.innerHTML = FRIEND_TOY.leaf + `<span class="fr-gross">${FRIEND_TOY.slice}</span><span class="fr-klein">${FRIEND_TOY.slice}</span>`;
+          await w(800);
+          ich("Für dich!");
+          teller2.classList.add("angebot");
+          await w(900);
+          teilt.remove("beere-schiebt");
+          bekommt.add("beere-schiebt");
+          await w(460);
+          du("Nimm du!");
+          teller2.classList.remove("angebot");
+          teller2.classList.add("zurueck");
+          await w(1250);
+          bekommt.remove("beere-schiebt");
+          P.add("beere-greift");
+          F.add("beere-greift");
+          await w(450);
+          teller2.remove();
+          P.remove("beere-greift");
+          F.remove("beere-greift");
+          this._frEat(fr, "#ed4044", 1900, FRIEND_TOY.bite);
+          await this._eat("#ed4044", 1900, FRIEND_TOY.bite);
+          this._frEatEnd(fr);
+          P.add("beere-rot");
+          F.add("beere-rot");
+          await w(650);
+          this._frSay(fr, "Deine Nase!", 1250);
+          await w(1300);
+          this._say("Deine auch!", 1250);
+          this._happy(1300);
+          this._frHappy(fr, 1300);
+          await w(1400);
+          P.add("beere-leckt");
+          F.add("beere-leckt");
+          await w(780);
+        } finally {
+          teller2?.remove();
+          for (const k of [P, F]) k.remove("beere-teilen", "beere-rot", "beere-greift", "beere-schiebt", "beere-schaut", "beere-leckt");
+        }
+      }, { ohneSprung: true });
+    }
+  };
+
+  // src/grafik/freunde-karton.js
+  var rahmen2 = `<svg viewBox="0 0 120 94" aria-hidden="true" fill="none" stroke="#67432e" stroke-width="1.8"
+  stroke-linecap="round" stroke-linejoin="round">`;
+  var KARTON_HINTEN = `${rahmen2}
+  <ellipse cx="60" cy="86" rx="43" ry="5" fill="#39240f" opacity=".22" stroke="none"/>
+  <g class="karton-pappe">
+    <path d="M25 47L33 31H87L95 47Z" fill="#875030"/>
+    <path d="M33 31L29 21 91 21 87 31Z" fill="#df9e59"/>
+    <path d="M25 47L33 31 16 24 6 38Z M95 47L87 31 104 24 114 38Z" fill="#ffc77e"/>
+  </g>
+</svg>`;
+  var KARTON_VORN = `${rahmen2}
+  <g class="karton-pappe">
+    <path d="M25 46H95L92 86H28Z" fill="#da9452"/>
+    <path d="M27 50H93L87 69H33Z" fill="#b46b3a" stroke="none"/>
+    <path d="M25 46H95L88 65H32Z" fill="#f6bb75"/>
+    <path d="M27 48H93" stroke="#ffdfa2" stroke-width="2.5"/>
+    <path d="M56 66H64V85H56Z" fill="#ffe1a3" stroke="none"/>
+    <g transform="translate(78 71) rotate(-12)">
+      <rect x="-11" y="-10" width="22" height="20" rx="2" fill="#fff3cd" stroke-width="1.2"/>
+      <g fill="#bc563b" stroke="none">
+        <path d="M-5 4Q-4 -1 0 -1T5 4Q5 7 0 5Q-5 7 -5 4Z"/>
+        <circle cx="-5.5" cy="-2" r="1.9"/><circle cy="-5" r="2.2"/><circle cx="5.5" cy="-2" r="1.9"/>
+      </g>
+    </g>
+    <path d="M34 73H46M34 78H42" stroke="#93532f" stroke-width="2.7"/>
+    <g class="karton-pfoetchen" fill="#fbd2a0" transform="translate(60 46) scale(.8) translate(-60 -46)">
+      <path d="M35 47Q35 41 42 41T49 47Q49 52 42 52T35 47Z M71 47Q71 41 78 41T85 47Q85 52 78 52T71 47Z"/>
+      <path d="M40 49V51M44 49V51M76 49V51M80 49V51" stroke-width="1.3"/>
+    </g>
+  </g>
+  <path class="karton-klopf" d="M18 59L8 54M18 66L6 68M102 59L112 54M102 66L114 68"
+    stroke="#fff5a8" stroke-width="4"/>
+</svg>`;
+
+  // src/karte/freunde-karton.js
+  var FreundeKarton = class {
+    async _boxFriend() {
+      await this._withFriend(async (fr, w) => {
+        await this._frGegenueber(fr, w, 1.56);
+        const { pW, gy } = this._g;
+        const P = this._el.pika.classList;
+        const F = fr.el.classList;
+        const inert = fr.el.inert;
+        const x = fr.x - this._dir * pW * 0.625;
+        const wand = (svg) => {
+          const el = document.createElement("div");
+          el.className = "fr-schachtel";
+          el.style.width = `${pW * 0.82}px`;
+          el.style.left = `${x}px`;
+          el.style.top = `${gy}px`;
+          el.innerHTML = svg;
+          return el;
+        };
+        const hinten = wand(KARTON_HINTEN);
+        hinten.classList.add("karton-hinten");
+        const box = wand(KARTON_VORN);
+        const taste = document.createElement("button");
+        taste.type = "button";
+        taste.className = "fr-karton ktap";
+        taste.style.left = box.style.left;
+        taste.style.top = `${gy - pW * 0.18}px`;
+        taste.setAttribute("aria-label", "An Katzumis Karton klopfen");
+        try {
+          this._el.friends.appendChild(hinten);
+          this._el.fx.appendChild(box);
+          F.add("karton-lugt");
+          await w(1150);
+          this._frSay(fr, "Passt das?", 1350);
+          await w(1350);
+          F.remove("karton-lugt");
+          F.add("karton-hinein");
+          await w(800);
+          this._el.fx.appendChild(taste);
+          if (this.shadowRoot?.activeElement === fr.el) taste.focus({ preventScroll: true });
+          fr.el.inert = true;
+          F.remove("karton-hinein");
+          F.add("karton-versteckt");
+          fr.sw.classList.add("karton-stimme");
+          box.classList.add("besetzt");
+          hinten.classList.add("wartet");
+          P.add("karton-sucht");
+          this._say("Wo ist Katzumi?", 1700);
+          const tipp = await this._frWahl(fr, w, taste, (ms) => {
+            if (ms === 1750) P.add("karton-lauscht");
+            if (ms === 3500) P.remove("karton-lauscht");
+          });
+          taste.remove();
+          hinten.classList.remove("wartet");
+          P.remove("karton-sucht", "karton-lauscht");
+          box.classList.add(tipp ? "geklopft" : "schlummert");
+          F.add(tipp ? "karton-oben" : "karton-schlaf");
+          await w(650);
+          if (tipp) {
+            this._frSay(fr, "Kuckuck!", 1300);
+            await w(1350);
+            this._say("Erwischt!", 1300);
+            this._happy();
+            await w(1450);
+            F.remove("karton-oben");
+            box.classList.remove("besetzt");
+            P.add("karton-sucht");
+            await w(1150);
+            F.add("karton-oben");
+            box.classList.add("besetzt");
+            P.remove("karton-sucht");
+            this._frSay(fr, "Nochmal!", 1150);
+            await w(1300);
+          } else {
+            P.add("karton-lauscht");
+            this._frSay(fr, "mrrr…", 1500);
+            await w(1600);
+            this._say("Ein Katzenbett!", 1650);
+            await w(1800);
+            P.remove("karton-lauscht");
+            F.remove("karton-schlaf");
+            F.add("karton-oben");
+            await w(850);
+          }
+          box.classList.remove("besetzt");
+          F.remove("karton-oben");
+          await w(420);
+          fr.sw.classList.remove("karton-stimme");
+          F.remove("karton-versteckt");
+          F.add("karton-heraus");
+          await w(800);
+          F.remove("karton-heraus");
+          fr.el.inert = inert;
+          this._frHappy(fr);
+          this._frSay(fr, "Passt!", 1300);
+          await w(1350);
+          F.add("karton-lugt");
+          box.classList.add("gefaltet");
+          hinten.classList.add("gefaltet");
+          await w(700);
+        } finally {
+          taste.remove();
+          box.remove();
+          hinten.remove();
+          fr.el.inert = inert;
+          fr.sw.classList.remove("karton-stimme");
+          F.remove("karton-lugt", "karton-hinein", "karton-versteckt", "karton-oben", "karton-schlaf", "karton-heraus");
+          P.remove("karton-sucht", "karton-lauscht");
+        }
+      }, { ohneSprung: true });
+    }
+  };
+
+  // src/grafik/freunde-rufus.js
+  var SCHUTZBLATT = `<svg viewBox="0 0 56 84" aria-hidden="true">
+  <path d="M7 79Q18 68 23 48" stroke="#394c22" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+  <path d="M7 79Q18 68 23 48" stroke="#a3c648" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path d="M18 64C4 59 0 47 5 35Q8 36 10 36C7 28 14 17 24 13L23 18Q34 7 47 3Q44 12 49 23Q51 31 48 36L53 33C54 51 39 68 18 64Z"
+        fill="#96cc4c" stroke="#38542b" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M45 8C43 23 55 27 44 42L51 38C48 51 38 63 18 63Q21 39 45 8Z" fill="#56a94b"/>
+  <path d="M16 66Q24 35 44 10M21 51Q17 46 12 43M21 52Q34 47 42 40M28 37L21 28M30 33L42 26"
+        fill="none" stroke="#e1f58a" stroke-linecap="round" stroke-width="2.6"/>
+  <g stroke="#337e91" stroke-width="1.2" fill="#94e9f4">
+    <circle cx="37" cy="48" r="5.4"/><circle cx="16" cy="36" r="3.1"/>
+  </g>
+  <path d="M34 47Q35 45 37 45M15 35h.5" stroke="white" fill="none" stroke-linecap="round" stroke-width="2.2"/>
+</svg>`;
+  var tropfen = (x, y, s, laeuft = false) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <g${laeuft ? ' class="rufus-rinnt"' : ""}>
+    <path d="M0 -6C-1 -3 -4 -1 -4 1A4 4 0 0 0 4 1C4 -1 1 -3 0 -6Z" fill="#7edaf4" stroke="#377caa" stroke-width="1.1"/>
+    <path d="M-1.6 -.4Q-2 1 -1.2 1.4" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</g>`;
+  var NASSES_FELL = (hund) => `<svg viewBox="0 0 120 100" aria-hidden="true">
+  <path d="M23 52Q26 47 34 47M37 42Q42 40 46 40M49 66Q51 70 54 67M64 29Q68 26 71 28"
+        fill="none" stroke="#7abfcf" stroke-linecap="round" stroke-width="2.2"/>
+  ${tropfen(24, 66, 1, true)}${tropfen(44, 49, 0.85)}${tropfen(62, 42, 0.8)}
+  ${hund ? tropfen(110, 40, 1.17, true) + tropfen(77, 58, 1) + tropfen(90, 29, 0.9) : tropfen(78, 35, 0.9) + tropfen(105, 49, 0.9, true) + tropfen(90, 60, 0.75)}
+</svg>`;
+
+  // src/karte/freunde-rufus.js
+  var FreundeRufus = class {
+    _rufusBlatt(fr) {
+      const taste = document.createElement("button");
+      taste.type = "button";
+      taste.className = "fr-rufus ktap";
+      taste.setAttribute("aria-label", `${this._cfg.name} mit dem Blatt vor Rufus’ Spritzern schützen`);
+      const { gy, pW, pH } = this._g;
+      taste.style.left = `${(this._x + fr.x) / 2 + this._dir * pW * 0.055}px`;
+      taste.style.top = `${gy - pH * 0.17}px`;
+      taste.style.setProperty("--seite", this._dir);
+      taste.innerHTML = SCHUTZBLATT;
+      this._el.fx.appendChild(taste);
+      return taste;
+    }
+    // Ein Fächer aus kurzen und langen Flugbahnen. Die Tropfen zur anderen
+    // Figur enden am Blatt bzw. im Fell. Die übrigen landen hinter Rufus.
+    _rufusSpray(fr, blatt3, retour = false) {
+      if (calmMotion()) return;
+      const { pH, pW, gy } = this._g;
+      const s = this._frSc(fr);
+      const d = this._dir;
+      const hund = fr.x - d * pW * s * 0.21;
+      const pika = this._x + d * pW * (blatt3 ? 0.54 : 0.24);
+      const weg = Math.abs(hund - pika) / pH;
+      const el = document.createElement("div");
+      el.className = "rufus-spritzer";
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = `left:${retour ? pika : hund}px;top:${gy - pH * 0.49 * (retour ? 1 : s)}px;font-size:${pH}px;transform:scaleX(${retour ? d : -d})`;
+      const n = retour ? 7 : 20;
+      for (let i = 0; i < n; i++) {
+        const hinten = !retour && i % 4 === 3;
+        const x = hinten ? -0.4 - i % 5 * 0.085 : weg * (0.84 + i % 4 * 0.075);
+        const y = hinten ? 0.31 : (retour ? 0.13 : -0.12) + (i % 5 - 2) * 0.085;
+        const h = 0.16 + i * 3 % 7 * 0.065;
+        const spritzer = document.createElement("i");
+        spritzer.style.cssText = `--x:${x}em;--y:${y}em;--bogen:${h}em;--winkel:${hinten ? -1 : 1};animation-delay:${i * 48}ms;animation-duration:${410 + i % 3 * 55}ms`;
+        el.appendChild(spritzer);
+      }
+      this._el.fx.appendChild(el);
+      return el;
+    }
+    async _shakeFriend() {
+      await this._withFriend(async (fr, w) => {
+        const pika = this._el.pika;
+        const P = pika.classList;
+        const F = fr.el.classList;
+        const nass = (figur) => {
+          const el = document.createElement("span");
+          el.className = "rufus-tropft";
+          el.innerHTML = NASSES_FELL(figur === fr.el);
+          figur.querySelector(".br").appendChild(el);
+          return el;
+        };
+        let taste, fell, wasser2, schutz, spritzer;
+        try {
+          F.add("rufus-feucht");
+          fell = nass(fr.el);
+          await this._frGegenueber(fr, w, 1.09);
+          this._frSay(fr, "War im Bach!", 1600);
+          P.add("rufus-staunt");
+          await w(1050);
+          taste = this._rufusBlatt(fr);
+          const blatt3 = await this._frWahl(fr, w, taste, (ms) => {
+            if (ms === 750) this._say("Oh, oh …", 1400);
+            if (ms === 2500) F.add("rufus-holt-luft");
+          });
+          taste.remove();
+          P.remove("rufus-staunt");
+          F.add("rufus-holt-luft");
+          if (blatt3) {
+            P.add("rufus-blatt");
+            schutz = document.createElement("span");
+            schutz.className = "rufus-schild";
+            schutz.innerHTML = SCHUTZBLATT;
+            pika.querySelector(".br").appendChild(schutz);
+            this._say("Hinterm Blatt!", 1550);
+          } else this._say("Warte …", 900);
+          await w(760);
+          F.remove("rufus-holt-luft", "rufus-feucht");
+          fell.remove();
+          F.add("rufus-schuettelt");
+          spritzer = this._rufusSpray(fr, blatt3);
+          await w(410);
+          P.add("rufus-duckt");
+          if (!blatt3) {
+            P.add("rufus-nass");
+            wasser2 = nass(pika);
+          }
+          await w(1160);
+          spritzer?.remove();
+          F.remove("rufus-schuettelt");
+          F.add("rufus-flauschig");
+          P.remove("rufus-duckt");
+          this._frSay(fr, "Trocken!", 1200);
+          await w(1300);
+          if (blatt3) {
+            this._say("Ich auch!", 1300);
+            await w(1350);
+            schutz.remove();
+            P.remove("rufus-blatt");
+            this._frSay(fr, "Schlau!", 1050);
+            await w(1050);
+          } else {
+            this._say("Pitschnass!", 1500);
+            await w(1570);
+            P.remove("rufus-nass");
+            wasser2.remove();
+            P.add("rufus-schuettelt");
+            spritzer = this._rufusSpray(fr, false, true);
+            await w(450);
+            F.remove("rufus-flauschig");
+            F.add("rufus-duckt");
+            this._frSay(fr, "Huch!", 1100);
+            await w(480);
+            spritzer?.remove();
+            P.remove("rufus-schuettelt");
+            F.remove("rufus-duckt");
+            await w(700);
+          }
+          this._happy(1450);
+          this._frHappy(fr, 1450);
+          await w(1550);
+        } finally {
+          for (const el of [taste, fell, wasser2, schutz, spritzer]) el?.remove();
+          F.remove("rufus-feucht", "rufus-holt-luft", "rufus-schuettelt", "rufus-flauschig", "rufus-duckt");
+          P.remove("rufus-staunt", "rufus-blatt", "rufus-nass", "rufus-duckt", "rufus-schuettelt");
+        }
+      }, { ohneSprung: true });
+    }
+  };
+
   // src/karte/himmel.js
   var SKY_GLIDE = 9e4;
   var Himmel = class {
@@ -23108,7 +26366,7 @@
     }
     _updateSky() {
       if (!this._el) return;
-      if (this._ufer && !this._bachMild()) this._interrupt();
+      if (this._ausflug && !this._ausflugWetter(this._ausflug.ort)) this._interrupt();
       const e = this._dbgElev ?? this._elev;
       if (this._lied && e != null && e <= 3) this._interrupt();
       let mode;
@@ -23372,10 +26630,10 @@
       const flies = this._el.ff.children;
       if (!g || !flies.length) return;
       const W = this._W;
-      const H = this._H;
+      const H2 = this._H;
       this._ffSize = `${W}x${this._Hs}`;
       const { gy } = g;
-      const hw = g.stash ? g.hW : H * 0.26;
+      const hw = g.stash ? g.hW : H2 * 0.26;
       const hl = g.hay - hw / 2;
       const avoid = [];
       for (const el of [this._el.stats, this._el.feed, this._el.gbtn]) {
@@ -23385,25 +26643,25 @@
       }
       const hs = hw * 1.06;
       if (!g.stash) avoid.push({ l: g.hay - hs / 2, r: g.hay + hs / 2, t: gy + 4 - hs * 0.5 - 4, b: gy });
-      const grass = gy - H * 0.05;
+      const grass = gy - H2 * 0.05;
       const zone = (i) => {
         const z = i % 3 === 0 ? "hay" : i % 5 === 4 ? "high" : "low";
-        if (z === "hay") return [rnd(hl - hw * 0.4, hl + hw * 1.4), rnd(gy - H * 0.32, gy - H * 0.06)];
+        if (z === "hay") return [rnd(hl - hw * 0.4, hl + hw * 1.4), rnd(gy - H2 * 0.32, gy - H2 * 0.06)];
         if (z === "high") return [rnd(W * 0.12, W * 0.95), rnd(this._sy(0.3), this._sy(0.55))];
-        return [rnd(W * 0.04, W * 0.96), rnd(gy - H * 0.2, gy - H * 0.06)];
+        return [rnd(W * 0.04, W * 0.96), rnd(gy - H2 * 0.2, gy - H2 * 0.06)];
       };
       [...flies].forEach((el, i) => {
         let pts = null;
         for (let k = 0; k < 30 && !pts; k++) {
           const [x, y] = zone(i);
-          const ax = H * rnd(0.05, 0.16);
-          const ay = H * rnd(0.03, 0.1);
+          const ax = H2 * rnd(0.05, 0.16);
+          const ay = H2 * rnd(0.03, 0.1);
           const p = [[x, y]];
           for (let j = 1; j < 4; j++) p.push([x + rnd(-ax, ax), y + rnd(-ay, ay * 0.6)]);
           const xs = p.map((q) => q[0]);
           const ys = p.map((q) => q[1]);
           const box = { l: Math.min(...xs) - 4, r: Math.max(...xs) + 4, t: Math.min(...ys) - 4, b: Math.max(...ys) + 4 };
-          const inside = box.l > 0 && box.r < W && box.t > H * 0.06 && box.b < grass;
+          const inside = box.l > 0 && box.r < W && box.t > H2 * 0.06 && box.b < grass;
           if (inside && !avoid.some((a) => box.l < a.r && box.r > a.l && box.t < a.b && box.b > a.t)) pts = p;
         }
         el.hidden = !pts;
@@ -23456,14 +26714,14 @@
     _meteor(bolide = false) {
       if (!this._g) return;
       const W = this._W;
-      const H = this._Hs;
+      const H2 = this._Hs;
       const dir = Math.random() < 0.5 ? 1 : -1;
       const tilt = rnd(8, 26);
-      const len = Math.min(W * rnd(0.15, 0.35), H * 0.9);
+      const len = Math.min(W * rnd(0.15, 0.35), H2 * 0.9);
       const dx = len * Math.cos(tilt * RAD);
       const dy = len * Math.sin(tilt * RAD);
       const x = dir > 0 ? rnd(W * 0.04, Math.max(W * 0.05, W * 0.96 - dx)) : rnd(Math.min(W * 0.95, W * 0.04 + dx), W * 0.96);
-      const y = rnd(H * 0.03, Math.max(H * 0.04, Math.min(H * 0.45, H * 0.5 - dy)));
+      const y = rnd(H2 * 0.03, Math.max(H2 * 0.04, Math.min(H2 * 0.45, H2 * 0.5 - dy)));
       const dur = bolide ? rnd(0.95, 1.2) : rnd(0.5, 1.1);
       const el = document.createElement("div");
       el.className = `met${bolide ? " bolide" : ""}`;
@@ -23476,7 +26734,7 @@
         const fy = y + dy * 0.78;
         const f3 = document.createElement("i");
         f3.className = "mflash";
-        f3.style.cssText = `background:radial-gradient(circle at ${fx.toFixed(0)}px ${fy.toFixed(0)}px, rgba(215, 235, 255, .3), rgba(215, 235, 255, 0) ${(H * 0.5).toFixed(0)}px);animation-delay:${(dur * 0.68).toFixed(2)}s`;
+        f3.style.cssText = `background:radial-gradient(circle at ${fx.toFixed(0)}px ${fy.toFixed(0)}px, rgba(215, 235, 255, .3), rgba(215, 235, 255, 0) ${(H2 * 0.5).toFixed(0)}px);animation-delay:${(dur * 0.68).toFixed(2)}s`;
         this._el.meteors.appendChild(f3);
         setTimeout(() => f3.remove(), dur * 680 + 900);
       }
@@ -23714,7 +26972,7 @@
       this._wind = raw.wind;
       this._windDir = fromWest ? -1 : 1;
       const key = JSON.stringify([fx, Math.round(raw.wind / 5), fromWest]);
-      if (this._ufer && !this._bachMild(fx)) this._interrupt();
+      if (this._ausflug && !this._ausflugWetter(this._ausflug.ort, fx)) this._interrupt();
       if (this._lied && !frostTag(fx, this._dbgElev ?? this._elev)) this._interrupt();
       if (key === this._wxKey) return;
       this._wxKey = key;
@@ -23722,6 +26980,7 @@
       const wasWet = this._wx.wet;
       const wasSnow = this._wx.snowcover;
       this._wx = fx;
+      if (this._gardenKey) this._gardenRender();
       if (this._igel) this._igelCheck();
       if (this._action === "rainWindow" && !this._glasWetter()) this._interrupt();
       const sc = this._el.scene.classList;
@@ -24254,7 +27513,7 @@
         }
       }
       if (!replay) {
-        if (this._ufer && this._bachMeldung()) this._interrupt();
+        if (this._ausflug && this._ausflugMeldung()) this._interrupt();
         this._boteRender(a);
       }
     }
@@ -24532,12 +27791,12 @@
         this._boteEdge(0);
         return;
       }
-      const H = this._H;
+      const H2 = this._H;
       const W = this._W;
       const { hole, hayL, hayR, fMin } = this._g;
-      const gap = 0.02 * H;
-      const m = 0.01 * H;
-      const w1 = row.map((a) => a.spec.vb[2] * BOTE_K * H * BOTE_FRONT * (a.spec.back ? BOTE_TALL : 1));
+      const gap = 0.02 * H2;
+      const m = 0.01 * H2;
+      const w1 = row.map((a) => a.spec.vb[2] * BOTE_K * H2 * BOTE_FRONT * (a.spec.back ? BOTE_TALL : 1));
       const deko = Object.entries(this._festPos || {}).filter(([n]) => !/^(egg|stick)/.test(n)).map(([, p]) => [p.l - m, p.l + p.w + m]);
       const r = boteRow(w1, {
         // (rechts steht am Vorabend der Abholung die Mülltonne, siehe Haus-Signale)
@@ -24547,7 +27806,7 @@
         door: [hole.l - m, hole.r + m],
         deko,
         store: [hayL - m, hayR + m],
-        meadow: fMin * W + 0.1 * H
+        meadow: fMin * W + 0.1 * H2
       });
       const out = row.map((a, i) => ({ a, l: r.xs[i], w: w1[i] * r.k }));
       const sig = `${W}x${this._Hs}|${out.map((p) => `${p.a.idx}${p.a.view}:${p.l.toFixed(1)}:${p.w.toFixed(1)}`).join("|")}`;
@@ -24568,10 +27827,10 @@
     _botePlace(a, l, w) {
       const fr = true;
       const sp = a.spec;
-      const H = this._H;
+      const H2 = this._H;
       const k = w / sp.vb[2];
       const { gy } = this._g;
-      const ground = gy + BOTE_FRONT_DY * H;
+      const ground = gy + BOTE_FRONT_DY * H2;
       Object.assign(a, { l, k, w, fr, x: l + w / 2, top: ground - (sp.ground - sp.vb[1]) * k });
       a.vTop = this._boteY(a, sp.vt);
       const s = a.el.style;
@@ -24581,13 +27840,13 @@
       a.el.classList.toggle("hb-fr", fr);
       if (!a.el.classList.contains("hb-placed")) requestAnimationFrame(() => a.el?.classList.add("hb-placed"));
       const [u0, u1] = sp.part;
-      const bw = Math.min((u1 - u0) * k * 0.72, H * 0.16);
-      const bh = clamp(H * 0.018, 3, 6);
+      const bw = Math.min((u1 - u0) * k * 0.72, H2 * 0.16);
+      const bh = clamp(H2 * 0.018, 3, 6);
       const bs = a.bar.style;
       a.bar.classList.toggle("hb-fr", fr);
       bs.left = `${(this._boteX(a, (u0 + u1) / 2) - bw / 2).toFixed(1)}px`;
       const bottom = Math.max(ground, a.top + sp.vb[3] * k);
-      bs.top = `${(fr ? Math.min(bottom + 0.012 * H, this._Hs - bh - 0.02 * H) : gy - 0.03 * H).toFixed(1)}px`;
+      bs.top = `${(fr ? Math.min(bottom + 0.012 * H2, this._Hs - bh - 0.02 * H2) : gy - 0.03 * H2).toFixed(1)}px`;
       bs.width = `${bw.toFixed(1)}px`;
       this._boteLabPos(a);
       if (a.tag?.classList.contains("open")) this._boteTagPos(a);
@@ -24769,9 +28028,9 @@
       if (!a) return;
       this._bote.runAt = this._haNow();
       const { pW, pH, gy } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const tc = this._boteX(a, 23);
-      const s = this._boteSpot(tc, tc, 0.258 * pW + 0.012 * H);
+      const s = this._boteSpot(tc, tc, 0.258 * pW + 0.012 * H2);
       await this._walkTo(s.x, 0.9);
       this._face(s.face);
       const p = this._el.pika;
@@ -24781,7 +28040,7 @@
         a.el.classList.add("hb-busy");
         this._boteCls("hb-stir");
         const px = this._x + s.face * 0.258 * pW;
-        this._boteStick(px, gy - 0.335 * pH - this._lift, tc + s.face * 0.012 * H, this._boteY(a, 16.8));
+        this._boteStick(px, gy - 0.335 * pH - this._lift, tc + s.face * 0.012 * H2, this._boteY(a, 16.8));
         const until = Date.now() + rnd(4500, 7e3);
         while (Date.now() < until) {
           await this._wait(rnd(1300, 2100));
@@ -24802,7 +28061,7 @@
         this._boteFx(b);
         b.animate([
           { transform: `translate(${fx}px, ${fy}px) scale(.3)`, opacity: 0 },
-          { transform: `translate(${(fx + nx) / 2 + rnd(-6, 6)}px, ${Math.min(fy, ny) - H * 0.12}px) scale(.9)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${(fx + nx) / 2 + rnd(-6, 6)}px, ${Math.min(fy, ny) - H2 * 0.12}px) scale(.9)`, opacity: 1, offset: 0.55 },
           { transform: `translate(${nx}px, ${ny}px) scale(1)`, opacity: 1 }
         ], { duration: 2200, easing: "ease-in-out", fill: "forwards" });
         p.classList.add("look-up");
@@ -24814,7 +28073,7 @@
         this._twitch();
         await this._wait(500);
         b.classList.add("pop");
-        this._peep(nx, ny - H * 0.06, "plopp!");
+        this._peep(nx, ny - H2 * 0.06, "plopp!");
         this._jump("hop1");
         await this._wait(400);
         this._say(pick(["hihi!", "hatschi!", "hihi"]), 1200);
@@ -24868,7 +28127,7 @@
       if (!a) return;
       this._bote.runAt = this._haNow();
       const { pW, pH, gy } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const bc = this._boteX(a, 22);
       const s = this._boteSpot(bc, bc, 0.258 * pW);
       await this._walkTo(s.x, 0.9);
@@ -24881,7 +28140,7 @@
         const px = this._x + s.face * 0.258 * pW;
         const py = gy - 0.335 * pH - this._lift;
         const wy = this._boteY(a, 19.6);
-        const r = 0.032 * H;
+        const r = 0.032 * H2;
         const top = py - 2.4 * r;
         const w = document.createElement("div");
         w.className = "hb-dipw hb-fx";
@@ -25570,8 +28829,8 @@
     _giftCredit() {
       const o = this._giftOwn;
       if (!o) return;
-      const H = this._cfg.plan_entity && this._planMax() >= PLAN_MIN ? planParse(this._planSt) : null;
-      const G = this._planNewer ? null : (H || this._planBase)?.gift;
+      const H2 = this._cfg.plan_entity && this._planMax() >= PLAN_MIN ? planParse(this._planSt) : null;
+      const G = this._planNewer ? null : (H2 || this._planBase)?.gift;
       if (G && G.z >= o.z) {
         this._giftOwn = null;
         if (G.z !== o.z || G.x !== o.x || G.i !== o.i || G.r != null && G.r !== o.r) return;
@@ -25657,8 +28916,8 @@
       const z = G.z;
       const k = giftKind(G.i);
       const gold = k.gold;
-      const H = this._H;
-      const w = H * 0.17;
+      const H2 = this._H;
+      const w = H2 * 0.17;
       const x = this._giftBalloonX(z);
       const y = this._sy(0.34);
       const [pp, pr] = gold ? GIFT_GOLD : GIFT_PAPER[z % GIFT_PAPER.length];
@@ -25670,18 +28929,18 @@
       this._el.gifts.appendChild(el);
       const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: "hover" };
       this._gb = B;
-      if (this._action === "watchIgel" || this._ufer || this._lied) this._interrupt();
+      if (this._action === "watchIgel" || this._ausflug || this._lied) this._interrupt();
       this._giftRuft();
       const left = G.x + GIFT.arrive - this._haNow();
       const calm = ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "watchIgel"];
       if (left > 0) {
         B.stage = "fly";
         const dx = this._windDir < 0 ? this._W - x + w : -(x + w);
-        const dy = -H * 0.14;
+        const dy = -H2 * 0.14;
         B.anim = el.animate([
           { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` },
-          { transform: `translate(${(dx * 0.4).toFixed(1)}px, ${(-H * 0.06).toFixed(1)}px)`, offset: 0.55 },
-          { transform: `translate(${(dx * 0.08).toFixed(1)}px, ${(H * 0.02).toFixed(1)}px)`, offset: 0.85 },
+          { transform: `translate(${(dx * 0.4).toFixed(1)}px, ${(-H2 * 0.06).toFixed(1)}px)`, offset: 0.55 },
+          { transform: `translate(${(dx * 0.08).toFixed(1)}px, ${(H2 * 0.02).toFixed(1)}px)`, offset: 0.85 },
           { transform: "none" }
         ], { duration: GIFT.arrive, easing: "ease-out", fill: "backwards" });
         B.anim.currentTime = Math.max(0, GIFT.arrive - left);
@@ -26058,20 +29317,20 @@
     }
     _giftPlace(t, el) {
       const { hole } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const key = GIFT_ITEMS[t].key;
       let x;
       let top = null;
-      if (key === "wheel") x = Math.min(this._g.hayR + H * 0.05, this._g.fMax * this._W);
+      if (key === "wheel") x = Math.min(this._g.hayR + H2 * 0.05, this._g.fMax * this._W);
       else if (key === "bell") {
         x = hole.cx + (hole.r - hole.cx) * 0.62;
         top = hole.top + (hole.lip - hole.top) * 0.06;
       } else if (key === "plush" && this._plushX != null) {
         x = this._plushX;
-        top = this._g.gy - H * 0.13 * 0.92;
+        top = this._g.gy - H2 * 0.13 * 0.92;
       } else if (key === "plush") {
         x = hole.l + (hole.r - hole.l) * 0.32;
-        top = hole.lip - H * 0.085 * 0.82;
+        top = hole.lip - H2 * 0.085 * 0.82;
       } else x = this._giftX(t);
       el.style.left = `${x.toFixed(1)}px`;
       if (top != null) el.style.top = `${top.toFixed(1)}px`;
@@ -26985,7 +30244,7 @@
     }
     // Golden: ab und zu ein Funkeln (auch an der goldenen Blume der Gießkanne)
     _giftGlint() {
-      if (this._asleep || this._roomOn || this._ufer?.h || !this._gtEls || Math.random() > 0.2) return;
+      if (this._asleep || this._roomOn || this._ausflug?.h || !this._gtEls || Math.random() > 0.2) return;
       const gl = [...this._gtEls.values(), ...this._a2Els?.values() || []].filter((el2) => el2.classList.contains("gilt") && el2.isConnected);
       for (const f3 of this._flowers || []) if (this._goldIsBloom(f3) && f3.el.isConnected) gl.push(f3.el);
       if (!gl.length) return;
@@ -27462,8 +30721,8 @@
     // Haus-Boten fertig wurde oder ein Häufchen dazukam. Das Wollknäuel zählt nicht: Es liegt nach einem Tipp auf
     // jedem Gerät woanders. skip: Elemente aus Album 2, die nicht zählen (Set; das eigene, wenn ein Schatz umzieht).
     _groundBlocks(skip = null) {
-      const H = this._H;
-      const pad = H * 0.015;
+      const H2 = this._H;
+      const pad = H2 * 0.015;
       const out = [];
       for (const a of this._bote?.list || []) if (a.el && a.spec && a.w) out.push([a.l - pad, a.l + a.w + pad]);
       for (const [n, q] of Object.entries(this._festPos || {})) if (!/^(egg|stick)/.test(n)) out.push([q.l - pad, q.l + q.w + pad]);
@@ -27474,7 +30733,7 @@
       for (const el of this._a2Els?.values() || []) {
         if (!skip?.has?.(el) && el.parentElement === this._el.gifts && !el.style.top) out.push([el.offsetLeft - pad, el.offsetLeft + el.offsetWidth + pad]);
       }
-      for (const q of this._poops().piles) out.push([this._pileX(q) - H * 0.05, this._pileX(q) + H * 0.05]);
+      for (const q of this._poops().piles) out.push([this._pileX(q) - H2 * 0.05, this._pileX(q) + H2 * 0.05]);
       return out;
     }
     // Platz für ein Requisit der Breite w auf der Wiese, aus der festen Zahl u des Fensters: zwischen Vorrat und
@@ -27978,14 +31237,14 @@
     _snowPuff(x, n, u) {
       if (calmMotion()) return;
       const { pW, gy } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       for (let i = 0; i < n; i++) {
         const el = document.createElement("span");
         el.className = "puff snowy";
         const side2 = i % 2 ? 1 : -1;
         el.style.left = `${(x + side2 * pW * (0.2 + u(2 * i) * 0.3)).toFixed(1)}px`;
-        el.style.top = `${(gy - H * 0.04).toFixed(1)}px`;
-        el.style.setProperty("--px", `${(side2 * H * (0.04 + u(2 * i + 1) * 0.05)).toFixed(1)}px`);
+        el.style.top = `${(gy - H2 * 0.04).toFixed(1)}px`;
+        el.style.setProperty("--px", `${(side2 * H2 * (0.04 + u(2 * i + 1) * 0.05)).toFixed(1)}px`);
         this._el.fx.appendChild(el);
         setTimeout(() => el.remove(), 650);
       }
@@ -28073,7 +31332,7 @@
     async _snowball() {
       const S = this._slotFor("snowball");
       const { pW, pH, xR, hayR, rock } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const p = this._el.pika;
       const T0 = S.start + ACT_WALK;
       const t3 = SNOWBALL_T.scrape + SNOWBALL_T.leg + SNOWBALL_T.rest;
@@ -28082,8 +31341,8 @@
       const rMax = rad(SNOWBALL_BIG);
       const line = (i, list) => list[Math.floor(S.r(i) * list.length)];
       const now2 = () => this._planNow() - T0;
-      const lo = hayR + H * 0.03;
-      const U = groundSpot(S.r(2), pW * 1.5 + rad(1) + rMax, lo, Math.max(lo, rock.l - rock.w * 0.08 - H * 0.04), this._groundBlocks(), 0.2);
+      const lo = hayR + H2 * 0.03;
+      const U = groundSpot(S.r(2), pW * 1.5 + rad(1) + rMax, lo, Math.max(lo, rock.l - rock.w * 0.08 - H2 * 0.04), this._groundBlocks(), 0.2);
       const still = calmMotion() || U.w - rad(1) - rMax < pW * 0.35;
       const run = !still && snowballRuns(S.r);
       const B = still ? this._besideSpot(S.r(2), S.r(3), 2 * rad(3)) : null;
@@ -28496,7 +31755,7 @@
     async _glider() {
       const S = this._slotFor("glider");
       const { pW, pH, gy } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       await this._goSpot(S, this._hobbySpot(S.r(2)), 0.9);
       const p = this._el.pika;
       const throws = gliderThrows(this._x, [S.r(10), S.r(11)], { W: this._W, ...this._g });
@@ -28521,14 +31780,14 @@
         });
         const frames = calmMotion() ? [pt(0, h0, 4), pt(1, pH * 0.05, 4)] : T.steep ? [
           { ...pt(0, h0, -52), easing: "ease-out" },
-          { ...pt(0.3, h0 + H * 0.26, -24), offset: 0.3 },
-          { ...pt(0.6, h0 + H * 0.24, 22), offset: 0.52 },
+          { ...pt(0.3, h0 + H2 * 0.26, -24), offset: 0.3 },
+          { ...pt(0.6, h0 + H2 * 0.24, 22), offset: 0.52 },
           { ...pt(0.9, h0 * 0.5, 46), offset: 0.82, easing: "ease-out" },
           pt(1, pH * 0.05, 3)
         ] : [
           { ...pt(0, h0, -14), easing: "ease-out" },
-          { ...pt(0.3, h0 + H * 0.2, -8), offset: 0.26 },
-          { ...pt(0.56, h0 + H * 0.17, 7), offset: 0.5 },
+          { ...pt(0.3, h0 + H2 * 0.2, -8), offset: 0.26 },
+          { ...pt(0.56, h0 + H2 * 0.17, 7), offset: 0.5 },
           { ...pt(0.87, h0 * 0.5, 17), offset: 0.82, easing: "ease-out" },
           pt(1, pH * 0.05, 3)
         ];
@@ -28714,10 +31973,10 @@
       if (fehlt.length) {
         const now2 = this._haNow();
         const from = chronikStart(fehlt[0]);
-        const H = await this._diaryHist(from, now2 + 6e4, true);
+        const H2 = await this._diaryHist(from, now2 + 6e4, true);
         if (!live()) return null;
-        if (H.fail || H.none || !H.ha) return false;
-        const R2 = diaryDerive(H.S, H.P, from, { decayAt: () => Infinity, until: now2 });
+        if (H2.fail || H2.none || !H2.ha) return false;
+        const R2 = diaryDerive(H2.S, H2.P, from, { decayAt: () => Infinity, until: now2 });
         for (const tag of fehlt) {
           const a = chronikStart(tag);
           const b = chronikStart(tag + 1);
@@ -28935,6 +32194,7 @@
       }
       if (on !== !!this._urWas) {
         this._urWas = on;
+        if (on) this._gardenCancel();
         if (this._running) this._interrupt();
         this._diaryRender(true);
       }
@@ -28978,7 +32238,7 @@
     _urlaubScene() {
       if (!this._el || !this._g) return;
       const { hole } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const on = this._urlaubOn();
       let el = this._el.ursign;
       if (on && !el) {
@@ -28996,7 +32256,7 @@
         el = null;
       }
       if (el) {
-        const w = Math.min(H * 0.24, (hole.r - hole.l) * 1.25);
+        const w = Math.min(H2 * 0.24, (hole.r - hole.l) * 1.25);
         el.style.width = `${w.toFixed(1)}px`;
         el.style.left = `${(hole.cx - w / 2).toFixed(1)}px`;
         el.style.top = `${(hole.top + (hole.lip - hole.top) * 0.18).toFixed(1)}px`;
@@ -29017,7 +32277,7 @@
         pc = null;
       }
       if (pc) {
-        const w = H * 0.15;
+        const w = H2 * 0.15;
         pc.style.width = `${w.toFixed(1)}px`;
         pc.style.left = `${(hole.cx + (hole.r - hole.cx) * 0.2 - w / 2).toFixed(1)}px`;
         pc.style.top = `${(hole.top + (hole.lip - hole.top) * 0.3).toFixed(1)}px`;
@@ -29259,7 +32519,7 @@
       if (!this._el || !this._g) return;
       const P = this._sigBin();
       let el = this._el.sigbin;
-      const H = this._H;
+      const H2 = this._H;
       if (P && !el) {
         el = document.createElement("div");
         el.className = "sig-bin in";
@@ -29290,12 +32550,12 @@
       el.setAttribute("aria-label", `${P.name}: Tonne rausstellen (antippen, wenn sie draußen steht)`);
       el.title = `${P.name} · antippen, wenn sie draußen steht`;
       if (!relayout && el.style.width) return;
-      const h = H * 0.2;
+      const h = H2 * 0.2;
       const w = h * 0.75;
-      const x = this._W - w - 0.02 * H;
+      const x = this._W - w - 0.02 * H2;
       Object.assign(el.style, { width: `${w.toFixed(1)}px`, left: `${x.toFixed(1)}px`, top: `${(this._sigGround() - h * 0.97).toFixed(1)}px` });
       el._x = x + w / 2;
-      this._sigBinW = w + 0.03 * H;
+      this._sigBinW = w + 0.03 * H2;
       this._boteLayout?.();
     }
     // Angetippt: steht draußen. Gilt auf allen Geräten (Tagesplan), bis zur Abholung. Am Vorabend merkt er sich
@@ -29445,12 +32705,12 @@
       this._sigBootSig = bootSig;
       if (!fresh && !relayout && !moved) return;
       const { hole } = this._g;
-      const H = this._H;
-      let hx = hole.l - 0.01 * H;
+      const H2 = this._H;
+      let hx = hole.l - 0.01 * H2;
       for (const k of ["boots", "umbrella", "hat", "sunhat"]) {
         const el = E.get(k);
         if (!el) continue;
-        let w = H * WEAR_W[k];
+        let w = H2 * WEAR_W[k];
         let left;
         let top;
         if (k === "boots") {
@@ -29459,7 +32719,7 @@
           hx -= w;
           left = hx;
           top = hole.top + (hole.lip - hole.top) * 0.08;
-          hx -= 0.01 * H;
+          hx -= 0.01 * H2;
         }
         Object.assign(el.style, { width: `${w.toFixed(1)}px`, left: `${left.toFixed(1)}px`, top: `${top.toFixed(1)}px` });
       }
@@ -29481,13 +32741,13 @@
     // den kleinen Pilzen bzw. vor einem Stein des Baus: Dort ist links davon kein Platz mehr.
     _sigBootSpot() {
       const { hole, gy, bur } = this._g;
-      const H = this._H;
-      const w0 = H * WEAR_W.boots;
+      const H2 = this._H;
+      const w0 = H2 * WEAR_W.boots;
       const r0 = hole.l + w0 * 0.05;
       const blocks = [];
       if (this._gtEls?.has(6)) {
         const x = this._giftX(6);
-        blocks.push([x - H * CAN_W / 2, x + H * CAN_W / 2]);
+        blocks.push([x - H2 * CAN_W / 2, x + H2 * CAN_W / 2]);
       }
       for (const [n, p] of Object.entries(this._festPos || {})) if (!/^(egg|stick)/.test(n)) blocks.push([p.l, p.l + p.w]);
       for (const [a, b] of WEAR_KEEP[this._arealKey] || []) blocks.push([bur.l + a * bur.u, bur.l + b * bur.u]);
@@ -29495,7 +32755,7 @@
       for (let i = 0; i < blocks.length; i++) {
         const hit = blocks.filter(([a, b]) => a < r && b > r - w0);
         if (!hit.length) break;
-        r = Math.min(...hit.map(([a]) => a)) - 5e-3 * H;
+        r = Math.min(...hit.map(([a]) => a)) - 5e-3 * H2;
       }
       if (r === r0) return { left: r0 - w0, top: hole.lip - w0 * BOOT_SOLE, w: w0 };
       const w = clamp(r - 2, w0 * 0.7, w0);
@@ -29556,8 +32816,8 @@
         }
         return;
       }
-      const H = this._H;
-      const w = H * 0.17;
+      const H2 = this._H;
+      const w = H2 * 0.17;
       const h = w * (18 / 44);
       if (!V) {
         const el = document.createElement("div");
@@ -29583,7 +32843,7 @@
       if (versetzt) void V.el.offsetWidth;
       const changed = V.mode !== mode;
       V.mode = mode;
-      if (this._ufer && mode === "stuck") this._interrupt();
+      if (this._ausflug && mode === "stuck") this._interrupt();
       for (const m of ["drive", "home", "stop", "stuck"]) V.el.classList.toggle(m, m === mode);
       if (changed || relayout) {
         if (V.hold) this._interrupt();
@@ -29732,7 +32992,7 @@
       this._sigDoorAt = now2;
       if (this._away()) return;
       if (this._asleep) return void this._cls("stw", 550, true);
-      if (this._running && !this._next && ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "lookout", "bachAusflug"].includes(this._action)) {
+      if (this._running && !this._next && (this._ausflug || ["idle", "look", "wander", "groom", "squeak", "curious", "nibble", "lookout"].includes(this._action))) {
         this._next = "sigDoor";
         this._sigDoorDue = Date.now();
         this._interrupt();
@@ -29808,7 +33068,7 @@
       const was = this._winL;
       const L = winLage(rows, now2, was);
       this._winL = L;
-      if (this._ufer && L.open && !was?.open) this._interrupt();
+      if (this._ausflug && L.open && !was?.open) this._interrupt();
       if (L.due != null) this._winT = setTimeout(() => this._winEval(), clamp(L.due - now2 + 60, 60, 2 ** 31 - 1));
       this._winTagSync();
       if (!this._g || !this._el) return;
@@ -30534,9 +33794,9 @@
         const r = this._szeneRect(el);
         if (!r.width && !r.height) continue;
         const parts = [el, ...this[`_a2${cap(key)}Parts`]?.() || []].filter((e) => e?.isConnected);
-        const F = parts.flatMap((teil2) => [...teil2.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []].filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => ({ teil: teil2, q: this._szeneRect(f3) })).filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
-        for (const { teil: teil2, q } of F.length ? F : [{ teil: el, q: r }]) {
-          Z.push({ k: key, a2: true, el, teil: teil2, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
+        const F = parts.flatMap((teil) => [...teil.querySelectorAll?.("path, rect, circle, ellipse, polygon, polyline, line") || []].filter((f3) => !f3.closest?.("defs, clipPath, mask")).map((f3) => ({ teil, q: this._szeneRect(f3) })).filter(({ q }) => q.width >= 0.5 || q.height >= 0.5));
+        for (const { teil, q } of F.length ? F : [{ teil: el, q: r }]) {
+          Z.push({ k: key, a2: true, el, teil, l: q.left - sr.left - pad, t: q.top - sr.top - pad, r: q.right - sr.left + pad, b: q.bottom - sr.top + pad, pad });
         }
       }
     }
@@ -30615,14 +33875,14 @@
     // dort nicht verdeckt.
     _a2FeederPos() {
       const { rock, gy, hayR, pW } = this._g;
-      const H = this._H;
-      const w = H * FEEDER_W;
+      const H2 = this._H;
+      const w = H2 * FEEDER_W;
       const h = w * 2;
-      const foot = gy - H * LANE_DY;
+      const foot = gy - H2 * LANE_DY;
       const D = this._a2FeederDrift();
       let x = typeof D === "number" ? D : Math.max(hayR + w, rock.l + rock.ku * 6);
       const side2 = this._a2FeederSide(x, w);
-      if (side2 > 0 && typeof D !== "number") x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H * 0.01));
+      if (side2 > 0 && typeof D !== "number") x = Math.max(hayR + w * 0.6, Math.min(x, this._a2FeederXR() - pW * 0.4 - w / 2 - H2 * 0.01));
       return { x, w, h, left: x - w / 2, top: foot - h, foot, side: side2 };
     }
     // Von wo er zuschaut, wenn es mit der Mitte x steht (Breite w): -1 links mit Abstand (so sieht man es); reicht dafür
@@ -31085,8 +34345,8 @@
       el.style.left = `${S.x.toFixed(1)}px`;
       el.style.bottom = `calc(var(--gb) + var(--H) * ${S.foot})`;
       el.style.zIndex = String(buehneZ(-S.foot, "schatz"));
-      const H = this._H;
-      this._a2LanternGlowAt(S.x, this._g.gy - S.foot * H - LANTERN_W * 1.5 * H * LANTERN_GLASS, false);
+      const H2 = this._H;
+      this._a2LanternGlowAt(S.x, this._g.gy - S.foot * H2 - LANTERN_W * 1.5 * H2 * LANTERN_GLASS, false);
     }
     // Lichtschein in .fx an x/y. Beim Tragen kommt der Weg der Nase als transform dazu.
     _a2LanternGlowAt(x, y, mv) {
@@ -31123,8 +34383,8 @@
         weg.dx += 2 * (nase.x - x);
         weg.dir = this._dir;
       }
-      const glas = this._a2LanternGlass({ x: weg.dx, y: 0 });
-      const g = this._a2LanternGlowAt(glas.x, glas.y, true);
+      const glas2 = this._a2LanternGlass({ x: weg.dx, y: 0 });
+      const g = this._a2LanternGlowAt(glas2.x, glas2.y, true);
       if (transition === void 0) return;
       g.style.transition = transition && transition !== "none" ? `${transition}, opacity .6s` : "";
       g.style.transform = `translate(${(nase.x - weg.dx).toFixed(2)}px, ${nase.y.toFixed(2)}px)`;
@@ -31410,7 +34670,7 @@
       const el = this._a2Els?.get("lantern");
       if (!S || !el || this._a2LanternCarry || !this._g) return;
       const { pW, xR, gy } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const calm = calmMotion();
       let smoke = null;
       this._a2LanternBlow = true;
@@ -31429,7 +34689,7 @@
         smoke.className = `a2lsmoke${calm ? " still" : ""}`;
         smoke.innerHTML = SMOKE_SVG;
         smoke.style.left = `${S.x.toFixed(1)}px`;
-        smoke.style.top = `${(gy - S.foot * H - LANTERN_W * 1.5 * H * (LANTERN_GLASS + 0.12)).toFixed(1)}px`;
+        smoke.style.top = `${(gy - S.foot * H2 - LANTERN_W * 1.5 * H2 * (LANTERN_GLASS + 0.12)).toFixed(1)}px`;
         this._el.fx.appendChild(smoke);
         await this._wait(500);
         this._a2LanternOut();
@@ -31462,8 +34722,8 @@
         el.classList.remove("a2ltap");
         this._a2LanternGlow?.classList.remove("flare");
       }, 800);
-      const H = this._H;
-      this._peep(S.x, this._g.gy - S.foot * H - LANTERN_W * 1.5 * H - 2, pick(["flacker!", "flacker, flacker"]));
+      const H2 = this._H;
+      this._peep(S.x, this._g.gy - S.foot * H2 - LANTERN_W * 1.5 * H2 - 2, pick(["flacker!", "flacker, flacker"]));
       S.until = Math.min(S.until + LANTERN_TAP_MORE, Date.now() + LANTERN_STAY);
       if (this._a2Lv("lantern") >= 3 && (this._a2LanternFF?.length || 0) < 4) this._a2LanternFlies(1);
       return true;
@@ -31683,12 +34943,12 @@
       S.el.style.transform = `translate(${(A.x - w / 2).toFixed(1)}px, ${(-A.lift).toFixed(1)}px) rotate(${A.ang.toFixed(1)}deg)${s !== 1 ? ` scale(${s.toFixed(3)})` : ""}`;
       S.rope.hidden = !S.line;
       if (!S.line) return;
-      const H = this._a2SledHook();
+      const H2 = this._a2SledHook();
       const N = this._a2SledMouth();
-      const dx = N.x - H.x;
-      const dy = N.y - H.y;
-      S.rope.style.left = `${H.x.toFixed(1)}px`;
-      S.rope.style.top = `${H.y.toFixed(1)}px`;
+      const dx = N.x - H2.x;
+      const dy = N.y - H2.y;
+      S.rope.style.left = `${H2.x.toFixed(1)}px`;
+      S.rope.style.top = `${H2.y.toFixed(1)}px`;
       S.rope.style.width = `${Math.hypot(dx, dy).toFixed(1)}px`;
       S.rope.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
     }
@@ -31766,7 +35026,7 @@
     async _a2SledRide(mode, gold, o) {
       const p = this._el.pika;
       const { pW, rock, hayR } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       await this._a2SledFetch(!!o.short);
       const S = this._a2SledS;
       this._a2SledDrift();
@@ -31844,7 +35104,7 @@
           const rx = x + pW * SLED_W * 0.42;
           const ry = this._g.gy - this._a2SledH(rx);
           if (v > 0.35 && n % 2) this._a2SledSpray(rx, ry, 1, v);
-          if (gold && v > 0.12) this._a2SledSpark(rx, ry - H * 0.02);
+          if (gold && v > 0.12) this._a2SledSpark(rx, ry - H2 * 0.02);
         }
       });
       S.ride = false;
@@ -31871,7 +35131,7 @@
       }
       this._a2SledLand();
       this._happy(1200);
-      if (gold) this._sparkle(S.x, this._g.gy - H * 0.12, 2);
+      if (gold) this._sparkle(S.x, this._g.gy - H2 * 0.12, 2);
       await this._wait(1300);
       if (o.short) return;
       this._face(1);
@@ -31962,14 +35222,14 @@
     _a2SledSpray(x, y, n, v = 1) {
       const S = this._a2SledS;
       if (calmMotion() || !S) return;
-      const H = this._H;
+      const H2 = this._H;
       for (let i = 0; i < n; i++) {
         const el = document.createElement("span");
         el.className = "puff snowy a2slsp";
         const side2 = n > 1 ? i % 2 ? 1 : -1 : 1;
-        el.style.left = `${(x + side2 * rnd(0, H * 0.03)).toFixed(1)}px`;
-        el.style.top = `${(y - H * 0.03).toFixed(1)}px`;
-        el.style.setProperty("--px", `${(side2 * H * (0.03 + v * 0.05) * rnd(0.6, 1)).toFixed(1)}px`);
+        el.style.left = `${(x + side2 * rnd(0, H2 * 0.03)).toFixed(1)}px`;
+        el.style.top = `${(y - H2 * 0.03).toFixed(1)}px`;
+        el.style.setProperty("--px", `${(side2 * H2 * (0.03 + v * 0.05) * rnd(0.6, 1)).toFixed(1)}px`);
         this._a2Fx(S, el, 650);
       }
     }
@@ -32974,7 +36234,7 @@
       const calm = calmMotion();
       const { w, h } = this._a2RadioDim();
       const L = this._a2RadioAt(RADIO_SPEAKER);
-      const H = this._H;
+      const H2 = this._H;
       const n = document.createElement("span");
       n.className = `a2rn${gold ? " gold" : ""}${calm ? " still" : ""}`;
       n.innerHTML = pick(NOTE_SVG);
@@ -32984,8 +36244,8 @@
       n.style.left = `${x.toFixed(1)}px`;
       n.style.top = `${y.toFixed(1)}px`;
       const k = gold ? 1.5 : 1;
-      n.style.setProperty("--dx", `${(rnd(-0.5, 1) * H * 0.1 * k).toFixed(1)}px`);
-      n.style.setProperty("--dy", `${(-H * rnd(0.17, 0.25) * k).toFixed(1)}px`);
+      n.style.setProperty("--dx", `${(rnd(-0.5, 1) * H2 * 0.1 * k).toFixed(1)}px`);
+      n.style.setProperty("--dy", `${(-H2 * rnd(0.17, 0.25) * k).toFixed(1)}px`);
       n.style.setProperty("--nr", `${Math.round(rnd(-25, 25))}deg`);
       this._el.fx.appendChild(n);
       const F = this._a2RadioFx ??= /* @__PURE__ */ new Set();
@@ -33576,20 +36836,20 @@
       const S = this._a2TrampS;
       if (!S) return;
       const { gy, pH, pW } = this._g;
-      const H = this._H;
+      const H2 = this._H;
       const n = calmMotion() ? 3 : 6;
-      const cy = h < 0 ? gy - S.mat - H * 0.04 : gy - S.mat - h - pH * (1 - TRAMP_PIVOT) * 0.95;
+      const cy = h < 0 ? gy - S.mat - H2 * 0.04 : gy - S.mat - h - pH * (1 - TRAMP_PIVOT) * 0.95;
       for (let i = 0; i < n; i++) {
         const a = Math.PI * 2 * (i + rnd(-0.2, 0.2)) / n - Math.PI / 2;
         const rx = (h < 0 ? S.w * 0.45 : pW * 0.5) * rnd(0.9, 1.1);
-        const ry = (h < 0 ? H * 0.04 : pH * 0.48) * rnd(0.9, 1.1);
+        const ry = (h < 0 ? H2 * 0.04 : pH * 0.48) * rnd(0.9, 1.1);
         const x = S.x + Math.cos(a) * rx;
-        const y = Math.max(H * 0.03, cy + Math.sin(a) * ry);
+        const y = Math.max(H2 * 0.03, cy + Math.sin(a) * ry);
         S.F.push(this._goldFx("a2trst", x, y, {
           html: GOLD_STAR,
           ms: 1150,
           delay: i * 45,
-          vars: { "--dx": `${(Math.cos(a) * rx * 0.45).toFixed(1)}px`, "--dy": `${Math.max(-y + H * 0.03, Math.sin(a) * ry * 0.45).toFixed(1)}px` }
+          vars: { "--dx": `${(Math.cos(a) * rx * 0.45).toFixed(1)}px`, "--dy": `${Math.max(-y + H2 * 0.03, Math.sin(a) * ry * 0.45).toFixed(1)}px` }
         }));
       }
     }
@@ -34390,9 +37650,9 @@
     _a2PoolSpot() {
       const { pW, hayR, xR } = this._g;
       const { w } = this._a2PoolDim();
-      const H = this._H;
-      const lo = hayR + w / 2 + H * 0.01;
-      const hi = Math.max(lo, this._W - w / 2 - H * 0.02);
+      const H2 = this._H;
+      const lo = hayR + w / 2 + H2 * 0.01;
+      const hi = Math.max(lo, this._W - w / 2 - H2 * 0.02);
       const gap = w / 2 + pW * 0.3;
       const sideAt = (x) => x - gap >= hayR + pW * 0.15 - 0.01 ? -1 : x + gap <= xR + 0.01 ? 1 : 0;
       let cx = this._a2Free(lo, hi, w, clamp(this._groundSpot(rnd(0.2, 0.8), w, 1).x, lo, hi), "pool");
@@ -34983,32 +38243,32 @@
       if (this._inside) await this._comeOut();
       const p = this._el.pika;
       const n = Math.min(this._flowers.length, 1 + Math.floor(S.r(6) * COOK_PICK.max));
-      const farben = [];
+      const farben2 = [];
       for (let i = 0; i < n; i++) {
         const f3 = this._nearestFlower();
         if (!f3) break;
         await this._approach(f3.xf * this._W, 1.3);
         await this._sniffPick(f3);
-        farben.push(f3.color);
-        this._mouthBunch(farben);
+        farben2.push(f3.color);
+        this._mouthBunch(farben2);
         p.classList.add("carry");
         if (i === 0) this._say(pick(["für die Suppe!", "Zutaten!", "mmh, die da!"]), 1200);
         await this._wait(250);
       }
-      return farben;
+      return farben2;
     }
     // Die Blüten aus dem Maul in den Topf: eine nach der anderen im Bogen, „plumps!“
-    async _cookDrop(farben) {
+    async _cookDrop(farben2) {
       const p = this._el.pika;
       const G = this._roomG;
       const { pW, pH, gy } = this._g;
       const tx = this._roomPx(G.pot);
       const ty = this._Hs - this._H + this._roomPx(G.potY);
-      for (let i = farben.length - 1; i >= 0; i--) {
-        const c = farben[i];
-        this._mouthBunch(farben.slice(0, i + 1));
-        await this._wait(i === farben.length - 1 ? 400 : 260);
-        this._mouthBunch(farben.slice(0, i));
+      for (let i = farben2.length - 1; i >= 0; i--) {
+        const c = farben2[i];
+        this._mouthBunch(farben2.slice(0, i + 1));
+        await this._wait(i === farben2.length - 1 ? 400 : 260);
+        this._mouthBunch(farben2.slice(0, i));
         if (!i) p.classList.remove("carry");
         if (!calmMotion()) {
           const x0 = this._x + this._dir * 0.4 * pW;
@@ -35034,10 +38294,10 @@
     async _cook() {
       const S = this._slotFor("cook");
       const p = this._el.pika;
-      const farben = await this._cookPick(S);
+      const farben2 = await this._cookPick(S);
       await this._roomIn(S);
       await this._roomGo("cook", S);
-      if (farben.length) await this._cookDrop(farben);
+      if (farben2.length) await this._cookDrop(farben2);
       p.classList.add("cooking");
       this._roomTool("cook");
       while (this._planNow() < S.end) {
@@ -35566,6 +38826,7 @@
         this._roomMemKey = null;
       }
       this._roomMemSync();
+      this._gardenGlas();
       const { hole } = this._g;
       const mo = (new Date(this._festNow()).getMonth() + (this._viewN() ? 6 : 0)) % 12;
       raumkreis.style.setProperty("--rx", `${hole.cx.toFixed(1)}px`);
@@ -35619,17 +38880,6 @@
         if (g) g.innerHTML = S[platz];
       }
     }
-    // Der Kreis gibt die Wiese Stück für Stück frei. Solange er sich bewegt, sind auch später eingefügte
-    // Tippziele hinter der Wand für Finger und Tastatur gesperrt. Die Leiste und die Knöpfe bleiben bedienbar.
-    _roomLock(on) {
-      const E = this._el;
-      for (const el of [E.poops, E.gifts, E.mice, E.birds, E.phits, E.ptags, E.props, E.festF, E.festB, E.fx]) {
-        if (el) el.inert = on;
-      }
-      if (this._fr && !this._fr.drin) this._fr.el.inert = on;
-      E.pika.inert = on && !this._roomPk;
-      if (E.pika.inert) this._pressEnd(null);
-    }
     _roomBlendeReset() {
       this._roomAnim?.cancel();
       this._roomInAnim?.cancel();
@@ -35653,7 +38903,7 @@
         scene.classList.remove("raum-offen");
         if (!jetzt && !ruhig && !waapi) void raumkreis.offsetWidth;
       }
-      if (on || jetzt) this._roomLock(on);
+      if (on || jetzt) this._wieseSperren(on);
       for (const el of [raumkreis, raum, raumv]) {
         el.classList.toggle("cut", jetzt);
         el.classList.toggle("on", on);
@@ -35932,6 +39182,7 @@
     _roomNext(ctx) {
       const acts = this._roomGast() || this._roomBye() ? this._friendActs(ctx) : [];
       if (acts.length && acts[0][0] >= 80) return acts[0][1];
+      if (this._jamDran() === "jamFriend") return "jamFriend";
       if (this._glasDran()) return "rainWindow";
       return acts.length ? weighted([...acts, [4, "roomIdle"]]) : "roomIdle";
     }
@@ -35980,10 +39231,10 @@
         return;
       }
       this._denkW = w;
-      const bild = roomDenk(this._roomDenkListe(), w);
-      if (!bild) return;
+      const bild3 = roomDenk(this._roomDenkListe(), w);
+      if (!bild3) return;
       think.classList.remove("dream");
-      think.innerHTML = bild;
+      think.innerHTML = bild3;
       this._bubble(think, true);
       this._denkSeit = Date.now();
       clearTimeout(this._denkT);
@@ -36022,7 +39273,7 @@
       }
       await this._roomBlende(false);
       this._roomMarksOff();
-      this._roomLock(false);
+      this._wieseSperren(false);
       this._roomOn = false;
     }
     // Sofort zu, ohne Weg und ohne Übergang (die Schleife hält an, Größe oder Areal ändern sich)
@@ -36076,14 +39327,14 @@
   var perle = (d, innen) => `<path d="${d}" stroke="#315979" stroke-width=".95" fill="#79c4e7" fill-opacity=".92" stroke-linejoin="round"/>
   <path d="${innen}" fill="none" stroke="#fff" stroke-width="1.25" stroke-linecap="round"/>
   <circle cx="1.35" cy="1.15" r=".65" fill="#eaffff"/>`;
-  var tropfen = perle("M0-5C-1.6-3-3.4-.9-3.4.8A3.4 3.4 0 0 0 3.4.8C3.4-.9 1.6-3 0-5Z", "M-1.9.4q0-1.2 1.65-3");
+  var tropfen2 = perle("M0-5C-1.6-3-3.4-.9-3.4.8A3.4 3.4 0 0 0 3.4.8C3.4-.9 1.6-3 0-5Z", "M-1.9.4q0-1.2 1.65-3");
   var herz = perle("M0 4Q-4.9.8-4.9-1.7C-4.9-4.8-1.5-5.3 0-3.1C1.5-5.3 4.9-4.8 4.9-1.7Q4.9.8 0 4Z", "M-3.4-1.4q-.1-1.7 1.6-1.6");
   var regenscheibe = `<svg viewBox="0 0 36 36" aria-hidden="true">
   <circle cx="18" cy="18" r="18" fill="#3e6680" opacity=".22"/>
   <path d="M5 11 Q9 4 15 4" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.3" stroke-linecap="round"/>
   <circle class="rg-welle" cx="18" cy="18" r="13" stroke="#fff7c0" stroke-width="1.4" fill="none"/>
-  <g class="rg-a">${tropfen}</g><g class="rg-b">${tropfen}</g>
-  <g class="rg-eins">${tropfen}</g><g class="rg-herz">${herz}</g>
+  <g class="rg-a">${tropfen2}</g><g class="rg-b">${tropfen2}</g>
+  <g class="rg-eins">${tropfen2}</g><g class="rg-herz">${herz}</g>
 </svg>`;
 
   // src/karte/stube-regen.js
@@ -36257,10 +39508,11 @@
       const cfg = { ...DEFAULTS, ...config || {} };
       const roh = String(cfg.name);
       for (const k of ["name", "friend_name"]) cfg[k] = String(cfg[k] ?? "").trim() || DEFAULTS[k];
-      for (const k of ["entity", "plan_entity"]) {
+      for (const k of ["entity", "plan_entity", "garden_entity"]) {
         if (cfg[k] && !/^input_text\.\w+$/.test(cfg[k])) throw new Error(`pika-pet-card: ${k} muss ein input_text-Helfer sein (ist "${cfg[k]}")`);
       }
       if (cfg.entity && cfg.entity === cfg.plan_entity) throw new Error("pika-pet-card: entity und plan_entity brauchen zwei verschiedene Helfer");
+      if (cfg.garden_entity && [cfg.entity, cfg.plan_entity].includes(cfg.garden_entity)) throw new Error("pika-pet-card: garden_entity braucht einen eigenen Text-Helfer");
       if (cfg.chronicle_entity && !/^todo\.\w+$/.test(cfg.chronicle_entity)) throw new Error(`pika-pet-card: chronicle_entity muss eine To-do-Liste sein (ist "${cfg.chronicle_entity}")`);
       const fehler = cfgFehler(cfg);
       if (fehler) throw new Error(`pika-pet-card: ${fehler}`);
@@ -36314,6 +39566,20 @@
       if (pk2 !== this._planKey) {
         this._planKey = pk2;
         this._planReset();
+      }
+      const beet2 = cfg.garden === false ? "" : cfg.garden_entity || `lokal:${cfg.name}`;
+      if (beet2 !== this._gardenKey) {
+        if (this._gardenKitchen || this._jamSzene) this._interrupt();
+        if (this._gardenVisit) {
+          this._interrupt();
+          this._ausflugEnde();
+        }
+        this._gardenCancel();
+        this._gardenKey = beet2;
+        this._gardenPause = 0;
+        this._jamPause = 0;
+        this._gardenReset();
+        this._gardenRender();
       }
       const ck = this._cfg.chronicle_entity || "";
       if (ck !== this._chronikKey) {
@@ -36443,6 +39709,7 @@
       this._planConn = conn;
       if (fresh && this._planStale && hass.connected !== false && hass.states !== this._staleStates) this._planFresh();
       this._guard("Tagesplan", () => this._planHass(hass, fresh));
+      if (c.garden_entity && this._gardenKey) this._guard("Garten", () => this._gardenSync());
     }
     // Eingetragene Entitäten, die es in HA nicht gibt (Tippfehler): einmal je Seite in der Konsole melden. Bis 0.50.0
     // blieb das still; mit einem Tippfehler in screen_entity ruhte die Karte auf dem Tablet dann nie. Geprüft wird einmal
@@ -36513,6 +39780,7 @@
       this._loop(() => this._lightning(), 6e3, 16e3);
       this._timers.push(setInterval(() => this._tick(), 2e4));
       this._timers.push(setInterval(() => this._regrow(), 15e4));
+      this._tickGarden();
       this._layout();
       const abgleich = Date.now() - this._detachAt > 2e3 || !!(this._cfg.plan_entity && (this._foods.length || this._gb));
       if (this._g && this._detachAt) {
@@ -36553,6 +39821,7 @@
       if (this._away0 === false) this._seenFort();
       clearTimeout(this._sichtT);
       this._guard("Tagesplan", () => this._planPark());
+      this._gardenDetach();
       this._sentPark();
       if (!this._synced) {
         clearTimeout(this._freshT);
@@ -36639,7 +39908,11 @@
     Haeufchen,
     Besucher,
     Igel,
+    Ausfluege,
     Bach,
+    Wald,
+    Waldsee,
+    SeeSeerose,
     Winterlied,
     Flugzeuge,
     Beschaeftigungen,
@@ -36651,9 +39924,16 @@
     Feste,
     Zustand,
     Pino,
+    FreundeBeere,
+    FreundeKarton,
+    FreundeRufus,
     Himmel,
     Wetter,
     HausBote,
+    Garten,
+    Gartenweg,
+    GartenSpeicher,
+    Fruehstueck,
     Kaffee,
     Paeckchen,
     Schaetze,
@@ -36692,7 +39972,7 @@
   }
 
   // src/index.js
-  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_BACH, STYLE_WINTERLIED, STYLE_STUBE_BETT].join("");
+  var STYLES = [STYLE, STYLE_SKY, STYLE_FEST, STYLE_FRIEND, STYLE_IGEL, STYLE_BOTE, STYLE_COFFEE, STYLE_ACT, STYLE_GIFT, STYLE_DIARY_BTN, STYLE_URLAUB, STYLE_SIG, STYLE_FEN, STYLE_A2, STYLE_STUBE, STYLE_STUBE_TV, STYLE_REGENSCHEIBE, STYLE_STUBE_BASTELN, STYLE_AUSFLUEGE, STYLE_WINTERLIED, STYLE_STUBE_BETT, STYLE_BEET].join("");
   if (!customElements.get("pika-pet-card")) {
     customElements.define("pika-pet-card", PikaPetCard);
     window.customCards = window.customCards || [];
@@ -36707,6 +39987,14 @@
   }
   if (typeof globalThis !== "undefined" && typeof globalThis.__pikaTest === "function") {
     globalThis.__pikaTest({
+      SEE_VARIANTEN,
+      seeVariante,
+      gardenSer,
+      gardenParse,
+      gardenStage,
+      gardenDue,
+      gardenMayEat,
+      gardenPortions,
       VERSION,
       PikaPetCard,
       STYLES,

@@ -1136,7 +1136,7 @@ test('Tiefe ist Standard: DEFAULTS.depth, Schalter im Editor mit Beschriftung, g
   const feld = schalter.schema.find((s) => s.name === 'depth');
   assert.deepEqual(plain(feld), { name: 'depth', selector: { boolean: {} }, default: true });
   assert.deepEqual(plain(schalter.schema.map((s) => [s.name, s.default])),
-    [['show_stats', true], ['gifts', true], ['friend', true], ['festive', true], ['diary', true], ['diary_house', true], ['vacation', true], ['depth', true]]);
+    [['show_stats', true], ['gifts', true], ['friend', true], ['festive', true], ['diary', true], ['diary_house', true], ['vacation', true], ['depth', true], ['garden', true]]);
   assert.equal(form.computeLabel(feld), 'Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)');
   assert.equal(EDITOR_LABEL.depth, form.computeLabel(feld));
   assert.ok(form.computeHelper(feld).length > 20 && form.computeHelper(feld) === EDITOR_HELP.depth);

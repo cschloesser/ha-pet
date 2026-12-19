@@ -5364,13 +5364,13 @@ test('Freunde: Kirby hat nie vier Arme, beim Putzen verschwinden die Stummelärm
   // im Grundzustand sind sie da
   assert.equal(grundAus().has('karm'), false);
   // Haltungen, die ein Freund bekommt (FRIEND_CLS), und Pfoten der Pika-Grafik, die eine Haltung vor den Körper holt.
-  // Regeln mit .pika gelten für die Freunde nicht (.friends liegt neben .pika).
+  // .pika liegt neben .friends. Die ausgestreckten Pfoten beim Teilen gelten nur für Pika und .fr-pino.
   const haltungen = quell.match(/const FRIEND_CLS = \[([^\]]*)\]/)[1].match(/[\w-]+/g);
   assert.ok(haltungen.includes('groom') && haltungen.includes('eating') && haltungen.includes('calling'));
   const PFOTEN = ['paws', 'arms', 'epaws', 'wpaw', 'kpaw', 'sleg'];
-  const mit = haltungen.filter((h) => R.some(([s, d]) => an(d) && !s.includes('.pika') && klassen(s).has(h)
+  const mit = haltungen.filter((h) => R.some(([s, d]) => an(d) && !klassen(s).has('pika') && !klassen(s).has('fr-pino') && klassen(s).has(h)
     && PFOTEN.some((p) => klassen(letzter(s)).has(p))));
-  assert.deepEqual(mit, ['groom'], 'nur das Putzen holt bei den Freunden Pfoten hervor');
+  assert.deepEqual(mit, ['groom'], 'nur das Putzen holt bei Kirby Pfoten hervor');
   for (const h of mit) {
     assert.ok(R.some(([s, d]) => weg(d) && klassen(s).has(h) && letzter(s) === '.karm'), `.${h}: Ärmchen und Pfoten zugleich zu sehen`);
   }

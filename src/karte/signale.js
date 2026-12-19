@@ -490,7 +490,7 @@ export class Signale {
     if (versetzt) void V.el.offsetWidth; // die neue Ausgangsstelle vor dem Weiterfahren festhalten
     const changed = V.mode !== mode;
     V.mode = mode;
-    if (this._ufer && mode === 'stuck') this._interrupt();
+    if (this._ausflug && mode === 'stuck') this._interrupt();
     for (const m of ['drive', 'home', 'stop', 'stuck']) V.el.classList.toggle(m, m === mode);
     if (changed || relayout) {
       if (V.hold) this._interrupt(); // _sigRide gibt ihn an der jetzigen Stelle frei
@@ -670,7 +670,7 @@ export class Signale {
     this._sigDoorAt = now;
     if (this._away()) return;
     if (this._asleep) return void this._cls('stw', 550, true);
-    if (this._running && !this._next && ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'lookout', 'bachAusflug'].includes(this._action)) {
+    if (this._running && !this._next && (this._ausflug || ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'lookout'].includes(this._action))) {
       this._next = 'sigDoor';
       this._sigDoorDue = Date.now();
       this._interrupt();

@@ -174,7 +174,7 @@ export class Bausteine {
     const hinten = this._cfg.depth && lane && !(this._lift > 0) ? LANE_DY : 0;
     // Im Raum (Bau von innen) steht er zwischen dessen beiden Schichten, über der ganzen Bühne; in der Nahaufnahme
     // (er zeigt sein Werkstück) vor beiden, wie draußen vor allem am Boden
-    p.style.zIndex = this._roomPk || this._ufer?.h ? (this._shyState ? 'var(--z-stn)' : 'var(--z-stp)') : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
+    p.style.zIndex = this._roomPk || this._ausflug?.h ? (this._shyState ? 'var(--z-stn)' : 'var(--z-stp)') : String(p.classList.contains('inside') ? buehneZ(0, 'pikaBau')
       : this._reiter ? buehneZ(REIHE.rand, 'reiter') : buehneZ(this._shyState?.foot ?? -hinten, 'pika'));
   }
 
@@ -575,14 +575,14 @@ export class Bausteine {
   // Ebene für kurzlebige Effekte, die zum Pika gehören (Herzchen, Schriftzug, Funkeln, Staub): im Raum des Baus eine
   // eigene (.fxr), weil .fx mit allem von draußen dort verborgen ist
   _fxEl() {
-    return ((this._roomPk || this._ufer?.h) && this._el.fxr) || this._el.fx;
+    return ((this._roomPk || this._ausflug?.h) && this._el.fxr) || this._el.fx;
   }
 
   // Kleiner Schriftzug („piep!“, „plopp!“), der aufsteigt und verblasst. Nicht _squeak: das ist die Aktion.
   // drin: Der Schriftzug gehört in den Raum (Bau von innen). Solange dessen Ansicht steht, bleibt alles andere
   // stumm: „quak!“ und „piep!“ der Besucher draußen stünden sonst mitten im Raum (.fx liegt über ihm).
   _peep(x, y, text, drin = false) {
-    if (this._ufer?.h || (this._roomOn && !drin)) return;
+    if (this._ausflug?.h || (this._roomOn && !drin)) return;
     const s = document.createElement('span');
     s.className = 'squeak';
     s.textContent = text;

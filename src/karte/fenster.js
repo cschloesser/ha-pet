@@ -44,7 +44,7 @@ export class Fenster {
     const was = this._winL;
     const L = winLage(rows, now, was);
     this._winL = L;
-    if (this._ufer && L.open && !was?.open) this._interrupt();
+    if (this._ausflug && L.open && !was?.open) this._interrupt();
     if (L.due != null) this._winT = setTimeout(() => this._winEval(), clamp(L.due - now + 60, 60, 2 ** 31 - 1));
     this._winTagSync();
     if (!this._g || !this._el) return;

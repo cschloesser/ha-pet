@@ -121,6 +121,7 @@ export class Urlaub {
     }
     if (on !== !!this._urWas) {
       this._urWas = on;
+      if (on) this._gardenCancel();
       if (this._running) this._interrupt();
       this._diaryRender(true);
     }

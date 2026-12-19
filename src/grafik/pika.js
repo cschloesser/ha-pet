@@ -288,7 +288,8 @@ const schirmDach = (m = 0) => `M37 ${12 + 2 * m}
   Q${98 - 5 * m} ${4 - 2 * m} ${86 - 3.5 * m} 6 Q${78 - 4.5 * m} -2 ${69 - 4.5 * m} 6 Q${57 - 3 * m} ${2 * m} 37 ${12 + 2 * m}Z`;
 const schirmAder = (m = 0) => `M41 ${9 + 1.5 * m} Q${72 + 1.5 * m} -12 106 ${12 - 1.5 * m}`;
 
-const PIKA_SVG = `
+// Kopf, Fell und Kleidung kommen auch im Waldsee aus derselben Zeichnung.
+const PIKA_FIGUR = `
   <svg class="pk" viewBox="0 0 120 100" aria-hidden="true">
     <defs>
       <radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="88" cy="40" r="72">
@@ -351,7 +352,8 @@ const PIKA_SVG = `
         <path d="M70 64 Q87 73.5 105 64.6" stroke="#f6f1ea" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
         <path d="M73 66 L69 80 L76.5 80.6 L79 67.5Z" fill="#d9534f" stroke="#a83a37" stroke-width=".8" stroke-linejoin="round"/>
         <path d="M70.5 75 L77.5 75.6" stroke="#f6f1ea" stroke-width="1.4"/>
-      </g>
+      </g>`;
+const PIKA_ZUBEHOER = `
       <g class="mfood"><g class="mf-bloom">
         <g class="mf2">
           <path d="M92 58 Q101 55 110 55.3" stroke="#4f8a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
@@ -419,7 +421,8 @@ const PIKA_SVG = `
           <ellipse cx="82" cy="82.6" rx="4" ry="2.8"/><ellipse class="tpaw" cx="105" cy="79.6" rx="3.8" ry="2.8"/>
         </g>
       </g>
-      <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK('paw')}" stroke="${OUT}" stroke-width="1.4"/>
+      <ellipse class="kpaw" cx="105" cy="50" rx="3.8" ry="4.8" fill="${PK('paw')}" stroke="${OUT}" stroke-width="1.4"/>`;
+const PIKA_MUETZEN = `
       <g class="hd"><g class="cap">
         <path d="${zipfelPfad()}" fill="${PK('cap')}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/>
         <circle cx="79" cy="17" r="1.3" fill="${PK('cpw')}" opacity=".8"/>
@@ -450,7 +453,13 @@ const PIKA_SVG = `
           <g fill="#f28fb1"><circle cx="86" cy="20.8" r="1.1"/><circle cx="92.8" cy="19.8" r="1.1"/><circle cx="90.4" cy="12.8" r="1"/></g>
           <circle cx="92.5" cy="1.5" r="3.2" fill="#e8584e" stroke="${OUT}" stroke-width="1"/>
         </g>
-      </g>${GIFT_SHADES}</g>
+      </g>${GIFT_SHADES}</g>`;
+
+// Eigene SVG-Kennungen, da beide Bilder gleichzeitig auf derselben Karte stehen.
+export const spiegelPika = () => (PIKA_FIGUR + PIKA_MUETZEN + '</g></svg>')
+  .replaceAll('id="', 'id="see-').replaceAll('url(#', 'url(#see-');
+
+const PIKA_SVG = PIKA_FIGUR + PIKA_ZUBEHOER + PIKA_MUETZEN + `
       ${ACT_FRONT}
       ${GIFT_FRONT}
       ${CUP_SVG}

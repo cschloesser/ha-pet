@@ -355,7 +355,7 @@ export class Paeckchen {
     // item: Nummer in GIFT_ITEMS (Album 1, Leckerli), bei Album 2 (alb 2) die Nummer dort
     const B = { z, el, x, gold, pp, pr, bc, item: k.t, alb: k.alb, stage: 'hover' };
     this._gb = B;
-    if (this._action === 'watchIgel' || this._ufer || this._lied) this._interrupt();
+    if (this._action === 'watchIgel' || this._ausflug || this._lied) this._interrupt();
     this._giftRuft();
     const left = G.x + GIFT.arrive - this._haNow();
     const calm = ['idle', 'look', 'wander', 'groom', 'squeak', 'curious', 'nibble', 'watchIgel'];

@@ -7,6 +7,7 @@ import { OUT } from './pika.js';
 import { DREAM } from './momente.js';
 import { GIFT_ITEMS } from './paeckchen.js';
 import { A2_ITEMS } from './album2.js';
+import { ST_MARMELADE } from './stube-marmelade.js';
 import { RU, ROOM_GY, ROOM_SHELF_W } from '../logik/stube.js';
 
 const O = OUT;
@@ -72,7 +73,8 @@ const ofen = (x) => `<g transform="translate(${r1(x)} 0)">
   <rect x="20" y="124" width="44" height="4" rx="1.5" fill="#b8834f" stroke="${O}" stroke-width="1.1"/>
   ${GLAS_X.map((d) => `
   <rect x="${d}" y="111" width="10" height="13" rx="2.5" fill="#e6f1f3" stroke="${O}" stroke-width="1"/>
-  <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join('')}</g>`;
+  <rect x="${d - 0.6}" y="109" width="11.2" height="3.4" rx="1" fill="#c79a68" stroke="${O}" stroke-width=".9"/>`).join('')}
+  ${ST_MARMELADE}</g>`;
 
 // Werkbank mit Werkstück und Leimflasche; der Hammer liegt darauf (.st-liegt), solange er ihn nicht in der Pfote hat.
 // Drei Werkstücke liegen übereinander, der Stil zeigt eins (ohne Zustand das Vogelhäuschen, w-boot das Holzboot,

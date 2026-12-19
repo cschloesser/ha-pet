@@ -211,6 +211,7 @@ export class Lebensschleife {
 
   _stop() {
     this._running = false;
+    this._gardenCancel();
     clearTimeout(this._donnerT);
     this._donnerT = null;
     this._waitDue = 0;
@@ -255,7 +256,7 @@ export class Lebensschleife {
   // (PET_HOLD) stehen, bis _step sie zusammen mit den neuen Klassen tauscht.
   _cleanup(hold = false) {
     this._steinFlug = null;
-    if (this._ufer) this._bachEnde();
+    if (this._ausflug) this._ausflugEnde();
     if (this._lied) this._liedAus();
     const p = this._el.pika;
     this._shyEnd();
@@ -413,12 +414,18 @@ export class Lebensschleife {
     // Päckchen am Ballon: herunterschießen, dann auspacken (nach Futter und Beschäftigungen aus dem Plan)
     const gd = this._giftDue();
     if (gd) return this._run(gd);
+    const brot = this._jamDran();
+    if (brot && (wx.shelter || this._fr)) return this._run(brot);
     // Bei Starkregen und Gewitter im Bau bleiben und ab und zu herausschauen (fernsehen kommt aus dem Tagesplan)
     if (wx.shelter) return this._run(this._inside ? 'hideout' : 'shelter');
     // Ein Igel kann auch allein vorbeikommen. Nur eine freie Pause gehört ihm.
     if (this._igel && this._igelFrei()) return this._run('watchIgel');
     if (this._bird?.liedBis && this._liedFrei(this._bird)) return this._run('winterLied');
-    if (this._bachDran()) return this._run('bachAusflug');
+    const ausflug = this._ausflugDran();
+    if (ausflug) return this._run(ausflug);
+    if (this._gardenDran()) return this._run('gardenTrip');
+    // Bei kurzer Sichtbarkeit kann er auch mit vollem Glas zuerst säen.
+    if (brot) return this._run(brot);
 
     const s = this._get('s');
     const g = this._get('g');
@@ -503,7 +510,7 @@ export class Lebensschleife {
     this._watchdog();
     // Ein Fehler in einem Teil soll die anderen nicht mitreißen (wie in set hass)
     for (const f of [this._tickCore, this._tickSky, this._tickFest, this._tickFriend, this._tickBote, this._tickCoffee,
-      this._tickGift, this._tickUrlaub, this._tickSig, this._diaryDot]) {
+      this._tickGift, this._tickUrlaub, this._tickGarden, this._tickSig, this._diaryDot]) {
       this._guard(f.name, () => f.call(this));
     }
     // Chronik (nur mit chronicle_entity): einmal am Tag die Tagesbilanz nachtragen

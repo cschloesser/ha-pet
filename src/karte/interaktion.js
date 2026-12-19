@@ -57,7 +57,7 @@ export class Interaktion {
       return;
     }
     this._happy();
-    if (this._ufer || this._lied) return; // Beim Tragen und Singen bleibt die Schnauze an ihrem Platz.
+    if (this._ausflug || this._lied || this._fr?.ohneSprung || this._jamSzene) return; // Beim Tragen, Singen und Teilen bleibt die Schnauze an ihrem Platz.
     if (this._shyState) return; // am Kartenrand lächelt er im Bild, ohne aus der Nahaufnahme zu springen
     // Mitten im Abendritual (_bedRitual): Die Herzchen bekommt er, den Rest lässt er aus und geht wie sonst ins Bett
     if (this._ritOn) return this._interrupt();
@@ -987,8 +987,8 @@ export class Interaktion {
   // Klick in die Szene, den kein Tippziel abgefangen hat: Die Welt antwortet (Blume, Wolke, Stern, Tür, Windrad,
   // Wollknäuel, Stein, Vorrat, Sonne, Mond, Schornstein, Saugroboter), und er schaut hin.
   _onLookAt(e) {
-    // Im Raum (Bau von innen) liegt die Welt verdeckt darunter: Sie antwortet nicht
-    if (!this._g || this._roomOn || this._ufer?.gesperrt) return;
+    // In der Stube und auf Ausflügen antwortet die verdeckte Wiese nicht.
+    if (!this._g || this._roomOn || this._ausflug?.gesperrt) return;
     const p = this._el.pika;
     const sr = this._szeneRect(this._el.scene);
     const x = e.clientX * (this._pixelBreite || 1) - sr.left;

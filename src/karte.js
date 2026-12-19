@@ -9,10 +9,18 @@ import { Schlaf } from './karte/schlaf.js';
 import { Lebensschleife } from './karte/lebensschleife.js';
 import { Alltag } from './karte/alltag.js';
 import { Wiese } from './karte/wiese.js';
+import { Garten } from './karte/garten.js';
+import { Gartenweg } from './karte/gartenweg.js';
+import { GartenSpeicher } from './karte/garten-speicher.js';
+import { Fruehstueck } from './karte/fruehstueck.js';
 import { Haeufchen } from './karte/haeufchen.js';
 import { Besucher } from './karte/besucher.js';
 import { Igel } from './karte/igel.js';
+import { Ausfluege } from './karte/ausfluege.js';
 import { Bach } from './karte/bach.js';
+import { Wald } from './karte/wald.js';
+import { Waldsee } from './karte/waldsee.js';
+import { SeeSeerose } from './karte/see-seerose.js';
 import { Winterlied } from './karte/winterlied.js';
 import { Flugzeuge } from './karte/flugzeuge.js';
 import { Beschaeftigungen } from './karte/beschaeftigungen.js';
@@ -24,6 +32,9 @@ import { Momente } from './karte/momente.js';
 import { Feste } from './karte/feste.js';
 import { Zustand } from './karte/zustand.js';
 import { Pino } from './karte/pino.js';
+import { FreundeBeere } from './karte/freunde-beere.js';
+import { FreundeKarton } from './karte/freunde-karton.js';
+import { FreundeRufus } from './karte/freunde-rufus.js';
 import { Himmel } from './karte/himmel.js';
 import { Wetter } from './karte/wetter.js';
 import { HausBote } from './karte/haus-bote.js';
@@ -101,10 +112,11 @@ class PikaPetCard extends HTMLElement {
     const roh = String(cfg.name);
     for (const k of ['name', 'friend_name']) cfg[k] = String(cfg[k] ?? '').trim() || DEFAULTS[k];
     // Grobe Fehler gleich als Fehlerkarte zeigen statt still falsch zu speichern
-    for (const k of ['entity', 'plan_entity']) {
+    for (const k of ['entity', 'plan_entity', 'garden_entity']) {
       if (cfg[k] && !/^input_text\.\w+$/.test(cfg[k])) throw new Error(`pika-pet-card: ${k} muss ein input_text-Helfer sein (ist "${cfg[k]}")`);
     }
     if (cfg.entity && cfg.entity === cfg.plan_entity) throw new Error('pika-pet-card: entity und plan_entity brauchen zwei verschiedene Helfer');
+    if (cfg.garden_entity && [cfg.entity, cfg.plan_entity].includes(cfg.garden_entity)) throw new Error('pika-pet-card: garden_entity braucht einen eigenen Text-Helfer');
     if (cfg.chronicle_entity && !/^todo\.\w+$/.test(cfg.chronicle_entity)) throw new Error(`pika-pet-card: chronicle_entity muss eine To-do-Liste sein (ist "${cfg.chronicle_entity}")`);
     // … ebenso eine falsche Form bei den Listen und Objekten (bis 0.50.0 still überlesen: Die Geräte fehlten einfach)
     const fehler = cfgFehler(cfg);
@@ -166,6 +178,20 @@ class PikaPetCard extends HTMLElement {
     if (pk !== this._planKey) {
       this._planKey = pk;
       this._planReset();
+    }
+    const beet = cfg.garden === false ? '' : cfg.garden_entity || `lokal:${cfg.name}`;
+    if (beet !== this._gardenKey) {
+      if (this._gardenKitchen || this._jamSzene) this._interrupt();
+      if (this._gardenVisit) {
+        this._interrupt();
+        this._ausflugEnde();
+      }
+      this._gardenCancel();
+      this._gardenKey = beet;
+      this._gardenPause = 0;
+      this._jamPause = 0;
+      this._gardenReset();
+      this._gardenRender();
     }
     // Chronik: andere Liste (oder keine mehr), dann gilt nichts mehr von dem, was zur alten gemerkt ist
     const ck = this._cfg.chronicle_entity || '';
@@ -341,6 +367,7 @@ class PikaPetCard extends HTMLElement {
     // hass-Objekt allein kann nur "verbunden: ja/nein" sein, mit noch altem Stand)
     if (fresh && this._planStale && hass.connected !== false && hass.states !== this._staleStates) this._planFresh();
     this._guard('Tagesplan', () => this._planHass(hass, fresh));
+    if (c.garden_entity && this._gardenKey) this._guard('Garten', () => this._gardenSync());
   }
 
   // Eingetragene Entitäten, die es in HA nicht gibt (Tippfehler): einmal je Seite in der Konsole melden. Bis 0.50.0
@@ -425,6 +452,7 @@ class PikaPetCard extends HTMLElement {
     this._loop(() => this._lightning(), 6000, 16000);
     this._timers.push(setInterval(() => this._tick(), 20000));
     this._timers.push(setInterval(() => this._regrow(), 150000));
+    this._tickGarden();
     this._layout();
     // Wieder eingehängt (Ansicht aus dem Zwischenspeicher von HA): Der Stand ist so alt wie die Trennung, den frischen
     // setzt HA erst gleich nach dem Einhängen. Bis dahin (höchstens 0,6 s) wählt die Schleife keine Beschäftigung,
@@ -491,6 +519,7 @@ class PikaPetCard extends HTMLElement {
     // Ab hier kommt kein hass mehr (zwischengespeicherte Ansicht, weggeräumtes Panel): Ungesendetes aus dem Tagesplan
     // noch hinaus, danach schreibt diese Karte ihn nicht, bis sie wieder eingehängt ist
     this._guard('Tagesplan', () => this._planPark());
+    this._gardenDetach();
     // Nach unbestätigten Schreiben des Zustands schaut eine abgehängte Karte nicht weiter (kein Zeitgeber ohne Ende)
     this._sentPark();
     // Der Zustand-Helfer ist noch nicht gelesen (frisch angelegt und leer, oder beim Laden nicht erreichbar): Die
@@ -581,8 +610,9 @@ class PikaPetCard extends HTMLElement {
 // Name zweimal vergeben ist (zwei Methoden, oder ein Feld `this._x`, das eine Methode `_x` überdeckt), prüft der
 // Bau (dev/build.mjs) und bricht sonst ab.
 const TEILE = [
-  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Bach, Winterlied, Flugzeuge, Beschaeftigungen,
-  BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, Himmel, Wetter, HausBote,
+  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Ausfluege, Bach, Wald, Waldsee, SeeSeerose, Winterlied, Flugzeuge, Beschaeftigungen,
+  BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, FreundeBeere, FreundeKarton,
+  FreundeRufus, Himmel, Wetter, HausBote, Garten, Gartenweg, GartenSpeicher, Fruehstueck,
   Kaffee, Paeckchen, Schaetze, Tagesplan, BeschaeftigungenKlein, Chronik, Urlaub, Signale, Fenster, Messung,
   // Album 2 (seit 0.46): die Schnittstelle und je Schatz ein Teil (leer, solange er nicht gebaut ist)
   Album2, Album2Feeder, Album2Lantern, Album2Sled, Album2Camera, Album2Radio, Album2Tramp, Album2Picnic, Album2Pool,

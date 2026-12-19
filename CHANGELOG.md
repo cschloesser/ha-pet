@@ -2,6 +2,108 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.64.0 (2026-12-19)
+
+**Freunde, Ausflüge und Garten**
+
+Dieses gemeinsame Release enthält alle Neuerungen seit 0.58.0. Die Einträge von 0.59.0 bis 0.63.0 beschreiben die einzelnen Entwicklungsschritte.
+
+- **Beste Freunde.** Pino teilt seine letzte Erdbeere mit Pika, Katzumi spielt im Karton und Rufus schüttelt sich nach dem Baden trocken. Die Geschichten nehmen je nach Tipp oder Zuschauen einen anderen Verlauf.
+- **Hinter dem Hügel.** Neben dem Bach gibt es zwei neue Ausflugsziele. Im Wald antwortet Pika einem Specht. Am Waldsee überrascht ihn sein Spiegelbild mit vier verschiedenen Geschichten.
+
+**Grüner Daumen · Vom Samen ins Marmeladenglas**
+
+- In einer freien Pause hoppelt Pika links aus dem Bild in [seinen eigenen Garten](README.md#grüner-daumen). Er sät und gießt selbst und kehrt durch das Gartentor auf die Wiese zurück.
+- Das kleine Erdbeerbeet steht auf dem Boden. Nach sechs Stunden keimt die Saat, nach einem Tag blüht sie, nach zwei Tagen sind die Erdbeeren reif. Die Ernte wartet auch über den Urlaub hinaus.
+- Pika trägt die reifen Erdbeeren im Korb nach Hause und kocht am Herd im Erdhügel Marmelade. Das Glas steht neben dem Topf und bleibt beim erneuten Säen erhalten. In den drei Arealen ohne Küche kocht er draußen am Beet. Wird er nach dem Pflücken unterbrochen, beginnt der nächste Besuch mit dem vollen Korb.
+- Aus einer Ernte werden vier Portionen Marmelade. Beim [Frühstück](preview.html#garten-fruehstueck) und beim [Teilen mit Pino](preview.html#garten-teilen) sinkt der Füllstand jeweils um ein Viertel. Hat Pika das Frühstück verpasst, kann er sein [Brot am Nachmittag oder Abend](preview.html#garten-brot) essen. Nach 72 Stunden seit der Aussaat kann er [auch mit einem vollen Glas wieder säen](preview.html#garten-neusaat). Beim nächsten Einkochen füllt sich das Glas wieder auf vier Portionen.
+- In der [Vorschau](preview.html#garten) stellen die Zeitknöpfe die Gartenuhr vor und starten die passende Szene. [Ernte](preview.html#garten-ernte) und [Marmelade](preview.html#garten-marmelade) lassen sich direkt ansehen.
+
+**Update von 0.58.0**
+
+Die Karte neu laden. Pika besucht den Garten standardmäßig von allein. Der Garten speichert pro Pika im Browser. Für einen gemeinsamen Garten kann ein eigener Text-Helfer mit mindestens 64 Zeichen als `garden_entity` eingetragen werden. Die bisherigen Helfer bleiben unverändert. Gläser ohne Füllstand gelten als voll. Für einen gemeinsamen Garten alle Karten auf den neuen Stand bringen. `garden: false` schaltet die Aktivität aus.
+
+## 0.63.0 (2026-12-19)
+
+**Vier Überraschungen am Waldsee**
+
+- In [„Verkehrte Welt“](preview.html?tour=verkehrt) bleibt das Spiegelbild sitzen, wenn Pika nach dem Abschied den Steg zurückläuft. Er dreht sich noch einmal um. Erst dann antwortet das Spiegelbild.
+- Bei den anderen Besuchen [niest Pika](preview.html?tour=niesen), [grummelt das Spiegelbild](preview.html?tour=grummeln) oder [es versteckt sich hinter einer Seerose](preview.html?tour=seerose).
+- Die Karte wählt pro Besuch eine der vier Varianten. Die letzte setzt eine Runde aus, solange die Karte geladen bleibt. Das Winken mit den eigenen Vorderpfoten, die Grimassen und das Versteckspiel per Tipp bleiben in allen Varianten erhalten.
+- In der [Vorschau](preview.html?tour=waldsee) starten beide Karten mit derselben Zufallswahl. Jede Variante lässt sich auch gezielt aufrufen. Der Rauchtest `--waldsee` prüft unter anderem die genaue Position des Spiegelbilds beim Weggehen.
+
+**Update von 0.62.1**
+
+Konfiguration, Helfer und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
+## 0.62.1 (2026-12-19)
+
+**Ein kleiner Pfotengruß am Waldsee**
+
+- Pika und sein Spiegelbild heben zum Winken jeweils die vordere Pfote vom Boden. Die zusätzliche Katzenpfote mit den rosa Ballen entfällt.
+- Beim Verstecken kneift Pika die Augen zu und zieht beide Vorderpfoten ans Kinn. Das Zungezeigen, das Zwinkern und der versetzte Abschied bleiben erhalten.
+- Der Browser-Test prüft beim ersten Winken, dass sich nur die Pfote im Wasser hebt.
+
+## 0.62.0 (2026-12-19)
+
+**Hinter dem Hügel · Das Spiegelbild im Waldsee**
+
+- Pika spaziert auf einen Holzsteg. Zuerst bewegt sich das Spiegelbild mit ihm. Dann winkt es von allein. Ein Tipp auf das Wasser startet ein Versteckspiel. Wer nur zuschaut, sieht einen Wettstreit im Grimassenschneiden.
+- Pika und sein Spiegelbild verwenden dieselbe Zeichnung für Gesicht, Fell und Kopfbedeckung. Das Wasser spiegelt auch das bewaldete Ufer. Die Szene hat vier Jahreszeiten und eine ruhige Variante bei reduzierter Bewegung.
+- Der See ergänzt Bach und Wald als drittes Ziel. Er ist zwischen 9 und 16 Uhr bei Tageslicht, trockenem, schneefreiem Wetter, höchstens 5 km/h Wind und mindestens 4 °C bei bekannter Temperatur erreichbar.
+- [Waldsee direkt starten](preview.html?tour=waldsee) oder in der [Vorschau](preview.html#waldsee) unter „Geschichten“ auswählen. Die Vorführung verhindert einen automatischen zweiten Aufbruch im selben Zeitfenster. Der Browser-Rauchtest unterstützt `--waldsee`.
+
+**Update von 0.61.0**
+
+Konfiguration, Helfer und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
+## 0.61.0 (2026-12-19)
+
+**Hinter dem Hügel · Der Specht im Wald**
+
+- Pika entdeckt eine Lichtung mit einem Buntspecht. Er spitzt die Ohren und antwortet mit der Pfote am Stamm. Ohne Tipp lernt er den Takt des Spechts. Tippst du auf den Baum, übernimmt der Specht Pikas eigene Antwort. Zum Abschied klopfen beide zusammen.
+- Der Waldweg ist zwischen 8 und 16 Uhr bei Tageslicht, trockenem, ruhigem Wetter und ohne Schneedecke möglich. Der Wald wechselt seine Farben mit der Jahreszeit. Touch, Maus, Enter und Leertaste sowie reduzierte Bewegung werden unterstützt.
+- Bach und Wald nutzen denselben Aufbruch, Übergang und Heimweg. Die Auswahl berücksichtigt freie Zeit, Wetter und die in der laufenden Ansicht bereits besuchten Ziele. Das Holzboot behält seine eigenen Zeit- und Temperaturgrenzen.
+- Der [Waldspaziergang](preview.html?tour=wald) lässt sich in der Morgentour einzeln wiederholen. In der [vollständigen Vorschau](preview.html#wald) steht der Knopf unter „Geschichten“.
+
+**Update von 0.60.1**
+
+Konfiguration, Helfer und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
+## 0.60.1 (2026-12-19)
+
+**Katzumi im Karton**
+
+- In [Katzumis Lieblingskarton](preview.html#karton) springt dieselbe Figur, die vorher auf der Wiese sitzt. Augen, Stirnstreifen, Schnurrhaare und Fell bleiben beim Herausschauen und Einschlafen erhalten.
+- Die Vorderwand verdeckt sie bis auf die zuckenden Ohrenspitzen. Der zusätzliche Schwanz entfällt. Beim Herausschauen liegen die Pfötchen weiter auf dem Rand.
+- Der Browser-Test prüft, dass Katzumis ursprüngliche Grafik über den Rand schaut und die Pfötchen sichtbar sind.
+
+## 0.60.0 (2026-12-19)
+
+**Zwei neue Geschichten mit Katzumi und Rufus**
+
+- [Katzumi](preview.html#karton) springt in ihren eigenen Karton. Wer anklopft, spielt Kuckuck mit ihr. Beim Zuschauen schläft sie darin ein. Die Schachtel funktioniert auch ohne Päckchen.
+- [Rufus](preview.html#rufus) kommt nass vom Bach und schüttelt sich direkt neben Pika. Ein Tipp auf das Blatt schützt ihn, sonst spritzt er zurück. Das Wasser gehört zur Geschichte und verändert die Pflegewerte nicht.
+- Beide Geschichten wechseln sich mit den bisherigen Spielen ihrer Gäste ab. Die drei Geschichten nutzen dieselbe Platzwahl und dasselbe Tippfenster mit Tastaturbedienung. Bei reduzierter Bewegung bleiben beide Ausgänge erhalten.
+- In der Vorschau starten die Geschichten jeweils auf beiden Karten. Der Browser-Rauchtest prüft alle drei mit `--freunde`.
+
+**Update von 0.59.0**
+
+Konfiguration, Helfer und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
+## 0.59.0 (2026-12-19)
+
+**Pino und die letzte Erdbeere**
+
+- Bei einem Besuch auf der Wiese kann Pino eine Erdbeere mitbringen. Tippst du auf die Frucht, teilt Pika sie. Sonst übernimmt Pino. Beide bieten einander das größere Stück an und entdecken nach dem letzten Bissen ihre roten Nasen.
+- Das Spiel lässt sich per Touch, Maus oder Tastatur bedienen. Streicheln gibt weiter Herzchen. Auch bei reduzierter Bewegung bleibt die Entscheidung erhalten. Die Beere ist ein Mitbringsel ohne Einfluss auf Pflege, Futter oder Päckchen.
+- Jeder Freund kann mehrere eigene Spiele haben. Sie teilen sich das bisherige Gewicht in der Auswahl. Die Zuordnung zum Gast, die Sperre gegen direkte Wiederholung und der Abbruch beim Abschied gelten für alle Einträge.
+- In der [Vorschau](preview.html#erdbeere) startet „Pino: Die letzte Erdbeere“ auf beiden Karten. Der Browser-Rauchtest prüft die Geschichte mit `--erdbeere`.
+
+**Update von 0.58.0**
+
+Konfiguration, Helfer und Speicherformate bleiben unverändert. Nach dem Update die Karte neu laden.
+
 ## 0.58.0 (2026-12-18)
 
 **Mehr Animationsvarianten beim Rumstehen und vorne am Fenster**

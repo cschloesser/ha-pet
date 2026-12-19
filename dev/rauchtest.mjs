@@ -1,4 +1,4 @@
-// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>] [--tour]
+// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>] [--tour] [--erdbeere | --freunde] [--wald] [--waldsee] [--garten]
 //
 // Die Tests unter test/ laden die Karte ohne Browser und legen dafür still, was zeichnet oder die Lebensschleife
 // treibt (_build, _loop, _start …). Ein Fehler dort fällt ihnen nicht auf. Dieses Skript lässt die gebaute Karte in
@@ -7,6 +7,11 @@
 //   2. alle Knöpfe der Vorschau der Reihe nach drücken, dazu die Knöpfe der Karten selbst,
 //   3. die Karten aus- und wieder einhängen,
 //   optional mit --tour zusätzlich die Morgentour in Echtzeit mit Touch und Tastatur prüfen,
+//   optional mit --freunde die drei Geschichten oder mit --erdbeere nur Pinos Geschichte mit Tipp, Zuschauen
+//   und Tastatur auf beiden Kartengrößen prüfen,
+//   optional mit --wald einen Waldspaziergang mit beiden Antworten auf den Specht bis zur Heimkehr verfolgen,
+//   optional mit --waldsee das zurückbleibende Spiegelbild und einen Zufallsbesuch bis zur Heimkehr prüfen,
+//   optional mit --garten Pika auf beiden Karten von der Aussaat bis zum Marmeladenglas folgen,
 //   4. die Seite neu laden, Mittag einstellen und die Uhr des Browsers vorspulen (--zeit, Vorgabe 30 Minuten):
 //      Lebensschleife, Besuche und Zeitgeber laufen im Zeitraffer.
 // Gemeldet wird jede Ausnahme, jede Fehlermeldung in der Konsole und alles, was die Karte in _errs geschluckt hat;
@@ -292,7 +297,8 @@ try {
       if (r[0] >= r[1]) return r[1];
     }
   };
-  const n1 = await druecke(`[...document.querySelectorAll('button')].filter((b) => !b.closest('pika-pet-card'))`, 60);
+  // Das gemeinsame Beet bekommt mit --garten eine frische Seite und Zeit für die Rückmeldung des Helfers.
+  const n1 = await druecke(`[...document.querySelectorAll('button')].filter((b) => !b.closest('pika-pet-card, #bar-garten'))`, 60);
   const n2 = await druecke(`[...document.querySelectorAll('pika-pet-card')].flatMap((c) => [...(c.shadowRoot?.querySelectorAll('button') || [])])`, 150);
   await warte(2000);
   await geschluckt();
@@ -317,6 +323,164 @@ try {
     await lade(true);
     try {
       await tourProbe({ js, warte, seite, geschluckt });
+    } catch (e) {
+      fund(e.message);
+    }
+    await geschluckt();
+    await deckung();
+  }
+
+  const alleFreunde = process.argv.includes('--freunde');
+  const spiele = [];
+  if (alleFreunde || process.argv.includes('--erdbeere')) spiele.push(['erdbeere', 'berryFriend', '.beere-rot, .fr-beerenteller']);
+  if (alleFreunde) spiele.push(
+    ['karton', 'boxFriend', '.fr-schachtel, .karton-versteckt, .karton-stimme, .karton-oben, .karton-schlaf'],
+    ['rufus', 'shakeFriend', '.rufus-blatt, .rufus-nass, .rufus-tropft, .rufus-schild, .rufus-spritzer'],
+  );
+  const ausfluege = {
+    wald: { ziel: 'button.wald-stamm', klasse: 'im-wald', mit: 'Nochmal!', ohne: 'Kann ich auch!', ende: 'Tschüss, Specht!' },
+    waldsee: { ziel: 'button.see-wasser', klasse: 'am-waldsee', mit: 'Ich auch!', ohne: 'Bist du ich?', ende: 'Bis bald!' },
+  };
+  for (const [ort, a] of Object.entries(ausfluege)) {
+    if (!process.argv.includes('--' + ort)) continue;
+    const reste = `.auf-ausflug, .${a.klasse}, .${ort}-h, .${ort}-v, .ausflug-busch`;
+    spiele.push([ort, ort + 'Ausflug', ort === 'waldsee' ? reste + ', .see-spiegel, .see-duckt, .see-winkt, .see-seerose, .see-sitz' : reste]);
+  }
+  if (spiele.length) {
+    phase = 'Geschichten';
+    await lade();
+    for (const [id, aktion, reste] of spiele) {
+      const ausflug = ausfluege[id];
+      const ziel = ausflug?.ziel ?? `button.fr-${id}`;
+      const szene = JSON.stringify({ spiel: id, ziel, aktion, reste, ausflug });
+      const durchlauf = async (klein) => {
+        phase = `${aktion} (${klein ? 'Tastatur' : 'Touch'})`;
+        const verkehrt = id === 'waldsee' && !klein;
+        const start = `document.getElementById('${verkehrt ? 'verkehrt' : id}')`;
+        // Desktop: nur links tippen. Hochformat: beide Tasten erproben.
+        const beide = (fn) => js(`[...document.querySelectorAll('pika-pet-card')].map((c, i) => (${fn})(c, ${szene}, ${klein} || i === 0))`);
+        await seite('Emulation.setDeviceMetricsOverride', { width: klein ? 360 : 1280, height: klein ? 640 : 800, deviceScaleFactor: 1, mobile: false });
+        await js(`${start}.scrollIntoView()`);
+        await warte(200);
+        await js(`${start}.click()`);
+        // Beim Sprung muss dieselbe Katze sichtbar über den Rand schauen.
+        if (id === 'karton') await beide((c) => { c.__katze = c._fr?.el.querySelector('.pk'); });
+        // Die Karten ruhen beim Knopf weit oberhalb der Wiese. Der Start muss beide ins Bild holen.
+        let ziele;
+        for (let n = 0; n < (id === 'waldsee' ? 240 : 180); n++) {
+          ziele = await beide((c, { ziel, spiel }) => {
+            const el = c.shadowRoot.querySelector(ziel + ':enabled');
+            if (!el) return null;
+            if (spiel === 'waldsee') {
+              const spiegel = c._ausflug?.bild;
+              if (!spiegel?.matches('.see-spiegel') || !spiegel.getBoundingClientRect().width || getComputedStyle(spiegel).opacity === '0') return null;
+              // Im Spiegel liegt die gehobene Pfote tiefer im Bild. Oben
+              // stehen noch beide Vorderpfoten auf gleicher Höhe am Steg.
+              const abstand = (figur) => {
+                const pfoten = [...figur.querySelectorAll('.feet > .ffoot')].map((e) => e.getBoundingClientRect().top);
+                return pfoten.length === 2 ? pfoten[1] - pfoten[0] : NaN;
+              };
+              if (!(abstand(spiegel) > c._g.pH * .1 && Math.abs(abstand(c._el.pika.querySelector('.clipw'))) < 2)) return null;
+            }
+            const r = el.getBoundingClientRect();
+            const x = r.left + r.width / 2, y = r.top + r.height / 2;
+            return c.shadowRoot.elementFromPoint(x, y)?.closest('button') === el ? { x, y } : null;
+          });
+          if (ziele.every(Boolean)) break;
+          await warte(100);
+        }
+        if (ziele.length !== 2 || !ziele.every(Boolean)) throw new Error('Das Tippziel war nicht auf beiden Karten erreichbar.');
+        if (id === 'waldsee') {
+          const [a, b] = await beide((c) => c._ausflug.variante);
+          if (!a || a !== b || (verkehrt && a !== 'verkehrt')) throw new Error('Falsche Waldsee-Variante: ' + a + '/' + b);
+        }
+        if (klein) {
+          for (const [i, key, code, windowsVirtualKeyCode] of [[0, 'Enter', 'Enter', 13], [1, ' ', 'Space', 32]]) {
+            await js(`document.querySelectorAll('pika-pet-card')[${i}].shadowRoot.querySelector('${ziel}:enabled').focus()`);
+            // Ein nativer HTML-Knopf wird bei Enter über keypress ausgelöst.
+            // Chrome erzeugt das nur, wenn zum Tastendruck das Zeichen mitkommt.
+            await seite('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text: key === 'Enter' ? '\r' : ' ' });
+            await seite('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+          }
+        } else {
+          await seite('Emulation.setTouchEmulationEnabled', { enabled: true });
+          await seite('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [ziele[0]] });
+          await warte(60);
+          await seite('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        }
+        // Die Sprechblasen und das zugehörige Bild erscheinen teils zeitversetzt.
+        const text = [], bild = [], abschied = [], bleibt = [];
+        for (let n = 0; n < (ausflug ? 350 : 180); n++) {
+          const stand = await beide((c, { spiel, ausflug }, tipp) => {
+            const sagt = (s, el) => el?.classList.contains('on') && el.textContent === s;
+            const p = c._el.pika.classList;
+            if (ausflug) {
+              const s = c._ausflug;
+              const passt = s?.ort === spiel && !!s.tipp === tipp && c._el.scene.classList.contains(ausflug.klasse)
+                && (spiel !== 'waldsee' || !tipp || s.bild?.classList.contains('see-duckt'));
+              let schautNach = false;
+              if (s?.sitz && s.ruf.textContent === 'Ich bleib noch!') {
+                const r = s.bild.getBoundingClientRect();
+                const szene = c._el.scene.getBoundingClientRect();
+                // Das Bild sitzt weiter an der alten Stelle, obwohl Pika links davon steht.
+                const x = r.left + r.width / 2;
+                const oben = c._el.pika.getBoundingClientRect();
+                schautNach = Math.abs(x - szene.left - s.g.platz * s.g.u) < 2
+                  && x - (oben.left + oben.width / 2) > oben.width * .6 && s.bild.classList.contains('left');
+              }
+              return [c._action, sagt(tipp ? ausflug.mit : ausflug.ohne, c._el.say), !!passt, sagt(ausflug.ende, c._el.say), schautNach];
+            }
+            if (spiel === 'erdbeere') return [c._action, sagt('Wir teilen!', tipp ? c._el.say : c._fr?.say),
+              p.contains('beere-rot') && c._fr?.el.classList.contains('beere-rot')];
+            if (spiel === 'karton') {
+              const katze = c._fr?.el;
+              const rand = c._el.fx.querySelector('.fr-schachtel .karton-pfoetchen');
+              const sichtbar = katze?.classList.contains(tipp ? 'karton-oben' : 'karton-schlaf')
+                && katze.querySelector('.pk') === c.__katze && getComputedStyle(katze).opacity === '1'
+                && rand && getComputedStyle(rand).opacity === '1'
+                && katze.querySelector('.nose').getBoundingClientRect().bottom < rand.getBoundingClientRect().top;
+              return [c._action, sagt(tipp ? 'Erwischt!' : 'Ein Katzenbett!', c._el.say), !!sichtbar];
+            }
+            return [c._action, sagt(tipp ? 'Hinterm Blatt!' : 'Pitschnass!', c._el.say),
+              p.contains(tipp ? 'rufus-blatt' : 'rufus-nass')];
+          });
+          stand.forEach(([, t, b, a, n], i) => { text[i] ||= t; bild[i] ||= b; abschied[i] ||= a; bleibt[i] ||= n; });
+          if (stand.every(([a]) => a !== aktion)) break;
+          await warte(100);
+        }
+        for (const i of [0, 1]) {
+          if (!text[i] || !bild[i]) fund(`Karte ${i + 1}: erwartete Reaktion fehlt (Text: ${text[i]}, Bild: ${bild[i]}).`);
+          if (ausflug && !abschied[i]) fund(`Karte ${i + 1}: „${ausflug.ende}“ fehlt.`);
+          if (verkehrt && !bleibt[i]) fund(`Karte ${i + 1}: Das Spiegelbild blieb beim Abschied nicht am Steg sitzen.`);
+        }
+        const offen = await beide((c, { ausflug, ziel, aktion, reste }) => {
+          if (c._action === aktion || c.shadowRoot.querySelector(ziel + ', ' + reste)) return true;
+          if (ausflug) return !!c._ausflug || c._el.pika.inert || c._el.gifts.inert || !c._running;
+          return c._action === 'greetFriend' || !c._fr?.greeted;
+        });
+        if (offen.some(Boolean)) fund(ausflug ? 'Nach dem Ausflug blieb die Wiese gesperrt oder die Kulisse stehen.' : 'Besuch nach dem Spiel nicht aufgeräumt oder neu begrüßt.');
+      };
+      for (const klein of id === 'wald' ? [false] : [false, true]) {
+        try {
+          await durchlauf(klein);
+        } catch (e) {
+          fund(e.message);
+        } finally {
+          if (!klein) await seite('Emulation.setTouchEmulationEnabled', { enabled: false });
+        }
+        await geschluckt();
+      }
+      console.log(id === 'wald' ? 'Wald: beide Rhythmen und Heimkehr geprüft.' : `${aktion}: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.`);
+    }
+    await deckung();
+  }
+
+  if (process.argv.includes('--garten')) {
+    phase = 'Grüner Daumen';
+    const { gartenProbe } = await import('./gartenprobe.mjs');
+    await lade();
+    try {
+      await gartenProbe({ js, warte, seite, geschluckt });
     } catch (e) {
       fund(e.message);
     }

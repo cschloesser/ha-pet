@@ -360,7 +360,7 @@ export class Wiese {
   }
 
   _foodAdd(f, drop, vormerken = false) {
-    if (this._ufer) this._interrupt(); // Das Stück fällt schon sichtbar auf die eigene Wiese.
+    if (this._ausflug) this._interrupt(); // Das Stück fällt schon sichtbar auf die eigene Wiese.
     const { fMin, fMax } = this._g;
     const xf = fMin + (f.x / 99) * (fMax - fMin);
     const kind = FOOD_KINDS[f.k] || 'lz';

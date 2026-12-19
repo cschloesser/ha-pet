@@ -19,7 +19,7 @@ export class Himmel {
 
   _updateSky() {
     if (!this._el) return;
-    if (this._ufer && !this._bachMild()) this._interrupt();
+    if (this._ausflug && !this._ausflugWetter(this._ausflug.ort)) this._interrupt();
     const e = this._dbgElev ?? this._elev;
     if (this._lied && e != null && e <= 3) this._interrupt();
     let mode;

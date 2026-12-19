@@ -1,5 +1,5 @@
-// Tests für 0.44 „Freunde“: die eigenen Spiele von Rufus (Stöckchen), Katzumi (Jagd) und Kirby (Kullern), ihre Bilder
-// in der Traumblase und auf der Staffelei. node --test
+// Auswahl der eigenen Spiele aller Freunde, Ablauf von Rufus (Stöckchen), Katzumi (Jagd) und Kirby (Kullern),
+// ihre Bilder in der Traumblase und auf der Staffelei. Die Geschichten haben eigene Ablauftests. node --test
 // Wie schnee.test.mjs lädt die Datei das gebaute Bündel mit Attrappen in node: eigene Uhr (jetzt), Zeitgeber, die erst
 // auf Zuruf laufen (klingeln), fester Zufall (zufall) und ein Schalter für „Bewegung reduzieren“ (ruhe). Die echten
 // Methoden _fetchFriend, _pounceFriend und _rollFriend laufen an einer Karte mit Attrappen-Elementen von Anfang bis
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { welt, PLAN, ZUSTAND } from './welt.mjs';
-import { FRIENDS, FRIEND_GAME, FRIEND_GAME_W, FRIEND_ACTS, FRIEND_CLS } from '../src/logik/besucher.js';
+import { FRIENDS, FRIEND_GAMES, FRIEND_GAME_W, friendGameWeights, FRIEND_ACTS, FRIEND_CLS } from '../src/logik/besucher.js';
 import { DREAM, FRIEND_FACE } from '../src/grafik/momente.js';
 import { EASEL_MOTIF, EASEL_SVG } from '../src/grafik/beschaeftigungen.js';
 import { DIARY_TXT } from '../src/logik/tagebuch.js';
@@ -187,7 +187,7 @@ try {
 }
 
 const NEUE = ['kirby', 'rufus', 'katzumi'];
-const SPIELE = Object.values(FRIEND_GAME);
+const SPIELE = Object.values(FRIEND_GAMES).flat();
 const GROESSEN = [[600, 248], [380, 184], [250, 184], [320, 400], [340, 248], [1000, 200]];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -348,8 +348,11 @@ const titel = (F) => `${F.name}${F.mitGarn ? ' mit Wollknäuel' : ''}`;
 
 // ---------- Auswahl ----------
 
-test('Freunde 0.44: jeder der drei neuen hat sein eigenes Spiel, und nur er bekommt es angeboten', () => {
-  assert.deepEqual(plain(FRIEND_GAME), { kirby: 'rollFriend', rufus: 'fetchFriend', katzumi: 'pounceFriend' });
+test('Freunde: jeder hat eigene Spiele, und nur er bekommt sie angeboten', () => {
+  assert.deepEqual(plain(FRIEND_GAMES), {
+    pino: ['berryFriend'], kirby: ['rollFriend'], rufus: ['fetchFriend', 'shakeFriend'], katzumi: ['pounceFriend', 'boxFriend'],
+  });
+  assert.equal(new Set(SPIELE).size, SPIELE.length, 'jedes eigene Spiel gehört genau einem Gast');
   for (const g of SPIELE) {
     assert.equal(typeof T.PikaPetCard.prototype[`_${g}`], 'function', `Methode _${g}`);
     assert.ok(FRIEND_ACTS.has(g), `${g} fehlt in FRIEND_ACTS: Der Abschied bräche es nicht ab`);
@@ -358,54 +361,92 @@ test('Freunde 0.44: jeder der drei neuen hat sein eigenes Spiel, und nur er beko
   const gemeinsam = ['chaseFriend', 'sitWithFriend', 'rockWithFriend', 'nibbleWithFriend', 'squeakDuet'];
   const ctx = { s: 80, g: 80, wx: {}, hasFlowers: true };
   const c = buehne();
+  const eigen = (liste) => plain(liste).filter((e) => SPIELE.includes(e[1]));
   for (const kind of T.FRIEND_KEYS) {
     const fr = besuch(c, kind);
     const L = plain(c._friendActs(ctx));
     assert.deepEqual(L.map((e) => e[1]).filter((a) => gemeinsam.includes(a)), gemeinsam, kind);
     assert.deepEqual(L.filter((e) => gemeinsam.includes(e[1])).map((e) => e[0]), [7, 6, 4, 3.5, 3.5], `${kind}: Gewichte der gemeinsamen`);
-    const eigen = L.filter((e) => SPIELE.includes(e[1]));
-    if (kind === 'pino') assert.deepEqual(eigen, [], 'Pino spielt nur die gemeinsamen');
-    else {
-      assert.deepEqual(plain(eigen), [[FRIEND_GAME_W.first, FRIEND_GAME[kind]]], kind);
-      // mehr als jedes gemeinsame, und für die anderen Freunde gibt es es nicht
-      assert.ok(eigen[0][0] > Math.max(...L.filter((e) => gemeinsam.includes(e[1])).map((e) => e[0])), kind);
-    }
+    const games = FRIEND_GAMES[kind];
+    const gesamt = eigen(L).reduce((sum, [w]) => sum + w, 0);
+    assert.deepEqual(eigen(L), games.map((game) => [FRIEND_GAME_W.first / games.length, game]), kind);
+    assert.ok(gesamt > Math.max(...L.filter((e) => gemeinsam.includes(e[1])).map((e) => e[0])), kind);
     // schon einmal gespielt: wie ein gemeinsames; direkt danach gar nicht
-    if (kind !== 'pino') {
+    fr.sig = true;
+    fr.last = 'sitWithFriend';
+    assert.deepEqual(eigen(c._friendActs(ctx)), games.map((game) => [FRIEND_GAME_W.again / games.length, game]), kind);
+    for (const game of games) {
+      fr.last = game;
       fr.sig = true;
-      fr.last = 'sitWithFriend';
-      assert.deepEqual(plain(c._friendActs(ctx).find((e) => e[1] === FRIEND_GAME[kind])), [FRIEND_GAME_W.again, FRIEND_GAME[kind]]);
-      fr.last = FRIEND_GAME[kind];
-      assert.equal(c._friendActs(ctx).find((e) => e[1] === FRIEND_GAME[kind])[0], 0, `${kind}: nie zweimal hintereinander`);
+      assert.equal(c._friendActs(ctx).find((e) => e[1] === game)[0], 0, `${kind}: nie zweimal hintereinander`);
+      const andere = eigen(c._friendActs(ctx)).filter(([, name]) => name !== game);
+      if (andere.length) assert.equal(andere.reduce((sum, [w]) => sum + w, 0), FRIEND_GAME_W.again);
       fr.sig = false;
-      assert.equal(c._friendActs(ctx).find((e) => e[1] === FRIEND_GAME[kind])[0], 0);
-      fr.last = null;
-      // bei Nässe wie Fangen fast nie
-      assert.equal(c._friendActs({ ...ctx, wx: { wet: true } }).find((e) => e[1] === FRIEND_GAME[kind])[0], 1);
-      // in den letzten 25 s des Besuchs kein neues Spiel, auch das eigene nicht
-      fr.until = jetzt + T.FRIEND_LAST - 1;
-      assert.deepEqual(plain(c._friendActs(ctx)), []);
-      fr.until = jetzt + T.FRIEND_LAST + 1000;
-      assert.ok(c._friendActs(ctx).length > 5);
-      // noch nicht begrüßt, oder er geht schon: nichts davon
-      fr.greeted = false;
-      assert.deepEqual(plain(c._friendActs(ctx)), [[80, 'greetFriend']]);
-      fr.greeted = true;
-      fr.leaving = true;
-      assert.deepEqual(plain(c._friendActs(ctx)), []);
+      assert.equal(c._friendActs(ctx).find((e) => e[1] === game)[0], 0);
     }
+    fr.last = null;
+    // bei Nässe wie Fangen fast nie, im Raum nie
+    assert.deepEqual(eigen(c._friendActs({ ...ctx, wx: { wet: true } })), games.map((game) => [1 / games.length, game]));
+    fr.drin = true;
+    assert.deepEqual(eigen(c._friendActs(ctx)), []);
+    fr.drin = false;
+    // in den letzten 25 s des Besuchs kein neues Spiel, auch das eigene nicht
+    fr.until = jetzt + T.FRIEND_LAST - 1;
+    assert.deepEqual(plain(c._friendActs(ctx)), []);
+    fr.until = jetzt + T.FRIEND_LAST + 1000;
+    assert.ok(c._friendActs(ctx).length > 5);
+    // noch nicht begrüßt, oder er geht schon: nichts davon
+    fr.greeted = false;
+    assert.deepEqual(plain(c._friendActs(ctx)), [[80, 'greetFriend']]);
+    fr.greeted = true;
+    fr.leaving = true;
+    assert.deepEqual(plain(c._friendActs(ctx)), []);
     c._friendGone(fr);
   }
   assert.ok(FRIEND_GAME_W.first > 7 && FRIEND_GAME_W.again > 0 && FRIEND_GAME_W.again < FRIEND_GAME_W.first);
 });
 
-test('Freunde 0.44: über einen Besuch kommt das eigene Spiel fast immer dran, aber nie zweimal hintereinander', () => {
+test('Freunde: weitere eigene Spiele teilen sich das Gewicht, nur das zuletzt gespielte setzt aus', () => {
+  const games = ['a', 'b', 'c'];
+  assert.deepEqual(friendGameWeights([], null, false, false), []);
+  assert.deepEqual(friendGameWeights(games, null, false, false), [[4, 'a'], [4, 'b'], [4, 'c']]);
+  assert.deepEqual(friendGameWeights(games, 'b', true, false), [[2.25, 'a'], [0, 'b'], [2.25, 'c']]);
+  assert.deepEqual(friendGameWeights(games, 'c', true, true), [[0.5, 'a'], [0.5, 'b'], [0, 'c']]);
+  assert.deepEqual(friendGameWeights(['a'], 'a', true, false), [[0, 'a']]);
+});
+
+test('Freunde: die Bevorzugung endet erst mit dem ersten eigenen Spiel und gilt beim nächsten Besuch wieder', async () => {
+  const c = buehne();
+  const spielen = async (name) => {
+    c._action = name;
+    await c._withFriend(() => {});
+  };
+  for (const [kind, games] of Object.entries(FRIEND_GAMES)) {
+    for (const game of games) {
+      const fr = besuch(c, kind);
+      await spielen('sitWithFriend');
+      assert.equal(!!fr.sig, false, kind);
+      await spielen(game);
+      assert.equal(fr.last, game);
+      assert.equal(fr.sig, true, kind);
+      await spielen('squeakDuet');
+      assert.equal(fr.last, 'squeakDuet');
+      assert.equal(fr.sig, true, kind);
+      c._friendGone(fr);
+      const neuerBesuch = besuch(c, kind);
+      assert.equal(!!neuerBesuch.sig, false, kind);
+      c._friendGone(neuerBesuch);
+    }
+  }
+});
+
+test('Freunde: über einen Besuch kommt ein eigenes Spiel fast immer dran, aber nie zweimal dasselbe hintereinander', () => {
   const ctx = { s: 80, g: 80, wx: {}, hasFlowers: true };
   // Was die Schleife sonst noch würfelt, wenn Besuch da ist (Herumsitzen, Schauen, Hoppeln …), grob zusammen
   const SONST = 22;
   let seed = 7;
   const u = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-  for (const kind of NEUE) {
+  for (const kind of T.FRIEND_KEYS) {
     const c = buehne();
     let mit = 0;
     let doppelt = 0;
@@ -419,14 +460,14 @@ test('Freunde 0.44: über einen Besuch kommt das eigene Spiel fast immer dran, a
       for (let i = 0; i < 20; i++) {
         const a = T.weightedR([[SONST, 'sonst'], ...c._friendActs(ctx)], u());
         if (a === 'sonst') continue;
-        if (a === FRIEND_GAME[kind]) {
+        if (FRIEND_GAMES[kind].includes(a)) {
           if (!drin0 && vor === null) erstes++;
           drin0 = true;
           if (vor === a) doppelt++;
         }
         // was _withFriend sich merkt
         fr.last = a;
-        if (a === FRIEND_GAME[kind]) fr.sig = true;
+        if (FRIEND_GAMES[kind].includes(a)) fr.sig = true;
         vor = a;
       }
       if (drin0) mit++;
@@ -438,15 +479,17 @@ test('Freunde 0.44: über einen Besuch kommt das eigene Spiel fast immer dran, a
   }
 });
 
-test('Freunde 0.44: mit dem falschen Gast (Vorschau-Knopf) tut ein eigenes Spiel nichts', async () => {
-  for (const F of FAELLE) {
-    for (const kind of T.FRIEND_KEYS.filter((k) => k !== F.kind)) {
-      const { c, fr } = auf({ ...F, kind }, 600, 248);
-      const R = await spiel(c, F.name);
+test('Eigene Spiele starten nur mit dem richtigen Gast draußen, auch per Vorschau-Knopf', async () => {
+  for (const [gast, games] of Object.entries(FRIEND_GAMES)) for (const name of games) {
+    for (const kind of T.FRIEND_KEYS) {
+      const { c, fr } = auf({ name, kind }, 600, 248);
+      fr.drin = kind === gast;
+      const R = await spiel(c, name);
       assert.equal(R.fertig, true);
-      // (der Gast wird nur angehalten, wo er steht: _friendSettle zu Beginn und am Ende)
-      assert.deepEqual([c.pikaX.length, new Set(c.gastX.map((x) => x[0])).size, c.zeug.length, c.log.length], [1, 1, 0, 0], `${F.name} mit ${kind}`);
-      sauber(c, fr, `${F.name} mit ${kind}`);
+      assert.equal(fr.last, undefined);
+      assert.equal(fr.sig, undefined);
+      assert.deepEqual([c.pikaX.length, c.gastX.length, c.zeug.length, c.log.length], [1, 0, 0, 0], `${name} mit ${kind}`);
+      sauber(c, fr, `${name} mit ${kind}`);
     }
   }
 });
@@ -864,7 +907,8 @@ test('Freunde 0.44: jede Haltung, die ein Spiel setzt, wird auch wieder abgeräu
 
 test('Freunde 0.44: gewürfelt wird je Gerät wie bei den gemeinsamen Spielen, nichts steht im Plan – und was aus der Uhr kommt, würfelt nicht', async () => {
   // die gemeinsamen Spiele nehmen rnd, pick und Math.random (jedes Gerät für sich), die eigenen ebenso: kein seedRnd
-  const pino = quell('karte/pino.js');
+  const pino = quell('karte/pino.js') + fs.readdirSync(new URL('../src/karte/', import.meta.url))
+    .filter((name) => /^freunde-.*\.js$/.test(name)).map((name) => quell(`karte/${name}`)).join('\n');
   const rumpf = (n) => pino.slice(pino.indexOf(`\n  async _${n}(`)).match(/\{([\s\S]*?)\n  \}\n/)[1];
   for (const n of ['chaseFriend', 'sitWithFriend', 'squeakDuet']) assert.match(rumpf(n), /Math\.random|\brnd\(|\bpick\(/, `${n} würfelt frei`);
   for (const n of [...SPIELE, 'frYarnHunt', 'frDangleHunt', 'frSway']) {
@@ -1204,11 +1248,11 @@ test('Malen mit einem Gerät, das noch 0.43.0 zeigt: Das neue Motiv bleibt im Pl
 
 // ---------- Vorschau ----------
 
-test('Vorschau: Knöpfe für die drei eigenen Spiele (der passende Freund kommt zuerst), für jedes Traumbild und jedes Freund-Motiv', () => {
+test('Vorschau: Knöpfe für alle eigenen Spiele (der passende Freund kommt zuerst), für jedes Traumbild und jedes Freund-Motiv', () => {
   const leiste = (id) => vorschau.match(new RegExp(`<div class="bar" id="${id}">([\\s\\S]*?)</div>`))[1];
   const fr = leiste('bar-friend');
-  for (const [kind, spielName] of Object.entries(FRIEND_GAME)) {
-    assert.match(fr, new RegExp(`<button data-frg="${spielName}" data-frgk="${kind}">`), spielName);
+  for (const [kind, games] of Object.entries(FRIEND_GAMES)) {
+    for (const spielName of games) assert.match(fr, new RegExp(`<button[^>]* data-frg="${spielName}" data-frgk="${kind}"[^>]*>`), spielName);
   }
   for (const k of T.FRIEND_KEYS) {
     assert.match(fr, new RegExp(`<button data-frm="${k}">`), `malen: ${k}`);

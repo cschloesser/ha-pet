@@ -356,7 +356,7 @@ export class Besucher {
     // Platz fest aus dem Seed: Sitzplätze des Areals, dahinter der Stein. Ist der Pika gerade oben, wartet der
     // Vogel kurz; ist der Stein dann noch besetzt, nimmt er den Ersatzplatz, ebenfalls aus dem Seed.
     const si = Math.floor(pk.spot * (plaetze.length + 1));
-    const rockBusy = () => !this._ufer?.h && (this._lift !== 0 || this._action === 'lookout');
+    const rockBusy = () => !this._ausflug?.h && (this._lift !== 0 || this._action === 'lookout');
     let waited = 0;
     if (si >= plaetze.length) {
       for (; waited < 6000 && rockBusy(); waited += 500) await this._cw(id, 500);
@@ -535,7 +535,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, m);
-      if (m.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
+      if (m.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - m.x) < pW * 0.55) m.scare();
       if (m.scared) throw FLEE;
     };
     // Laufen nach (x, y); schräg (Spurwechsel) zählt die ganze Strecke
@@ -711,7 +711,7 @@ export class Besucher {
     const FLEE = {};
     const step = async (ms) => {
       await this._cw(id, ms, f);
-      if (f.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
+      if (f.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - f.x) < pW * 0.55) f.scare();
       if (f.scared) throw FLEE;
     };
     // In Sätzen bis (x, y). fast: große, schnelle Sätze auf der Flucht (dann erschrickt er nicht noch einmal).
@@ -876,7 +876,7 @@ export class Besucher {
     // Vor einem nahen Pika erschrickt sie einmal; erst wenn er wieder weg war, beim nächsten Mal wieder
     let shy = true;
     const near = () => {
-      const n = s.out && !this._roomPk && !this._ufer?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
+      const n = s.out && !this._roomPk && !this._ausflug?.h && Math.abs(this._liveX() - s.x) < pW * 0.6;
       const hit = n && shy;
       shy = !n;
       return hit;

@@ -1,18 +1,8 @@
-// Zwei vorübergehende Ebenen anstelle der Zimmerwände. Nur die Kartenleiste,
-// die Sprechblase und die Gesten des Pikas gehören an beide Orte.
+// Boot, Welle und die Schilfkante am Bach. Die Ebenen teilt der Bach mit den anderen Ausflügen.
 const STYLE_BACH = `
-  .bach-h, .bach-v, .bach-busch { position: absolute; inset: 0; overflow: hidden; }
-  .bach-h { z-index: var(--z-st); background: linear-gradient(#91cef3, #e1f4ff 56%); }
-  .bach-v { z-index: var(--z-stv); pointer-events: none; }
+  .bach-h { background: linear-gradient(#91cef3, #e1f4ff 56%); }
   .bach-bild { display: block; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
   .bach-v :is(.bach-mitte, .bach-bucht, .bach-nah) { pointer-events: visiblePainted; }
-  .bach-busch { left: -9%; right: -9%; z-index: var(--z-talk); }
-  .bach-busch svg { display: block; width: 100%; height: 100%; }
-  .scene.am-bach :is(.phits, .ptags, .hb-t, .fen-t, .fx, .frsay) { visibility: hidden; }
-  /* Der eigene Himmel des Bachs verdeckt auch die Wolken und Flieger. Die Wiese
-     ruht wie hinter der offenen Zimmerwand (siehe stube.js). */
-  .scene.am-bach :is(.cloud, .stars b, .precip .pl, .precip .pw, .fog i, .plane .bcn, .plane .strobe,
-    .plane .rotor, .plane .prop, .plane .trotor) { animation-play-state: paused !important; }
   .bach-holz :is(.st-ab1, .st-ab2, .st-dach1) { display: inline; }
   .wendet .bach-holz :is(.st-ab2, .st-dach1 > :last-child) { transform-origin: 11px 0; scale: var(--segel, 1) 1; }
   .bach-boot, .bach-welle {

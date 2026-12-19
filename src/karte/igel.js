@@ -145,7 +145,7 @@ export class Igel {
     const merk = this._igelMerk;
     const zeit = () => Date.now() - merk.start;
     if (zeit() >= T.ende) return;
-    if (this._ufer) this._interrupt();
+    if (this._ausflug) this._interrupt();
     const w = Math.max(54, this._H * 0.32);
     const x = this._festClear(this._W - Math.min(this._W * 0.31, this._H * 0.71), w, this._W * 0.62, this._W - w * 0.65);
     // Auch bei nur 120 px Höhe liegt Pikas Nase außerhalb der Tippfläche des Igels.

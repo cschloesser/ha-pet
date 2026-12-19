@@ -10,8 +10,14 @@
   .bar b { font-size: 12px; color: #aaa; width: 70px; }
   button { padding: 5px 10px; border-radius: 8px; border: 1px solid #555; background: #2c2c2e; color: #eee; cursor: pointer; font-size: 12px; }
   .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top: 12px; }
-  .slot { background: #2c2c2e; border-radius: 12px; }
-  #log { font: 12px monospace; color: #aaa; margin-top: 12px; white-space: pre; }
+  .slot { background: #2c2c2e; border-radius: 12px; max-width: 100%; }
+  #log { font: 12px monospace; color: #aaa; margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [data-frg]:target, #bar-geschichten button:target, #bar-garten button:target { outline: 2px solid #eddda6; outline-offset: 2px; }
+  #bar-garten { scroll-margin-top: 12px; }
+  #garten-uhr, #garten-portionen { color: #eddda6; font-size: 13px; }
+  #garten-portionen { color: #c1e39e; }
+  #spielhilfe { font-size: 14px; line-height: 1.5; scroll-margin-top: 12px; }
+  #spielhilfe small:not([hidden]) { display: block; color: #ccc; margin-top: 3px; }
   #chr-out { font: 12px monospace; color: #aaa; margin-top: 12px; white-space: pre-wrap; }
   .tour-link { color: #eddda6; font-size: 13px; padding: 4px 8px; }
 </style>
@@ -164,6 +170,9 @@
   <button data-fr="nibbleWithFriend">Pika: zusammen knabbern</button>
   <button data-fr="squeakDuet">Pika: Piep-Duett</button>
   <i style="flex-basis:100%"></i><b></b>
+  <button id="erdbeere" data-frg="berryFriend" data-frgk="pino" aria-describedby="beerenhilfe">Pino: Die letzte Erdbeere</button>
+  <button id="karton" data-frg="boxFriend" data-frgk="katzumi" aria-describedby="kartonhilfe">Katzumis Lieblingskarton</button>
+  <button id="rufus" data-frg="shakeFriend" data-frgk="rufus" aria-describedby="rufushilfe">Rufus schüttelt sich trocken</button>
   <button data-frg="fetchFriend" data-frgk="rufus">Rufus: Stöckchen holen</button>
   <button data-frg="pounceFriend" data-frgk="katzumi">Katzumi: Jagd (Wollknäuel oder Feder)</button>
   <button data-frg="rollFriend" data-frgk="kirby">Kirby: Kullern</button>
@@ -462,8 +471,47 @@
   <button data-igel="lesen">Igel beim Lesen</button>
   <button id="regenscheibe">Tropfen am Fenster</button>
   <button id="holzboot">Mit dem Holzboot zum Bach</button>
+  <button id="wald" aria-describedby="waldhilfe">Mit dem Specht im Wald</button>
+  <button id="waldsee" aria-describedby="waldseehilfe" title="Eine zufällige Szene am Waldsee auf beiden Karten">Das Spiegelbild im Waldsee</button>
   <button id="winterlied">Duett im Schnee</button>
+  <a class="tour-link" href="#erdbeere">Zu Pinos Erdbeere</a>
+  <a class="tour-link" href="#karton">Zu Katzumis Karton</a>
+  <a class="tour-link" href="#rufus">Zu Rufus und dem Blatt</a>
   <a class="tour-link" href="?tour">Zur Morgentour</a>
+</div>
+<div class="bar" id="bar-waldsee"><b>Waldsee</b>
+  <button id="verkehrt" aria-describedby="verkehrthilfe">Verkehrte Welt</button>
+  <button id="niesen" aria-describedby="niesenhilfe">Niesattacke</button>
+  <button id="grummeln" aria-describedby="grummelnhilfe">Grummelgesicht</button>
+  <button id="seerose" aria-describedby="seerosehilfe">Verschwunden</button>
+</div>
+<div class="bar" id="bar-garten"><b>Garten</b>
+  <button id="garten" aria-describedby="gartenhilfe">Grüner Daumen</button>
+  <button id="garten-neu">Aussaat</button>
+  <button id="garten-6" data-garten-stunden="6">+6 Std.</button>
+  <button id="garten-24" data-garten-stunden="24">+24 Std.</button>
+  <button id="garten-48" data-garten-stunden="48">+48 Std.</button>
+  <button id="garten-ernte">Ernte</button>
+  <button id="garten-marmelade">Marmelade kochen</button>
+  <button id="garten-fruehstueck" data-garten-essen="fruehstueck">Frühstück mit Marmelade</button>
+  <button id="garten-brot" data-garten-essen="fruehstueck">Marmeladenbrot am Abend</button>
+  <button id="garten-teilen" data-garten-essen="teilen">Mit Pino teilen</button>
+  <button id="garten-neusaat">Neue Saat (+72 Std.)</button>
+  <output id="garten-uhr"></output>
+  <output id="garten-portionen" hidden></output>
+</div>
+<div id="spielhilfe" tabindex="-1" hidden>
+  <span id="gartenhilfe" hidden><strong>„Grüner Daumen“ zeigt Pikas nächsten Schritt.</strong> Nach 6 Stunden keimt die Saat, nach 24 Stunden blüht sie. Nach 48 Stunden kann Pika ernten und Marmelade kochen. Nach 72 Stunden sät er wieder, auch wenn noch Marmelade da ist. Verpasst er das Frühstück, gibt es sein Brot am Nachmittag oder Abend. Die Vorschau springt bei Bedarf zum nächsten Tag.</span>
+  <span id="beerenhilfe" hidden><strong>Wer teilt die letzte Erdbeere?</strong> Tipp auf die Beere, dann teilt Pika. Schaust du einfach zu, teilt Pino.</span>
+  <span id="kartonhilfe" hidden><strong>Wo ist Katzumi?</strong> Klopf mit einem Tipp an den Karton, dann schaut sie heraus. Sonst macht sie es sich darin gemütlich.</span>
+  <span id="rufushilfe" hidden><strong>Rufus schüttelt sich trocken.</strong> Tipp auf das Blatt zwischen den beiden, damit Pika sich schützt. Sonst wird er pitschnass.</span>
+  <span id="waldhilfe" hidden><strong>Wer klopft da?</strong> Tipp auf den Baumstamm beim Specht. Pika antwortet mit seinem eigenen Rhythmus. Ohne Tipp klopft er den Takt des Spechts nach.</span>
+  <span id="waldseehilfe" hidden><strong>Wer winkt da?</strong> Tipp auf ein Spiegelbild. Auf der anderen Karte gibt es Grimassen. Manchmal passiert sogar nach „Bis bald!“ noch etwas.</span>
+  <span id="verkehrthilfe" hidden>Tipp beim Winken auf ein Spiegelbild. <strong>Die Überraschung kommt erst nach „Bis bald!“</strong> Schau aufs Wasser, wenn Pika geht.</span>
+  <span id="niesenhilfe" hidden><strong>Ha… haa…</strong> Wer niest zuerst? Sobald dir das Spiegelbild zuwinkt, tipp nur auf einer Karte darauf.</span>
+  <span id="grummelnhilfe" hidden>Achte beim ersten Blick ins Wasser auf die Mundwinkel. Tipp beim Winken auf ein Spiegelbild. Auf der anderen Karte gibt es Grimassen.</span>
+  <span id="seerosehilfe" hidden>Behalte die Seerose im Auge, wenn Pika ins Wasser schaut. Tipp auf das Spiegelbild, sobald es winkt.</span>
+  <small id="spieltasten"><b id="seezeit" hidden>Ab dem Winken bleiben etwa 6 Sekunden.</b> Mit Tab wählen, dann Enter oder Leertaste drücken.</small>
 </div>
 <div class="wrap">
   <div class="slot" style="width:600px;height:248px"><pika-pet-card id="a"></pika-pet-card></div>
@@ -486,6 +534,9 @@
 <script src="dev/buehne-aufnahme.js"></script>
 <script>
   const log =(t) => (document.getElementById('log').textContent = t);
+  const GARTEN_ID = 'input_text.pika_garten';
+  const gartenPortionen = document.getElementById('garten-portionen');
+  let gartenText;
   const states = {
     // last_updated wie in HA (dort ändert sich sun.sun alle paar Minuten): Daran erkennt die Chronik, dass HA den
     // heutigen Tag erreicht hat, ohne Stempel prüfte sie in der Vorschau nie von selbst
@@ -503,6 +554,7 @@
     'input_text.pika_status': { state: '', attributes: {} },
     // Tagesplan (Vorrat, Frühsport, Verlauf der Beschäftigungen), beide Karten teilen ihn wie zwei Geräte
     'input_text.pika_plan': { state: '', attributes: { max: 255 } },
+    [GARTEN_ID]: { state: '', attributes: { max: 255 } },
   };
   const cards = [document.getElementById('a'), document.getElementById('b')];
   // Verlauf wie der Recorder von HA: jede Änderung mit Zeitstempel. Daraus liest die Karte ihr Tagebuch
@@ -630,6 +682,9 @@
         return todoCall(wer, `todo.${service}${laut}${item}`, () =>
           [{ context: { id: todoUid(), parent_id: null, user_id: null } }, todoService(service, data || {}, target?.entity_id ?? data?.entity_id)]);
       }
+      // Zwei gleichzeitig pflückende Karten melden denselben Korb. Wie in HA
+      // sieht der Verlauf die Änderung nur beim ersten Aufruf.
+      if (data.entity_id === GARTEN_ID && states[GARTEN_ID].state === data.value) return Promise.resolve();
       states[data.entity_id] = { state: data.value, attributes: states[data.entity_id]?.attributes || {} };
       histAdd(data.entity_id, data.value);
       log(`${domain}.${service} → ${data.value}`);
@@ -653,8 +708,18 @@
   function push() {
     hass.states = { ...states };
     cards.forEach((c) => (c.hass = viewOf(c)));
+    // Das Glas gehört beiden Karten. Die Anzeige folgt dem gemeinsamen Helfer,
+    // auch wenn Pika gerade ohne einen Vorschauknopf gefrühstückt hat.
+    const text = states[GARTEN_ID].state;
+    if (window.PIKA?.gardenPortions && text !== gartenText) {
+      gartenText = text;
+      const beet = PIKA.gardenParse(text);
+      gartenPortionen.hidden = beet?.schritt !== 'glas' && beet?.portionen == null;
+      gartenPortionen.value = gartenPortionen.hidden ? '' : `${PIKA.gardenPortions(beet)} von 4 Portionen übrig`;
+    }
   }
-  cards.forEach((c) => c.setConfig({ name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan' }));
+  const basis = { name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan', garden_entity: GARTEN_ID };
+  cards.forEach((c) => c.setConfig(basis));
   push();
 
   // Überstand (0.40.1): ragt eine Grafik mit Lichtfilter über ihre Boxen hinaus, schneidet Safari sie ab (Dämmerung,
@@ -1078,13 +1143,57 @@
   };
   // Eigene Spiele (ab 0.44): Die Aktion wartet selbst, bis er hereingehoppelt ist (_withFriend, bis 8 s). Die Jagd
   // nimmt das Wollknäuel, wenn es auf der Wiese liegt (Zeile Päckchen: „Album voll“), sonst die Feder am Halm.
-  document.querySelectorAll('[data-frg]').forEach((b) =>
-    b.addEventListener('click', () => cards.forEach((c) => {
-      frHol(c, b.dataset.frgk);
-      c._next = b.dataset.frg;
-      c._interrupt();
-    }))
-  );
+  const spielhilfe = document.getElementById('spielhilfe');
+  document.addEventListener('click', (e) => {
+    if (!spielhilfe.hidden && e.target.closest('.bar button') && !e.target.closest('#bar-garten')) spielhilfe.hidden = true;
+  }, true);
+  // Auf dem Handy liegt die Wiese viele Leisten weiter unten. Dort beginnt auch der nächste Tab-Schritt.
+  const zeigHilfe = (hilfe, see = false) => {
+    for (const h of spielhilfe.querySelectorAll('span')) h.hidden = h !== hilfe;
+    document.getElementById('seezeit').hidden = !see;
+    const garten = hilfe.id === 'gartenhilfe';
+    document.getElementById('spieltasten').hidden = garten;
+    spielhilfe.hidden = false;
+    if (!garten) spielhilfe.focus({ preventScroll: true });
+    const anfang = garten ? document.getElementById('bar-garten') : spielhilfe;
+    anfang.scrollIntoView({ block: 'start' });
+  };
+  const spielWetter = (see = false) => {
+    document.querySelector('[data-sun="180,28,0"]').click();
+    for (const c of cards) {
+      c._wxLog = [];
+      c._dbgSnow = c._dbgWeather = null;
+    }
+    wxStory([see
+      ? ['sunny', 60, { temperature: 18, cloud_coverage: 0, wind_speed: 2 }]
+      : ['partlycloudy', 60, { temperature: 18, cloud_coverage: 35, wind_speed: 8 }]]);
+  };
+  for (const b of document.querySelectorAll('[data-frg]')) {
+    const hilfe = document.getElementById(b.getAttribute('aria-describedby'));
+    b.disabled = typeof cards[0]['_' + b.dataset.frg] !== 'function';
+    b.addEventListener('click', () => {
+      if (hilfe) {
+        spielWetter();
+        zeigHilfe(hilfe);
+      }
+      for (const c of cards) {
+        if (hilfe) {
+          if (!c._g) continue;
+          // Auch nach einem Zimmerbesuch oder kurz vor dem Abschied einen frischen Besuch draußen beginnen.
+          c._stop();
+          c._friendStop();
+          c._sleepNow(false);
+          c._setX(c._W * .46, true);
+          c._greetDue = false;
+        }
+        frHol(c, b.dataset.frgk);
+        c._next = b.dataset.frg;
+        if (c._fr) c._fr.greeted = true; // Die beiden begrüßen sich nicht erst nach dem Spiel.
+        if (hilfe) c._start();
+        else c._interrupt();
+      }
+    });
+  }
   // Malen mit Besuch: Er malt den Freund, der da ist (_dbgMotif legt das Motiv für dieses eine Bild fest, sonst
   // wäre es nur eins von fünf)
   document.querySelectorAll('[data-frm]').forEach((b) =>
@@ -1121,7 +1230,7 @@
     hbSet(d.end, 'unavailable', {}, 180);
     if (d.door) hbSet(d.door, 'closed', {}, 180);
   }
-  cards.forEach((c) => c.setConfig({ name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan', appliances: Object.values(HB) }));
+  cards.forEach((c) => c.setConfig({ ...basis, appliances: Object.values(HB) }));
   push();
   const HB_ACT = { washer: 'boteStir', dryer: 'boteWatchDrum', dishwasher: 'boteDip' };
   const hbIdle = (d, st) => {
@@ -1230,7 +1339,7 @@
   hbSet(CF.active, 'unknown', {}, 300);
   hbSet(CF.counter, String(cfCups), { unit_of_measurement: 'cups' }, 300);
   hbSet(CF.selected, CF_P('latte_macchiato'), {}, 300);
-  cards.forEach((c) => c.setConfig({ name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan', appliances: c._cfg?.appliances, coffee: CF }));
+  cards.forEach((c) => c.setConfig({ ...basis, appliances: c._cfg?.appliances, coffee: CF }));
   push();
   // wie frisch geladen: Kaffee vergessen, Schleife gilt als eben gestartet (Einstieg ohne Hinlaufen)
   const cfReset = () => {
@@ -1401,13 +1510,127 @@
     const nb = document.createElement('pika-pet-card');
     nb.id = 'b';
     nb.setConfig(old._cfg);
-    for (const k of ['_dbgPlanMs', '_dbgShiftMs', '_dbgShift', '_dbgSleep', '_dbgElev', '_dbgAz', '_dbgDate']) nb[k] = old[k];
+    for (const k of ['_dbgPlanMs', '_dbgGardenMs', '_dbgShiftMs', '_dbgShift', '_dbgSleep', '_dbgElev', '_dbgAz', '_dbgDate']) nb[k] = old[k];
     old.replaceWith(nb);
     cards[1] = nb;
     nb.hass = viewOf(nb);
     log('rechte Karte neu geladen');
   });
   // ==================== Ende Aktivitäten ====================
+
+  // Das Beet gehört beiden Karten. Nur seine Uhr springt, der Tagesplan läuft wie zuvor weiter.
+  const gartenUhr = document.getElementById('garten-uhr');
+  const gartenHilfe = document.getElementById('gartenhilfe');
+  const gartenEssen = typeof cards[0]._gardenEssenDemo === 'function' && !!window.PIKA?.gardenMayEat && !!PIKA.gardenPortions;
+  const gartenStand = (knopf) => {
+    const jetzt = Math.floor(cards[0]._haNow());
+    const spaet = knopf.id === 'garten-brot';
+    let essen = knopf.dataset.gartenEssen;
+    const stunden = Number(knopf.dataset.gartenStunden || 0);
+    const kochen = knopf.id === 'garten-marmelade';
+    const direkt = kochen || knopf.id === 'garten-ernte';
+    let ms = cards[0]._dbgGardenMs || 0;
+    let beet = PIKA.gardenParse(states[GARTEN_ID].state);
+    const stufe = PIKA.gardenStage(beet, jetzt + ms);
+    const rest = PIKA.gardenPortions?.(beet) || 0;
+    const neusaat = knopf.id === 'garten-neusaat' || (knopf.id === 'garten-neu' && rest > 0);
+    if (knopf.id === 'garten' && stufe === 'glas' && rest && gartenEssen && !PIKA.gardenDue?.(beet, jetzt + ms)) {
+      essen = ['fruehstueck', 'teilen'].find((art) => PIKA.gardenMayEat(beet, art, jetzt + ms));
+    }
+    if (essen) {
+      if (!rest) {
+        beet = { id: (beet?.id ?? 0) + 1, sorte: 'erdbeere', saat: jetzt - 48 * 36e5, schritt: 'glas' };
+        ms = 0;
+      } else if (!PIKA.gardenMayEat(beet, essen, jetzt + ms)) {
+        // Gleiche Ortszeit am nächsten Pika-Tag, auch bei einer Zeitumstellung.
+        const morgen = new Date(jetzt + ms);
+        ms = morgen.setDate(morgen.getDate() + 1) - jetzt;
+      }
+    } else if (neusaat || (knopf.id === 'garten' && stufe === 'glas')) {
+      // Für den direkten Einstieg ein halbes Glas bereitstellen. Ein vorhandener
+      // Vorrat und die Tage des Frühstücks und Teilens bleiben erhalten.
+      if (neusaat && !rest) {
+        beet = { id: (beet?.id ?? 0) + 1, sorte: 'erdbeere', saat: jetzt, schritt: 'glas', portionen: 2 };
+        ms = 0;
+      } else if (stufe !== 'glas') beet = { ...beet, schritt: 'glas' };
+      ms = Math.max(ms, Math.ceil((beet.saat - jetzt) / 36e5 + 72) * 36e5);
+    } else if (knopf.id === 'garten-neu') {
+      beet = null;
+      ms = 0;
+    } else if (direkt || (stunden && !['saat', 'keim', 'bluete'].includes(stufe))) {
+      // Auch aus dem leeren Beet führt „+6 Std.“ sofort zum Keimling.
+      // Für die Küche beginnt die Vorführung mit einem vollen Erntekorb.
+      if (!rest) ms = 0;
+      const vorrat = rest ? { ...beet, portionen: rest } : {};
+      beet = { ...vorrat, id: (beet?.id ?? 0) + 1, sorte: 'erdbeere', saat: jetzt + ms, schritt: kochen ? 'ernte' : 'saat' };
+      if (direkt) ms += 48 * 36e5;
+    }
+    ms += stunden * 36e5;
+    for (const c of cards) c._dbgGardenMs = ms;
+    const state = PIKA.gardenSer(beet);
+    if (state !== states[GARTEN_ID].state) {
+      states[GARTEN_ID] = { state, attributes: { max: 255 } };
+      push();
+      for (const c of cards) c._gardenReset();
+    }
+    const szene = essen ? document.getElementById(spaet ? 'garten-brot' : 'garten-' + essen).textContent : {
+      leer: 'Aussaat', saat: 'Saat gießen', keim: 'Keimling gießen', bluete: 'Blüten gießen',
+      reif: 'Ernten und einkochen', ernte: 'Marmelade kochen', glas: 'Neue Aussaat',
+    }[PIKA.gardenStage(beet, jetzt + ms)];
+    gartenUhr.value = ms ? `+${ms / 36e5} Std. · ${szene}` : szene;
+    return { stand: beet, essen, spaet };
+  };
+  // Auf schmalen Bildschirmen kommt die zweite Karte erst beim Scrollen ins Bild.
+  // Der Aufbruch wartet auch auf die eigene Sichtbarkeitsmeldung der Karte.
+  let gartenSicht;
+  const gartenStart = (c, sicht, { stand, essen, spaet }) => {
+    if (sicht !== gartenSicht || spielhilfe.hidden || gartenHilfe.hidden || !c.isConnected || c._urlaubOn()) return;
+    if (!c._g || c._away()) return sicht.observe(c);
+    c._stop();
+    c._stopCritters();
+    c._friendStop();
+    c._sleepNow(false);
+    c._setX(c._W * .52, true);
+    c._face(-1, true);
+    c._greetDue = false;
+    if (essen) c._gardenEssenDemo(essen, stand, spaet);
+    else {
+      c._gardenEnter(stand);
+      c._start();
+    }
+    c._startCritters();
+    c._friendPlan();
+  };
+  const zeigGarten = (knopf) => {
+    gartenSicht?.disconnect();
+    spielWetter();
+    // Beide erleben denselben Schritt, auch wenn die zweite Karte erst
+    // nach der Ernte der ersten in den Garten kommt.
+    const demo = gartenStand(knopf);
+    if (demo.essen === 'fruehstueck') document.querySelector(demo.spaet ? '[data-sun="245,4,0"]' : '[data-sun="110,8,0"]').click();
+    knopf.focus({ preventScroll: true });
+    zeigHilfe(gartenHilfe);
+    gartenSicht = new IntersectionObserver((eintraege, sicht) => {
+      for (const { target: c, isIntersecting } of eintraege) {
+        if (!isIntersecting) continue;
+        sicht.unobserve(c);
+        requestAnimationFrame(() => gartenStart(c, sicht, demo));
+      }
+    });
+    for (const c of cards) {
+      if (c._ioDa) gartenStart(c, gartenSicht, demo);
+      else gartenSicht.observe(c);
+    }
+  };
+  for (const b of document.querySelectorAll('#bar-garten button')) {
+    b.disabled = typeof cards[0]._gardenEnter !== 'function' || !window.PIKA?.gardenSer || (!!b.dataset.gartenEssen && !gartenEssen);
+    b.addEventListener('click', () => zeigGarten(b));
+  }
+  const gartenLink = () => {
+    const ziel = document.getElementById(location.hash.slice(1));
+    if (!TOUR && ziel?.matches('#bar-garten button')) ziel.click();
+  };
+  window.addEventListener('hashchange', gartenLink);
 
   // ==================== Süßes ====================
   const cuteGo = (c, act) => { c._next = act; c._nextAt = Date.now(); c._interrupt(); }; // _nextAt: Berührungen verfallen sonst
@@ -1462,31 +1685,46 @@
     }
     log('Am Stein singen zwei. Tipp auf das Rotkehlchen, solange ihre Atemwölkchen aufsteigen.');
   });
-  document.getElementById('holzboot').addEventListener('click', () => {
-    document.querySelector('[data-sun="180,28,0"]').click();
-    for (const c of cards) {
-      c._wxLog = [];
-      c._dbgSnow = c._dbgWeather = c._dbgIgel = null;
-    }
+  // Alle Ausflüge beginnen an der eigenen Tür. Die Morgentour übernimmt
+  // den Hinweis und den Bildausschnitt selbst.
+  const zeigAusflug = (aktion, hilfe, variante = null) => {
+    for (const c of cards) c._dbgIgel = null;
     document.querySelector('[data-mm=""]').click();
-    wxStory([['partlycloudy', 120, { temperature: 19, cloud_coverage: 25, wind_speed: 6 }]]);
+    spielWetter(aktion === 'waldseeAusflug');
+    if (hilfe && !TOUR) zeigHilfe(hilfe, aktion === 'waldseeAusflug');
     for (const c of cards) {
-      if (!c._g || typeof c._bachAusflug !== 'function') continue;
+      if (!c._g || typeof c['_' + aktion] !== 'function') continue;
       c._stop();
       c._stopCritters();
-      if (c._fr) c._friendGone(c._fr);
-      c._frBye = null;
+      c._friendStop();
       c._sleepNow(false);
       c._updateSky();
       c._setX(c._g.home + 0.9 * c._g.pW, true);
       c._greetDue = false;
-      c._next = 'bachAusflug';
+      c._dbgSee = variante;
+      c._next = aktion;
       c._startCritters();
       c._friendPlan();
       c._start();
     }
+  };
+  document.getElementById('holzboot').addEventListener('click', () => {
+    zeigAusflug('bachAusflug');
     log('Pika holt sein Boot. Wenn es schwimmt, schick ihm mit einem Tipp aufs Wasser eine Welle.');
   });
+  const wald = document.getElementById('wald');
+  wald.disabled = typeof cards[0]._waldAusflug !== 'function';
+  wald.addEventListener('click', () => zeigAusflug('waldAusflug', document.getElementById('waldhilfe')));
+  for (const b of document.querySelectorAll('#waldsee, #bar-waldsee button')) {
+    const zufall = b.id === 'waldsee';
+    const hilfe = document.getElementById(b.getAttribute('aria-describedby'));
+    b.disabled = typeof cards[0]._waldseeAusflug !== 'function' || (!zufall && !window.PIKA?.SEE_VARIANTEN?.includes(b.id));
+    b.addEventListener('click', () => {
+      // Einmal für beide würfeln. Nur der Tipp aufs Spiegelbild unterscheidet die beiden Durchläufe.
+      const variante = zufall ? window.PIKA?.seeVariante?.(cards[0]._seeLetzte, Math.random()) : b.id;
+      zeigAusflug('waldseeAusflug', hilfe, variante);
+    });
+  }
   // Ein eigener, gemeinsamer Abend für die Vorführung. Auch mitten im Dezember.
   document.querySelectorAll('[data-igel]').forEach((b) => b.addEventListener('click', () => {
     document.querySelector('[data-sun="245,4,0"]').click();
@@ -2072,6 +2310,7 @@
     cards[0]._diaryOpen('rueck');
   });
   // ==================== Ende Chronik ====================
+  gartenLink();
   if (TOUR) import('./dev/morgentour.js').then(({ morgentour }) => morgentour(cards, wxStory));
 </script>
 </body>
