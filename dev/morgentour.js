@@ -90,9 +90,9 @@ const grundszenen = {
 };
 const morgen = ['stein', 'igel', 'regen', 'bach'];
 const poststationen = {
-  briefkasten: { dauer: 27000, kurz: 'Tipp auf die rote Fahne, wenn sie wackelt.' },
+  briefkasten: { dauer: 27000, kurz: 'Tipp auf die rote Fahne, wenn sie oben ist.' },
   flaschenpost: { dauer: 46000, kurz: 'Tipp beim Winken aufs Spiegelbild.' },
-  schatz: { dauer: 27000, kurz: 'Tipp auf die Dose, sobald sie auftaucht.' },
+  schatz: { dauer: 27000, kurz: 'Tipp auf die freigelegte Dose.' },
 };
 const ausloeser = {
   stein: '[data-tief="stein"]', igel: '[data-igel="abend"]', regen: '#regenscheibe', bach: '#holzboot', wald: '#wald', waldsee: '#waldsee',
