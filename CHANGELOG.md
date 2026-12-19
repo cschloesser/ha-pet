@@ -2,6 +2,23 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.66.0 (2026-12-19)
+
+**Pikas Pfotenpost**
+
+Eine türkise Pfote und ein schiefes Herz verbinden drei Geschichten. Jede hat ein eigenes Ende beim Zuschauen und eines mit einem Tipp. Du kannst sie in beliebiger Reihenfolge entdecken.
+
+- **Pinos Briefkasten.** Aus einem winzigen Umschlag zieht Pika eine ganze Ziehharmonika aus Papier. Tipp auf die rote Fahne, sobald sie oben ist.
+- **Flaschenpost am Waldsee.** Pika hält ein leeres Blatt hoch. Sein Spiegelbild hat den Brief schon umgedreht. Tipp aufs Wasser, wenn es winkt. Bei ausgeschalteten Freunden bleibt der Gruß anonym.
+- **Rufus auf Schatzsuche.** In einer Blechdose steckt ein Bild seines Lieblingsstöckchens. Tipp auf die Dose, damit Pika das Original zuerst findet.
+- **Garten nach dem Neuladen.** Der Browser merkt sich nach einem abgeschlossenen Besuch die dreistündige Pause für dieselbe Aussaat und denselben Arbeitsschritt. Das verhindert vorzeitiges Gießen und erneutes Säen nach einer späten Ernte. Ein voller Korb kann weiterverarbeitet werden.
+
+Die [lokale Pfotenpost-Tour](README.md#entwicklung) zeigt alle drei Geschichten in 100 Sekunden auf zwei Karten.
+
+**Update von 0.65.0**
+
+Nach dem Update die Karte neu laden. Konfiguration, Helfer und Speicherformate bleiben unverändert. Die erste Pause wird beim nächsten abgeschlossenen Gartenbesuch gespeichert.
+
 ## 0.65.0 (2026-12-19)
 
 **Köttel und gedrehte Häufchen**

@@ -1,5 +1,5 @@
 // Versionsnummer der Karte
 
-const VERSION = '0.65.0';
+const VERSION = '0.66.0';
 
 export { VERSION };

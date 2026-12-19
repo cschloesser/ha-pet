@@ -63,7 +63,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.65.0";
+  var VERSION = "0.66.0";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
