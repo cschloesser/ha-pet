@@ -22,6 +22,10 @@
     <tbody></tbody>
   </table>
   <p>* Geschätzte Zahl verpasster Takte bei 60 Hz aus den Abständen der Browseraufrufe (requestAnimationFrame).</p>
+  <section id="kontrolle" hidden>
+    <h2>Aufräumen auf derselben Karte</h2>
+    <table><thead><tr><th>Zeitpunkt</th><th>Szenenknoten</th><th>Laufende Szenenanimationen</th></tr></thead><tbody></tbody></table>
+  </section>
   <a href="">Erneut messen</a>
 </main>
 <script type="module">
@@ -57,10 +61,10 @@
     zeilen.push({ szene, sekunden: ((t.at(-1) - t[0]) / 1000).toFixed(2), ...messwerte(t) });
   }
 
-  async function wetter(elev, cond = 'partlycloudy') {
+  async function wetter(elev, cond = 'partlycloudy', wind = cond === 'pouring' ? 30 : 8) {
     c._dbgElev = elev;
     c._dbgAz = elev > 4 ? 180 : 260;
-    c._dbgWeather = { cond, wind: cond === 'pouring' ? 30 : 8, temp: cond === 'snowy' ? -2 : 8 };
+    c._dbgWeather = { cond, wind, temp: cond === 'snowy' ? -2 : 8 };
     c._dbgSnow = cond === 'snowy' ? 1 : 0;
     c._applyWeather();
     c._updateSky();
@@ -99,6 +103,21 @@
     }
     const { home, pW, xR, rock } = c._g;
     c._setX(home + pW, true);
+    if (optionen.has('szene')) {
+      const { messgeschichte } = await import('./pi-geschichten.js');
+      await wetter(28, 'partlycloudy', 0);
+      const probe = await messgeschichte(c, optionen, messen);
+      if (probe.length) {
+        const kontrolle = document.getElementById('kontrolle');
+        for (const p of probe) {
+          const tr = kontrolle.querySelector('tbody').insertRow();
+          for (const wert of [p.wann, p.knoten, p.animationen]) tr.insertCell().textContent = wert;
+        }
+        kontrolle.hidden = false;
+        console.table(probe);
+      }
+      return;
+    }
     await wetter(28);
     await messen('Ruhe bei Tag', () => warte(6000));
     await messen('Spaziergang', async () => {
