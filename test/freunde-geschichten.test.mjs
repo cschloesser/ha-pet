@@ -121,6 +121,7 @@ const fertig = ({ c, fr, K, fx, pfoten }) => {
   if (c._fr === fr) assert.ok(!fr.busy);
   assert.ok(!fr.el.inert && !fr.sw.classList.contains('karton-stimme'));
   assert.equal(fr.ohneSprung, false, 'Streicheln darf wieder einen Sprung auslösen');
+  assert.ok(!c._el.pika.classList.contains('shup'));
   assert.equal(c._foods.length, 0);
   assert.deepEqual(K.plan().fd, []);
 };

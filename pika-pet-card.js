@@ -8299,6 +8299,7 @@
   .fl-hebt .ffoot:last-child { transform: translate(12px, -31px) rotate(-23deg); }
   .fl-plopp .fl-korken { transform: translate(-10px, 1px) rotate(22deg); }
   .fl-plopp .ffoot:last-child { transform: translate(18px, -42px) rotate(-42deg); }
+  .fl-zieht .fl-korken { transform: translate(26px, -19px) rotate(30deg); }
   .fl-zieht .fl-rolle { transform: translateX(-36px) scale(.82); }
   .fl-zieht .ffoot:last-child { transform: translate(18px, -37px) rotate(-25deg); }
   .fl-liest .fl-glas { transform: translate(10px, 82px) rotate(180deg); }
@@ -17459,7 +17460,7 @@
       const oben = s.brief = einlegen(this._el.pika);
       const unten = s.spiegelbrief = einlegen(s.bild);
       const beide = [oben.k, unten.k];
-      P.add("see-schaut");
+      P.add("see-schaut", "shup");
       B.add("see-schaut");
       await this._wait(1900);
       this._say("Post?", 1250);
@@ -17552,7 +17553,7 @@
       s.spiegelbrief?.weg();
       s.brief = s.spiegelbrief = null;
       s.bild?.classList.remove("see-postbild");
-      this._el.pika.classList.remove("see-mitlesen", "see-schief", "see-traegt");
+      this._el.pika.classList.remove("see-mitlesen", "see-schief", "see-traegt", "shup");
     }
   };
 
@@ -26559,6 +26560,7 @@
           loslassen.push(postGriff(this._el.pika, post.querySelector(".post-griff-p")));
           loslassen.push(postGriff(fr.el, post.querySelector(".post-griff-f")));
           for (const k of [P, F]) k.add("post-blick");
+          P.add("shup");
           await w(750);
           this._frSay(fr, "Für dich!", 1550);
           F.add("post-reicht");
@@ -26631,6 +26633,7 @@
           for (const los of loslassen) los();
           taste.remove();
           post.remove();
+          P.remove("shup");
           for (const k of [P, F]) k.remove("post-blick", "post-reicht", "post-spaeht", "post-staunt", "post-lugt", "post-liest", "post-laechelt");
         }
       }, { ohneSprung: true });

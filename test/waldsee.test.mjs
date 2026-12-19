@@ -135,6 +135,7 @@ for (const ruhig of [false, true]) {
     const start = W.jetzt() - 40;
     const a = A.c._ausflug, b = B.c._ausflug;
     Object.assign(A.c._cfg, { friend: true, friend_name: 'Pepper' });
+    A.c._el.pika.classList.add('cool');
     const tasten = [];
     for (const c of [A.c, B.c]) {
       const taste = c._ausflugTaste;
@@ -168,6 +169,7 @@ for (const ruhig of [false, true]) {
     assert.ok(a.brief.k.contains('fl-gruss') && !a.brief.k.contains('fl-auge'));
     await bis(W, () => a.spiegelbrief.k.contains('fl-auge'));
     assert.ok(a.brief.k.contains('fl-auge'));
+    assert.ok(A.c._el.pika.classList.contains('shup'), 'Sonnenbrille auf der Stirn');
     await bis(W, () => b.brief.k.contains('fl-hoeher'));
     assert.ok(B.c._el.pika.classList.contains('see-schief') && !b.brief.k.contains('fl-gruss'));
     await bis(W, () => b.bild.classList.contains('see-zunge'));

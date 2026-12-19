@@ -148,6 +148,7 @@ export const zuhause = (c, s) => {
   assert.equal(c._el.scene.teile.length, 0, 'Kulissen und Requisiten abgebaut');
   if (s.variante === 'flaschenpost') {
     assert.ok(!s.brief && !s.spiegelbrief);
+    assert.ok(!c._el.pika.classList.contains('shup'));
     for (const figur of [c._el.pika, s.bild]) {
       if (!figur?.fuesse) continue;
       assert.equal(figur.figur.teile.length, 3);

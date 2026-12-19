@@ -21,6 +21,7 @@ export const STYLE_SEE_POST = `
   .fl-hebt .ffoot:last-child { transform: translate(12px, -31px) rotate(-23deg); }
   .fl-plopp .fl-korken { transform: translate(-10px, 1px) rotate(22deg); }
   .fl-plopp .ffoot:last-child { transform: translate(18px, -42px) rotate(-42deg); }
+  .fl-zieht .fl-korken { transform: translate(26px, -19px) rotate(30deg); }
   .fl-zieht .fl-rolle { transform: translateX(-36px) scale(.82); }
   .fl-zieht .ffoot:last-child { transform: translate(18px, -37px) rotate(-25deg); }
   .fl-liest .fl-glas { transform: translate(10px, 82px) rotate(180deg); }

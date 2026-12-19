@@ -36,6 +36,7 @@ export class FreundePost {
         loslassen.push(postGriff(this._el.pika, post.querySelector('.post-griff-p')));
         loslassen.push(postGriff(fr.el, post.querySelector('.post-griff-f')));
         for (const k of [P, F]) k.add('post-blick');
+        P.add('shup');
         await w(750);
         this._frSay(fr, 'Für dich!', 1550);
         F.add('post-reicht');
@@ -114,6 +115,7 @@ export class FreundePost {
         for (const los of loslassen) los();
         taste.remove();
         post.remove();
+        P.remove('shup');
         for (const k of [P, F]) k.remove('post-blick', 'post-reicht', 'post-spaeht', 'post-staunt', 'post-lugt', 'post-liest', 'post-laechelt');
       }
     }, { ohneSprung: true });

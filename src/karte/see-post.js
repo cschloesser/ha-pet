@@ -26,7 +26,7 @@ export class SeePost {
     const oben = s.brief = einlegen(this._el.pika);
     const unten = s.spiegelbrief = einlegen(s.bild);
     const beide = [oben.k, unten.k];
-    P.add('see-schaut');
+    P.add('see-schaut', 'shup'); // Sonnenbrille auf die Stirn, das Kuckuck-Auge bleibt frei
     B.add('see-schaut');
     await this._wait(1900);
     this._say('Post?', 1250);
@@ -125,6 +125,6 @@ export class SeePost {
     s.spiegelbrief?.weg();
     s.brief = s.spiegelbrief = null;
     s.bild?.classList.remove('see-postbild');
-    this._el.pika.classList.remove('see-mitlesen', 'see-schief', 'see-traegt');
+    this._el.pika.classList.remove('see-mitlesen', 'see-schief', 'see-traegt', 'shup');
   }
 }
