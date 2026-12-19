@@ -4,7 +4,7 @@
 
 **Umgesetzt in [0.64.0](../CHANGELOG.md)** · [Grüner Daumen](../README.md#grüner-daumen) hat eine eigene Gartenansicht. Pika läuft links aus dem Bild zum Erdbeerbeet und rechts wieder nach Hause. [In der Vorschau](../preview.html#garten) lässt sich die Gartenuhr vorstellen. Der optionale Helfer `garden_entity` ist jetzt verfügbar. Die [Speichertests](../test/garten-speicher.test.mjs) prüfen das Zusammenspiel zweier Karten. Abschnitt 3 hält den ursprünglichen Entwurf fest.
 
-**Umgesetzt in [0.63.0](../CHANGELOG.md)** · Am Waldsee wechseln [vier Überraschungen](../README.md#vier-überraschungen-am-waldsee) zufällig. In [„Verkehrte Welt“](../preview.html?tour=verkehrt) bleibt das Spiegelbild sitzen, wenn Pika geht.
+**Umgesetzt in [0.63.0](../CHANGELOG.md)** · Am Waldsee wechselten ursprünglich vier Überraschungen zufällig. In [„Verkehrte Welt“](../preview.html?tour=verkehrt) bleibt das Spiegelbild sitzen, wenn Pika geht. Mit der [Flaschenpost](../preview.html?tour=flaschenpost) sind es nun [fünf Varianten](../README.md#fünf-überraschungen-am-waldsee).
 
 **Umgesetzt in [0.62.0](../CHANGELOG.md)** · Der [Waldsee](../preview.html?tour=waldsee) ist das dritte Ausflugsziel. Die erste Geschichte dreht sich um Pikas Spiegelbild. Angeln, Flaschenpost und Schlittschuhlaufen bleiben Ideen für spätere Besuche.
 
