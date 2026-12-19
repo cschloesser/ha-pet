@@ -162,7 +162,7 @@ export const zuhause = (c, s) => {
   for (const k of ['pika', 'props', 'gifts', 'poops', 'mice', 'birds', 'phits', 'ptags', 'festF', 'festB', 'fx']) assert.ok(!c._el[k].inert, k);
   for (const k of ['carry', 'bach-blick', 'bach-neigt', 'bach-auf',
     'see-schaut', 'see-kopf', 'see-zu', 'see-staunt', 'see-winkt', 'see-duckt', 'see-zunge', 'see-lacht',
-    'see-kitzelt', 'see-niest', 'see-grummelt', 'see-fehlt', 'see-schaut-nach', 'see-mitlesen', 'see-schief',
+    'see-kitzelt', 'see-niest', 'see-grummelt', 'see-fehlt', 'see-schaut-nach', 'see-mitlesen', 'see-schief', 'see-traegt',
     'wald-horcht', 'wald-kopf', 'wald-pfote', 'wald-klopft', 'wald-freut']) assert.ok(!c._el.pika.classList.contains(k), k);
   assert.ok(s.animationen.every((a) => a.aus));
 };

@@ -1769,6 +1769,9 @@
       c._updateSky();
       c._setX(c._g.home + 0.9 * c._g.pW, true);
       c._greetDue = false;
+      // Nach der Heimkehr noch die Wiese sehen, auch wenn die andere
+      // Karte länger braucht und der leere Demogarten schon starten könnte.
+      if (c._gardenNow) c._gardenPause = Math.max(c._gardenPause || 0, c._gardenNow() + 60000);
       c._dbgSee = variante;
       c._next = aktion;
       c._startCritters();

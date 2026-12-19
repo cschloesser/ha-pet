@@ -57,7 +57,7 @@ export const STYLE_POST = `
      schließen an den Knicken bei -18 und +18 bündig aneinander an. */
   .post-papier {
     opacity: 0; transform: translate(-3px, -35px) scale(.2, .06);
-    transition: transform .58s cubic-bezier(.25,.9,.42,1.19), opacity .22s;
+    transition: transform .55s ease-in-out, opacity .22s;
   }
   .post-falte { transition: transform .72s ease-in-out; }
   .post-links { transform: translateY(9px) skewY(14deg); }
@@ -92,6 +92,12 @@ export const STYLE_POST = `
   .post-dach .post-papier { transform: translate(0, -78px) rotate(4deg); }
   .post-dach .post-pika { transform: translate(-29px, -56px) rotate(-36deg); }
   .post-dach .post-pino { transform: translate(26px, -59px) rotate(29deg) scale(.94, 1.16); }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-halt { transition: transform .48s ease-in-out; }
+    .post-offen:not(.post-ecke, .post-fangen) :is(.post-papier, .post-pika, .post-pino) {
+      transition-timing-function: cubic-bezier(.25,.9,.42,1.19);
+    }
+  }
   .post-ende .post-papier, .post-ende .post-kasten { transition: opacity .48s; opacity: 0; }
   .post-ende .post-pika { transform: translate(-46px, -4px); }
   .post-ende .post-pino { transform: translate(51px, -4px) scale(.85); }

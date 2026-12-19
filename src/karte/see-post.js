@@ -116,6 +116,7 @@ export class SeePost {
     for (const k of [oben, unten]) k.add('fl-zu');
     await this._wait(720);
     for (const k of [oben, unten]) k.add('fl-traegt');
+    P.add('see-traegt');
     await this._wait(560);
   }
 
@@ -124,6 +125,6 @@ export class SeePost {
     s.spiegelbrief?.weg();
     s.brief = s.spiegelbrief = null;
     s.bild?.classList.remove('see-postbild');
-    this._el.pika.classList.remove('see-mitlesen', 'see-schief');
+    this._el.pika.classList.remove('see-mitlesen', 'see-schief', 'see-traegt');
   }
 }

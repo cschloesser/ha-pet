@@ -33,6 +33,22 @@ const wende = (pino = false) => {
   return { c, W, bild };
 };
 
+test('Sofortiger Richtungswechsel beim Abbruch des Briefkastens wartet nicht auf die ausgeliehene Pfote', async () => {
+  for (const pino of [false, true]) {
+    const { c, W, bild } = wende(pino);
+    const alle = bild.querySelectorAll;
+    bild.classList.add('post-blick');
+    bild.querySelectorAll = () => alle().slice(0, 2);
+    // Ein neuer Vorschauknopf kann sofort starten, vor dem finally des Spiels.
+    c._wende(bild, -1);
+    bild.querySelectorAll = alle;
+    bild.classList.remove('post-blick');
+    await W.vor(400);
+    assert.ok(!bild._dreht && !bild.classList.contains('wendet'));
+    assert.ok(!bild.querySelector('.flip').style.transform);
+  }
+});
+
 test('Pinos Weihnachtsmütze sitzt auch während der Wende über der Stirn', async () => {
   const { c, W, bild } = wende(true);
   bild.parentElement.classList.add('fest-xmas');

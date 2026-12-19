@@ -346,7 +346,7 @@ try {
   for (const [ort, a] of Object.entries(ausfluege)) {
     const alle = process.argv.includes('--' + ort);
     let reste = `.auf-ausflug, .${a.klasse}, .${ort}-h, .${ort}-v, .ausflug-busch`;
-    if (ort === 'waldsee') reste += ', .see-spiegel, .see-duckt, .see-winkt, .see-seerose, .see-sitz, .see-post, .see-schief, .see-mitlesen';
+    if (ort === 'waldsee') reste += ', .see-spiegel, .see-duckt, .see-winkt, .see-seerose, .see-sitz, .see-post, .see-schief, .see-mitlesen, .see-traegt';
     if (alle) spiele.push([ort, ort + 'Ausflug', reste]);
     if (ort === 'waldsee' && (alle || process.argv.includes('--flaschenpost'))) spiele.push([ort, ort + 'Ausflug', reste, 'flaschenpost']);
   }

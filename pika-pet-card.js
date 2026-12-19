@@ -5300,7 +5300,7 @@
      schließen an den Knicken bei -18 und +18 bündig aneinander an. */
   .post-papier {
     opacity: 0; transform: translate(-3px, -35px) scale(.2, .06);
-    transition: transform .58s cubic-bezier(.25,.9,.42,1.19), opacity .22s;
+    transition: transform .55s ease-in-out, opacity .22s;
   }
   .post-falte { transition: transform .72s ease-in-out; }
   .post-links { transform: translateY(9px) skewY(14deg); }
@@ -5335,6 +5335,12 @@
   .post-dach .post-papier { transform: translate(0, -78px) rotate(4deg); }
   .post-dach .post-pika { transform: translate(-29px, -56px) rotate(-36deg); }
   .post-dach .post-pino { transform: translate(26px, -59px) rotate(29deg) scale(.94, 1.16); }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-halt { transition: transform .48s ease-in-out; }
+    .post-offen:not(.post-ecke, .post-fangen) :is(.post-papier, .post-pika, .post-pino) {
+      transition-timing-function: cubic-bezier(.25,.9,.42,1.19);
+    }
+  }
   .post-ende .post-papier, .post-ende .post-kasten { transition: opacity .48s; opacity: 0; }
   .post-ende .post-pika { transform: translate(-46px, -4px); }
   .post-ende .post-pino { transform: translate(51px, -4px) scale(.85); }
@@ -8348,6 +8354,9 @@
       65% { transform: translate(138px, 110px) rotate(-7deg); }
     }
     .fl-glas { transition: transform .79s ease-in-out; }
+    /* Erst spiegeln, wenn auch der Boden der Flasche aus dem Wasser ist. */
+    .see-spiegel .fl-hebt:not(.fl-plopp) .fl-glas { animation: fl-auftauchen .28s .51s backwards; }
+    @keyframes fl-auftauchen { from { opacity: 0; } }
     .fl-schatten { transition: opacity .22s; }
     .fl-liest:not(.fl-rollt) .fl-schatten { transition-delay: .6s; }
     .am-waldsee .pika .fl-hebt .feet > .ffoot { transition-duration: .5s; }
@@ -8356,7 +8365,7 @@
     .fl-rolle { transition: transform .61s ease-in-out, opacity .33s; }
     .fl-blatt { transition: transform .51s ease-in-out, opacity .36s; }
     .fl-blatt .pfotensiegel { transition: opacity .24s; }
-    .fl-wendet .fl-blatt { transition-duration: .34s; }
+    .fl-wendet .fl-blatt, .am-waldsee .pika .fl-wendet .feet > .ffoot { transition-duration: .34s; }
     .fl-zeigt .ffoot:last-child { animation: fl-antippen 1.24s ease-in-out; }
     @keyframes fl-antippen {
       28%, 77% { transform: translate(-4px, -21px) rotate(24deg); }
@@ -17363,10 +17372,12 @@
     <path d="M-12-8L0 1L12-8" fill="#ffe5ab"/>
     <circle cy="1" r="3" fill="#e75340" stroke="none"/>
   </g>
-  ${BRIEF}
-  <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
-    <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
-    <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+  <g class="post-halt">
+    ${BRIEF}
+    <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
+      <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
+      <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+    </g>
   </g>
 </g></svg>`;
 
@@ -17506,6 +17517,7 @@
       for (const k of [oben, unten]) k.add("fl-zu");
       await this._wait(720);
       for (const k of [oben, unten]) k.add("fl-traegt");
+      P.add("see-traegt");
       await this._wait(560);
     }
     _seePostEnde(s) {
@@ -17513,7 +17525,7 @@
       s.spiegelbrief?.weg();
       s.brief = s.spiegelbrief = null;
       s.bild?.classList.remove("see-postbild");
-      this._el.pika.classList.remove("see-mitlesen", "see-schief");
+      this._el.pika.classList.remove("see-mitlesen", "see-schief", "see-traegt");
     }
   };
 
@@ -20054,6 +20066,8 @@
         "gaming",
         "rout",
         "rin",
+        "post-blick",
+        "see-traegt",
         "spy",
         "wcan",
         "sling",
@@ -26527,7 +26541,7 @@
           await w(830);
           F.remove("post-reicht");
           K2.add("post-bereit");
-          await w(470);
+          if (!calmMotion()) await w(360);
           this._el.fx.appendChild(taste);
           const tipp = await this._frWahl(fr, w, taste, (ms) => {
             if (ms === 750) P.add("post-spaeht");
@@ -26555,10 +26569,10 @@
           if (tipp) {
             this._say("Festhalten!", 1450);
             K2.add("post-fangen");
-            await w(1480);
+            await w(1750);
             K2.add("post-glatt");
             for (const k of [P, F]) k.add("post-liest");
-            await w(1530);
+            await w(1950);
             this._say("Das sind wir!", 1700);
             P.remove("post-liest");
             await w(1850);
@@ -26572,8 +26586,10 @@
             await w(1560);
             F.remove("post-spaeht");
             K2.add("post-dach");
-            await this._frGegenueber(fr, w, 0.83);
-            post.style.left = `${(this._x + fr.x) / 2}px`;
+            const heran = this._frGegenueber(fr, w, 0.83);
+            const versatz = ((this._x + fr.x) / 2 - mitte) * this._dir * 100 / pH;
+            post.querySelector(".post-halt").style.transform = `translateX(${versatz}px)`;
+            await heran;
             for (const k of [P, F]) k.add("post-lugt");
             await w(1450);
           }

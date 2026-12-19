@@ -65,9 +65,11 @@ export const BRIEFKASTEN = `<svg viewBox="0 0 240 140" aria-hidden="true"><g tra
     <path d="M-12-8L0 1L12-8" fill="#ffe5ab"/>
     <circle cy="1" r="3" fill="#e75340" stroke="none"/>
   </g>
-  ${BRIEF}
-  <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
-    <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
-    <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+  <g class="post-halt">
+    ${BRIEF}
+    <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
+      <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
+      <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+    </g>
   </g>
 </g></svg>`;

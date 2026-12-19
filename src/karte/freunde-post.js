@@ -1,8 +1,9 @@
 import { BRIEFKASTEN } from '../grafik/pfotenpost.js';
+import { calmMotion } from '../logik/bewegung-reduzieren.js';
 
 // Die äußerste Vorderpfote greift über die Papierkante. Sie kommt aus dem
 // Original-SVG und kehrt auch bei Abbruch an dieselbe Stelle zurück.
-export function postGriff(figur, ziel) {
+function postGriff(figur, ziel) {
   const fuesse = figur.querySelector('.feet');
   const pfote = fuesse.querySelector('.ffoot:last-child');
   ziel.appendChild(pfote);
@@ -44,7 +45,7 @@ export class FreundePost {
         await w(830);
         F.remove('post-reicht');
         K.add('post-bereit');
-        await w(470);
+        if (!calmMotion()) await w(360);
         this._el.fx.appendChild(taste);
         const tipp = await this._frWahl(fr, w, taste, (ms) => {
           if (ms === 750) P.add('post-spaeht');
@@ -73,10 +74,10 @@ export class FreundePost {
         if (tipp) {
           this._say('Festhalten!', 1450);
           K.add('post-fangen');
-          await w(1480);
+          await w(1750);
           K.add('post-glatt');
           for (const k of [P, F]) k.add('post-liest');
-          await w(1530);
+          await w(1950);
           this._say('Das sind wir!', 1700);
           P.remove('post-liest');
           await w(1850);
@@ -92,8 +93,13 @@ export class FreundePost {
           await w(1560);
           F.remove('post-spaeht');
           K.add('post-dach');
-          await this._frGegenueber(fr, w, .83);
-          post.style.left = `${(this._x + fr.x) / 2}px`;
+          // Am Rand macht manchmal nur einer den Schritt. Auf der vorderen
+          // Spur stehen beide Ziele beim Losgehen fest. Nur das Papier mit
+          // den Pfoten folgt der neuen Mitte, der Kasten bleibt im Gras.
+          const heran = this._frGegenueber(fr, w, .83);
+          const versatz = ((this._x + fr.x) / 2 - mitte) * this._dir * 100 / pH;
+          post.querySelector('.post-halt').style.transform = `translateX(${versatz}px)`;
+          await heran;
           for (const k of [P, F]) k.add('post-lugt');
           await w(1450);
         }

@@ -241,7 +241,9 @@ export class Bausteine {
     const pika = el === this._el.pika;
     if (pika && (this._inside || this._shyState || this._a2LanternCarry)) return;
     const k = el.classList;
-    const frei = !['eating', 'reading', 'cooking', 'crafting', 'coffee', 'gaming', 'rout', 'rin',
+    // Beim sofortigen Szenenwechsel kann die Pfote noch am Papier liegen.
+    // Mit der Flasche im Maul drehen sich Figur und Glas als Ganzes.
+    const frei = !['eating', 'reading', 'cooking', 'crafting', 'coffee', 'gaming', 'rout', 'rin', 'post-blick', 'see-traegt',
       'spy', 'wcan', 'sling', 'tablet', 'boating', 'painting', 'crowned'].some((c) => k.contains(c))
       && (!k.contains('carry') || !el.querySelector('.mfood.item') || !!el.querySelector('.bach-holz'));
     const pino = k.contains('fr-pino');

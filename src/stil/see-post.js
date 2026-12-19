@@ -76,6 +76,9 @@ export const STYLE_SEE_POST = `
       65% { transform: translate(138px, 110px) rotate(-7deg); }
     }
     .fl-glas { transition: transform .79s ease-in-out; }
+    /* Erst spiegeln, wenn auch der Boden der Flasche aus dem Wasser ist. */
+    .see-spiegel .fl-hebt:not(.fl-plopp) .fl-glas { animation: fl-auftauchen .28s .51s backwards; }
+    @keyframes fl-auftauchen { from { opacity: 0; } }
     .fl-schatten { transition: opacity .22s; }
     .fl-liest:not(.fl-rollt) .fl-schatten { transition-delay: .6s; }
     .am-waldsee .pika .fl-hebt .feet > .ffoot { transition-duration: .5s; }
@@ -84,7 +87,7 @@ export const STYLE_SEE_POST = `
     .fl-rolle { transition: transform .61s ease-in-out, opacity .33s; }
     .fl-blatt { transition: transform .51s ease-in-out, opacity .36s; }
     .fl-blatt .pfotensiegel { transition: opacity .24s; }
-    .fl-wendet .fl-blatt { transition-duration: .34s; }
+    .fl-wendet .fl-blatt, .am-waldsee .pika .fl-wendet .feet > .ffoot { transition-duration: .34s; }
     .fl-zeigt .ffoot:last-child { animation: fl-antippen 1.24s ease-in-out; }
     @keyframes fl-antippen {
       28%, 77% { transform: translate(-4px, -21px) rotate(24deg); }
