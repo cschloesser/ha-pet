@@ -22,7 +22,7 @@
   .tour-link { color: #eddda6; font-size: 13px; padding: 4px 8px; }
 </style>
 <script>
-  const TOUR = new URLSearchParams(location.search).has('tour');
+  const TOUR = new URLSearchParams(location.search).has('tour') || location.hash === '#briefkasten';
   if (TOUR) document.write('<link rel="stylesheet" href="dev/morgentour.css">');
 </script>
 </head>
@@ -172,6 +172,7 @@
   <button data-fr="squeakDuet">Pika: Piep-Duett</button>
   <i style="flex-basis:100%"></i><b></b>
   <button id="erdbeere" data-frg="berryFriend" data-frgk="pino" aria-describedby="beerenhilfe">Pino: Die letzte Erdbeere</button>
+  <button id="briefkasten" data-frg="mailFriend" data-frgk="pino" aria-describedby="briefhilfe">Pinos Briefkasten</button>
   <button id="karton" data-frg="boxFriend" data-frgk="katzumi" aria-describedby="kartonhilfe">Katzumis Lieblingskarton</button>
   <button id="rufus" data-frg="shakeFriend" data-frgk="rufus" aria-describedby="rufushilfe">Rufus schüttelt sich trocken</button>
   <button data-frg="fetchFriend" data-frgk="rufus">Rufus: Stöckchen holen</button>
@@ -476,6 +477,7 @@
   <button id="waldsee" aria-describedby="waldseehilfe" title="Eine zufällige Szene am Waldsee auf beiden Karten">Das Spiegelbild im Waldsee</button>
   <button id="winterlied">Duett im Schnee</button>
   <a class="tour-link" href="#erdbeere">Zu Pinos Erdbeere</a>
+  <a class="tour-link" href="?tour=briefkasten">Zu Pinos Briefkasten</a>
   <a class="tour-link" href="#karton">Zu Katzumis Karton</a>
   <a class="tour-link" href="#rufus">Zu Rufus und dem Blatt</a>
   <a class="tour-link" href="?tour">Zur Morgentour</a>
@@ -510,6 +512,7 @@
   </span>
   <span id="gartenhilfe" hidden><strong>„Grüner Daumen“ zeigt Pikas nächsten Schritt.</strong> Nach 6 Stunden keimt die Saat, nach 24 Stunden blüht sie. Nach 48 Stunden kann Pika ernten und Marmelade kochen. Nach 72 Stunden sät er wieder, auch wenn noch Marmelade da ist. Verpasst er das Frühstück, gibt es sein Brot am Nachmittag oder Abend. Die Vorschau springt bei Bedarf zum nächsten Tag.</span>
   <span id="beerenhilfe" hidden><strong>Wer teilt die letzte Erdbeere?</strong> Tipp auf die Beere, dann teilt Pika. Schaust du einfach zu, teilt Pino.</span>
+  <span id="briefhilfe" hidden><strong>Ein winziger Brief für Pika.</strong> Tipp auf einer Karte auf die rote Fahne, wenn sie wackelt. Lass dich auf der anderen überraschen.</span>
   <span id="kartonhilfe" hidden><strong>Wo ist Katzumi?</strong> Klopf mit einem Tipp an den Karton, dann schaut sie heraus. Sonst macht sie es sich darin gemütlich.</span>
   <span id="rufushilfe" hidden><strong>Rufus schüttelt sich trocken.</strong> Tipp auf das Blatt zwischen den beiden, damit Pika sich schützt. Sonst wird er pitschnass.</span>
   <span id="waldhilfe" hidden><strong>Wer klopft da?</strong> Tipp auf den Baumstamm beim Specht. Pika antwortet mit seinem eigenen Rhythmus. Ohne Tipp klopft er den Takt des Spechts nach.</span>
@@ -1226,7 +1229,7 @@
     b.addEventListener('click', () => {
       if (hilfe) {
         spielWetter();
-        zeigHilfe(hilfe);
+        if (!TOUR) zeigHilfe(hilfe);
       }
       for (const c of cards) {
         if (hilfe) {
@@ -1690,6 +1693,8 @@
     if (ziel === haeufchen) vergleich.click();
     if (!vergleich.disabled && ziel?.matches('#haeufchen button')) ziel.click();
     if (ziel?.matches('#bar-garten button')) ziel.click();
+    // Nach dem nativen Sprung zur Freundesleiste die beiden Karten ins Bild holen.
+    if (ziel?.matches('#briefkasten')) requestAnimationFrame(() => ziel.click());
   };
   window.addEventListener('hashchange', demoLink);
 

@@ -33,6 +33,7 @@ import { Feste } from './karte/feste.js';
 import { Zustand } from './karte/zustand.js';
 import { Pino } from './karte/pino.js';
 import { FreundeBeere } from './karte/freunde-beere.js';
+import { FreundePost } from './karte/freunde-post.js';
 import { FreundeKarton } from './karte/freunde-karton.js';
 import { FreundeRufus } from './karte/freunde-rufus.js';
 import { Himmel } from './karte/himmel.js';
@@ -611,7 +612,7 @@ class PikaPetCard extends HTMLElement {
 // Bau (dev/build.mjs) und bricht sonst ab.
 const TEILE = [
   Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Ausfluege, Bach, Wald, Waldsee, SeeSeerose, Winterlied, Flugzeuge, Beschaeftigungen,
-  BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, FreundeBeere, FreundeKarton,
+  BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, FreundeBeere, FreundePost, FreundeKarton,
   FreundeRufus, Himmel, Wetter, HausBote, Garten, Gartenweg, GartenSpeicher, Fruehstueck,
   Kaffee, Paeckchen, Schaetze, Tagesplan, BeschaeftigungenKlein, Chronik, Urlaub, Signale, Fenster, Messung,
   // Album 2 (seit 0.46): die Schnittstelle und je Schatz ein Teil (leer, solange er nicht gebaut ist)

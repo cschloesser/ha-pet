@@ -80,6 +80,11 @@ export function morgentour(karten, wetter) {
     seeVarianten[b.id] = [b.textContent, hilfe.textContent];
   }
   const szenen = { ...seeVarianten, ...grundszenen };
+  const post = document.querySelector('#briefkasten:enabled');
+  if (post) {
+    szenen.briefkasten = [post.textContent, document.getElementById('briefhilfe').textContent];
+    ausloeser.briefkasten = '#briefkasten';
+  }
   const amSee = (k) => k === 'waldsee' || Object.hasOwn(seeVarianten, k);
   const knopf = (k) => `<button data-szene="${k}" aria-pressed="false">${piktogramme[k] || ''}<span>${szenen[k][0]}</span></button>`;
   document.title = 'Pika · Morgentour';
@@ -264,7 +269,7 @@ export function morgentour(karten, wetter) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (automatisch || wartet)) lauf(false);
   });
-  const start = new URLSearchParams(location.search).get('tour');
+  const start = new URLSearchParams(location.search).get('tour') ?? location.hash.slice(1);
   if (start === 'runde') lauf(true);
   if (automatisch) zeig(tour[0]);
   else if (Object.hasOwn(szenen, start)) zeig(start);

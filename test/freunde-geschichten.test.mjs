@@ -28,7 +28,7 @@ class Teil {
   querySelectorAll() { return []; }
   getBoundingClientRect() { return {}; }
   append(...els) { for (const el of els) this.appendChild(el); }
-  appendChild(el) { el.parentElement = this; this.children.push(el); return el; }
+  appendChild(el) { el.remove(); el.parentElement = this; this.children.push(el); return el; }
   remove() {
     if (this.parentElement) this.parentElement.children.splice(this.parentElement.children.indexOf(this), 1);
     this.parentElement = null;
@@ -71,6 +71,10 @@ const besuch = (ruhig = false, glas = null) => {
     c.shadowRoot = { activeElement: null };
     for (const k of ['pika', 'friends', 'fx', 'mfood']) c._el[k] = Object.assign(new Teil(), { wurzel: c.shadowRoot });
     const fr = c._fr = c._friendBuild(gast);
+    for (const figur of [c._el.pika, fr.el]) {
+      const fuesse = figur.querySelector('.feet');
+      fuesse.append(new Teil('ellipse'), new Teil('ellipse'), fuesse.querySelector('.ffoot:last-child'));
+    }
     Object.assign(fr, { arrived: true, greeted: true, until: W.jetzt() + 180000, x: w * (links ? .45 : .67) });
     if (glas) {
       c._sicht = true;
@@ -97,12 +101,16 @@ const fokus = (c, knopf) => {
   assert.equal(c.shadowRoot.activeElement, knopf);
 };
 const fertig = ({ c, fr, K, fx }) => {
-  for (const k of ['fr-beerenteller', 'fr-rufus', 'rufus-spritzer', 'fr-karton', 'fr-schachtel']) assert.ok(!fx(k), k);
+  for (const k of ['fr-beerenteller', 'fr-rufus', 'rufus-spritzer', 'fr-karton', 'fr-schachtel', 'fr-post', 'fr-briefkasten']) assert.ok(!fx(k), k);
   assert.ok(!c._el.friends.children.some((el) => el.classList.contains('karton-hinten')), 'Rückwand abgeräumt');
   for (const el of [c._el.pika, fr.el]) {
+    const fuesse = el.querySelector('.feet');
+    assert.equal(fuesse.children.length, 3);
+    assert.equal(fuesse.children.at(-1), fuesse.querySelector('.ffoot:last-child'), 'dieselbe Pfote steht wieder am Boden');
     const teile = el.querySelector('.br').children;
     for (const k of ['rufus-tropft', 'rufus-schild']) assert.ok(!teile.some((e) => e.classList.contains(k)), k);
     for (const k of ['beere-teilen', 'beere-rot', 'beere-greift', 'beere-schiebt', 'beere-schaut', 'beere-leckt', 'carry', 'eating',
+      'post-blick', 'post-reicht', 'post-spaeht', 'post-staunt', 'post-lugt', 'post-liest', 'post-laechelt',
       'rufus-feucht', 'rufus-schuettelt', 'rufus-blatt', 'rufus-nass', 'rufus-staunt', 'rufus-duckt', 'rufus-holt-luft', 'rufus-flauschig',
       'karton-lugt', 'karton-versteckt', 'karton-oben', 'karton-schlaf', 'karton-hinein', 'karton-heraus', 'karton-sucht', 'karton-lauscht']) {
       assert.ok(!el.classList.contains(k), k);
@@ -257,6 +265,31 @@ test('Abbruch, Besuchsende und Verschwinden räumen die Szene in jeder Phase auf
 
 const geschichten = [
   {
+    gast: 'pino', aktion: 'mailFriend', taste: 'fr-briefkasten',
+    titel: 'Pinos Brief zeigt mit Tipp die Zeichnung, sonst lugen die beiden unter dem Papier hervor',
+    bereit: (s) => s.fx('fr-post')?.classList.contains('post-bereit'),
+    antwort: (s) => s.fx('fr-post')?.classList.contains('post-glatt') || s.fr.el.classList.contains('post-lugt'),
+    pruefen(s, tipp) {
+      const post = s.fx('fr-post');
+      assert.match(post.innerHTML, /pfotensiegel/);
+      assert.equal((post.innerHTML.match(/class="post-falte /g) || []).length, 3);
+      assert.ok(post.classList.contains('post-offen'));
+      assert.equal(post.classList.contains('post-glatt'), tipp);
+      assert.equal(post.classList.contains('post-dach'), !tipp);
+      assert.equal(s.c._el.pika.classList.contains('post-lugt'), !tipp);
+      for (const [el, griff] of [[s.c._el.pika, 'p'], [s.fr.el, 'f']]) {
+        const fuesse = el.querySelector('.feet');
+        assert.equal(fuesse.children.length, 2);
+        assert.equal(post.querySelector('.post-griff-' + griff).children[0], fuesse.querySelector('.ffoot:last-child'));
+      }
+    },
+    worte(s, tipp) {
+      assert.ok(s.freund.includes('Für dich!'));
+      assert.equal(s.pika.includes('Das sind wir!'), tipp);
+      assert.equal(s.pika.includes('Kurz?!'), !tipp);
+    },
+  },
+  {
     gast: 'rufus', aktion: 'shakeFriend', taste: 'fr-rufus',
     titel: 'Rufus schüttelt sich, ein Tipp schützt Pika mit dem Blatt',
     bereit: (s) => s.fr.el.classList.contains('rufus-feucht'),
@@ -320,10 +353,12 @@ for (const g of geschichten) {
         const [l, r] = s.c._frRange();
         assert.ok(s.fr.x >= l && s.fr.x <= r);
         fokus(s.c, s.fx(g.taste));
+        if (g.aktion === 'mailFriend') assert.match(s.fx(g.taste)['aria-label'], /Fahne.*Pika.*Pepper/);
       }
       assert.equal(a.c._dir, -b.c._dir);
       a.fx(g.taste).click();
       assert.ok(!offen(a) && offen(b));
+      a.fx(g.taste).click(); // Noch ein Tipp in derselben Viertelsekunde bleibt wirkungslos.
       // Auf A reagiert der Gast auf den Tipp, auf B erst nach Ablauf der Wartezeit.
       for (const s of [a, b]) {
         await bis(W, () => g.antwort(s));
@@ -369,3 +404,20 @@ for (const g of geschichten) {
     }
   });
 }
+
+test('Briefkasten aufbauen, öffnen und hochheben lässt sich ohne Spuren abbrechen', async () => {
+  for (const phase of ['post-schickt', 'post-zieht', 'post-offen', 'post-ecke', 'post-dach', 'post-ende']) {
+    const { W, spiel } = besuch();
+    const s = spiel('A', { aktion: 'mailFriend' });
+    await bis(W, () => s.fx('fr-post')?.classList.contains(phase));
+    const abbruch = assert.rejects(s.lauf, (e) => e.constructor.name === 'Cancel');
+    if (phase === 'post-offen') s.c._friendGone(s.fr);
+    else s.c._interrupt();
+    await abbruch;
+    await W.vor(20000);
+    fertig(s);
+    assert.deepEqual(s.K.geschrieben(PLAN), []);
+    assert.deepEqual(s.K.geschrieben(ZUSTAND), []);
+    assert.deepEqual(W.warnungen, []);
+  }
+});

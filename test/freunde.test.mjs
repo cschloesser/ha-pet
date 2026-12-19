@@ -350,7 +350,7 @@ const titel = (F) => `${F.name}${F.mitGarn ? ' mit Wollknäuel' : ''}`;
 
 test('Freunde: jeder hat eigene Spiele, und nur er bekommt sie angeboten', () => {
   assert.deepEqual(plain(FRIEND_GAMES), {
-    pino: ['berryFriend'], kirby: ['rollFriend'], rufus: ['fetchFriend', 'shakeFriend'], katzumi: ['pounceFriend', 'boxFriend'],
+    pino: ['berryFriend', 'mailFriend'], kirby: ['rollFriend'], rufus: ['fetchFriend', 'shakeFriend'], katzumi: ['pounceFriend', 'boxFriend'],
   });
   assert.equal(new Set(SPIELE).size, SPIELE.length, 'jedes eigene Spiel gehört genau einem Gast');
   for (const g of SPIELE) {
@@ -404,6 +404,26 @@ test('Freunde: jeder hat eigene Spiele, und nur er bekommt sie angeboten', () =>
     c._friendGone(fr);
   }
   assert.ok(FRIEND_GAME_W.first > 7 && FRIEND_GAME_W.again > 0 && FRIEND_GAME_W.again < FRIEND_GAME_W.first);
+});
+
+test('Pinos Briefkasten kommt über die normale Spielauswahl, ohne Besuch gibt es keine Post', async () => {
+  const c = buehne();
+  const fr = besuch(c, 'pino');
+  const wahl = () => c._friendActs({ wx: {}, s: 80, hasFlowers: true });
+  const spiel = (u) => T.weightedR(wahl(), u);
+  assert.deepEqual(plain(wahl().slice(-2)), [[6, 'berryFriend'], [6, 'mailFriend']]);
+  assert.equal(spiel(.74), 'berryFriend');
+  assert.equal(spiel(.94), 'mailFriend');
+  fr.last = 'mailFriend';
+  fr.sig = true;
+  assert.deepEqual(plain(wahl().slice(-2)), [[4.5, 'berryFriend'], [0, 'mailFriend']]);
+  assert.equal(spiel(.99), 'berryFriend');
+  c._friendGone(fr);
+  c._cfg.friend = false;
+  c._friendCome(1, 90000, true, 'pino');
+  await c._run('mailFriend');
+  assert.ok(!c._fr && !c._el.fx.children.length);
+  assert.deepEqual(plain(wahl()), []);
 });
 
 test('Freunde: weitere eigene Spiele teilen sich das Gewicht, nur das zuletzt gespielte setzt aus', () => {

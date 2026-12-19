@@ -74,7 +74,7 @@ const friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) 
 const FRIEND_LAST = 25000;
 // Die eigenen Spiele sind nur auf der Wiese und nur mit diesem Gast möglich.
 const FRIEND_GAMES = {
-  pino: ['berryFriend'],
+  pino: ['berryFriend', 'mailFriend'],
   kirby: ['rollFriend'],
   rufus: ['fetchFriend', 'shakeFriend'],
   katzumi: ['pounceFriend', 'boxFriend'],

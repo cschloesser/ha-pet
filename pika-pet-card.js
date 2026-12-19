@@ -1251,7 +1251,7 @@
   var friendDrin = (bad, raum, u) => !!raum && bad > 0 && !(bad & ~FRIEND_DRIN) && (!!(bad & 2) || u < 0.5);
   var FRIEND_LAST = 25e3;
   var FRIEND_GAMES = {
-    pino: ["berryFriend"],
+    pino: ["berryFriend", "mailFriend"],
     kirby: ["rollFriend"],
     rufus: ["fetchFriend", "shakeFriend"],
     katzumi: ["pounceFriend", "boxFriend"]
@@ -5242,6 +5242,110 @@
   }
 `;
 
+  // src/stil/freunde-post.js
+  var STYLE_POST = `
+  .fr-post { position: absolute; pointer-events: none; }
+  .fr-post svg {
+    position: absolute; top: calc(-1.2 * var(--ph)); left: calc(-1.2 * var(--ph));
+    width: calc(2.4 * var(--ph)); height: calc(1.4 * var(--ph)); overflow: visible;
+  }
+  .fr-briefkasten {
+    position: absolute; transform: translate(-50%, -50%); appearance: none; padding: 0; border: 0;
+    width: max(44px, calc(var(--ph) * .42)); height: max(44px, calc(var(--ph) * .46));
+    cursor: pointer; pointer-events: auto; touch-action: manipulation; background: transparent;
+  }
+  .fr-briefkasten:disabled { pointer-events: none; }
+  .post-blick .eye { transform: translate(1.5px, 1px); }
+  .post-blick .hop { transition: transform .42s ease-in-out; }
+  .post-blick .face { transform: translateX(2px); }
+  .post-reicht .hop { transform: translateX(10%) rotate(9deg) scale(1.03, .94); }
+  .fr-pino.post-reicht .hop { transform: translateX(14%) rotate(8deg) scale(1.07, .95); }
+  .post-spaeht .hd { transform: rotate(-12deg); }
+  .post-spaeht .eye { transform: translate(1px, -1.6px); }
+  .post-staunt .hop { transform: rotate(-6deg) scale(.98, 1.03); }
+  .post-staunt .eye { transform: translate(1.4px, -.5px) scale(1.16); }
+  .post-staunt .omouth { display: inline; }
+  .post-lugt .face { transform: translate(5px, 1px); }
+  .fr-pino.post-lugt .face { transform: translate(5px, -2px); }
+  .post-lugt .hop { transform: rotate(4deg) scale(1, .95); }
+  .post-lugt .eye { transform: translate(1.6px, 0); }
+  .post-liest .eye { transform: translate(.6px, 2px); }
+  .post-liest .hd { transform: rotate(9deg); }
+  .post-laechelt .eye { display: none; }
+  .post-laechelt .heye { display: inline; }
+  .post-laechelt .chk { opacity: .92; }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-herz .post-stempelherz {
+      transform-box: fill-box; transform-origin: center; animation: post-puls .96s ease-in-out;
+    }
+    @keyframes post-puls { 20%, 55% { transform: scale(1.38); } 36%, 76% { transform: scale(1); } }
+  }
+
+  .post-kasten { animation: post-bringen .68s ease-out; transition: transform .54s ease-in-out; }
+  @keyframes post-bringen { from { transform: translate(42px, -9px) rotate(12deg) scale(.7); opacity: 0; } }
+  .post-fahne { transform-origin: 21px -28px; transform: rotate(174deg) scale(.52); transition: transform .38s; }
+  .post-bereit .post-fahne { transform: none; animation: post-wackeln 1.45s .39s ease-in-out infinite; }
+  @keyframes post-wackeln { 20% { transform: rotate(11deg); } 36% { transform: rotate(-9deg); } 53% { transform: rotate(6deg); } 70% { transform: none; } }
+  .post-umschlag, .post-pika, .post-pino { transition: transform .55s ease-in-out, opacity .28s; }
+  .post-umschlag { transform: translate(41px, -22px) rotate(-17deg); }
+  .post-pino { transform: translate(47px, -16px) rotate(28deg) scale(.9, 1.1); }
+  .post-pika { transform: translate(-46px, -4px); }
+  .post-schickt .post-umschlag { transform: translate(-3px, -44px); }
+  .post-schickt .post-pino { transform: translate(14px, -41px) rotate(25deg); }
+  .post-einwurf .post-umschlag { transform: translate(-3px, -35px) scale(1, .01); }
+  .post-einwurf .post-pino { transform: translate(23px, -28px) rotate(28deg); }
+  .post-bereit .post-pino { transform: translate(51px, -4px) scale(.85); }
+
+  /* Die schmal gefaltete Seite kommt zuerst aus dem Schlitz. Die Schrägen
+     schließen an den Knicken bei -18 und +18 bündig aneinander an. */
+  .post-papier {
+    opacity: 0; transform: translate(-3px, -35px) scale(.2, .06);
+    transition: transform .58s cubic-bezier(.25,.9,.42,1.19), opacity .22s;
+  }
+  .post-falte { transition: transform .72s ease-in-out; }
+  .post-links { transform: translateY(9px) skewY(14deg); }
+  .post-mitte { transform: skewY(-14deg); }
+  .post-rechts { transform: translateY(-9px) skewY(14deg); }
+  .post-kritzelei { opacity: 0; transition: opacity .52s .5s; }
+  .post-zieht .post-pino { transform: translate(43px, -12px) rotate(12deg); }
+  .post-zieht .post-pika { transform: translate(-22px, -29px) rotate(-25deg); }
+  .post-zieht .post-papier { opacity: 1; transform: translate(-8px, -30px) scale(.26, .34); }
+  .post-stockt .post-pika { transform: translate(-35px, -25px) rotate(-38deg); }
+  .post-stockt .post-papier { transform: translate(-14px, -31px) rotate(-12deg) scale(.42, .62); }
+  .post-offen .post-kasten { transform: translate(5px, 3px) scale(.81); }
+  .post-offen .post-papier { transform: translate(-7px, -36px) rotate(6deg) scale(1.14, 1.1); }
+  .post-offen .post-pika { transform: translate(-64px, -32px) rotate(-32deg) scale(1, 1.24); }
+  .post-offen .post-pino { transform: translate(53px, -21px) rotate(35deg) scale(.91, 1.2); }
+  .post-fangen .post-papier { transform: translate(0, -22px) scale(.89, .86); }
+  .post-fangen .post-pika { transform: translate(-47px, -17px) rotate(-22deg) scale(1, 1.3); }
+  .post-fangen .post-pino { transform: translate(47px, -17px) rotate(22deg) scale(.88, 1.18); }
+  .post-glatt .post-kasten { transform: translate(5px, 0) scale(.51); }
+  .post-glatt .post-papier { transform: translate(0, -17px) rotate(2deg) scale(1, .86); }
+  .post-glatt .post-falte { transform: none; }
+  .post-glatt .post-falte path + path { opacity: 0; }
+  .post-glatt .post-mitte path:first-child { fill: #fff3cc; }
+  .post-glatt .post-kritzelei { opacity: 1; }
+  .post-glatt .post-pika { transform: translate(-54px, -15px) rotate(-40deg) scale(1, 1.35); }
+  .post-glatt .post-pino { transform: translate(56px, -11px) rotate(40deg) scale(.88, 1.2); }
+
+  .post-ecke .post-kasten { transform: translate(85px, 0) scale(.62); }
+  .post-ecke .post-papier { transform: translate(-3px, -47px) rotate(-11deg) scale(1.1, 1); }
+  .post-ecke .post-pika { transform: translate(-58px, -30px) rotate(-27deg); }
+  .post-ecke .post-pino { transform: translate(51px, -43px) rotate(41deg) scale(.95, 1.2); }
+  .post-dach .post-papier { transform: translate(0, -78px) rotate(4deg); }
+  .post-dach .post-pika { transform: translate(-29px, -56px) rotate(-36deg); }
+  .post-dach .post-pino { transform: translate(26px, -59px) rotate(29deg) scale(.94, 1.16); }
+  .post-ende .post-papier, .post-ende .post-kasten { transition: opacity .48s; opacity: 0; }
+  .post-ende .post-pika { transform: translate(-46px, -4px); }
+  .post-ende .post-pino { transform: translate(51px, -4px) scale(.85); }
+  .post-dach.post-ende .post-pika { transform: translate(-13px, -4px); }
+  .post-dach.post-ende .post-pino { transform: translate(18px, -4px) scale(.85); }
+  @media (prefers-reduced-motion: reduce) {
+    .fr-post .post-kasten, .fr-post .post-fahne { animation: none; }
+    .fr-post.fr-post *, .post-blick .hop, .post-blick .face, .post-blick .hd, .post-blick .eye { transition: none; }
+  }
+`;
+
   // src/stil/pino.js
   var STYLE_FRIEND = `
   .friends { position: absolute; inset: 0; pointer-events: none; }
@@ -5361,6 +5465,7 @@
   }
   ${STYLE_KARTON}
   ${STYLE_RUFUS}
+  ${STYLE_POST}
   `;
 
   // src/stil/haus-bote.js
@@ -26063,6 +26168,181 @@
     }
   };
 
+  // src/grafik/pfotenpost.js
+  var PFOTENSIEGEL = `<g class="pfotensiegel" transform="rotate(-12)" fill="#079e98">
+  <path d="M-11 5Q-5-7 0-1Q9 9 2 11Q-2 9-6 10Q-14 12-11 5Z"/>
+  <ellipse cx="-12" cy="-3" rx="2.7" ry="3.9" transform="rotate(-25 -12 -3)"/>
+  <ellipse cx="-6" cy="-8" rx="2.8" ry="4"/>
+  <ellipse cx="1" cy="-7" rx="2.7" ry="3.8" transform="rotate(18 1 -7)"/>
+  <ellipse cx="6" cy="-2" rx="2.3" ry="3.2" transform="rotate(30 6 -2)"/>
+  <path class="post-stempelherz" d="M10 12C-1 0 11-2 12 4C18-2 23 7 10 12Z" fill="#ed5046" stroke="#c64033" stroke-width=".8"/>
+</g>`;
+  var KRITZELEI = `<g class="post-kritzelei" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-45 12l5-1 35 1 16-2m-13 4h-29m-15-6-2-4m3 4 2-4m54 2 2-4" stroke="#82aa65"/>
+  <path d="M-41 8Q-45-1-33-4Q-36-11-29-8Q-25-10-22-8Q-15-11-18-4Q-11 10-25 9Q-41 11-41 6" fill="#d3ac83" stroke="#86593f"/>
+  <path d="M-14 7Q-19 2-14-4Q-17-12-10-8L-4-7Q2-10 0-4Q11 3 6 8Q-11 11-14 6" fill="#f3a554" stroke="#ae6837"/>
+  <path d="M-13 2l9 1-5 5z" fill="#19b3a5" stroke="#079184"/>
+  <path d="M-29-2v1m8-1v1m-6 3q2 3 5 0M-12-3v1m6-1v1m-5 1q2 2 3 0" fill="none" stroke="#633829"/>
+  <path d="M-17-10q-8-6-3-7l3 2q6-4 4 1z" fill="#f07669" stroke="none"/>
+</g>`;
+  var KASTEN = `<g class="post-kasten" stroke="#643f2b" stroke-width="1.8" stroke-linejoin="round">
+  <ellipse cx="2" cy="0" rx="33" ry="4" fill="#4a321d" opacity=".23" stroke="none"/>
+  <path d="M-16-16l-2 15 7 1 2-17M12-15l1 14 7-1-2-17" fill="#af693e"/>
+  <path d="M-22-45L-2-57L25-48V-12L15-9H-22Z" fill="#b57546"/>
+  <path d="M-22-41L-4-55L16-44V-10H-22Z" fill="#f1b269"/>
+  <path d="M-21-19h36m-36-10h36m3 9 7-2m-6-8 5-2" stroke="#b97640" stroke-width="1.2"/>
+  <path d="M-28-43L-6-61L6-60L29-49L28-43L16-39L-5-53L-25-38Z" fill="#c94935"/>
+  <path d="M-25-43L-6-58L15-44L26-47" fill="none" stroke="#ff9c6a" stroke-width="2.5"/>
+  <path d="M-17-38h28v6h-28z" fill="#482c22"/>
+  <path d="M-16-31h26" stroke="#ffe0a2"/>
+  <path d="M-10-26H5V-16H-10Z" fill="#fff4cc" stroke-width="1.2"/>
+  <path d="M-10-26l7 6 8-6" fill="none" stroke-width="1.2"/>
+  <path d="M-18-23h1m28 6h1m-30 3h1m28-9h1" stroke-linecap="round" stroke-width="2.5"/>
+  <g class="post-fahne">
+    <path d="M21-28L20-75" stroke-width="4.3" stroke-linecap="round"/>
+    <path d="M21-72L41-76L37-67L42-59L21-56Z" fill="#eb4d41"/>
+    <path d="M24-69l11-2" stroke="#ffb693" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <circle cx="21" cy="-28" r="3.4" fill="#fdd657"/>
+</g>`;
+  var BRIEF = `<g class="post-papier" stroke="#875337" stroke-linejoin="round">
+  <g class="post-falte post-links">
+    <path d="M-56-19H-18V19H-55Z" fill="#fff8d8" stroke-width="2"/>
+    <path d="M-48-7l12-1 9 1m-21 7 9 1 11-1m-15 9 11-1" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="post-falte post-mitte">
+    <path d="M-18-19H18V19H-18Z" fill="#f2d89e" stroke-width="2"/>
+    <path d="M-10-9L9-8m-19 7L4 0M-9 7L10 6" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="post-falte post-rechts">
+    <path d="M18-19H55L56 19H18Z" fill="#fff8d8" stroke-width="2"/>
+    <g transform="translate(34 -1) scale(.89)" stroke="none">${PFOTENSIEGEL}</g>
+  </g>
+  ${KRITZELEI}
+</g>`;
+  var BRIEFKASTEN = `<svg viewBox="0 0 240 140" aria-hidden="true"><g transform="translate(120 120)">
+  ${KASTEN}
+  <g class="post-umschlag" stroke="#7b4830" stroke-linejoin="round" stroke-width="1.8">
+    <path d="M-12-8H12V8H-12Z" fill="#fff5ce"/>
+    <path d="M-12-8L0 1L12-8" fill="#ffe5ab"/>
+    <circle cy="1" r="3" fill="#e75340" stroke="none"/>
+  </g>
+  ${BRIEF}
+  <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
+    <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
+    <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+  </g>
+</g></svg>`;
+
+  // src/karte/freunde-post.js
+  function postGriff(figur, ziel) {
+    const fuesse = figur.querySelector(".feet");
+    const pfote = fuesse.querySelector(".ffoot:last-child");
+    ziel.appendChild(pfote);
+    return () => fuesse.appendChild(pfote);
+  }
+  var FreundePost = class {
+    async _mailFriend() {
+      await this._withFriend(async (fr, w) => {
+        await this._frGegenueber(fr, w, 1.38);
+        const { pH, gy } = this._g;
+        const mitte = (this._x + fr.x) / 2;
+        const P = this._el.pika.classList, F = fr.el.classList;
+        const post = document.createElement("div");
+        post.className = "fr-post";
+        post.style.left = `${mitte}px`;
+        post.style.top = `${gy}px`;
+        post.style.transform = `scaleX(${this._dir})`;
+        post.innerHTML = BRIEFKASTEN;
+        const K2 = post.classList;
+        const taste = document.createElement("button");
+        taste.type = "button";
+        taste.className = "fr-briefkasten ktap";
+        taste.style.left = `${mitte + this._dir * pH * 0.29}px`;
+        taste.style.top = `${gy - pH * 0.66}px`;
+        taste.setAttribute("aria-label", `Die rote Fahne antippen und ${this._cfg.name} den Brief von ${this._frName()} aufklappen lassen`);
+        const loslassen = [];
+        try {
+          this._el.fx.appendChild(post);
+          loslassen.push(postGriff(this._el.pika, post.querySelector(".post-griff-p")));
+          loslassen.push(postGriff(fr.el, post.querySelector(".post-griff-f")));
+          for (const k of [P, F]) k.add("post-blick");
+          await w(750);
+          this._frSay(fr, "Für dich!", 1550);
+          F.add("post-reicht");
+          K2.add("post-schickt");
+          await w(960);
+          K2.add("post-einwurf");
+          await w(830);
+          F.remove("post-reicht");
+          K2.add("post-bereit");
+          await w(470);
+          this._el.fx.appendChild(taste);
+          const tipp = await this._frWahl(fr, w, taste, (ms) => {
+            if (ms === 750) P.add("post-spaeht");
+            if (ms === 2250) {
+              P.remove("post-spaeht");
+              this._frSay(fr, "Ganz kurz!", 1600);
+            }
+            if (ms === 3500) F.add("post-spaeht");
+          });
+          taste.remove();
+          for (const k of [P, F]) k.remove("post-spaeht");
+          K2.remove("post-bereit");
+          P.add("post-reicht");
+          K2.add("post-zieht");
+          await w(tipp ? 360 : 900);
+          if (!tipp) {
+            K2.add("post-stockt");
+            await w(860);
+          }
+          P.remove("post-reicht");
+          K2.add("post-offen");
+          for (const k of [P, F]) k.add("post-staunt");
+          await w(1130);
+          for (const k of [P, F]) k.remove("post-staunt");
+          if (tipp) {
+            this._say("Festhalten!", 1450);
+            K2.add("post-fangen");
+            await w(1480);
+            K2.add("post-glatt");
+            for (const k of [P, F]) k.add("post-liest");
+            await w(1530);
+            this._say("Das sind wir!", 1700);
+            P.remove("post-liest");
+            await w(1850);
+            F.remove("post-liest");
+            this._frSay(fr, "Du und ich!", 1550);
+            await w(850);
+          } else {
+            this._say("Kurz?!", 1450);
+            K2.add("post-ecke");
+            F.add("post-spaeht");
+            await w(1560);
+            F.remove("post-spaeht");
+            K2.add("post-dach");
+            await this._frGegenueber(fr, w, 0.83);
+            post.style.left = `${(this._x + fr.x) / 2}px`;
+            for (const k of [P, F]) k.add("post-lugt");
+            await w(1450);
+          }
+          for (const k of [P, F]) k.add("post-laechelt");
+          K2.add("post-herz");
+          await w(1220);
+          for (const k of [P, F]) k.remove("post-laechelt");
+          await w(360);
+          K2.add("post-ende");
+          await w(540);
+        } finally {
+          for (const los of loslassen) los();
+          taste.remove();
+          post.remove();
+          for (const k of [P, F]) k.remove("post-blick", "post-reicht", "post-spaeht", "post-staunt", "post-lugt", "post-liest", "post-laechelt");
+        }
+      }, { ohneSprung: true });
+    }
+  };
+
   // src/grafik/freunde-karton.js
   var rahmen2 = `<svg viewBox="0 0 120 94" aria-hidden="true" fill="none" stroke="#67432e" stroke-width="1.8"
   stroke-linecap="round" stroke-linejoin="round">`;
@@ -39939,6 +40219,7 @@
     Zustand,
     Pino,
     FreundeBeere,
+    FreundePost,
     FreundeKarton,
     FreundeRufus,
     Himmel,

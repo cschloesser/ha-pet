@@ -7,7 +7,7 @@
 //   2. alle Knöpfe der Vorschau der Reihe nach drücken, dazu die Knöpfe der Karten selbst,
 //   3. die Karten aus- und wieder einhängen,
 //   optional mit --tour zusätzlich die Morgentour in Echtzeit mit Touch und Tastatur prüfen,
-//   optional mit --freunde die drei Geschichten oder mit --erdbeere nur Pinos Geschichte mit Tipp, Zuschauen
+//   optional mit --freunde alle Freundesgeschichten oder mit --erdbeere nur Pinos Erdbeere mit Tipp, Zuschauen
 //   und Tastatur auf beiden Kartengrößen prüfen,
 //   optional mit --wald einen Waldspaziergang mit beiden Antworten auf den Specht bis zur Heimkehr verfolgen,
 //   optional mit --waldsee das zurückbleibende Spiegelbild und einen Zufallsbesuch bis zur Heimkehr prüfen,
@@ -333,6 +333,8 @@ try {
   const alleFreunde = process.argv.includes('--freunde');
   const spiele = [];
   if (alleFreunde || process.argv.includes('--erdbeere')) spiele.push(['erdbeere', 'berryFriend', '.beere-rot, .fr-beerenteller']);
+  if (alleFreunde || process.argv.includes('--briefkasten')) spiele.push(['briefkasten', 'mailFriend',
+    '.fr-post, .post-blick, .post-reicht, .post-spaeht, .post-staunt, .post-lugt, .post-liest, .post-laechelt']);
   if (alleFreunde) spiele.push(
     ['karton', 'boxFriend', '.fr-schachtel, .karton-versteckt, .karton-stimme, .karton-oben, .karton-schlaf'],
     ['rufus', 'shakeFriend', '.rufus-blatt, .rufus-nass, .rufus-tropft, .rufus-schild, .rufus-spritzer'],
@@ -363,6 +365,9 @@ try {
         await js(`${start}.scrollIntoView()`);
         await warte(200);
         await js(`${start}.click()`);
+        if (id === 'briefkasten') await beide((c) => {
+          c.__pfoten = [c._el.pika, c._fr.el].map((el) => el.querySelector('.feet > .ffoot:last-child'));
+        });
         // Beim Sprung muss dieselbe Katze sichtbar über den Rand schauen.
         if (id === 'karton') await beide((c) => { c.__katze = c._fr?.el.querySelector('.pk'); });
         // Die Karten ruhen beim Knopf weit oberhalb der Wiese. Der Start muss beide ins Bild holen.
@@ -371,6 +376,13 @@ try {
           ziele = await beide((c, { ziel, spiel }) => {
             const el = c.shadowRoot.querySelector(ziel + ':enabled');
             if (!el) return null;
+            if (spiel === 'briefkasten') {
+              const fahne = c.shadowRoot.querySelector('.post-bereit .post-fahne path:nth-child(2)');
+              if (!fahne) return null;
+              const t = el.getBoundingClientRect(), f = fahne.getBoundingClientRect();
+              if (t.width < 44 || t.height < 44 || f.width <= 0 || f.left + f.width / 2 < t.left || f.left + f.width / 2 > t.right
+                || f.top + f.height / 2 < t.top || f.top + f.height / 2 > t.bottom) return null;
+            }
             if (spiel === 'waldsee') {
               const spiegel = c._ausflug?.bild;
               if (!spiegel?.matches('.see-spiegel') || !spiegel.getBoundingClientRect().width || getComputedStyle(spiegel).opacity === '0') return null;
@@ -401,6 +413,9 @@ try {
             // Chrome erzeugt das nur, wenn zum Tastendruck das Zeichen mitkommt.
             await seite('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text: key === 'Enter' ? '\r' : ' ' });
             await seite('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+              if (id === 'briefkasten' && !await js(`(() => { const c = document.querySelectorAll('pika-pet-card')[${i}]; return c.shadowRoot.activeElement === c._el.pika; })()`)) {
+                fund('Der Fokus fehlt nach der Wahl bei Pika.');
+              }
           }
         } else {
           await seite('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -432,6 +447,14 @@ try {
             }
             if (spiel === 'erdbeere') return [c._action, sagt('Wir teilen!', tipp ? c._el.say : c._fr?.say),
               p.contains('beere-rot') && c._fr?.el.classList.contains('beere-rot')];
+            if (spiel === 'briefkasten') {
+              const k = c._el.fx.querySelector(tipp ? '.post-glatt' : '.post-dach');
+              const zeichen = k?.querySelector('.pfotensiegel');
+              const sichtbar = zeichen?.getBoundingClientRect().width > c._g.pH * .2
+                && k.querySelector('.post-griff-p .ffoot') === c.__pfoten[0] && k.querySelector('.post-griff-f .ffoot') === c.__pfoten[1]
+                && (tipp ? getComputedStyle(k.querySelector('.post-kritzelei')).opacity === '1' : p.contains('post-lugt') && c._fr.el.classList.contains('post-lugt'));
+              return [c._action, sagt(tipp ? 'Das sind wir!' : 'Kurz?!', c._el.say), !!sichtbar];
+            }
             if (spiel === 'karton') {
               const katze = c._fr?.el;
               const rand = c._el.fx.querySelector('.fr-schachtel .karton-pfoetchen');
@@ -455,6 +478,11 @@ try {
         }
         const offen = await beide((c, { ausflug, ziel, aktion, reste }) => {
           if (c._action === aktion || c.shadowRoot.querySelector(ziel + ', ' + reste)) return true;
+          if (aktion === 'mailFriend') {
+            const ok = [c._el.pika, c._fr?.el].every((el, i) => el?.querySelector('.feet > .ffoot:last-child') === c.__pfoten[i]);
+            delete c.__pfoten;
+            if (!ok) return true;
+          }
           if (ausflug) return !!c._ausflug || c._el.pika.inert || c._el.gifts.inert || !c._running;
           return c._action === 'greetFriend' || !c._fr?.greeted;
         });
