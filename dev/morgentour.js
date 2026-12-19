@@ -271,8 +271,11 @@ export function morgentour(karten, wetter) {
     // Im Hochformat stehen die Karten untereinander. Passen beide ins Bild,
     // soll auch die untere von Anfang an mitspielen.
     const unten = ort.height <= innerHeight ? ort.bottom : ort.top + 180;
-    if (!begruessung && (ort.top < 0 || unten > innerHeight)) {
-      feld.scrollIntoView({ block: pfotenpost && ort.height + 24 <= innerHeight ? 'end' : 'center' });
+    // Bei sichtbarem Kurztipp die Unterkante auch beim Stationswechsel
+    // halten. Sonst verschiebt eine weitere Textzeile beide Tippziele.
+    const passt = pfotenpost && ort.height + 24 <= innerHeight;
+    if (!begruessung && (ort.top < 0 || unten > innerHeight || (passt && kurztipp.offsetHeight))) {
+      feld.scrollIntoView({ block: passt ? 'end' : 'center' });
     }
     // Nach dem Scrollen zuerst das Sichtbarkeitssignal beider Karten abwarten.
     // Sonst begrüßt eine noch, während die andere schon die Szene zeigt.
