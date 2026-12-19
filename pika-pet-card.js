@@ -5431,7 +5431,7 @@
     .fund-buddelt .ffoot:last-child { animation-delay: .13s; }
     @keyframes buddeln { 35% { transform: translate(16px, -28px) rotate(-27deg); } 62% { transform: translate(12px, 2px); } }
     .fund-buddelt .ear, .fund-stolz .ear { animation: suchhund .45s ease-in-out 3; }
-    @keyframes suchhund { 40% { transform: translate(1px, -4px) rotate(21deg); } }
+    @keyframes suchhund { 40% { transform: translate(-1px, -2px) rotate(16deg); } }
     .fund-ende { transition: opacity .48s; }
   }
   @media (prefers-reduced-motion: reduce) {
