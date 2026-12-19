@@ -190,6 +190,7 @@ class PikaPetCard extends HTMLElement {
       }
       this._gardenCancel();
       this._gardenKey = beet;
+      this._gardenPauseStand = null;
       this._gardenPause = null; // erst mit gültigem Beet und der Uhr von HA lesen
       this._jamPause = 0;
       this._gardenReset();

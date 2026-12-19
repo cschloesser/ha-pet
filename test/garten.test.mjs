@@ -130,6 +130,41 @@ for (const ruhig of [false, true]) {
 }
 
 for (const lokal of [true, false]) {
+  test('Ein fremder Erntekorb löst die übernommene Gießpause ab ' + (lokal ? 'lokal' : 'mit Helfer'), async () => {
+    const stand = beet(47.99);
+    const { W, A, B, geraet } = await ausflugswelt('garten', false, START, stand, { lokal, speicher: true });
+    B.verstecken();
+    await W.vor(20000);
+    A.abhaengen();
+    const C = geraet('neu', 380, 184, 'alpin');
+    await W.vor(40000);
+    assert.ok(!C.c._gardenDran());
+    const korb = gardenSer({ ...stand, schritt: 'ernte' });
+    if (lokal) W.speicher.set('pika-pet-garden:Pika', korb);
+    else W.ha.setze(HELFER, korb);
+    await W.vor(100);
+    C.c._gardenSync();
+    assert.equal(C.c._gardenState.schritt, 'ernte');
+    assert.ok(C.c._gardenDran(), 'mit dem Korb kann Pika sofort weiterkochen');
+    C.c._interrupt();
+    await W.vor(5800);
+    assert.equal(C.c._gardenJob.aktion, 'kochen');
+  });
+
+  test('Gießen während der Ernte setzt keine dreistündige Pause auf den Korb ' + (lokal ? 'lokal' : 'mit Helfer'), async () => {
+    const stand = { ...beet(48), saat: beet(48).saat + 500 };
+    const { W, A, B, geraet } = await ausflugswelt('garten', false, START, stand, { lokal, speicher: true });
+    B.verstecken();
+    await W.vor(1000);
+    const C = geraet('ernte', 380, 184, 'alpin');
+    await W.vor(8000);
+    C.abhaengen();
+    A.c._gardenSync();
+    await W.vor(12000);
+    assert.equal(A.c._gardenState.schritt, 'ernte');
+    assert.equal(A.c._gardenPause, START + 5 * 60000, 'nur die kurze Sperre ab Aufbruch bleibt auf dieser Karte');
+  });
+
   test('Neuladen mit vollem Korb führt direkt zum Kochen ' + (lokal ? 'lokal' : 'mit Helfer'), async () => {
     const { W, A, B, geraet } = await ausflugswelt('garten', false, START, beet(48), { lokal, speicher: true });
     B.verstecken();
@@ -187,6 +222,18 @@ for (const lokal of [true, false]) {
     });
   }
 }
+
+test('Eine rückwärts korrigierte Uhr verlängert die bereits gelesene Pause nicht über drei Stunden', async () => {
+  const { W, A, B, geraet } = await ausflugswelt('garten', false, START, beet(24), { speicher: true });
+  B.verstecken();
+  await W.vor(20000);
+  A.abhaengen();
+  const { c } = geraet('neu', 380, 184, 'alpin');
+  await W.vor(100);
+  assert.ok(!c._gardenDran());
+  c._clockSample(W.jetzt() - 4 * STUNDE, W.jetzt(), true);
+  assert.ok(c._gardenDran());
+});
 
 test('Auf Wachstum folgt Gießen ohne Schreibzugriff, bei Reife Ernte und Marmelade', async () => {
   for (const [alter, bild] of [[6, 'keim'], [24, 'bluete'], [48, 'reif']]) {

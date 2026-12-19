@@ -5,6 +5,7 @@ import { gardenAhead, gardenApply, gardenMerge, gardenParse, gardenSer } from '.
 const lokal = (cfg) => `pika-pet-garden:${cfg.name}`;
 const pauseKey = (beet) => `pika-pet-garden-pause:${beet}`;
 const BESUCHSPAUSE = 3 * 36e5;
+const gleicherStand = (a, b) => a?.id === b?.id && a?.saat === b?.saat && a?.schritt === b?.schritt;
 const KURZ = 'Gartenhelfer zu kurz. Bitte auf 64 Zeichen stellen.';
 
 export class GartenSpeicher {
@@ -16,16 +17,28 @@ export class GartenSpeicher {
     if (!beet || beet.schritt === 'ernte') return 0;
     try {
       const p = JSON.parse(localStorage.getItem(pauseKey(this._gardenKey)));
-      if (p?.id === beet.id && p.saat === beet.saat && p.schritt === beet.schritt
+      if (gleicherStand(p, beet)
           && Number.isSafeInteger(p.bis) && p.bis > jetzt && p.bis <= jetzt + BESUCHSPAUSE) return p.bis;
     } catch { /* Auch mit gesperrtem Speicher bleibt der Helfer nutzbar. */ }
     return 0;
   }
 
+  _gardenPausiert(jetzt) {
+    // Nach dem ersten Lesen nur bei einem anderen Beetstand oder einer
+    // unplausiblen Frist (Uhrkorrektur) erneut auf den Speicher zugreifen.
+    if (this._gardenPause == null || this._gardenPause > jetzt + BESUCHSPAUSE
+        || (this._gardenPauseStand && !gleicherStand(this._gardenPauseStand, this._gardenState))) {
+      this._gardenPauseStand = this._gardenState;
+      this._gardenPause = this._gardenPauseLesen(jetzt);
+    }
+    return jetzt < this._gardenPause;
+  }
+
   _gardenFertig() {
-    const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
     const beet = this._gardenState;
     if (!beet || beet.schritt === 'ernte') return;
+    this._gardenPauseStand = beet;
+    const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
     const { id, saat, schritt } = beet;
     try {
       localStorage.setItem(pauseKey(this._gardenKey), JSON.stringify({ id, saat, schritt, bis }));

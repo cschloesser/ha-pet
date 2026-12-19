@@ -16,8 +16,7 @@ export class Gartenweg {
     const jetzt = this._planNow();
     if (Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt)) < 40000) return false;
     const gartenzeit = this._gardenNow();
-    this._gardenPause ??= this._gardenPauseLesen(gartenzeit);
-    return gartenzeit >= this._gardenPause && gardenDue(this._gardenState, gartenzeit);
+    return !this._gardenPausiert(gartenzeit) && gardenDue(this._gardenState, gartenzeit);
   }
 
   // Nur preview.html stellt einen Besuch zu einem bestimmten Stand nach.
@@ -50,7 +49,9 @@ export class Gartenweg {
     if (!demo && !this._gardenDran()) return;
     const stand = demo ? demo.stand : this._gardenState;
     const stufe = gardenStage(stand, this._gardenNow());
-    // Bei einer Unterbrechung erst etwas später neu ansetzen.
+    // Die kurze Sperre ab Aufbruch bleibt auch bei einem Schrittwechsel
+    // während der Arbeit bestehen. Sie gilt nur auf dieser Karte.
+    this._gardenPauseStand = null;
     this._gardenPause = this._gardenNow() + 5 * 60000;
     const s = this._ausflug = {
       ort: 'garten', klasse: 'im-garten', nachLinks: true, animationen: [], ruhig: calmMotion(),

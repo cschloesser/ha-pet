@@ -13922,8 +13922,7 @@
       const jetzt = this._planNow();
       if (Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt)) < 4e4) return false;
       const gartenzeit = this._gardenNow();
-      this._gardenPause ??= this._gardenPauseLesen(gartenzeit);
-      return gartenzeit >= this._gardenPause && gardenDue(this._gardenState, gartenzeit);
+      return !this._gardenPausiert(gartenzeit) && gardenDue(this._gardenState, gartenzeit);
     }
     // Nur preview.html stellt einen Besuch zu einem bestimmten Stand nach.
     _gardenEnter(stand = this._gardenState) {
@@ -13952,6 +13951,7 @@
       if (!demo && !this._gardenDran()) return;
       const stand = demo ? demo.stand : this._gardenState;
       const stufe = gardenStage(stand, this._gardenNow());
+      this._gardenPauseStand = null;
       this._gardenPause = this._gardenNow() + 5 * 6e4;
       const s = this._ausflug = {
         ort: "garten",
@@ -14006,6 +14006,7 @@
   var lokal = (cfg) => `pika-pet-garden:${cfg.name}`;
   var pauseKey = (beet2) => `pika-pet-garden-pause:${beet2}`;
   var BESUCHSPAUSE = 3 * 36e5;
+  var gleicherStand = (a, b) => a?.id === b?.id && a?.saat === b?.saat && a?.schritt === b?.schritt;
   var KURZ = "Gartenhelfer zu kurz. Bitte auf 64 Zeichen stellen.";
   var GartenSpeicher = class {
     // Auch bei einem geteilten Garten ist die Besuchspause lokal. Eine
@@ -14016,15 +14017,23 @@
       if (!beet2 || beet2.schritt === "ernte") return 0;
       try {
         const p = JSON.parse(localStorage.getItem(pauseKey(this._gardenKey)));
-        if (p?.id === beet2.id && p.saat === beet2.saat && p.schritt === beet2.schritt && Number.isSafeInteger(p.bis) && p.bis > jetzt && p.bis <= jetzt + BESUCHSPAUSE) return p.bis;
+        if (gleicherStand(p, beet2) && Number.isSafeInteger(p.bis) && p.bis > jetzt && p.bis <= jetzt + BESUCHSPAUSE) return p.bis;
       } catch {
       }
       return 0;
     }
+    _gardenPausiert(jetzt) {
+      if (this._gardenPause == null || this._gardenPause > jetzt + BESUCHSPAUSE || this._gardenPauseStand && !gleicherStand(this._gardenPauseStand, this._gardenState)) {
+        this._gardenPauseStand = this._gardenState;
+        this._gardenPause = this._gardenPauseLesen(jetzt);
+      }
+      return jetzt < this._gardenPause;
+    }
     _gardenFertig() {
-      const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
       const beet2 = this._gardenState;
       if (!beet2 || beet2.schritt === "ernte") return;
+      this._gardenPauseStand = beet2;
+      const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
       const { id, saat: saat2, schritt } = beet2;
       try {
         localStorage.setItem(pauseKey(this._gardenKey), JSON.stringify({ id, saat: saat2, schritt, bis }));
@@ -40167,6 +40176,7 @@
         }
         this._gardenCancel();
         this._gardenKey = beet2;
+        this._gardenPauseStand = null;
         this._gardenPause = null;
         this._jamPause = 0;
         this._gardenReset();
