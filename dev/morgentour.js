@@ -89,7 +89,11 @@ const grundszenen = {
   besuch: ['Kirby zu Besuch', 'Kirby wartet an der Tür, bis Pika ihm Platz macht. Auch auf der schmalen Karte bleibt sein Gesicht zu sehen.'],
 };
 const morgen = ['stein', 'igel', 'regen', 'bach'];
-const postzeiten = { briefkasten: 27000, flaschenpost: 46000, schatz: 27000 };
+const poststationen = {
+  briefkasten: { dauer: 27000, kurz: 'Tipp auf die rote Fahne, wenn sie wackelt.' },
+  flaschenpost: { dauer: 46000, kurz: 'Tipp beim Winken aufs Spiegelbild.' },
+  schatz: { dauer: 27000, kurz: 'Tipp auf die Dose, sobald sie auftaucht.' },
+};
 const ausloeser = {
   stein: '[data-tief="stein"]', igel: '[data-igel="abend"]', regen: '#regenscheibe', bach: '#holzboot', wald: '#wald', waldsee: '#waldsee',
   schirm: '[data-tief="stein"]', winter: '#winterlied', hallo: '[data-cute="wieder"]', fangen: '[data-tief="fangen"]', heu: '[data-tief="heu"]',
@@ -112,7 +116,7 @@ export function morgentour(karten, wetter) {
     ausloeser[b.id] = '#' + b.id;
   }
   const start = new URLSearchParams(location.search).get('tour') ?? location.hash.slice(1);
-  const post = Object.keys(postzeiten);
+  const post = Object.keys(poststationen);
   const postDa = post.every((k) => Object.hasOwn(szenen, k));
   const pfotenpost = postDa && (start === 'pfotenpost' || post.includes(start));
   const tour = pfotenpost ? post : morgen;
@@ -138,6 +142,7 @@ export function morgentour(karten, wetter) {
       </button>
     </div>
     <div class="stationen" role="group" aria-label="Stationen der ${name}">${tour.map(knopf).join('')}</div>
+    <p id="kurztipp" aria-hidden="true"></p>
   `);
   feld.insertAdjacentHTML('afterend', `
     <section class="mehr">
@@ -150,6 +155,7 @@ export function morgentour(karten, wetter) {
   const runde = document.getElementById('runde');
   const titel = document.getElementById('ort');
   const hinweis = document.getElementById('hinweis');
+  const kurztipp = document.getElementById('kurztipp');
   const namen = ['Große Karte', 'Kleine Karte'];
   const mass = new ResizeObserver(() => karten.forEach((c, i) => {
     const platz = c.parentElement;
@@ -254,6 +260,7 @@ export function morgentour(karten, wetter) {
     }
     wartet = false;
     titel.textContent = begruessung ? 'Guten Morgen, Pika!' : name;
+    kurztipp.textContent = poststationen[k]?.kurz || '';
     hinweis.textContent = begruessung
       ? 'Vier Stationen in zwei Minuten. Probier auf einer Karte aus, was ein Tipp verändert, und schau auf der anderen einfach zu.'
       : tipp + (amSee(k) ? ' ' + document.getElementById('spieltasten').textContent
@@ -264,7 +271,9 @@ export function morgentour(karten, wetter) {
     // Im Hochformat stehen die Karten untereinander. Passen beide ins Bild,
     // soll auch die untere von Anfang an mitspielen.
     const unten = ort.height <= innerHeight ? ort.bottom : ort.top + 180;
-    if (!begruessung && (ort.top < 0 || unten > innerHeight)) feld.scrollIntoView({ block: 'center' });
+    if (!begruessung && (ort.top < 0 || unten > innerHeight)) {
+      feld.scrollIntoView({ block: pfotenpost && ort.height + 24 <= innerHeight ? 'end' : 'center' });
+    }
     // Nach dem Scrollen zuerst das Sichtbarkeitssignal beider Karten abwarten.
     // Sonst begrüßt eine noch, während die andere schon die Szene zeigt.
     if (!document.hidden && performance.now() - seit < 900 && karten.some((c) => {
@@ -291,15 +300,23 @@ export function morgentour(karten, wetter) {
       if (nr + 1 < tour.length) zeig(tour[nr + 1]);
       else {
         lauf(false);
+        kurztipp.textContent = '';
         hinweis.textContent = pfotenpost ? 'Drei Schätze, dieselbe Pfote. Wähle eine Station, um den anderen Ausgang auszuprobieren.'
           : 'Wieder zu Hause. Jede Station lässt sich einzeln wiederholen.';
       }
-    }, pfotenpost ? postzeiten[k] : dauer);
+    }, pfotenpost ? poststationen[k].dauer : dauer);
   }
 
   for (const b of knoepfe) b.addEventListener('click', () => {
     lauf(false);
     zeig(b.dataset.szene);
+  });
+  // Ein zweiter Direktlink im selben Tab wechselt nur die Sprungmarke.
+  window.addEventListener('hashchange', () => {
+    const ziel = location.hash.slice(1);
+    if (!post.includes(ziel) || !Object.hasOwn(szenen, ziel)) return;
+    lauf(false);
+    zeig(ziel);
   });
   runde.addEventListener('click', () => {
     lauf(!automatisch);

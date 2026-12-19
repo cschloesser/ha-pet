@@ -1,6 +1,50 @@
 // Optionaler Durchlauf in einem echten Browser. Der Aufrufer hat die eigene,
 // frisch geladene Vorschau samt beiden Karten bereits ins Bild gerückt.
 // Im normalen Tempo genau eine Seite berühren, die andere spielt von selbst.
+export async function pfotenProbe({ js, warte, seite }) {
+  const stationen = [
+    ['briefkasten', '.fr-briefkasten', '.post-glatt', '.post-lugt'],
+    ['flaschenpost', '.see-wasser', '.fl-auge', '.fl-grimasse'],
+    ['schatz', '.fr-schatz', '.fund-wurf', '.fund-stolz:not(.fund-faengt)'],
+  ];
+  const bis = Date.now() + 115000;
+  await seite('Emulation.setTouchEmulationEnabled', { enabled: true });
+  try {
+    for (const [id, taste, links, rechts] of stationen) {
+      let tipp = false, a = false, b = false;
+      while (Date.now() < bis) {
+        const bild = await js(`(() => {
+          const aktiv = document.querySelector('.stationen [aria-pressed=true]')?.dataset.szene;
+          const cs = [...document.querySelectorAll('pika-pet-card')];
+          const ziele = cs.map((c) => c.shadowRoot.querySelector('${taste}:enabled'));
+          const r = ziele.every(Boolean) && ziele[0].getBoundingClientRect();
+          return {
+            aktiv, laeuft: document.getElementById('runde').getAttribute('aria-pressed') === 'true',
+            punkt: r && { x: r.left + r.width / 2, y: r.top + r.height / 2 },
+            links: !!cs[0].shadowRoot.querySelector('${links}'),
+            rechts: !!cs[1].shadowRoot.querySelector('${rechts}') && !cs[1].shadowRoot.querySelector('.fund-tipp'),
+          };
+        })()`);
+        if (bild.aktiv !== id || !bild.laeuft) break;
+        if (!tipp && bild.punkt) {
+          await seite('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [bild.punkt] });
+          await warte(60);
+          await seite('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          tipp = true;
+        }
+        a ||= bild.links;
+        b ||= bild.rechts;
+        await warte(120);
+      }
+      if (!tipp || !a || !b) throw new Error(`${id} unvollständig (Tipp ${tipp}, links ${a}, rechts ${b}).`);
+    }
+    if (await js("document.getElementById('runde').getAttribute('aria-pressed') !== 'false'")) throw new Error('Tourende fehlt.');
+    console.log('Pfotenpost automatisch durchlaufen, alle sechs Ausgänge gesehen.');
+  } finally {
+    await seite('Emulation.setTouchEmulationEnabled', { enabled: false });
+  }
+}
+
 export async function tourProbe({ js, warte, seite, geschluckt }) {
   const pruefe = (fn) => js(`(${fn})(...document.querySelectorAll('pika-pet-card'))`);
   const erwarte = async (text, fn, sekunden = 2) => {

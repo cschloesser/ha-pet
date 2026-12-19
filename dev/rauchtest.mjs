@@ -1,4 +1,4 @@
-// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>] [--tour] [--erdbeere | --freunde] [--wald] [--waldsee] [--garten]
+// Rauchtest der echten Karte im Browser: node dev/rauchtest.mjs [--zeit <Minuten>] [--karte <Datei>] [--liste <Datei>] [--tour | --pfotenpost] [--erdbeere | --briefkasten | --schatz | --freunde] [--wald] [--flaschenpost | --waldsee] [--garten]
 //
 // Die Tests unter test/ laden die Karte ohne Browser und legen dafür still, was zeichnet oder die Lebensschleife
 // treibt (_build, _loop, _start …). Ein Fehler dort fällt ihnen nicht auf. Dieses Skript lässt die gebaute Karte in
@@ -253,7 +253,7 @@ try {
   // Die Vorschau laden und warten, bis beide Karten ausgelegt sind → Knoten und Animationen
   const lade = async (tour = false) => {
     await seite('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    const optionen = [tour && 'tour', KARTE && 'karte=__karte.js'].filter(Boolean).join('&');
+    const optionen = [tour === 'pfotenpost' ? 'tour=pfotenpost' : tour && 'tour', KARTE && 'karte=__karte.js'].filter(Boolean).join('&');
     await seite('Page.navigate', { url: `http://127.0.0.1:${port}/preview.html${optionen ? '?' + optionen : ''}` });
     let da = false;
     for (let i = 0; i < 100 && !da; i++) {
@@ -323,6 +323,19 @@ try {
     await lade(true);
     try {
       await tourProbe({ js, warte, seite, geschluckt });
+    } catch (e) {
+      fund(e.message);
+    }
+    await geschluckt();
+    await deckung();
+  }
+
+  if (process.argv.includes('--pfotenpost')) {
+    phase = 'Pfotenpost';
+    const { pfotenProbe } = await import('./tourprobe.mjs');
+    await lade('pfotenpost');
+    try {
+      await pfotenProbe({ js, warte, seite });
     } catch (e) {
       fund(e.message);
     }

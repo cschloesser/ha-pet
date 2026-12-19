@@ -104,6 +104,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b46130; outline-offs
 .stationen button:hover, .mehr button:hover { background: #f0ebdc; }
 .stationen svg { width: 50px; flex: none; }
 .pfotenpost .stationen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#kurztipp { display: none; }
 .pfotenpost .stationen button[aria-pressed="true"] { background: #dcefe5; border-color: #9dcabb; }
 .stationen button[aria-pressed="true"], .mehr button[aria-pressed="true"] { background: #e4edda; color: #234733; border-color: #b7cba9; }
 .wrap {
@@ -144,6 +145,16 @@ h2 { margin: 0 0 15px; }
   padding: 7px 15px 8px;
 }
 footer { padding: 16px 0 30px; border-top: 1px solid var(--linie); font-size: 13px; color: var(--zweig); }
+/* Auf dem 1024 × 600-Bildschirm auch während des Spiels den Tipp sehen. */
+@media (min-width: 881px) and (max-height: 710px) {
+  .pfotenpost header { padding-block: 10px; }
+  .pfotenpost .auftakt { padding: 14px 0 17px; }
+  .pfotenpost h1 { font-size: 34px; }
+  .pfotenpost #hinweis { font-size: 14px; margin-top: 5px; max-width: 710px; }
+  .pfotenpost .stationen { padding-block: 5px; }
+  .pfotenpost .stationen button { min-height: 53px; }
+  .pfotenpost .wrap { margin: 20px 0 46px; }
+}
 @media (max-width: 1020px) {
   .stationen button { font-size: 14px; padding: 5px 8px; }
   .stationen svg { width: 42px; }
@@ -159,6 +170,8 @@ footer { padding: 16px 0 30px; border-top: 1px solid var(--linie); font-size: 13
 }
 @media (max-width: 710px) {
   .pfotenpost .stationen button { flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+  .pfotenpost .wrap { gap: 37px; margin-top: 12px; scroll-margin-bottom: 24px; }
+  .pfotenpost .slot::after { top: calc(100% + 6px); }
   .stationen { grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px 0; }
   .stationen button { justify-content: flex-start; min-height: 53px; gap: 10px; }
   .stationen button + button::before { display: none; }
@@ -183,6 +196,18 @@ footer { padding: 16px 0 30px; border-top: 1px solid var(--linie); font-size: 13
   .stationen svg { width: 34px; }
   h1 { font-size: 28px; }
   .mehr button { min-height: 41px; }
+}
+@media (max-width: 880px) and (max-height: 735px) {
+  /* Der ausführliche Hinweis steht auf kurzen Handys oberhalb des Ausschnitts. */
+  .pfotenpost #kurztipp:not(:empty) { display: block; text-align: center; margin: 8px 0; font-size: 13px; color: var(--kraut); }
+  .pfotenpost .stationen { padding-block: 4px; }
+  .pfotenpost .stationen button { min-height: 44px; }
+  .pfotenpost .stationen svg { width: 29px; }
+}
+@media (max-width: 710px) and (max-height: 680px) {
+  .pfotenpost .stationen svg { display: none; }
+  .pfotenpost .auftakt { padding-bottom: 8px; }
+  .pfotenpost .wrap { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
