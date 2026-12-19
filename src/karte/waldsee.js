@@ -16,6 +16,7 @@ export class Waldsee {
       spielen: (s) => this._seeSpiel(s),
       ende: (s) => {
         if (s.variante === 'seerose') this._seeSeeroseEnde(s);
+        if (s.variante === 'flaschenpost') this._seePostEnde(s);
         if (s.sitz) this._wende(s.bild, 0);
         s.bild?.remove();
         s.sitz?.remove();
@@ -58,7 +59,10 @@ export class Waldsee {
 
   _seeTaste(s) {
     const { platz, spiegel, pw, u } = s.g;
-    const taste = this._ausflugTaste(s, 'see-wasser', 'Auf das Spiegelbild tippen und mit ihm Verstecken spielen', () => {
+    const hinweis = s.variante === 'flaschenpost'
+      ? 'Auf das Spiegelbild tippen, damit es den Gruß auf dem Brief zeigt'
+      : 'Auf das Spiegelbild tippen und mit ihm Verstecken spielen';
+    const taste = this._ausflugTaste(s, 'see-wasser', hinweis, () => {
       this._seeWellen(s);
       s.ruf.textContent = '';
     });
@@ -74,7 +78,9 @@ export class Waldsee {
     this._face(1);
     await this._wait(650);
 
-    if (s.variante === 'seerose') await this._seeSeerose(s);
+    const post = s.variante === 'flaschenpost';
+    if (post) await this._seePostFund(s, P, B);
+    else if (s.variante === 'seerose') await this._seeSeerose(s);
     else {
       for (const k of beide) k.add('see-schaut');
       await this._wait(1120);
@@ -95,11 +101,11 @@ export class Waldsee {
     // Nur unter Wasser hebt sich eine Pfote.
     B.remove('see-schaut');
     B.add('see-winkt', 'see-lacht');
-    s.ruf.textContent = 'Huhu!';
+    s.ruf.textContent = post ? 'Psst!' : 'Huhu!';
     this._seeTaste(s);
     await this._wait(760);
     P.add('see-staunt');
-    this._say('Du winkst?!', 1950);
+    this._say(post ? 'Ganz leer?' : 'Du winkst?!', 1950);
     for (let ms = 0; ms < 6000 && !s.tipp; ms += 200) {
       if (ms === 1600) B.remove('see-winkt', 'see-lacht');
       if (ms === 2600) P.remove('see-staunt');
@@ -110,7 +116,8 @@ export class Waldsee {
     s.ruf.textContent = '';
     B.remove('see-winkt', 'see-lacht');
     P.remove('see-staunt');
-    if (s.tipp) await this._seeVersteck(s, P, B);
+    if (post) await this._seePostAntwort(s, P, B);
+    else if (s.tipp) await this._seeVersteck(s, P, B);
     else await this._seeGrimassen(s, P, B);
 
     // Wieder ein Paar. Zum Schluss verrät sich das Spiegelbild ein letztes Mal.

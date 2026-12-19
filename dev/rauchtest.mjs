@@ -10,7 +10,7 @@
 //   optional mit --freunde alle Freundesgeschichten oder mit --erdbeere nur Pinos Erdbeere mit Tipp, Zuschauen
 //   und Tastatur auf beiden Kartengrößen prüfen,
 //   optional mit --wald einen Waldspaziergang mit beiden Antworten auf den Specht bis zur Heimkehr verfolgen,
-//   optional mit --waldsee das zurückbleibende Spiegelbild und einen Zufallsbesuch bis zur Heimkehr prüfen,
+//   optional mit --waldsee das zurückbleibende Spiegelbild, einen Zufallsbesuch und die Flaschenpost bis zur Heimkehr prüfen,
 //   optional mit --garten Pika auf beiden Karten von der Aussaat bis zum Marmeladenglas folgen,
 //   4. die Seite neu laden, Mittag einstellen und die Uhr des Browsers vorspulen (--zeit, Vorgabe 30 Minuten):
 //      Lebensschleife, Besuche und Zeitgeber laufen im Zeitraffer.
@@ -344,26 +344,32 @@ try {
     waldsee: { ziel: 'button.see-wasser', klasse: 'am-waldsee', mit: 'Ich auch!', ohne: 'Bist du ich?', ende: 'Bis bald!' },
   };
   for (const [ort, a] of Object.entries(ausfluege)) {
-    if (!process.argv.includes('--' + ort)) continue;
-    const reste = `.auf-ausflug, .${a.klasse}, .${ort}-h, .${ort}-v, .ausflug-busch`;
-    spiele.push([ort, ort + 'Ausflug', ort === 'waldsee' ? reste + ', .see-spiegel, .see-duckt, .see-winkt, .see-seerose, .see-sitz' : reste]);
+    const alle = process.argv.includes('--' + ort);
+    let reste = `.auf-ausflug, .${a.klasse}, .${ort}-h, .${ort}-v, .ausflug-busch`;
+    if (ort === 'waldsee') reste += ', .see-spiegel, .see-duckt, .see-winkt, .see-seerose, .see-sitz, .see-post, .see-schief, .see-mitlesen';
+    if (alle) spiele.push([ort, ort + 'Ausflug', reste]);
+    if (ort === 'waldsee' && (alle || process.argv.includes('--flaschenpost'))) spiele.push([ort, ort + 'Ausflug', reste, 'flaschenpost']);
   }
   if (spiele.length) {
     phase = 'Geschichten';
     await lade();
-    for (const [id, aktion, reste] of spiele) {
+    for (const [id, aktion, reste, vorgabe] of spiele) {
       const ausflug = ausfluege[id];
       const ziel = ausflug?.ziel ?? `button.fr-${id}`;
       const szene = JSON.stringify({ spiel: id, ziel, aktion, reste, ausflug });
       const durchlauf = async (klein) => {
-        phase = `${aktion} (${klein ? 'Tastatur' : 'Touch'})`;
-        const verkehrt = id === 'waldsee' && !klein;
-        const start = `document.getElementById('${verkehrt ? 'verkehrt' : id}')`;
+        const variante = vorgabe ?? (id === 'waldsee' && !klein ? 'verkehrt' : null);
+        phase = `${variante || aktion} (${klein ? 'Tastatur' : 'Touch'})`;
+        const start = `document.getElementById('${variante || id}')`;
         // Desktop: nur links tippen. Hochformat: beide Tasten erproben.
         const beide = (fn) => js(`[...document.querySelectorAll('pika-pet-card')].map((c, i) => (${fn})(c, ${szene}, ${klein} || i === 0))`);
         await seite('Emulation.setDeviceMetricsOverride', { width: klein ? 360 : 1280, height: klein ? 640 : 800, deviceScaleFactor: 1, mobile: false });
         await js(`${start}.scrollIntoView()`);
         await warte(200);
+        if (id === 'waldsee') await beide((c) => {
+          const f = c._el.pika.querySelector('.clipw .feet');
+          c.__fuesse = { f, ort: f.parentElement, danach: f.nextSibling };
+        });
         await js(`${start}.click()`);
         if (id === 'briefkasten') await beide((c) => {
           c.__pfoten = [c._el.pika, c._fr.el].map((el) => el.querySelector('.feet > .ffoot:last-child'));
@@ -393,6 +399,16 @@ try {
                 return pfoten.length === 2 ? pfoten[1] - pfoten[0] : NaN;
               };
               if (!(abstand(spiegel) > c._g.pH * .1 && Math.abs(abstand(c._el.pika.querySelector('.clipw'))) < 2)) return null;
+              if (c._ausflug.variante === 'flaschenpost') {
+                const oben = c._el.pika.querySelector('.clipw .fl-blatt');
+                const unten = spiegel.querySelector('.fl-blatt');
+                const siegel = (blatt) => getComputedStyle(blatt.querySelector('.pfotensiegel')).opacity;
+                if (!oben || !unten || siegel(oben) !== '0' || siegel(unten) !== '1') return null;
+                const a = oben.getBoundingClientRect(), b = unten.getBoundingClientRect();
+                const g = c._ausflug.g, basis = c._el.scene.getBoundingClientRect().bottom - c._H;
+                if (a.width < 20 || b.width < 20 || Math.abs(a.left - b.left) > 3
+                    || a.bottom > basis + g.weg * g.u + 2 || b.top < basis + g.spiegel * g.u - 2) return null;
+              }
             }
             const r = el.getBoundingClientRect();
             const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -404,7 +420,8 @@ try {
         if (ziele.length !== 2 || !ziele.every(Boolean)) throw new Error('Das Tippziel war nicht auf beiden Karten erreichbar.');
         if (id === 'waldsee') {
           const [a, b] = await beide((c) => c._ausflug.variante);
-          if (!a || a !== b || (verkehrt && a !== 'verkehrt')) throw new Error('Falsche Waldsee-Variante: ' + a + '/' + b);
+          if (!a || a !== b || (variante && a !== variante)) throw new Error('Falsche Waldsee-Variante: ' + a + '/' + b);
+          console.log(`Waldsee (${klein ? 'Tastatur' : 'Touch'}): ${a}${variante ? '' : ' (Zufall)'}`);
         }
         if (klein) {
           for (const [i, key, code, windowsVirtualKeyCode] of [[0, 'Enter', 'Enter', 13], [1, ' ', 'Space', 32]]) {
@@ -413,9 +430,9 @@ try {
             // Chrome erzeugt das nur, wenn zum Tastendruck das Zeichen mitkommt.
             await seite('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text: key === 'Enter' ? '\r' : ' ' });
             await seite('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
-              if (id === 'briefkasten' && !await js(`(() => { const c = document.querySelectorAll('pika-pet-card')[${i}]; return c.shadowRoot.activeElement === c._el.pika; })()`)) {
-                fund('Der Fokus fehlt nach der Wahl bei Pika.');
-              }
+            if ((id === 'briefkasten' || id === 'waldsee') && !await js(`(() => { const c = document.querySelectorAll('pika-pet-card')[${i}]; return c.shadowRoot.activeElement === c._el.pika; })()`)) {
+              fund('Der Fokus fehlt nach der Wahl bei Pika.');
+            }
           }
         } else {
           await seite('Emulation.setTouchEmulationEnabled', { enabled: true });
@@ -431,6 +448,14 @@ try {
             const p = c._el.pika.classList;
             if (ausflug) {
               const s = c._ausflug;
+              if (s?.variante === 'flaschenpost') {
+                const passt = s.ort === spiel && !!s.tipp === tipp && c._el.scene.classList.contains(ausflug.klasse)
+                  && s.brief?.k.contains('fl-gruss') && !s.taste && (tipp
+                    ? s.brief.k.contains('fl-auge') && s.spiegelbrief.k.contains('fl-auge')
+                    : s.bild.classList.contains('see-zunge') && s.spiegelbrief.k.contains('fl-grimasse'));
+                const abschied = sagt(ausflug.ende, c._el.say) && s.brief?.k.contains('fl-traegt') && s.brief.k.contains('fl-zu');
+                return [c._action, sagt(tipp ? 'Kuckuck!' : 'Von unten?', c._el.say), !!passt, !!abschied];
+              }
               const passt = s?.ort === spiel && !!s.tipp === tipp && c._el.scene.classList.contains(ausflug.klasse)
                 && (spiel !== 'waldsee' || !tipp || s.bild?.classList.contains('see-duckt'));
               let schautNach = false;
@@ -474,10 +499,15 @@ try {
         for (const i of [0, 1]) {
           if (!text[i] || !bild[i]) fund(`Karte ${i + 1}: erwartete Reaktion fehlt (Text: ${text[i]}, Bild: ${bild[i]}).`);
           if (ausflug && !abschied[i]) fund(`Karte ${i + 1}: „${ausflug.ende}“ fehlt.`);
-          if (verkehrt && !bleibt[i]) fund(`Karte ${i + 1}: Das Spiegelbild blieb beim Abschied nicht am Steg sitzen.`);
+          if (variante === 'verkehrt' && !bleibt[i]) fund(`Karte ${i + 1}: Das Spiegelbild blieb beim Abschied nicht am Steg sitzen.`);
         }
         const offen = await beide((c, { ausflug, ziel, aktion, reste }) => {
           if (c._action === aktion || c.shadowRoot.querySelector(ziel + ', ' + reste)) return true;
+          if (aktion === 'waldseeAusflug') {
+            const { f, ort, danach } = c.__fuesse;
+            delete c.__fuesse;
+            if (f.parentElement !== ort || f.nextSibling !== danach || f.querySelectorAll('.ffoot').length !== 2) return true;
+          }
           if (aktion === 'mailFriend') {
             const ok = [c._el.pika, c._fr?.el].every((el, i) => el?.querySelector('.feet > .ffoot:last-child') === c.__pfoten[i]);
             delete c.__pfoten;
@@ -498,7 +528,7 @@ try {
         }
         await geschluckt();
       }
-      console.log(id === 'wald' ? 'Wald: beide Rhythmen und Heimkehr geprüft.' : `${aktion}: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.`);
+      console.log(id === 'wald' ? 'Wald: beide Rhythmen und Heimkehr geprüft.' : `${vorgabe || aktion}: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.`);
     }
     await deckung();
   }

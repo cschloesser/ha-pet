@@ -4,6 +4,7 @@ import { STYLE_WALD } from './wald.js';
 import { STYLE_WALDSEE } from './waldsee.js';
 import { STYLE_SPIEGEL } from './spiegel.js';
 import { STYLE_SEEROSE } from './see-seerose.js';
+import { STYLE_SEE_POST } from './see-post.js';
 
 export const STYLE_AUSFLUEGE = `
   .ausflug-h, .ausflug-v, .ausflug-busch { position: absolute; inset: 0; overflow: hidden; }
@@ -21,4 +22,5 @@ export const STYLE_AUSFLUEGE = `
   ${STYLE_WALDSEE}
   ${STYLE_SPIEGEL}
   ${STYLE_SEEROSE}
+  ${STYLE_SEE_POST}
 `;

@@ -5,14 +5,17 @@ import { ausflugswelt, zuhause } from './ausflugswelt.mjs';
 import { SEE_VARIANTEN, seeVariante, waldseeGeo, waldseeWetter } from '../src/logik/waldsee.js';
 import { waldseeHinten, waldseeVorn } from '../src/grafik/waldsee.js';
 import { PIKA_SVG, spiegelPika } from '../src/grafik/pika.js';
+import { BRIEFKASTEN, PFOTENSIEGEL } from '../src/grafik/pfotenpost.js';
+import { FLASCHENPOST } from '../src/grafik/see-post.js';
+import { AUSFLUEGE } from '../src/logik/ausfluege.js';
 import { sceneUnit } from '../src/logik/hilfen.js';
 
-test('Alle vier Seevarianten haben dieselbe Chance, die vorige fällt für eine Runde aus', () => {
-  assert.deepEqual(SEE_VARIANTEN, ['verkehrt', 'niesen', 'grummeln', 'seerose']);
+test('Alle fünf Seevarianten haben dieselbe Chance, die vorige fällt für eine Runde aus', () => {
+  assert.deepEqual(SEE_VARIANTEN, ['verkehrt', 'niesen', 'grummeln', 'seerose', 'flaschenpost']);
   for (const letzte of [null, ...SEE_VARIANTEN]) {
     const offen = SEE_VARIANTEN.filter((v) => v !== letzte);
     const anzahl = new Map(offen.map((v) => [v, 0]));
-    // 120 gleichmäßig verteilte Punkte teilen sich durch drei und durch vier.
+    // 120 gleichmäßig verteilte Punkte teilen sich durch vier und durch fünf.
     for (let i = 0; i < 120; i++) {
       const v = seeVariante(letzte, (i + .5) / 120);
       assert.ok(anzahl.has(v));
@@ -114,6 +117,134 @@ for (const [variante, spruch] of [
       assert.deepEqual(K.geschrieben(PLAN), []);
       assert.deepEqual(K.geschrieben(ZUSTAND), []);
     }
+  });
+}
+
+test('Dasselbe Siegel auf beiden Briefen, keine Figur und keine Pfote als Aufsatz', () => {
+  for (const svg of [BRIEFKASTEN, FLASCHENPOST]) {
+    assert.ok(svg.includes(PFOTENSIEGEL));
+    assert.doesNotMatch(svg, /class="(?:pk|ffoot|feet|paws|eye)"/);
+  }
+  for (const klasse of ['fl-glas', 'fl-korken', 'fl-rolle', 'fl-blatt']) assert.ok(FLASCHENPOST.includes(klasse));
+});
+
+for (const ruhig of [false, true]) {
+  test('Flaschenpost über die reguläre Auswahl, eine Entscheidung und beide Heimwege' + (ruhig ? ' (ruhig)' : ''), async (t) => {
+    t.mock.method(Math, 'random', () => .96);
+    const { W, A, B } = await ausflugswelt('waldsee', ruhig);
+    const start = W.jetzt() - 40;
+    const a = A.c._ausflug, b = B.c._ausflug;
+    Object.assign(A.c._cfg, { friend: true, friend_name: 'Pepper' });
+    const tasten = [];
+    for (const c of [A.c, B.c]) {
+      const taste = c._ausflugTaste;
+      c._ausflugTaste = function (...args) {
+        const el = taste.call(this, ...args);
+        tasten.push(el);
+        return el;
+      };
+    }
+    await bis(W, () => a.taste && b.taste);
+    for (const [c, s] of [[A.c, a], [B.c, b]]) {
+      assert.equal(s.variante, 'flaschenpost');
+      assert.ok(!c._forced && !c._fr && !c._dbgSee);
+      assert.ok(s.brief.k.contains('fl-liest') && !s.brief.k.contains('fl-gruss'));
+      assert.ok(s.spiegelbrief.k.contains('fl-gruss'), 'nur das Bild hat das Blatt schon umgedreht');
+      assert.ok(s.bild.classList.contains('see-winkt') && !c._el.pika.classList.contains('see-winkt'));
+      assert.ok(s.taste.classList.contains('see-wasser'));
+      assert.match(s.taste['aria-label'], /Brief/);
+    }
+    const taste = a.taste;
+    const klick = taste.events.click;
+    A.c.shadowRoot = { activeElement: taste };
+    A.c._el.pika.focus = () => { A.c.shadowRoot.activeElement = A.c._el.pika; };
+    klick({ stopPropagation() {} });
+    klick({ stopPropagation() {} }); // auch ein bereits zugestellter zweiter Klick
+    assert.equal(A.c.shadowRoot.activeElement, A.c._el.pika);
+    assert.ok(a.tipp && !a.taste && !taste.events.click && !b.tipp && b.taste);
+    await bis(W, () => a.spiegelbrief.k.contains('fl-zeigt'));
+    assert.ok(!a.brief.k.contains('fl-gruss'));
+    await bis(W, () => a.brief.k.contains('fl-versteckt'));
+    assert.ok(a.brief.k.contains('fl-gruss') && !a.brief.k.contains('fl-auge'));
+    await bis(W, () => a.spiegelbrief.k.contains('fl-auge'));
+    assert.ok(a.brief.k.contains('fl-auge'));
+    await bis(W, () => b.brief.k.contains('fl-hoeher'));
+    assert.ok(B.c._el.pika.classList.contains('see-schief') && !b.brief.k.contains('fl-gruss'));
+    await bis(W, () => b.bild.classList.contains('see-zunge'));
+    assert.ok(b.brief.k.contains('fl-gruss') && !b.brief.k.contains('fl-versteckt'));
+    await bis(W, () => !A.c._ausflug && !B.c._ausflug);
+    assert.equal(AUSFLUEGE.waldsee.reserve, 60000);
+    assert.ok(W.jetzt() - start < AUSFLUEGE.waldsee.reserve);
+    assert.equal(tasten.length, 2);
+    assert.ok(tasten.every((el) => el.weg && !el.events.click));
+    assert.ok(A.c.worte.includes('Pepper!') && A.c.worte.includes('Kuckuck!'));
+    assert.ok(B.c.worte.includes('Ein Gruß!') && B.c.worte.includes('Von unten?'));
+    assert.doesNotMatch(B.c.worte.join(' '), /Pino|Pepper/);
+    for (const [K, s] of [[A, a], [B, b]]) {
+      zuhause(K.c, s);
+      assert.ok(K.c.worte.includes('Bis bald!'));
+      assert.equal(K.c.aktionen.filter((k) => k === 'waldseeAusflug').length, 1);
+      assert.deepEqual(K.geschrieben(PLAN), []);
+      assert.deepEqual(K.geschrieben(ZUSTAND), []);
+    }
+    assert.deepEqual(W.warnungen, []);
+  });
+}
+
+for (const [phase, a, b] of [
+  ['Aufheben', 'Wind', 'Schlaf'],
+  ['Winken', 'Futter', 'Ausblenden'],
+  ['Verstecken', 'Größe', 'Besuch'],
+  ['Abschied', 'Ausblenden', 'Größe'],
+]) {
+  test('Flaschenpost beim ' + phase + ' abbrechen durch ' + a + ' und ' + b, async () => {
+    const { W, A, B } = await ausflugswelt('waldsee', false, undefined, 'flaschenpost');
+    const geraete = [[A, a], [B, b]].map(([K, grund]) => ({ K, grund, c: K.c, s: K.c._ausflug }));
+    if (phase === 'Aufheben') await bis(W, () => geraete.every(({ s }) => s.brief?.k.contains('fl-hebt')));
+    else {
+      await bis(W, () => geraete.every(({ s }) => s.taste));
+      for (const g of geraete) g.taste = g.s.taste;
+      if (phase === 'Verstecken') {
+        for (const g of geraete) g.taste.events.click({ stopPropagation() {} });
+        await bis(W, () => geraete.every(({ s }) => s.brief.k.contains('fl-auge')));
+      }
+      if (phase === 'Abschied') await bis(W, () => geraete.every(({ c, s }) => s.brief.k.contains('fl-traegt') && c.worte.includes('Bis bald!')));
+    }
+    for (const { K, c, s, grund } of geraete) {
+      if (grund === 'Wind') {
+        c._el.clouds = [];
+        Object.assign(c, { _setPrecip() {}, _light() {}, _bowSync() {}, _cloudWind() {} });
+        c._wxRaw.wind = 5.01;
+        c._applyWeather();
+      } else if (grund === 'Futter') c._onFeed();
+      else if (grund === 'Schlaf') {
+        c._sleepTime = () => true;
+        c._tickCore();
+      } else if (grund === 'Besuch') {
+        c._cfg.friend = true;
+        c._friendVisit = (fr) => { fr.arrived = true; };
+        c._friendCome(1, 60000, false, 'pino');
+      } else if (grund === 'Größe') {
+        Object.assign(c._el.scene, { clientWidth: 315, clientHeight: 250 });
+        Object.assign(c, { _layoutSky() {}, _layoutFest() {}, _layoutFriend() {}, _layoutBote() {}, _layoutSig() {}, _layoutGift() {}, _placePiles() {} });
+        W.T.PikaPetCard.prototype._layout.call(c);
+        zuhause(c, s);
+      } else {
+        K.verstecken();
+        zuhause(c, s);
+        K.zeigen();
+      }
+    }
+    await W.vor(350);
+    for (const { c, s, taste, grund } of geraete) {
+      zuhause(c, s);
+      if (taste) assert.ok(taste.weg && !taste.events.click);
+      assert.ok(c._running);
+      if (grund === 'Futter') assert.equal(c._foods.length, 1);
+      if (grund === 'Schlaf') assert.equal(c._action, 'goSleep');
+      if (grund === 'Besuch') assert.equal(c._action, 'greetFriend');
+    }
+    assert.deepEqual(W.warnungen, []);
   });
 }
 

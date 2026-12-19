@@ -3,9 +3,9 @@
 import { seedRnd } from './hilfen.js';
 import { ausflugsBlock, ausflugsFenster, ausflugsGeo } from './ausflugsweg.js';
 
-// Pro Besuch genau eine Überraschung. Beim nächsten Mal haben die drei
+// Pro Besuch genau eine Überraschung. Beim nächsten Mal haben die vier
 // anderen dieselbe Chance, unabhängig von Wetter und Tippentscheidung.
-export const SEE_VARIANTEN = ['verkehrt', 'niesen', 'grummeln', 'seerose'];
+export const SEE_VARIANTEN = ['verkehrt', 'niesen', 'grummeln', 'seerose', 'flaschenpost'];
 export const seeVariante = (letzte, r) => {
   const auswahl = SEE_VARIANTEN.filter((k) => k !== letzte);
   return auswahl[Math.floor(r * auswahl.length)];

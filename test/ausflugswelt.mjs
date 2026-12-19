@@ -41,13 +41,35 @@ class Teil {
     return el;
   }
   append(...els) { els.forEach((el) => this.appendChild(el)); }
+  get nextSibling() {
+    const kinder = this.parentElement?.teile;
+    return kinder?.[kinder.indexOf(this) + 1] ?? null;
+  }
+  insertBefore(el, nachbar) {
+    if (!nachbar) return this.appendChild(el);
+    el.remove();
+    assert.ok(this.teile.includes(nachbar));
+    this.teile.splice(this.teile.indexOf(nachbar), 0, el);
+    el.parentElement = this;
+    el.weg = false;
+    return el;
+  }
   remove() {
     const geschwister = this.parentElement?.teile;
     if (geschwister) geschwister.splice(geschwister.indexOf(this), 1);
     this.parentElement = null;
     this.weg = true;
   }
-  querySelector(k) { return k === '.jam-inhalt' ? (this.inhalt ??= new Teil()) : null; }
+  querySelector(k) {
+    if (k === '.jam-inhalt') return this.inhalt ??= new Teil();
+    if (k !== '.feet') return null;
+    if (!this.fuesse) {
+      this.figur = new Teil('g');
+      this.fuesse = new Teil('g');
+      this.figur.append(new Teil('g'), this.fuesse, new Teil('g'));
+    }
+    return this.fuesse;
+  }
   querySelectorAll() { return []; }
   get firstElementChild() { return this.erstes ??= new Teil(); }
   animate(bilder, zeit) { return { bilder, zeit, cancel() { this.aus = true; } }; }
@@ -61,6 +83,7 @@ export const ausflugswelt = async (ort, ruhig = false, start = ort === 'garten' 
   const garten = ort === 'garten' || ort === 'fruehstueck';
   if (garten) W.ha.setze('input_text.beet', gardenSer(variante), 'anfang', { max: 64 });
   W.dok.createElement = (tag) => new Teil(tag);
+  W.dok.createElementNS = (ns, tag) => new Teil(tag);
   const geraet = (name, w, h, areal) => {
     const K = W.karte(name, { friend: false, garden_entity: garten ? 'input_text.beet' : null });
     const c = K.c;
@@ -122,6 +145,14 @@ export const zuhause = (c, s) => {
   assert.ok(!c._ausflug);
   for (const k of ['auf-ausflug', 'am-bach', 'im-wald', 'am-waldsee', 'im-garten']) assert.ok(!c._el.scene.classList.contains(k), k);
   assert.equal(c._el.scene.teile.length, 0, 'Kulissen und Requisiten abgebaut');
+  if (s.variante === 'flaschenpost') {
+    assert.ok(!s.brief && !s.spiegelbrief);
+    for (const figur of [c._el.pika, s.bild]) {
+      if (!figur?.fuesse) continue;
+      assert.equal(figur.figur.teile.length, 3);
+      assert.equal(figur.figur.teile[1], figur.fuesse, 'Pfoten an der ursprünglichen Stelle im SVG');
+    }
+  }
   for (const k of ['see-spiegel', 'see-pfote']) {
     assert.ok(!c._el.pika.teile.some((t) => !t.weg && t.classList.contains(k)), k);
   }
@@ -131,7 +162,7 @@ export const zuhause = (c, s) => {
   for (const k of ['pika', 'props', 'gifts', 'poops', 'mice', 'birds', 'phits', 'ptags', 'festF', 'festB', 'fx']) assert.ok(!c._el[k].inert, k);
   for (const k of ['carry', 'bach-blick', 'bach-neigt', 'bach-auf',
     'see-schaut', 'see-kopf', 'see-zu', 'see-staunt', 'see-winkt', 'see-duckt', 'see-zunge', 'see-lacht',
-    'see-kitzelt', 'see-niest', 'see-grummelt', 'see-fehlt', 'see-schaut-nach',
+    'see-kitzelt', 'see-niest', 'see-grummelt', 'see-fehlt', 'see-schaut-nach', 'see-mitlesen', 'see-schief',
     'wald-horcht', 'wald-kopf', 'wald-pfote', 'wald-klopft', 'wald-freut']) assert.ok(!c._el.pika.classList.contains(k), k);
   assert.ok(s.animationen.every((a) => a.aus));
 };

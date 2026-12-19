@@ -8271,6 +8271,104 @@
   }
 `;
 
+  // src/stil/see-post.js
+  var STYLE_SEE_POST = `
+  .see-post { pointer-events: none; }
+  /* Die normale Maske würde alles links und rechts der Figur abschneiden,
+     insbesondere die abgelegte Flasche und das schräg gehaltene Papier. */
+  .see-spiegel.see-postbild .pk { mask-image: none; }
+  .see-spiegel.see-postbild.see-lacht .mth { display: none; }
+  .see-spiegel.see-postbild.see-lacht .wmouth { display: inline; }
+  .see-spiegel.see-postbild.see-zunge .tongue { transform: scale(2.2, 2.8); }
+  .fl-schatten { opacity: 0; }
+  .clipw .fl-liest:not(.fl-rollt) .fl-schatten { opacity: .24; }
+  .fl-glas { transform: translate(112px, 95px) rotate(16deg); }
+  .see-spiegel .see-post:not(.fl-hebt) .fl-glas { visibility: hidden; }
+  .fl-hebt .fl-kiel, .fl-blatt, .fl-blatt .pfotensiegel { opacity: 0; }
+  .fl-blatt { transform: translate(120px, 50px) rotate(52deg) scale(.14, .7); }
+  .fl-greift .ffoot:last-child { transform: translate(6px, -2px) rotate(29deg); }
+  .see-spiegel .fl-greift:not(.fl-hebt) .ffoot:last-child { transform: none; }
+  .fl-hebt .fl-glas { transform: translate(108px, 56px) rotate(140deg); }
+  .fl-hebt .ffoot:nth-child(2) { transform: translate(0, -9px) rotate(26deg); }
+  .fl-hebt .ffoot:last-child { transform: translate(12px, -31px) rotate(-23deg); }
+  .fl-plopp .fl-korken { transform: translate(-10px, 1px) rotate(22deg); }
+  .fl-plopp .ffoot:last-child { transform: translate(18px, -42px) rotate(-42deg); }
+  .fl-zieht .fl-rolle { transform: translateX(-36px) scale(.82); }
+  .fl-zieht .ffoot:last-child { transform: translate(18px, -37px) rotate(-25deg); }
+  .fl-liest .fl-glas { transform: translate(10px, 82px) rotate(180deg); }
+  .fl-liest .fl-korken { transform: translate(-7px, -7px) rotate(18deg); }
+  .fl-liest .fl-rolle { opacity: 0; }
+  .fl-liest .fl-blatt { opacity: 1; transform: translate(89px, 74px); }
+  .fl-liest .ffoot:nth-child(2) { transform: translate(-15px, -12px) rotate(-33deg); }
+  .fl-liest .ffoot:last-child { transform: translate(14px, -11.5px) rotate(28deg); }
+  .fl-ratlos .fl-blatt { transform: translate(85px, 70px) rotate(-13deg); }
+  .fl-ratlos .ffoot:nth-child(2) { transform: translate(-17px, -12px) rotate(-42deg); }
+  .fl-ratlos .ffoot:last-child { transform: translate(12px, -20px) rotate(19deg); }
+  .fl-gruss .pfotensiegel { opacity: 1; }
+  .fl-zeigt .ffoot:last-child { transform: translate(6px, -22px) rotate(-8deg) scale(1.15); }
+  .pika.see-mitlesen > .clipw .hd { transform: rotate(-17deg); }
+  .pika.see-schief > .clipw .hd { transform: translate(-3px, 7px) rotate(-34deg); }
+  .pika.see-mitlesen > .clipw .eye { transform: translate(-1.9px, 1px); }
+  .pika.see-schief > .clipw .eye { transform: translate(-1px, -2px); }
+  .fl-lupft .fl-blatt { transform: translate(65px, 62px) rotate(-12deg); }
+  .fl-lupft .ffoot:nth-child(2) { transform: translate(-37px, -18px) rotate(-37deg); }
+  .fl-lupft .ffoot:last-child { transform: translate(-9px, -27px) rotate(20deg); }
+  .fl-hoeher .fl-blatt { transform: translate(59px, 39px) rotate(-18deg); }
+  .fl-hoeher .ffoot:nth-child(2) { transform: translate(-40px, -36px) rotate(-32deg); }
+  .fl-hoeher .ffoot:last-child { transform: translate(-15px, -46px) rotate(24deg); }
+  .fl-wendet .fl-blatt { transform: translate(88px, 59px) scaleX(.04); }
+  .fl-wendet .ffoot:nth-child(2) { transform: translate(5px, -20px) rotate(-46deg); }
+  .fl-wendet .ffoot:last-child { transform: translate(-8px, -35px) rotate(32deg); }
+  .fl-versteckt .fl-blatt { transform: translate(90px, 51px) scale(1.29, 1.36); }
+  .fl-versteckt .ffoot:nth-child(2) { transform: translate(-21px, -28px) rotate(-26deg); }
+  .fl-versteckt .ffoot:last-child { transform: translate(21px, -28px) rotate(26deg); }
+  .fl-auge .fl-blatt { transform: translate(85px, 66px) rotate(21deg) scale(1.17); }
+  .fl-auge .ffoot:nth-child(2) { transform: translate(-23px, -28px) rotate(-24deg); }
+  .fl-auge .ffoot:last-child { transform: translate(10px, -8px) rotate(40deg); }
+  .see-spiegel .fl-auge .fl-blatt { transform: translate(94px, 66px) rotate(-21deg) scale(1.17); }
+  .see-spiegel .fl-auge .ffoot:nth-child(2) { transform: translate(-10px, -8px) rotate(-34deg); }
+  .see-spiegel .fl-auge .ffoot:last-child { transform: translate(23px, -28px) rotate(32deg); }
+  .fl-grimasse .fl-blatt { transform: translate(59px, 75px) rotate(9deg) scale(.9); }
+  .fl-grimasse .ffoot:nth-child(2) { transform: translate(-43px, -17px) rotate(-28deg); }
+  .fl-grimasse .ffoot:last-child { transform: translate(-19px, -8px) rotate(20deg); }
+  .fl-rollt .fl-glas { transform: translate(106px, 56px) rotate(140deg); }
+  .fl-rollt .fl-blatt { opacity: 0; transform: translate(102px, 59px) rotate(52deg) scale(.1, .6); }
+  .fl-rollt .ffoot:nth-child(2) { transform: translate(0, -10px) rotate(27deg); }
+  .fl-rollt .ffoot:last-child { transform: translate(12px, -34px) rotate(-23deg); }
+  .fl-zu .fl-rolle { opacity: 1; transform: none; }
+  .fl-zu .fl-korken { transform: none; }
+  .fl-traegt .fl-glas { transform: translate(89px, 61px) rotate(134deg) scale(.84); }
+  .fl-traegt .ffoot:nth-child(2), .fl-traegt .ffoot:last-child { transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .see-post:not(.fl-hebt) .fl-glas { animation: fl-schaukeln 2.45s ease-in-out; }
+    @keyframes fl-schaukeln {
+      from { transform: translate(230px, 122px) rotate(-10deg); opacity: 0; }
+      16% { opacity: 1; }
+      34% { transform: translate(184px, 108px) rotate(8deg); }
+      65% { transform: translate(138px, 110px) rotate(-7deg); }
+    }
+    .fl-glas { transition: transform .79s ease-in-out; }
+    .fl-schatten { transition: opacity .22s; }
+    .fl-liest:not(.fl-rollt) .fl-schatten { transition-delay: .6s; }
+    .am-waldsee .pika .fl-hebt .feet > .ffoot { transition-duration: .5s; }
+    .am-waldsee .pika .fl-hebt:not(.fl-plopp) .feet > .ffoot { transition-duration: .79s; }
+    .fl-korken { transition: transform .44s cubic-bezier(.15, .95, .4, 1.32); }
+    .fl-rolle { transition: transform .61s ease-in-out, opacity .33s; }
+    .fl-blatt { transition: transform .51s ease-in-out, opacity .36s; }
+    .fl-blatt .pfotensiegel { transition: opacity .24s; }
+    .fl-wendet .fl-blatt { transition-duration: .34s; }
+    .fl-zeigt .ffoot:last-child { animation: fl-antippen 1.24s ease-in-out; }
+    @keyframes fl-antippen {
+      28%, 77% { transform: translate(-4px, -21px) rotate(24deg); }
+      52% { transform: translate(11px, -31px) rotate(-58deg); }
+    }
+    .fl-rollt .fl-blatt { transition-delay: 0s, .29s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fl-wendet .fl-blatt { transform: translate(88px, 59px) scaleX(.24); }
+  }
+`;
+
   // src/stil/ausfluege.js
   var STYLE_AUSFLUEGE = `
   .ausflug-h, .ausflug-v, .ausflug-busch { position: absolute; inset: 0; overflow: hidden; }
@@ -8288,6 +8386,7 @@
   ${STYLE_WALDSEE}
   ${STYLE_SPIEGEL}
   ${STYLE_SEEROSE}
+  ${STYLE_SEE_POST}
 `;
 
   // src/stil/winterlied.js
@@ -15760,7 +15859,7 @@
   var WALD_ANTWORT = [320, 320, 620, 480];
 
   // src/logik/waldsee.js
-  var SEE_VARIANTEN = ["verkehrt", "niesen", "grummeln", "seerose"];
+  var SEE_VARIANTEN = ["verkehrt", "niesen", "grummeln", "seerose", "flaschenpost"];
   var seeVariante = (letzte, r) => {
     const auswahl = SEE_VARIANTEN.filter((k) => k !== letzte);
     return auswahl[Math.floor(r * auswahl.length)];
@@ -16875,6 +16974,7 @@
         spielen: (s) => this._seeSpiel(s),
         ende: (s) => {
           if (s.variante === "seerose") this._seeSeeroseEnde(s);
+          if (s.variante === "flaschenpost") this._seePostEnde(s);
           if (s.sitz) this._wende(s.bild, 0);
           s.bild?.remove();
           s.sitz?.remove();
@@ -16910,7 +17010,8 @@
     }
     _seeTaste(s) {
       const { platz, spiegel, pw, u } = s.g;
-      const taste = this._ausflugTaste(s, "see-wasser", "Auf das Spiegelbild tippen und mit ihm Verstecken spielen", () => {
+      const hinweis = s.variante === "flaschenpost" ? "Auf das Spiegelbild tippen, damit es den Gruß auf dem Brief zeigt" : "Auf das Spiegelbild tippen und mit ihm Verstecken spielen";
+      const taste = this._ausflugTaste(s, "see-wasser", hinweis, () => {
         this._seeWellen(s);
         s.ruf.textContent = "";
       });
@@ -16924,7 +17025,9 @@
       await this._ausflugGang(s.g.platz * s.g.u);
       this._face(1);
       await this._wait(650);
-      if (s.variante === "seerose") await this._seeSeerose(s);
+      const post = s.variante === "flaschenpost";
+      if (post) await this._seePostFund(s, P, B);
+      else if (s.variante === "seerose") await this._seeSeerose(s);
       else {
         for (const k of beide) k.add("see-schaut");
         await this._wait(1120);
@@ -16941,11 +17044,11 @@
       }
       B.remove("see-schaut");
       B.add("see-winkt", "see-lacht");
-      s.ruf.textContent = "Huhu!";
+      s.ruf.textContent = post ? "Psst!" : "Huhu!";
       this._seeTaste(s);
       await this._wait(760);
       P.add("see-staunt");
-      this._say("Du winkst?!", 1950);
+      this._say(post ? "Ganz leer?" : "Du winkst?!", 1950);
       for (let ms = 0; ms < 6e3 && !s.tipp; ms += 200) {
         if (ms === 1600) B.remove("see-winkt", "see-lacht");
         if (ms === 2600) P.remove("see-staunt");
@@ -16956,7 +17059,8 @@
       s.ruf.textContent = "";
       B.remove("see-winkt", "see-lacht");
       P.remove("see-staunt");
-      if (s.tipp) await this._seeVersteck(s, P, B);
+      if (post) await this._seePostAntwort(s, P, B);
+      else if (s.tipp) await this._seeVersteck(s, P, B);
       else await this._seeGrimassen(s, P, B);
       for (const k of beide) k.add("see-lacht", "see-winkt");
       this._say("Bis bald!", 1550);
@@ -17197,6 +17301,219 @@
       s.seerose = null;
       this._el.pika.classList.remove("see-schaut", "see-kopf", "see-staunt");
       s.bild?.classList.remove("see-fehlt", "see-duckt", "see-lugt", "see-zwinkert", "see-lacht", "see-schaut");
+    }
+  };
+
+  // src/grafik/pfotenpost.js
+  var PFOTENSIEGEL = `<g class="pfotensiegel" transform="rotate(-12)" fill="#079e98">
+  <path d="M-11 5Q-5-7 0-1Q9 9 2 11Q-2 9-6 10Q-14 12-11 5Z"/>
+  <ellipse cx="-12" cy="-3" rx="2.7" ry="3.9" transform="rotate(-25 -12 -3)"/>
+  <ellipse cx="-6" cy="-8" rx="2.8" ry="4"/>
+  <ellipse cx="1" cy="-7" rx="2.7" ry="3.8" transform="rotate(18 1 -7)"/>
+  <ellipse cx="6" cy="-2" rx="2.3" ry="3.2" transform="rotate(30 6 -2)"/>
+  <path class="post-stempelherz" d="M10 12C-1 0 11-2 12 4C18-2 23 7 10 12Z" fill="#ed5046" stroke="#c64033" stroke-width=".8"/>
+</g>`;
+  var KRITZELEI = `<g class="post-kritzelei" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-45 12l5-1 35 1 16-2m-13 4h-29m-15-6-2-4m3 4 2-4m54 2 2-4" stroke="#82aa65"/>
+  <path d="M-41 8Q-45-1-33-4Q-36-11-29-8Q-25-10-22-8Q-15-11-18-4Q-11 10-25 9Q-41 11-41 6" fill="#d3ac83" stroke="#86593f"/>
+  <path d="M-14 7Q-19 2-14-4Q-17-12-10-8L-4-7Q2-10 0-4Q11 3 6 8Q-11 11-14 6" fill="#f3a554" stroke="#ae6837"/>
+  <path d="M-13 2l9 1-5 5z" fill="#19b3a5" stroke="#079184"/>
+  <path d="M-29-2v1m8-1v1m-6 3q2 3 5 0M-12-3v1m6-1v1m-5 1q2 2 3 0" fill="none" stroke="#633829"/>
+  <path d="M-17-10q-8-6-3-7l3 2q6-4 4 1z" fill="#f07669" stroke="none"/>
+</g>`;
+  var KASTEN = `<g class="post-kasten" stroke="#643f2b" stroke-width="1.8" stroke-linejoin="round">
+  <ellipse cx="2" cy="0" rx="33" ry="4" fill="#4a321d" opacity=".23" stroke="none"/>
+  <path d="M-16-16l-2 15 7 1 2-17M12-15l1 14 7-1-2-17" fill="#af693e"/>
+  <path d="M-22-45L-2-57L25-48V-12L15-9H-22Z" fill="#b57546"/>
+  <path d="M-22-41L-4-55L16-44V-10H-22Z" fill="#f1b269"/>
+  <path d="M-21-19h36m-36-10h36m3 9 7-2m-6-8 5-2" stroke="#b97640" stroke-width="1.2"/>
+  <path d="M-28-43L-6-61L6-60L29-49L28-43L16-39L-5-53L-25-38Z" fill="#c94935"/>
+  <path d="M-25-43L-6-58L15-44L26-47" fill="none" stroke="#ff9c6a" stroke-width="2.5"/>
+  <path d="M-17-38h28v6h-28z" fill="#482c22"/>
+  <path d="M-16-31h26" stroke="#ffe0a2"/>
+  <path d="M-10-26H5V-16H-10Z" fill="#fff4cc" stroke-width="1.2"/>
+  <path d="M-10-26l7 6 8-6" fill="none" stroke-width="1.2"/>
+  <path d="M-18-23h1m28 6h1m-30 3h1m28-9h1" stroke-linecap="round" stroke-width="2.5"/>
+  <g class="post-fahne">
+    <path d="M21-28L20-75" stroke-width="4.3" stroke-linecap="round"/>
+    <path d="M21-72L41-76L37-67L42-59L21-56Z" fill="#eb4d41"/>
+    <path d="M24-69l11-2" stroke="#ffb693" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <circle cx="21" cy="-28" r="3.4" fill="#fdd657"/>
+</g>`;
+  var BRIEF = `<g class="post-papier" stroke="#875337" stroke-linejoin="round">
+  <g class="post-falte post-links">
+    <path d="M-56-19H-18V19H-55Z" fill="#fff8d8" stroke-width="2"/>
+    <path d="M-48-7l12-1 9 1m-21 7 9 1 11-1m-15 9 11-1" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="post-falte post-mitte">
+    <path d="M-18-19H18V19H-18Z" fill="#f2d89e" stroke-width="2"/>
+    <path d="M-10-9L9-8m-19 7L4 0M-9 7L10 6" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="post-falte post-rechts">
+    <path d="M18-19H55L56 19H18Z" fill="#fff8d8" stroke-width="2"/>
+    <g transform="translate(34 -1) scale(.89)" stroke="none">${PFOTENSIEGEL}</g>
+  </g>
+  ${KRITZELEI}
+</g>`;
+  var BRIEFKASTEN = `<svg viewBox="0 0 240 140" aria-hidden="true"><g transform="translate(120 120)">
+  ${KASTEN}
+  <g class="post-umschlag" stroke="#7b4830" stroke-linejoin="round" stroke-width="1.8">
+    <path d="M-12-8H12V8H-12Z" fill="#fff5ce"/>
+    <path d="M-12-8L0 1L12-8" fill="#ffe5ab"/>
+    <circle cy="1" r="3" fill="#e75340" stroke="none"/>
+  </g>
+  ${BRIEF}
+  <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
+    <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
+    <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
+  </g>
+</g></svg>`;
+
+  // src/grafik/see-post.js
+  var FLASCHENPOST = `
+  <ellipse class="fl-schatten" cx="-8" cy="94" rx="33" ry="3" fill="#613c26"/>
+  <g class="fl-glas" stroke-linejoin="round" stroke-linecap="round">
+    <g class="fl-korken" stroke="#674229" stroke-width="1.6">
+      <path d="M-8-5L2-4V4L-8 5Z" fill="#dc9955"/>
+      <path d="M-5-2h1m1 4h1"/>
+    </g>
+    <path d="M1-4H9Q12-4 14-8Q16-12 22-12H42Q47-12 47-7V7Q47 12 42 12H22Q16 12 14 8Q12 4 9 4H1Z"
+          fill="#7ce7cd" fill-opacity=".72" stroke="#1b605d" stroke-width="2.1"/>
+    <path d="M15 5Q17 10 23 10H42Q45 10 45 4L43 7H23Z" fill="#259d98"/>
+    <g class="fl-rolle" stroke="#895c32" stroke-width="1.35">
+      <path d="M18-3L41-6V3L18 6Q15 1 18-3Z" fill="#ffefc0"/>
+      <path d="M18-3Q21 1 18 6M22 0l17-2" stroke="#ce965e" fill="none"/>
+      <path d="M29-4L30 4" stroke="#ce4a36" stroke-width="3"/>
+    </g>
+    <path d="M19-7Q20-9 24-9H36M41-9h1M5-2h5" fill="none" stroke="#edfffa" stroke-width="2.7"/>
+    <path d="M0-6H5V6H0Z" fill="#8de5ce" stroke="#24665f" stroke-width="1.6"/>
+    <path class="fl-kiel" d="M-5 8Q10 10 18 8T41 8Q48 7 53 9M6 13h10m15 1h16" fill="none" stroke="#eaffeb" stroke-width="2"/>
+  </g>
+  <g class="fl-blatt" stroke-linejoin="round">
+    <path d="M-23-18Q-1-16 21-19L23 18Q0 16-21 19Z" fill="#fffae2" stroke="#805438" stroke-width="2.1"/>
+    <path d="M-21 18Q-19 11-22-12M-19 16Q0 13 21 16" stroke="#f1d49b" stroke-width="2" fill="none"/>
+    <path d="M14-18L20-12L21-18Z" fill="#ecd394" stroke="#997044"/>
+    <g transform="translate(-1 0) scale(1.13)">${PFOTENSIEGEL}</g>
+  </g>`;
+
+  // src/karte/see-post.js
+  function einlegen(figur) {
+    const fuesse = figur.querySelector(".feet");
+    const vorher = fuesse.parentElement;
+    const danach = fuesse.nextSibling;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    el.classList.add("see-post");
+    el.innerHTML = FLASCHENPOST;
+    vorher.appendChild(el);
+    el.appendChild(fuesse);
+    return {
+      k: el.classList,
+      weg() {
+        vorher.insertBefore(fuesse, danach);
+        el.remove();
+      }
+    };
+  }
+  var SeePost = class {
+    async _seePostFund(s, P, B) {
+      B.add("see-postbild");
+      const oben = s.brief = einlegen(this._el.pika);
+      const unten = s.spiegelbrief = einlegen(s.bild);
+      const beide = [oben.k, unten.k];
+      P.add("see-schaut");
+      B.add("see-schaut");
+      await this._wait(1900);
+      this._say("Post?", 1250);
+      for (const k of beide) k.add("fl-greift");
+      await this._wait(670);
+      for (const k of beide) k.add("fl-hebt");
+      await this._wait(1250);
+      for (const k of beide) k.add("fl-plopp");
+      P.remove("see-schaut");
+      B.remove("see-schaut");
+      await this._wait(630);
+      for (const k of beide) k.add("fl-zieht");
+      await this._wait(770);
+      for (const k of beide) k.add("fl-liest");
+      await this._wait(1100);
+      P.add("see-kopf");
+      oben.k.add("fl-ratlos");
+      unten.k.add("fl-gruss");
+      await this._wait(1420);
+      P.remove("see-kopf");
+      oben.k.remove("fl-ratlos");
+    }
+    async _seePostAntwort(s, P, B) {
+      const oben = s.brief.k, unten = s.spiegelbrief.k;
+      if (s.tipp) {
+        s.ruf.textContent = "Dreh um!";
+        unten.add("fl-zeigt");
+        B.add("see-zwinkert");
+        await this._wait(1580);
+        unten.remove("fl-zeigt");
+        B.remove("see-zwinkert");
+        s.ruf.textContent = "";
+      } else {
+        this._say("Von unten?", 1650);
+        P.add("see-mitlesen");
+        oben.add("fl-lupft");
+        await this._wait(1150);
+        P.add("see-schief");
+        oben.add("fl-hoeher");
+        await this._wait(1370);
+        P.remove("see-mitlesen", "see-schief");
+        oben.remove("fl-lupft", "fl-hoeher");
+      }
+      oben.add("fl-wendet");
+      await this._wait(380);
+      oben.remove("fl-wendet");
+      oben.add("fl-gruss");
+      await this._wait(670);
+      this._say(this._cfg.friend ? this._frName() + "!" : "Ein Gruß!", 1500);
+      await this._wait(1570);
+      if (s.tipp) {
+        oben.add("fl-versteckt");
+        await this._wait(590);
+        unten.add("fl-versteckt");
+        await this._wait(1060);
+        oben.add("fl-auge");
+        this._say("Kuckuck!", 1500);
+        await this._wait(810);
+        unten.add("fl-auge");
+        s.ruf.textContent = "Huhu!";
+        await this._wait(1770);
+        for (const k of [oben, unten]) k.remove("fl-versteckt", "fl-auge");
+      } else {
+        B.add("see-lacht");
+        await this._wait(830);
+        B.remove("see-lacht");
+        B.add("see-zunge", "see-zwinkert");
+        unten.add("fl-grimasse");
+        s.ruf.textContent = "Hihi!";
+        await this._wait(1510);
+        B.remove("see-zunge", "see-zwinkert");
+        unten.remove("fl-grimasse");
+        P.add("see-lacht");
+        await this._wait(950);
+        P.remove("see-lacht");
+      }
+      s.ruf.textContent = "";
+      s.kreise.classList.remove("wellenschlag");
+      await this._wait(620);
+      for (const k of [oben, unten]) k.add("fl-rollt");
+      await this._wait(800);
+      for (const k of [oben, unten]) k.add("fl-zu");
+      await this._wait(720);
+      for (const k of [oben, unten]) k.add("fl-traegt");
+      await this._wait(560);
+    }
+    _seePostEnde(s) {
+      s.brief?.weg();
+      s.spiegelbrief?.weg();
+      s.brief = s.spiegelbrief = null;
+      s.bild?.classList.remove("see-postbild");
+      this._el.pika.classList.remove("see-mitlesen", "see-schief");
     }
   };
 
@@ -26167,72 +26484,6 @@
       }, { ohneSprung: true });
     }
   };
-
-  // src/grafik/pfotenpost.js
-  var PFOTENSIEGEL = `<g class="pfotensiegel" transform="rotate(-12)" fill="#079e98">
-  <path d="M-11 5Q-5-7 0-1Q9 9 2 11Q-2 9-6 10Q-14 12-11 5Z"/>
-  <ellipse cx="-12" cy="-3" rx="2.7" ry="3.9" transform="rotate(-25 -12 -3)"/>
-  <ellipse cx="-6" cy="-8" rx="2.8" ry="4"/>
-  <ellipse cx="1" cy="-7" rx="2.7" ry="3.8" transform="rotate(18 1 -7)"/>
-  <ellipse cx="6" cy="-2" rx="2.3" ry="3.2" transform="rotate(30 6 -2)"/>
-  <path class="post-stempelherz" d="M10 12C-1 0 11-2 12 4C18-2 23 7 10 12Z" fill="#ed5046" stroke="#c64033" stroke-width=".8"/>
-</g>`;
-  var KRITZELEI = `<g class="post-kritzelei" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M-45 12l5-1 35 1 16-2m-13 4h-29m-15-6-2-4m3 4 2-4m54 2 2-4" stroke="#82aa65"/>
-  <path d="M-41 8Q-45-1-33-4Q-36-11-29-8Q-25-10-22-8Q-15-11-18-4Q-11 10-25 9Q-41 11-41 6" fill="#d3ac83" stroke="#86593f"/>
-  <path d="M-14 7Q-19 2-14-4Q-17-12-10-8L-4-7Q2-10 0-4Q11 3 6 8Q-11 11-14 6" fill="#f3a554" stroke="#ae6837"/>
-  <path d="M-13 2l9 1-5 5z" fill="#19b3a5" stroke="#079184"/>
-  <path d="M-29-2v1m8-1v1m-6 3q2 3 5 0M-12-3v1m6-1v1m-5 1q2 2 3 0" fill="none" stroke="#633829"/>
-  <path d="M-17-10q-8-6-3-7l3 2q6-4 4 1z" fill="#f07669" stroke="none"/>
-</g>`;
-  var KASTEN = `<g class="post-kasten" stroke="#643f2b" stroke-width="1.8" stroke-linejoin="round">
-  <ellipse cx="2" cy="0" rx="33" ry="4" fill="#4a321d" opacity=".23" stroke="none"/>
-  <path d="M-16-16l-2 15 7 1 2-17M12-15l1 14 7-1-2-17" fill="#af693e"/>
-  <path d="M-22-45L-2-57L25-48V-12L15-9H-22Z" fill="#b57546"/>
-  <path d="M-22-41L-4-55L16-44V-10H-22Z" fill="#f1b269"/>
-  <path d="M-21-19h36m-36-10h36m3 9 7-2m-6-8 5-2" stroke="#b97640" stroke-width="1.2"/>
-  <path d="M-28-43L-6-61L6-60L29-49L28-43L16-39L-5-53L-25-38Z" fill="#c94935"/>
-  <path d="M-25-43L-6-58L15-44L26-47" fill="none" stroke="#ff9c6a" stroke-width="2.5"/>
-  <path d="M-17-38h28v6h-28z" fill="#482c22"/>
-  <path d="M-16-31h26" stroke="#ffe0a2"/>
-  <path d="M-10-26H5V-16H-10Z" fill="#fff4cc" stroke-width="1.2"/>
-  <path d="M-10-26l7 6 8-6" fill="none" stroke-width="1.2"/>
-  <path d="M-18-23h1m28 6h1m-30 3h1m28-9h1" stroke-linecap="round" stroke-width="2.5"/>
-  <g class="post-fahne">
-    <path d="M21-28L20-75" stroke-width="4.3" stroke-linecap="round"/>
-    <path d="M21-72L41-76L37-67L42-59L21-56Z" fill="#eb4d41"/>
-    <path d="M24-69l11-2" stroke="#ffb693" stroke-width="2.4" stroke-linecap="round"/>
-  </g>
-  <circle cx="21" cy="-28" r="3.4" fill="#fdd657"/>
-</g>`;
-  var BRIEF = `<g class="post-papier" stroke="#875337" stroke-linejoin="round">
-  <g class="post-falte post-links">
-    <path d="M-56-19H-18V19H-55Z" fill="#fff8d8" stroke-width="2"/>
-    <path d="M-48-7l12-1 9 1m-21 7 9 1 11-1m-15 9 11-1" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
-  </g>
-  <g class="post-falte post-mitte">
-    <path d="M-18-19H18V19H-18Z" fill="#f2d89e" stroke-width="2"/>
-    <path d="M-10-9L9-8m-19 7L4 0M-9 7L10 6" fill="none" stroke="#bd8464" stroke-width="2" stroke-linecap="round"/>
-  </g>
-  <g class="post-falte post-rechts">
-    <path d="M18-19H55L56 19H18Z" fill="#fff8d8" stroke-width="2"/>
-    <g transform="translate(34 -1) scale(.89)" stroke="none">${PFOTENSIEGEL}</g>
-  </g>
-  ${KRITZELEI}
-</g>`;
-  var BRIEFKASTEN = `<svg viewBox="0 0 240 140" aria-hidden="true"><g transform="translate(120 120)">
-  ${KASTEN}
-  <g class="post-umschlag" stroke="#7b4830" stroke-linejoin="round" stroke-width="1.8">
-    <path d="M-12-8H12V8H-12Z" fill="#fff5ce"/>
-    <path d="M-12-8L0 1L12-8" fill="#ffe5ab"/>
-    <circle cy="1" r="3" fill="#e75340" stroke="none"/>
-  </g>
-  ${BRIEF}
-  <g fill="#ecdcc6" stroke="#5a4030" stroke-width="1.6">
-    <g class="post-pika"><g class="post-griff-p" transform="translate(-97 -90.5)"></g></g>
-    <g class="post-pino"><g class="post-griff-f" transform="translate(-97 -90.5)"></g></g>
-  </g>
-</g></svg>`;
 
   // src/karte/freunde-post.js
   function postGriff(figur, ziel) {
@@ -40207,6 +40458,7 @@
     Wald,
     Waldsee,
     SeeSeerose,
+    SeePost,
     Winterlied,
     Flugzeuge,
     Beschaeftigungen,

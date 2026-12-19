@@ -21,6 +21,7 @@ import { Bach } from './karte/bach.js';
 import { Wald } from './karte/wald.js';
 import { Waldsee } from './karte/waldsee.js';
 import { SeeSeerose } from './karte/see-seerose.js';
+import { SeePost } from './karte/see-post.js';
 import { Winterlied } from './karte/winterlied.js';
 import { Flugzeuge } from './karte/flugzeuge.js';
 import { Beschaeftigungen } from './karte/beschaeftigungen.js';
@@ -611,7 +612,7 @@ class PikaPetCard extends HTMLElement {
 // Name zweimal vergeben ist (zwei Methoden, oder ein Feld `this._x`, das eine Methode `_x` überdeckt), prüft der
 // Bau (dev/build.mjs) und bricht sonst ab.
 const TEILE = [
-  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Ausfluege, Bach, Wald, Waldsee, SeeSeerose, Winterlied, Flugzeuge, Beschaeftigungen,
+  Editor, Aufbau, Schlaf, Lebensschleife, Alltag, Wiese, Haeufchen, Besucher, Igel, Ausfluege, Bach, Wald, Waldsee, SeeSeerose, SeePost, Winterlied, Flugzeuge, Beschaeftigungen,
   BeschaeftigungenGross, Bausteine, Interaktion, Tagebuch, Momente, Feste, Zustand, Pino, FreundeBeere, FreundePost, FreundeKarton,
   FreundeRufus, Himmel, Wetter, HausBote, Garten, Gartenweg, GartenSpeicher, Fruehstueck,
   Kaffee, Paeckchen, Schaetze, Tagesplan, BeschaeftigungenKlein, Chronik, Urlaub, Signale, Fenster, Messung,
