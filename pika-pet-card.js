@@ -26987,7 +26987,7 @@
           F.remove("fund-nase", "fund-buddelt");
           K2.add("fund-da");
           this._frSay(fr, "Was ist das?", 1450);
-          await w(720);
+          if (!calmMotion()) await w(720);
           this._el.fx.appendChild(taste);
           const tipp = await this._frWahl(fr, w, taste, (ms) => {
             if (ms === 1250) this._say("Ein Schatz?", 1500);

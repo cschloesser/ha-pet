@@ -433,6 +433,24 @@ for (const g of geschichten) {
   });
 }
 
+test('Ohne Bewegung sind die aufgestellte Fahne und die ausgegrabene Dose sofort bedienbar', async () => {
+  for (const [gast, aktion, element, bereit, knopf] of [
+    ['pino', 'mailFriend', 'fr-post', 'post-bereit', 'fr-briefkasten'],
+    ['rufus', 'treasureFriend', 'fr-fund', 'fund-da', 'fr-schatz'],
+  ]) {
+    const { W, spiel } = besuch(true);
+    const s = spiel('A', { gast, aktion });
+    await bis(W, () => s.fx(element)?.classList.contains(bereit));
+    const taste = s.fx(knopf);
+    fokus(s.c, taste);
+    taste.click();
+    assert.ok(taste.disabled);
+    await W.vor(20000);
+    await s.lauf;
+    fertig(s);
+  }
+});
+
 test('Rufus behält beim Abbruch weder die Dose noch das Stöckchen im Maul', async () => {
   for (const phase of ['fund-graben', 'fund-auf', 'fund-entdeckt', 'fund-wurf', 'fund-ende']) {
     const { W, spiel } = besuch();
