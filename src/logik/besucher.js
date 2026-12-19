@@ -76,7 +76,7 @@ const FRIEND_LAST = 25000;
 const FRIEND_GAMES = {
   pino: ['berryFriend', 'mailFriend'],
   kirby: ['rollFriend'],
-  rufus: ['fetchFriend', 'shakeFriend'],
+  rufus: ['fetchFriend', 'shakeFriend', 'treasureFriend'],
   katzumi: ['pounceFriend', 'boxFriend'],
 };
 // Auch für den Start aus der Vorschau und den Abbruch beim Abschied gilt

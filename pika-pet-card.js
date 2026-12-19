@@ -1253,7 +1253,7 @@
   var FRIEND_GAMES = {
     pino: ["berryFriend", "mailFriend"],
     kirby: ["rollFriend"],
-    rufus: ["fetchFriend", "shakeFriend"],
+    rufus: ["fetchFriend", "shakeFriend", "treasureFriend"],
     katzumi: ["pounceFriend", "boxFriend"]
   };
   var FRIEND_OWNER = new Map(Object.entries(FRIEND_GAMES).flatMap(([kind, games]) => games.map((game) => [game, kind])));
@@ -5352,6 +5352,93 @@
   }
 `;
 
+  // src/stil/freunde-schatz.js
+  var STYLE_SCHATZ = `
+  .fr-fund { position: absolute; pointer-events: none; }
+  .fr-fund svg {
+    position: absolute; width: calc(1.8 * var(--ph)); height: var(--ph); overflow: visible;
+    left: calc(-.9 * var(--ph)); top: calc(-.85 * var(--ph));
+  }
+  .fr-schatz {
+    position: absolute; transform: translate(-50%, -50%); appearance: none;
+    width: max(44px, calc(var(--ph) * .55)); height: max(44px, calc(var(--ph) * .5));
+    background: transparent; padding: 0; border: 0; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  }
+  .fr-schatz:disabled { pointer-events: none; }
+  .fund-boden, .fund-erde { transform: scale(.58); }
+  .fund-graben :is(.fund-boden, .fund-erde) { transform: none; }
+  .fund-krumen, .fund-glanz { opacity: 0; }
+  .fund-dose { opacity: 0; transform: translateY(3px) rotate(12deg) scale(.71, .1); }
+  .fund-da .fund-dose { opacity: 1; transform: none; }
+  .fund-da:not(.fund-auf) .fund-glanz { opacity: 1; }
+  .fund-deckel { transform-origin: 0 -45px; }
+  .fund-auf .fund-deckel { transform: scaleY(-.16); }
+  .fund-auf .fund-deckel > :not(:first-child) { opacity: 0; }
+  .fr-fund:not(.fund-auf) .fund-foto { visibility: hidden; }
+  .fund-auf .fund-dose { transform: rotate(6deg) scale(1.08); }
+  .fund-seite .fund-dose { transform: translate(-64px, 0) rotate(-8deg) scale(.66); }
+  .fund-seite.fund-tipp .fund-dose { transform: translate(77px, 1px) rotate(6deg) scale(.61); }
+  .fund-stock { opacity: 0; transform: translate(4px, -2px) rotate(24deg) scale(.7); }
+  .fund-seite .fund-stock { opacity: 1; transform: translate(2px, -5px) rotate(29deg) scale(1.29); }
+  .fund-seite:not(.fund-tipp) .fund-stock { scale: -1 1; }
+  .fund-entdeckt .fund-stock { transform: translate(-4px, -13px) rotate(25deg) scale(1.29); }
+  .fund-entdeckt.fund-tipp .fund-stock { transform: translate(-4px, -13px) rotate(25deg) scale(1.29); }
+  .fund-hebt .fund-stock { transform: translate(-42.5px, -24px) scale(1.29); }
+  .fund-hebt.fund-tipp .fund-stock { transform: translate(-46px, -37px) scale(1.29); }
+  .fund-wurf.fund-tipp .fund-stock { transform: translate(42.5px, -24px) scale(-1.29, 1.29); }
+  .fund-im-maul .fund-stock { visibility: hidden; }
+  .fund-ende { opacity: 0; }
+
+  .fund-blick .eye, .fund-nase .eye, .fund-greift .eye { transform: translate(1.35px, 1.8px); }
+  .fund-nase .hd { transform: translate(1px, 3px) rotate(13deg); }
+  .fund-greift .hop { transform: translateX(5%) rotate(5deg) scale(1.02, .94); }
+  .fund-nase .hop { transform: translateX(12%) rotate(9deg) scale(1.03, .91); }
+  .fund-greift .ffoot:last-child { transform: translate(13px, -21px) rotate(-22deg); }
+  .fund-schaut .hd { transform: rotate(-15deg); }
+  .fund-schaut .eye { transform: translate(1.65px, -.5px); }
+  .fund-faengt .hd { transform: rotate(-10deg); }
+  .fund-stolz .hd { transform: rotate(-5deg); }
+  .fund-stolz .eye { display: none; }
+  .fund-stolz .heye { display: inline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fund-boden, .fund-erde { transition: transform 1.12s ease; }
+    .fund-dose { transition: transform .62s cubic-bezier(.27,.98,.46,1.14), opacity .24s; }
+    .fund-deckel { transition: transform .5s ease-in-out; }
+    .fund-auf .fund-deckel > :not(:first-child) { transition: opacity .08s .24s; }
+    .fund-da:not(.fund-auf) .fund-dose { animation: dosenklappern 1.65s .7s ease-in-out infinite; }
+    @keyframes dosenklappern { 21% { rotate: -7deg; } 36% { rotate: 5deg; } 48% { rotate: -3deg; } 61% { rotate: none; } }
+    .fund-da:not(.fund-auf) .fund-glanz { animation: dosenglanz 1.65s alternate infinite; }
+    @keyframes dosenglanz { 0%, 40% { opacity: .14; } 75% { opacity: 1; } }
+    .fund-graben .fund-krumen { animation: krume .45s .08s 3 ease-out; }
+    @keyframes krume {
+      0% { opacity: 0; transform: translate(-9px, 5px); }
+      16% { opacity: 1; }
+      50% { transform: translate(-18px, -19px); }
+      100% { opacity: 0; transform: translate(-37px, 8px); }
+    }
+    .fund-stock { transition: transform .61s ease-in-out, opacity .28s .31s; }
+    .fund-wurf .fund-stock { animation: dosenwurf .76s linear; }
+    @keyframes dosenwurf {
+      from { transform: translate(-46px, -37px) rotate(0) scale(1.29); }
+      25% { transform: translate(-24px, -61px) rotate(48deg) scale(1.29); }
+      50% { transform: translate(-2px, -66px) rotate(96deg) scale(1.29); }
+      75% { transform: translate(20px, -53px) rotate(144deg) scale(1.29); }
+      to { transform: translate(42.5px, -24px) rotate(196deg) scale(1.29); }
+    }
+    .fund-blick .hop, .fr-rufus:is(.fund-nase, .fund-greift) .hop,
+    .fund-blick .ffoot, .fund-greift .ffoot { transition: transform .36s; }
+    .fund-buddelt .ffoot { animation: buddeln .45s ease-in-out 3; }
+    .fund-buddelt .ffoot:last-child { animation-delay: .13s; }
+    @keyframes buddeln { 35% { transform: translate(16px, -28px) rotate(-27deg); } 62% { transform: translate(12px, 2px); } }
+    .fund-buddelt .ear, .fund-stolz .ear { animation: suchhund .45s ease-in-out 3; }
+    @keyframes suchhund { 40% { transform: translate(1px, -4px) rotate(21deg); } }
+    .fund-ende { transition: opacity .48s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.fund-blick, .fund-nase, .fund-schaut, .fund-faengt, .fund-stolz) .hd { transition: none; }
+  }
+`;
+
   // src/stil/pino.js
   var STYLE_FRIEND = `
   .friends { position: absolute; inset: 0; pointer-events: none; }
@@ -5472,6 +5559,7 @@
   ${STYLE_KARTON}
   ${STYLE_RUFUS}
   ${STYLE_POST}
+  ${STYLE_SCHATZ}
   `;
 
   // src/stil/haus-bote.js
@@ -26824,8 +26912,146 @@
   ${hund ? tropfen(110, 40, 1.17, true) + tropfen(77, 58, 1) + tropfen(90, 29, 0.9) : tropfen(78, 35, 0.9) + tropfen(105, 49, 0.9, true) + tropfen(90, 60, 0.75)}
 </svg>`;
 
+  // src/grafik/freunde-schatz.js
+  var SCHATZDOSE = `<svg viewBox="0 0 180 100" aria-hidden="true">
+  <g transform="translate(90 85)" stroke-linecap="round" stroke-linejoin="round">
+    <g class="fund-boden">
+      <ellipse cx="1" cy="0" rx="38" ry="5" fill="#624224" opacity=".26"/>
+      <path d="M-31-1Q-34-7-26-8Q-21-13-15-9Q-7-13 3-10Q8-14 16-10Q27-13 29-5Q35-2 29 1Z"
+            fill="#a16a38" stroke="#674729" stroke-width="1.7"/>
+      <ellipse cx="0" cy="-4" rx="22" ry="5.6" fill="#5b3e31"/>
+      <path d="M-34-1l-4-7 6 4 2-6 2 8M28 0l3-7 2 5 5-4-4 7" fill="#80b844" stroke="#4c8035"/>
+    </g>
+    <g class="fund-krumen" fill="#ae7646" stroke="#74462b" stroke-width="1.3">
+      <path d="M21-8q-5-3-1-6t5 2q2 5-4 4Z"/>
+      <circle cx="27" cy="-8" r="2"/><circle cx="14" cy="-10" r="1.8"/>
+    </g>
+    <g class="fund-dose" stroke="#344d55" stroke-width="1.8">
+      <rect x="-24" y="-44" width="48" height="43" rx="8" fill="#65878a"/>
+      <rect x="-22" y="-44" width="44" height="39" rx="6" fill="#bad1c8"/>
+      <g class="fund-foto" transform="rotate(-8 0 -26)">
+        <path d="M-19-43H19V-7H-19Z" fill="#fff9dc" stroke="#75543c" stroke-width="1.4"/>
+        <path d="M-16-40H16V-14H-16Z" fill="#9ad7e7" stroke="none"/>
+        <circle cx="10" cy="-34" r="3.7" fill="#fff8b6" stroke="none"/>
+        <path d="M-16-23Q-6-29 1-24T16-23V-14H-16Z" fill="#95be55" stroke="none"/>
+        <g transform="translate(-16 -41) scale(1.33)" stroke="none">${STICK}</g>
+        <path d="M-7-10.5h15" stroke="#ba8d68" stroke-width="1"/>
+      </g>
+      <g class="fund-deckel">
+        <rect x="-25" y="-47" width="50" height="42" rx="8" fill="#93b9bd"/>
+        <rect x="-21" y="-43" width="42" height="34" rx="5.5" fill="#fff6d5" stroke="#426975" stroke-width="1.4"/>
+        <path d="M-22-31v-9q0-4 5-4h16M9-44h5M21-15q0 6-5 6" fill="none" stroke="#edffff" stroke-width="2.1"/>
+        <g transform="translate(-1 -26) scale(1.04)" stroke="none">${PFOTENSIEGEL}</g>
+        <path d="M-4-9H5V-2H-4Z" fill="#ffc554" stroke="#795431" stroke-width="1.15"/>
+      </g>
+      <path d="M-12-46h6M5-46h6" stroke-width="3.5"/>
+      <path class="fund-glanz" d="M21-57l2 7 6 2-6 2-2 7-2-7-7-2 7-2Z" fill="#fffad0" stroke="#e9a23c" stroke-width="1.3"/>
+    </g>
+    <g class="fund-stock"><g transform="translate(-12 -12)">${STICK}</g></g>
+    <path class="fund-erde" d="M-32 0Q-26-7-20-4Q-16-10-8-6Q-2-8 2-3Q6-9 13-6Q20-11 24-5Q30-4 31 1Q4 6-32 0Z"
+          fill="#bd8351" stroke="#72482c" stroke-width="1.4"/>
+  </g>
+</svg>`;
+
   // src/karte/freunde-rufus.js
   var FreundeRufus = class {
+    // Das Bild zeigt Rufus' Lieblingsstöckchen aus dem Apportierspiel.
+    // Dose und Fund gehören nur zu diesem Besuch, auch wenn Pika zuerst gräbt.
+    async _treasureFriend() {
+      await this._withFriend(async (fr, w) => {
+        await this._frGegenueber(fr, w, 1.18);
+        const { gy, pW, pH } = this._g;
+        const P = this._el.pika.classList, F = fr.el.classList;
+        const x = (this._x + fr.x) / 2 + this._dir * pW * 0.055;
+        const fund = document.createElement("div");
+        fund.className = "fr-fund";
+        fund.style.left = `${x}px`;
+        fund.style.top = `${gy}px`;
+        fund.style.transform = `scaleX(${this._dir})`;
+        fund.innerHTML = SCHATZDOSE;
+        const K2 = fund.classList;
+        const taste = document.createElement("button");
+        taste.type = "button";
+        taste.className = "fr-schatz ktap";
+        taste.setAttribute("aria-label", `${this._cfg.name} die Dose öffnen und zuerst nach Rufus’ Schatz suchen lassen`);
+        taste.style.left = `${x}px`;
+        taste.style.top = `${gy - pH * 0.25}px`;
+        try {
+          this._el.fx.appendChild(fund);
+          F.add("fund-nase");
+          P.add("fund-blick", "shup");
+          await w(720);
+          F.add("fund-buddelt");
+          K2.add("fund-graben");
+          await w(1480);
+          F.remove("fund-nase", "fund-buddelt");
+          K2.add("fund-da");
+          this._frSay(fr, "Was ist das?", 1450);
+          await w(720);
+          this._el.fx.appendChild(taste);
+          const tipp = await this._frWahl(fr, w, taste, (ms) => {
+            if (ms === 1250) this._say("Ein Schatz?", 1500);
+            if (ms === 3e3) F.add("fund-schaut");
+          });
+          taste.remove();
+          F.remove("fund-schaut");
+          const wer = tipp ? P : F;
+          if (tipp) K2.add("fund-tipp");
+          wer.add("fund-greift");
+          await w(510);
+          K2.add("fund-auf");
+          await w(810);
+          wer.remove("fund-greift");
+          F.add("fund-schaut");
+          this._frSay(fr, "Mein Stöckchen!", 1450);
+          await w(1500);
+          this._say("Nur ein Foto?", 1450);
+          await w(1310);
+          K2.add("fund-seite");
+          await w(650);
+          F.remove("fund-schaut");
+          wer.add("fund-nase", "fund-greift");
+          await w(640);
+          K2.add("fund-entdeckt");
+          if (tipp) this._say("Hier unten!", 1450);
+          else this._frSay(fr, "Da drunter!", 1450);
+          await w(1190);
+          wer.remove("fund-nase", "fund-greift");
+          K2.add("fund-hebt");
+          await w(680);
+          if (tipp) {
+            K2.add("fund-im-maul");
+            const vorher = this._el.mfood.querySelector(".mf-item")._svg;
+            this._frPikaCarry(FRIEND_TOY.stickPika);
+            try {
+              await w(1e3);
+            } finally {
+              this._frPikaCarry(null);
+              this._mouth("#b98a55", vorher);
+            }
+            this._say("Fang!", 900);
+            K2.remove("fund-im-maul");
+            K2.add("fund-wurf");
+            F.add("fund-faengt");
+            await w(770);
+            F.remove("fund-faengt");
+          }
+          K2.add("fund-im-maul");
+          this._frCarry(fr, FRIEND_TOY.stickRufus);
+          this._frSay(fr, "Mein Schatz!", 1750);
+          F.add("fund-stolz");
+          await w(2020);
+          K2.add("fund-ende");
+          await w(510);
+        } finally {
+          taste.remove();
+          fund.remove();
+          this._frCarry(fr, null);
+          P.remove("fund-blick", "shup", "fund-nase", "fund-greift");
+          F.remove("fund-nase", "fund-buddelt", "fund-greift", "fund-schaut", "fund-faengt", "fund-stolz");
+        }
+      }, { ohneSprung: true });
+    }
     _rufusBlatt(fr) {
       const taste = document.createElement("button");
       taste.type = "button";

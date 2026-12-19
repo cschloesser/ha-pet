@@ -7,6 +7,7 @@ import { PINO_FILL } from '../grafik/besucher.js';
 import { STYLE_KARTON } from './freunde-karton.js';
 import { STYLE_RUFUS } from './freunde-rufus.js';
 import { STYLE_POST } from './freunde-post.js';
+import { STYLE_SCHATZ } from './freunde-schatz.js';
 
 // Die Zustandsklassen (walking, blink, twitch-l, happy, groom, calling, look-f, left …) wirken über allgemeine
 // Regeln aus STYLE, die nicht an .pika hängen; Pino trägt sie an seinem eigenen .friend-Element. --ph/--pw
@@ -130,6 +131,7 @@ const STYLE_FRIEND = `
   ${STYLE_KARTON}
   ${STYLE_RUFUS}
   ${STYLE_POST}
+  ${STYLE_SCHATZ}
   `;
 
 export { STYLE_FRIEND };

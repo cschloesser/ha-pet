@@ -2,8 +2,113 @@
 // unabhängig vom Hauswetter und von Pikas Sauberkeit.
 import { calmMotion } from '../logik/bewegung-reduzieren.js';
 import { SCHUTZBLATT, NASSES_FELL } from '../grafik/freunde-rufus.js';
+import { SCHATZDOSE } from '../grafik/freunde-schatz.js';
+import { FRIEND_TOY } from '../grafik/freunde.js';
 
 export class FreundeRufus {
+  // Das Bild zeigt Rufus' Lieblingsstöckchen aus dem Apportierspiel.
+  // Dose und Fund gehören nur zu diesem Besuch, auch wenn Pika zuerst gräbt.
+  async _treasureFriend() {
+    await this._withFriend(async (fr, w) => {
+      await this._frGegenueber(fr, w, 1.18);
+      const { gy, pW, pH } = this._g;
+      const P = this._el.pika.classList, F = fr.el.classList;
+      const x = (this._x + fr.x) / 2 + this._dir * pW * .055;
+      const fund = document.createElement('div');
+      fund.className = 'fr-fund';
+      fund.style.left = `${x}px`;
+      fund.style.top = `${gy}px`;
+      fund.style.transform = `scaleX(${this._dir})`;
+      fund.innerHTML = SCHATZDOSE;
+      const K = fund.classList;
+      const taste = document.createElement('button');
+      taste.type = 'button';
+      taste.className = 'fr-schatz ktap';
+      taste.setAttribute('aria-label', `${this._cfg.name} die Dose öffnen und zuerst nach Rufus’ Schatz suchen lassen`);
+      taste.style.left = `${x}px`;
+      taste.style.top = `${gy - pH * .25}px`;
+      try {
+        this._el.fx.appendChild(fund);
+        F.add('fund-nase');
+        P.add('fund-blick', 'shup');
+        await w(720);
+        F.add('fund-buddelt');
+        K.add('fund-graben');
+        await w(1480);
+        F.remove('fund-nase', 'fund-buddelt');
+        K.add('fund-da');
+        this._frSay(fr, 'Was ist das?', 1450);
+        await w(720);
+        this._el.fx.appendChild(taste);
+        const tipp = await this._frWahl(fr, w, taste, (ms) => {
+          if (ms === 1250) this._say('Ein Schatz?', 1500);
+          if (ms === 3000) F.add('fund-schaut');
+        });
+        taste.remove();
+        F.remove('fund-schaut');
+        const wer = tipp ? P : F;
+        if (tipp) K.add('fund-tipp');
+        wer.add('fund-greift');
+        await w(510);
+        K.add('fund-auf');
+        await w(810);
+        wer.remove('fund-greift');
+        F.add('fund-schaut');
+        this._frSay(fr, 'Mein Stöckchen!', 1450);
+        await w(1500);
+        this._say('Nur ein Foto?', 1450);
+        await w(1310);
+
+        // Die Dose rutscht zur Seite. Wer genauer nachschaut, entdeckt
+        // die Astgabel im lockeren Erdreich und zieht den Stock heraus.
+        K.add('fund-seite');
+        await w(650);
+        F.remove('fund-schaut');
+        wer.add('fund-nase', 'fund-greift');
+        await w(640);
+        K.add('fund-entdeckt');
+        if (tipp) this._say('Hier unten!', 1450);
+        else this._frSay(fr, 'Da drunter!', 1450);
+        await w(1190);
+        wer.remove('fund-nase', 'fund-greift');
+        K.add('fund-hebt');
+        await w(680);
+        if (tipp) {
+          // Pika gibt den echten Stock weiter. In der Luft ist erst
+          // dann ein Stöckchen zu sehen, wenn er es losgelassen hat.
+          K.add('fund-im-maul');
+          const vorher = this._el.mfood.querySelector('.mf-item')._svg;
+          this._frPikaCarry(FRIEND_TOY.stickPika);
+          try {
+            await w(1000);
+          } finally {
+            this._frPikaCarry(null);
+            this._mouth('#b98a55', vorher); // auch den zwischengespeicherten Stock wieder herausnehmen
+          }
+          this._say('Fang!', 900);
+          K.remove('fund-im-maul');
+          K.add('fund-wurf');
+          F.add('fund-faengt');
+          await w(770);
+          F.remove('fund-faengt');
+        }
+        K.add('fund-im-maul');
+        this._frCarry(fr, FRIEND_TOY.stickRufus);
+        this._frSay(fr, 'Mein Schatz!', 1750);
+        F.add('fund-stolz');
+        await w(2020);
+        K.add('fund-ende');
+        await w(510);
+      } finally {
+        taste.remove();
+        fund.remove();
+        this._frCarry(fr, null);
+        P.remove('fund-blick', 'shup', 'fund-nase', 'fund-greift');
+        F.remove('fund-nase', 'fund-buddelt', 'fund-greift', 'fund-schaut', 'fund-faengt', 'fund-stolz');
+      }
+    }, { ohneSprung: true });
+  }
+
   _rufusBlatt(fr) {
     const taste = document.createElement('button');
     taste.type = 'button';

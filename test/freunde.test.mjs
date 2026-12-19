@@ -350,7 +350,7 @@ const titel = (F) => `${F.name}${F.mitGarn ? ' mit Wollknäuel' : ''}`;
 
 test('Freunde: jeder hat eigene Spiele, und nur er bekommt sie angeboten', () => {
   assert.deepEqual(plain(FRIEND_GAMES), {
-    pino: ['berryFriend', 'mailFriend'], kirby: ['rollFriend'], rufus: ['fetchFriend', 'shakeFriend'], katzumi: ['pounceFriend', 'boxFriend'],
+    pino: ['berryFriend', 'mailFriend'], kirby: ['rollFriend'], rufus: ['fetchFriend', 'shakeFriend', 'treasureFriend'], katzumi: ['pounceFriend', 'boxFriend'],
   });
   assert.equal(new Set(SPIELE).size, SPIELE.length, 'jedes eigene Spiel gehört genau einem Gast');
   for (const g of SPIELE) {

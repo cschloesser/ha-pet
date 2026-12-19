@@ -335,6 +335,8 @@ try {
   if (alleFreunde || process.argv.includes('--erdbeere')) spiele.push(['erdbeere', 'berryFriend', '.beere-rot, .fr-beerenteller']);
   if (alleFreunde || process.argv.includes('--briefkasten')) spiele.push(['briefkasten', 'mailFriend',
     '.fr-post, .post-blick, .post-reicht, .post-spaeht, .post-staunt, .post-lugt, .post-liest, .post-laechelt']);
+  if (alleFreunde || process.argv.includes('--schatz')) spiele.push(['schatz', 'treasureFriend',
+    '.fr-fund, .fund-blick, .fund-nase, .fund-buddelt, .fund-schaut, .fund-greift, .fund-faengt, .fund-stolz']);
   if (alleFreunde) spiele.push(
     ['karton', 'boxFriend', '.fr-schachtel, .karton-versteckt, .karton-stimme, .karton-oben, .karton-schlaf'],
     ['rufus', 'shakeFriend', '.rufus-blatt, .rufus-nass, .rufus-tropft, .rufus-schild, .rufus-spritzer'],
@@ -382,10 +384,10 @@ try {
           ziele = await beide((c, { ziel, spiel }) => {
             const el = c.shadowRoot.querySelector(ziel + ':enabled');
             if (!el) return null;
-            if (spiel === 'briefkasten') {
-              const fahne = c.shadowRoot.querySelector('.post-bereit .post-fahne path:nth-child(2)');
-              if (!fahne) return null;
-              const t = el.getBoundingClientRect(), f = fahne.getBoundingClientRect();
+            if (spiel === 'briefkasten' || spiel === 'schatz') {
+              const signal = c.shadowRoot.querySelector(spiel === 'briefkasten' ? '.post-bereit .post-fahne path:nth-child(2)' : '.fund-da .pfotensiegel');
+              if (!signal) return null;
+              const t = el.getBoundingClientRect(), f = signal.getBoundingClientRect();
               if (t.width < 44 || t.height < 44 || f.width <= 0 || f.left + f.width / 2 < t.left || f.left + f.width / 2 > t.right
                 || f.top + f.height / 2 < t.top || f.top + f.height / 2 > t.bottom) return null;
             }
@@ -430,7 +432,7 @@ try {
             // Chrome erzeugt das nur, wenn zum Tastendruck das Zeichen mitkommt.
             await seite('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, text: key === 'Enter' ? '\r' : ' ' });
             await seite('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
-            if ((id === 'briefkasten' || id === 'waldsee') && !await js(`(() => { const c = document.querySelectorAll('pika-pet-card')[${i}]; return c.shadowRoot.activeElement === c._el.pika; })()`)) {
+            if (['briefkasten', 'schatz', 'waldsee'].includes(id) && !await js(`(() => { const c = document.querySelectorAll('pika-pet-card')[${i}]; return c.shadowRoot.activeElement === c._el.pika; })()`)) {
               fund('Der Fokus fehlt nach der Wahl bei Pika.');
             }
           }
@@ -472,6 +474,12 @@ try {
             }
             if (spiel === 'erdbeere') return [c._action, sagt('Wir teilen!', tipp ? c._el.say : c._fr?.say),
               p.contains('beere-rot') && c._fr?.el.classList.contains('beere-rot')];
+            if (spiel === 'schatz') {
+              const dose = c._el.fx.querySelector('.fund-auf.fund-entdeckt.fund-im-maul');
+              const sichtbar = dose?.classList.contains('fund-wurf') === tipp && c._fr?.el.classList.contains('fund-stolz')
+                && c._fr.mfood.querySelector('.mf-item')?.getBoundingClientRect().width > 0;
+              return [c._action, tipp ? sagt('Hier unten!', c._el.say) : sagt('Da drunter!', c._fr?.say), !!sichtbar];
+            }
             if (spiel === 'briefkasten') {
               const k = c._el.fx.querySelector(tipp ? '.post-glatt' : '.post-dach');
               const zeichen = k?.querySelector('.pfotensiegel');

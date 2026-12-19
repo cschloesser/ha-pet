@@ -22,7 +22,7 @@
   .tour-link { color: #eddda6; font-size: 13px; padding: 4px 8px; }
 </style>
 <script>
-  const TOUR = new URLSearchParams(location.search).has('tour') || location.hash === '#briefkasten';
+  const TOUR = new URLSearchParams(location.search).has('tour') || ['#briefkasten', '#schatz'].includes(location.hash);
   if (TOUR) document.write('<link rel="stylesheet" href="dev/morgentour.css">');
 </script>
 </head>
@@ -175,6 +175,7 @@
   <button id="briefkasten" data-frg="mailFriend" data-frgk="pino" aria-describedby="briefhilfe">Pinos Briefkasten</button>
   <button id="karton" data-frg="boxFriend" data-frgk="katzumi" aria-describedby="kartonhilfe">Katzumis Lieblingskarton</button>
   <button id="rufus" data-frg="shakeFriend" data-frgk="rufus" aria-describedby="rufushilfe">Rufus schüttelt sich trocken</button>
+  <button id="schatz" data-frg="treasureFriend" data-frgk="rufus" aria-describedby="schatzhilfe">Rufus auf Schatzsuche</button>
   <button data-frg="fetchFriend" data-frgk="rufus">Rufus: Stöckchen holen</button>
   <button data-frg="pounceFriend" data-frgk="katzumi">Katzumi: Jagd (Wollknäuel oder Feder)</button>
   <button data-frg="rollFriend" data-frgk="kirby">Kirby: Kullern</button>
@@ -516,6 +517,7 @@
   <span id="briefhilfe" hidden><strong>Ein winziger Brief für Pika.</strong> Tipp auf einer Karte auf die rote Fahne, wenn sie wackelt. Lass dich auf der anderen überraschen.</span>
   <span id="kartonhilfe" hidden><strong>Wo ist Katzumi?</strong> Klopf mit einem Tipp an den Karton, dann schaut sie heraus. Sonst macht sie es sich darin gemütlich.</span>
   <span id="rufushilfe" hidden><strong>Rufus schüttelt sich trocken.</strong> Tipp auf das Blatt zwischen den beiden, damit Pika sich schützt. Sonst wird er pitschnass.</span>
+  <span id="schatzhilfe" hidden><strong>Rufus hat etwas erschnüffelt.</strong> Tipp auf einer Karte auf die wackelnde Dose. Wer findet den Schatz zuerst?</span>
   <span id="waldhilfe" hidden><strong>Wer klopft da?</strong> Tipp auf den Baumstamm beim Specht. Pika antwortet mit seinem eigenen Rhythmus. Ohne Tipp klopft er den Takt des Spechts nach.</span>
   <span id="waldseehilfe" hidden><strong>Wer winkt da?</strong> Tipp auf ein Spiegelbild. Auf der anderen Karte gibt es Grimassen. Manchmal passiert sogar nach „Bis bald!“ noch etwas.</span>
   <span id="verkehrthilfe" hidden>Tipp beim Winken auf ein Spiegelbild. <strong>Die Überraschung kommt erst nach „Bis bald!“</strong> Schau aufs Wasser, wenn Pika geht.</span>
@@ -1696,7 +1698,7 @@
     if (!vergleich.disabled && ziel?.matches('#haeufchen button')) ziel.click();
     if (ziel?.matches('#bar-garten button')) ziel.click();
     // Nach dem nativen Sprung zur Freundesleiste die beiden Karten ins Bild holen.
-    if (ziel?.matches('#briefkasten')) requestAnimationFrame(() => ziel.click());
+    if (ziel?.matches('#briefkasten, #schatz')) requestAnimationFrame(() => ziel.click());
   };
   window.addEventListener('hashchange', demoLink);
 

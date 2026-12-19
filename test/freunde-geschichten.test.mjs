@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { welt, PLAN, ZUSTAND } from './welt.mjs';
+import { FRIEND_TOY, STICK } from '../src/grafik/freunde.js';
+import { PFOTENSIEGEL } from '../src/grafik/pfotenpost.js';
 
 class Teil {
   constructor(tag = 'div') {
@@ -103,7 +105,7 @@ const fokus = (c, knopf) => {
   assert.equal(c.shadowRoot.activeElement, knopf);
 };
 const fertig = ({ c, fr, K, fx, pfoten }) => {
-  for (const k of ['fr-beerenteller', 'fr-rufus', 'rufus-spritzer', 'fr-karton', 'fr-schachtel', 'fr-post', 'fr-briefkasten']) assert.ok(!fx(k), k);
+  for (const k of ['fr-beerenteller', 'fr-rufus', 'rufus-spritzer', 'fr-karton', 'fr-schachtel', 'fr-post', 'fr-briefkasten', 'fr-fund', 'fr-schatz']) assert.ok(!fx(k), k);
   assert.ok(!c._el.friends.children.some((el) => el.classList.contains('karton-hinten')), 'Rückwand abgeräumt');
   for (const el of [c._el.pika, fr.el]) {
     const fuesse = el.querySelector('.feet');
@@ -113,6 +115,7 @@ const fertig = ({ c, fr, K, fx, pfoten }) => {
     for (const k of ['rufus-tropft', 'rufus-schild']) assert.ok(!teile.some((e) => e.classList.contains(k)), k);
     for (const k of ['beere-teilen', 'beere-rot', 'beere-greift', 'beere-schiebt', 'beere-schaut', 'beere-leckt', 'carry', 'eating',
       'post-blick', 'post-reicht', 'post-spaeht', 'post-staunt', 'post-lugt', 'post-liest', 'post-laechelt',
+      'fund-blick', 'fund-nase', 'fund-buddelt', 'fund-schaut', 'fund-greift', 'fund-faengt', 'fund-stolz',
       'rufus-feucht', 'rufus-schuettelt', 'rufus-blatt', 'rufus-nass', 'rufus-staunt', 'rufus-duckt', 'rufus-holt-luft', 'rufus-flauschig',
       'karton-lugt', 'karton-versteckt', 'karton-oben', 'karton-schlaf', 'karton-hinein', 'karton-heraus', 'karton-sucht', 'karton-lauscht']) {
       assert.ok(!el.classList.contains(k), k);
@@ -123,6 +126,7 @@ const fertig = ({ c, fr, K, fx, pfoten }) => {
   assert.equal(fr.ohneSprung, false, 'Streicheln darf wieder einen Sprung auslösen');
   assert.ok(!c._el.pika.classList.contains('shup'));
   assert.equal(c._foods.length, 0);
+  assert.notEqual(c._el.mfood.querySelector('.mf-item')._svg, FRIEND_TOY.stickPika);
   assert.deepEqual(K.plan().fd, []);
 };
 
@@ -268,6 +272,27 @@ test('Abbruch, Besuchsende und Verschwinden räumen die Szene in jeder Phase auf
 
 const geschichten = [
   {
+    gast: 'rufus', aktion: 'treasureFriend', taste: 'fr-schatz',
+    titel: 'Rufus findet ein Bild seines Stocks in der Dose, mit Tipp entdeckt Pika das Original zuerst',
+    bereit: (s) => s.fx('fr-fund')?.classList.contains('fund-da'),
+    antwort: (s) => s.fx('fr-fund')?.classList.contains('fund-im-maul'),
+    pruefen(s, tipp) {
+      const fund = s.fx('fr-fund');
+      assert.ok(fund.innerHTML.includes(PFOTENSIEGEL));
+      assert.equal(fund.innerHTML.split(STICK).length - 1, 2, 'derselbe Stock auf dem Bild und in der Erde');
+      for (const k of ['fund-graben', 'fund-auf', 'fund-seite', 'fund-entdeckt', 'fund-hebt']) assert.ok(fund.classList.contains(k));
+      assert.equal(fund.classList.contains('fund-tipp'), tipp);
+      assert.equal(s.c._el.pika.classList.contains('carry'), tipp);
+      assert.equal(s.fr.el.classList.contains('carry'), !tipp);
+    },
+    worte(s, tipp) {
+      assert.ok(s.freund.includes('Mein Stöckchen!') && s.freund.includes('Mein Schatz!'));
+      assert.equal(s.pika.includes('Hier unten!'), tipp);
+      assert.equal(s.freund.includes('Da drunter!'), !tipp);
+      assert.equal(s.pika.includes('Fang!'), tipp);
+    },
+  },
+  {
     gast: 'pino', aktion: 'mailFriend', taste: 'fr-briefkasten',
     titel: 'Pinos Brief zeigt mit Tipp die Zeichnung, sonst lugen die beiden unter dem Papier hervor',
     bereit: (s) => s.fx('fr-post')?.classList.contains('post-bereit'),
@@ -407,6 +432,25 @@ for (const g of geschichten) {
     }
   });
 }
+
+test('Rufus behält beim Abbruch weder die Dose noch das Stöckchen im Maul', async () => {
+  for (const phase of ['fund-graben', 'fund-auf', 'fund-entdeckt', 'fund-wurf', 'fund-ende']) {
+    const { W, spiel } = besuch();
+    const s = spiel('A', { gast: 'rufus', aktion: 'treasureFriend', w: 380, h: 184 });
+    if (phase !== 'fund-graben') {
+      await bis(W, () => s.fx('fr-schatz'));
+      s.fx('fr-schatz').click();
+    }
+    await bis(W, () => s.fx('fr-fund')?.classList.contains(phase));
+    const abbruch = assert.rejects(s.lauf, (e) => e.constructor.name === 'Cancel');
+    s.c._interrupt();
+    await abbruch;
+    await W.vor(20000);
+    assert.ok(!s.fr.mfood.querySelector('.mf-item').innerHTML);
+    fertig(s);
+    assert.deepEqual(W.warnungen, []);
+  }
+});
 
 test('Am Rand rückt der Brief schon beim Losgehen mit, der Kasten bleibt stehen', async () => {
   const { W, spiel } = besuch();

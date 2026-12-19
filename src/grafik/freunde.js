@@ -340,4 +340,4 @@ const FRIEND_TOY = {
   catch: { feather: held(FEATHER, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }), leaf: held(LEAF, { dy: 2, s: TOY_S.dangle / 0.6, rot: 76, dx: 5 }) },
 };
 
-export { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, FRIEND_TOY, TOY_S, BEERE };
+export { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, FRIEND_TOY, TOY_S, BEERE, STICK };

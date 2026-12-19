@@ -80,10 +80,9 @@ export function morgentour(karten, wetter) {
     seeVarianten[b.id] = [b.textContent, hilfe.textContent];
   }
   const szenen = { ...seeVarianten, ...grundszenen };
-  const post = document.querySelector('#briefkasten:enabled');
-  if (post) {
-    szenen.briefkasten = [post.textContent, document.getElementById('briefhilfe').textContent];
-    ausloeser.briefkasten = '#briefkasten';
+  for (const b of document.querySelectorAll('#briefkasten:enabled, #schatz:enabled')) {
+    szenen[b.id] = [b.textContent, document.getElementById(b.getAttribute('aria-describedby')).textContent];
+    ausloeser[b.id] = '#' + b.id;
   }
   const amSee = (k) => k === 'waldsee' || Object.hasOwn(seeVarianten, k);
   const knopf = (k) => `<button data-szene="${k}" aria-pressed="false">${piktogramme[k] || ''}<span>${szenen[k][0]}</span></button>`;
