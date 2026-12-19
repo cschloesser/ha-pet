@@ -17,6 +17,7 @@ export async function gartenProbe({ js, warte, geschluckt }) {
       fuellung: fuellung?.height, herd: raum.dataset.portions,
       stufe: beet?.dataset.stufe, arbeit: c._gardenJob?.aktion || '',
       schritt: c._gardenState?.schritt, id: c._gardenState?.id,
+      saat: c._gardenState?.saat, pause: c._gardenPause,
       drin: !!c._gardenVisit?.drin,
       tragen: c._gardenVisit?.stufe === 'getragen' && c._el.pika.classList.contains('carry') && !!korb?.getBoundingClientRect().width,
       kueche: !!c._gardenKitchen && !c._gardenVisit && !!c._roomPk && !korb && !bild?.width,
@@ -61,6 +62,15 @@ export async function gartenProbe({ js, warte, geschluckt }) {
   // Selbst beim ersten Klick im leeren Garten ist der Sprung sichtbar.
   await klick('garten-6');
   await arbeit('keim', 'giessen');
+  const gegossen = await erwarte('Heimkehr nach dem Gießen', (k) => k.wiese && k.schritt === 'saat', 16000);
+  const frist = Math.max(...gegossen.map((k) => k.pause));
+  await klick('act-reload');
+  const [, neu] = await erwarte('Aussaat nach Neuladen', (k) => k.id === gegossen[0].id && k.saat === gegossen[0].saat && k.wiese);
+  const [rest, bis] = await js(`(() => {
+    const c = document.getElementById('b'), jetzt = c._gardenNow();
+    return [${frist} - jetzt, c._gardenPauseLesen(jetzt)];
+  })()`);
+  if (neu.arbeit || rest < 3 * 36e5 - 30000 || rest > 3 * 36e5 || bis !== frist) throw new Error('Besuchspause nach dem Gießen verloren.');
   await klick('garten-24');
   await arbeit('bluete', 'giessen');
   await klick('garten-neu');

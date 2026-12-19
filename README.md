@@ -98,7 +98,7 @@ Fütterst du Pika, beginnt es zu regnen oder meldet sich zum Beispiel die Waschm
 
 **Pika gärtnert von allein.** Wenn er eine freie Pause hat, hoppelt er links aus dem Bild und kommt durch das Gartentor auf der rechten Seite herein. Im Garten liegt ein kleines Erdbeerbeet unter dem Baum. Pika sät, gießt und schaut später nach den Pflanzen. Wenn er fertig ist, läuft er rechts wieder nach Hause. Auf der Wiese bleibt alles wie gewohnt.
 
-**Wie oft kommt Pika vorbei?** Für den ersten Besuch sucht er eine freie Pause mit mindestens 40 Sekunden bis zur nächsten geplanten Beschäftigung und zum Schlafengehen. Nach einem abgeschlossenen Besuch wartet er auf derselben geöffneten Karte mindestens drei Stunden. Nach einer Unterbrechung kann er es frühestens fünf Minuten nach dem Aufbruch erneut versuchen. Diese Pausen gelten pro geladener Karte. Beim Neuladen bleiben Aussaat, Wachstum und Ernte erhalten.
+**Wie oft kommt Pika vorbei?** Für den ersten Besuch sucht er eine freie Pause mit mindestens 40 Sekunden bis zur nächsten geplanten Beschäftigung und zum Schlafengehen. Nach einem abgeschlossenen Besuch wartet er drei Stunden. Der Browser merkt sich die verbleibende Zeit beim Neuladen für dieselbe Aussaat und denselben Arbeitsschritt, auch bei einem gemeinsamen Gartenhelfer. Ist der Browserspeicher gesperrt, gilt die Pause nur auf der geöffneten Karte. Nach einer Unterbrechung versucht es Pika auf dieser Karte frühestens fünf Minuten nach dem Aufbruch erneut. Ein voller Korb bleibt beim Neuladen erhalten. Pika kann dann direkt mit dem Kochen weitermachen.
 
 | Seit der Aussaat | Was passiert |
 |---|---|

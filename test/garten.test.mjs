@@ -129,6 +129,65 @@ for (const ruhig of [false, true]) {
   });
 }
 
+for (const lokal of [true, false]) {
+  test('Neuladen mit vollem Korb führt direkt zum Kochen ' + (lokal ? 'lokal' : 'mit Helfer'), async () => {
+    const { W, A, B, geraet } = await ausflugswelt('garten', false, START, beet(48), { lokal, speicher: true });
+    B.verstecken();
+    await W.vor(8500);
+    assert.equal(A.c._gardenState.schritt, 'ernte');
+    A.abhaengen();
+    const C = geraet('neu', 380, 184, 'alpin');
+    await W.vor(5800);
+    assert.equal(C.c._gardenJob.aktion, 'kochen');
+    await W.vor(12000);
+    assert.equal(gardenSer(C.c._gardenState), gardenSer({ ...beet(48, 'glas'), portionen: 4 }));
+    assert.deepEqual(W.warnungen, []);
+  });
+
+  for (const alter of [6, 80]) {
+    test('Neuladen bewahrt die Besuchspause ' + (lokal ? 'lokal' : 'mit Helfer') + ' nach ' + (alter === 6 ? 'Gießen' : 'spätem Einkochen'), async () => {
+      const vorher = beet(alter);
+      const { W, A, B, geraet } = await ausflugswelt('garten', false, START, vorher, { lokal, speicher: true });
+      B.verstecken();
+      const text = () => lokal ? W.speicher.get('pika-pet-garden:Pika') : W.ha.wert(HELFER);
+      await W.vor(5800);
+      assert.equal(A.c._gardenJob.aktion, alter === 6 ? 'giessen' : 'ernten');
+      await W.vor(30000);
+      const stand = text();
+      assert.equal(stand, gardenSer(alter === 6 ? vorher : { ...vorher, schritt: 'glas', portionen: 4 }));
+      const bis = A.c._gardenPause;
+      assert.ok(bis - W.jetzt() > 3 * STUNDE - 30000);
+      assert.ok(!A.c._gardenDran());
+      A.abhaengen();
+      W.regung();
+      const C = geraet('neu', 380, 184, 'alpin');
+      const c = C.c;
+      await W.vor(5800);
+      assert.equal(c._gardenState.id, vorher.id);
+      assert.equal(c._gardenState.saat, vorher.saat);
+      assert.equal(c._gardenJob?.aktion, undefined, 'kein vorzeitiger Besuch nach dem Neuladen');
+      assert.ok(!c.aktionen.includes('gardenTrip'));
+      // Das jetzt fällige Marmeladenbrot darf genau eine Portion verbrauchen.
+      const nachher = alter === 6 ? stand : gardenSer({ ...vorher, schritt: 'glas', portionen: 3, fruehstueck: pikaDay(START) });
+      assert.equal(text(), nachher);
+      assert.deepEqual(C.geschrieben(HELFER), !lokal && alter === 80 ? [nachher] : []);
+      assert.equal(c._gardenPause, bis, 'Restzeit übernommen, Frist nicht neu gestartet');
+      c._dbgGardenMs = bis - c._gardenNow() - 1;
+      assert.equal(c._gardenDran(), false);
+      c._dbgGardenMs++;
+      assert.equal(c._gardenDran(), true);
+      c._interrupt();
+      await W.vor(5800);
+      assert.equal(c._gardenJob?.aktion, alter === 6 ? 'giessen' : 'saeen');
+      await W.vor(3400);
+      assert.equal(c._gardenState.id, alter === 6 ? vorher.id : vorher.id + 1);
+      if (alter === 6) assert.equal(c._gardenState.saat, vorher.saat);
+      else assert.ok(c._gardenState.saat > bis);
+      assert.deepEqual(W.warnungen, []);
+    });
+  }
+}
+
 test('Auf Wachstum folgt Gießen ohne Schreibzugriff, bei Reife Ernte und Marmelade', async () => {
   for (const [alter, bild] of [[6, 'keim'], [24, 'bluete'], [48, 'reif']]) {
     const stand = beet(alter);

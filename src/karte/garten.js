@@ -115,7 +115,7 @@ export class Garten {
     if (s.stufe === 'glas') this._say('Fertig!', 1600);
     await this._wait(s.stufe === 'glas' ? 3500 : 2100);
     p.remove('look-f', 'happy');
-    this._gardenPause = this._gardenNow() + 3 * 36e5;
+    this._gardenFertig();
   }
 
   _gardenKorb(an) {
@@ -169,7 +169,7 @@ export class Garten {
       this._gardenGlas();
       this._say('Fertig!', 1600);
       this._mimik('proud', 1600);
-      this._gardenPause = this._gardenNow() + 3 * 36e5;
+      this._gardenFertig();
       await this._wait(3200);
     } finally {
       if (this._gardenKitchen === s) this._gardenCancel();

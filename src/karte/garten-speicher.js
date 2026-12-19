@@ -3,9 +3,35 @@
 import { gardenAhead, gardenApply, gardenMerge, gardenParse, gardenSer } from '../logik/garten.js';
 
 const lokal = (cfg) => `pika-pet-garden:${cfg.name}`;
+const pauseKey = (beet) => `pika-pet-garden-pause:${beet}`;
+const BESUCHSPAUSE = 3 * 36e5;
 const KURZ = 'Gartenhelfer zu kurz. Bitte auf 64 Zeichen stellen.';
 
 export class GartenSpeicher {
+  // Auch bei einem geteilten Garten ist die Besuchspause lokal. Eine
+  // Brotportion ändert sie nicht. Ein anderes Beet oder ein voller Korb
+  // darf dagegen keine alte Frist erben.
+  _gardenPauseLesen(jetzt) {
+    const beet = this._gardenState;
+    if (!beet || beet.schritt === 'ernte') return 0;
+    try {
+      const p = JSON.parse(localStorage.getItem(pauseKey(this._gardenKey)));
+      if (p?.id === beet.id && p.saat === beet.saat && p.schritt === beet.schritt
+          && Number.isSafeInteger(p.bis) && p.bis > jetzt && p.bis <= jetzt + BESUCHSPAUSE) return p.bis;
+    } catch { /* Auch mit gesperrtem Speicher bleibt der Helfer nutzbar. */ }
+    return 0;
+  }
+
+  _gardenFertig() {
+    const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
+    const beet = this._gardenState;
+    if (!beet || beet.schritt === 'ernte') return;
+    const { id, saat, schritt } = beet;
+    try {
+      localStorage.setItem(pauseKey(this._gardenKey), JSON.stringify({ id, saat, schritt, bis }));
+    } catch { /* Die Frist gilt dann wie bisher für die geladene Karte. */ }
+  }
+
   _gardenReset() {
     this._gardenDetach();
     this._gardenPending = null;

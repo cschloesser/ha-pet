@@ -13713,7 +13713,7 @@
       if (s.stufe === "glas") this._say("Fertig!", 1600);
       await this._wait(s.stufe === "glas" ? 3500 : 2100);
       p.remove("look-f", "happy");
-      this._gardenPause = this._gardenNow() + 3 * 36e5;
+      this._gardenFertig();
     }
     _gardenKorb(an) {
       this._el.pika.classList.toggle("carry", an);
@@ -13764,7 +13764,7 @@
         this._gardenGlas();
         this._say("Fertig!", 1600);
         this._mimik("proud", 1600);
-        this._gardenPause = this._gardenNow() + 3 * 36e5;
+        this._gardenFertig();
         await this._wait(3200);
       } finally {
         if (this._gardenKitchen === s) this._gardenCancel();
@@ -13917,10 +13917,12 @@
       return this._ausflug?.ort === "garten" ? this._ausflug : null;
     }
     _gardenDran() {
-      if (!this._gardenKey || !this._gardenUi || this._gardenProblem || this._gardenPending || this._gardenNow() < this._gardenPause || !this._ausflugFrei() || !this._gardenMayWrite() || this._wx.shelter || this._sigVac?.hold || this._ausflugMeldung()) return false;
+      if (!this._gardenKey || !this._gardenUi || this._gardenProblem || this._gardenPending || !this._ausflugFrei() || !this._gardenMayWrite() || this._wx.shelter || this._sigVac?.hold || this._ausflugMeldung()) return false;
       const jetzt = this._planNow();
       if (Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt)) < 4e4) return false;
-      return gardenDue(this._gardenState, this._gardenNow());
+      const gartenzeit = this._gardenNow();
+      this._gardenPause ??= this._gardenPauseLesen(gartenzeit);
+      return gartenzeit >= this._gardenPause && gardenDue(this._gardenState, gartenzeit);
     }
     // Nur preview.html stellt einen Besuch zu einem bestimmten Stand nach.
     _gardenEnter(stand = this._gardenState) {
@@ -14001,8 +14003,33 @@
 
   // src/karte/garten-speicher.js
   var lokal = (cfg) => `pika-pet-garden:${cfg.name}`;
+  var pauseKey = (beet2) => `pika-pet-garden-pause:${beet2}`;
+  var BESUCHSPAUSE = 3 * 36e5;
   var KURZ = "Gartenhelfer zu kurz. Bitte auf 64 Zeichen stellen.";
   var GartenSpeicher = class {
+    // Auch bei einem geteilten Garten ist die Besuchspause lokal. Eine
+    // Brotportion ändert sie nicht. Ein anderes Beet oder ein voller Korb
+    // darf dagegen keine alte Frist erben.
+    _gardenPauseLesen(jetzt) {
+      const beet2 = this._gardenState;
+      if (!beet2 || beet2.schritt === "ernte") return 0;
+      try {
+        const p = JSON.parse(localStorage.getItem(pauseKey(this._gardenKey)));
+        if (p?.id === beet2.id && p.saat === beet2.saat && p.schritt === beet2.schritt && Number.isSafeInteger(p.bis) && p.bis > jetzt && p.bis <= jetzt + BESUCHSPAUSE) return p.bis;
+      } catch {
+      }
+      return 0;
+    }
+    _gardenFertig() {
+      const bis = this._gardenPause = Math.floor(this._gardenNow()) + BESUCHSPAUSE;
+      const beet2 = this._gardenState;
+      if (!beet2 || beet2.schritt === "ernte") return;
+      const { id, saat: saat2, schritt } = beet2;
+      try {
+        localStorage.setItem(pauseKey(this._gardenKey), JSON.stringify({ id, saat: saat2, schritt, bis }));
+      } catch {
+      }
+    }
     _gardenReset() {
       this._gardenDetach();
       this._gardenPending = null;
@@ -40137,7 +40164,7 @@
         }
         this._gardenCancel();
         this._gardenKey = beet2;
-        this._gardenPause = 0;
+        this._gardenPause = null;
         this._jamPause = 0;
         this._gardenReset();
         this._gardenRender();

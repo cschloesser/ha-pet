@@ -11,11 +11,13 @@ export class Gartenweg {
 
   _gardenDran() {
     if (!this._gardenKey || !this._gardenUi || this._gardenProblem || this._gardenPending
-      || this._gardenNow() < this._gardenPause || !this._ausflugFrei() || !this._gardenMayWrite()
+      || !this._ausflugFrei() || !this._gardenMayWrite()
       || this._wx.shelter || this._sigVac?.hold || this._ausflugMeldung()) return false;
     const jetzt = this._planNow();
     if (Math.min(this._slotNext - jetzt, this._wakeLeft(jetzt)) < 40000) return false;
-    return gardenDue(this._gardenState, this._gardenNow());
+    const gartenzeit = this._gardenNow();
+    this._gardenPause ??= this._gardenPauseLesen(gartenzeit);
+    return gartenzeit >= this._gardenPause && gardenDue(this._gardenState, gartenzeit);
   }
 
   // Nur preview.html stellt einen Besuch zu einem bestimmten Stand nach.

@@ -33,6 +33,34 @@ const garten = (beet = REIF, opt = {}) => {
   return { W, karte };
 };
 
+test('Besuchspause gilt nur für dieselbe Saat und denselben Schritt im selben Garten', () => {
+  const { W, karte } = garten(REIF, { speicher: true });
+  const c = karte('A').c;
+  const bis = START + 3 * H;
+  c._gardenFertig();
+  assert.equal(c._gardenPause, bis);
+  assert.equal(c._gardenPauseLesen(START), bis);
+  const schluessel = 'pika-pet-garden-pause:' + BEET;
+  assert.equal(W.ha.zeilen(BEET).length, 1, 'kein Schreibzugriff auf den Helfer');
+  for (const stand of [null, ERNTE, GLAS, { ...REIF, id: 2 }, { ...REIF, saat: REIF.saat + 1 }]) {
+    c._gardenState = stand;
+    assert.equal(c._gardenPauseLesen(START), 0);
+  }
+  c._gardenState = { ...REIF, portionen: 1 };
+  assert.equal(c._gardenPauseLesen(START), bis, 'weniger Marmelade ändert die Besuchspause nicht');
+  c._gardenKey = 'lokal:Pika';
+  assert.equal(c._gardenPauseLesen(START), 0);
+  c._gardenKey = BEET;
+  const ok = JSON.parse(W.speicher.get(schluessel));
+  for (const ende of [String(bis), bis + 1, START - 1, START, START + .5, null]) {
+    W.speicher.set(schluessel, JSON.stringify({ ...ok, bis: ende }));
+    assert.equal(c._gardenPauseLesen(START), 0);
+  }
+  W.speicher.set(schluessel, '{kaputt');
+  assert.equal(c._gardenPauseLesen(START), 0);
+  assert.equal(c._gardenProblem, '');
+});
+
 test('Gartenformat unterscheidet leere, bekannte und fremde Helfer', () => {
   assert.equal(gardenParse(''), null);
   for (const stand of [REIF, ERNTE, ALTGLAS, GLAS, { ...REIF, portionen: 4 },

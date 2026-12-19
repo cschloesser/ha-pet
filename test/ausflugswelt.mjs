@@ -76,16 +76,17 @@ class Teil {
   getBoundingClientRect() { return { left: 0, bottom: 248, width: 600, height: 248 }; }
 }
 
-export const ausflugswelt = async (ort, ruhig = false, start = ort === 'garten' ? +new Date(2026, 8, 7, 12) : termin(ort), variante) => {
-  const W = welt({ start, bilder: true, ruhig, stil: () => ({ pointerEvents: 'auto', transform: 'none' }) });
+export const ausflugswelt = async (ort, ruhig = false, start = ort === 'garten' ? +new Date(2026, 8, 7, 12) : termin(ort), variante, { lokal = false, speicher = lokal } = {}) => {
+  const W = welt({ start, bilder: true, ruhig, speicher, stil: () => ({ pointerEvents: 'auto', transform: 'none' }) });
   W.ha.setze(ZUSTAND, W.T.serialize(W.T.freshStats(W.jetzt())));
   W.ha.setze(PLAN, W.T.planSer(W.T.planBlank(W.jetzt())), 'anfang', { max: 255 });
   const garten = ort === 'garten' || ort === 'fruehstueck';
-  if (garten) W.ha.setze('input_text.beet', gardenSer(variante), 'anfang', { max: 64 });
+  if (garten && lokal) W.speicher.set('pika-pet-garden:Pika', gardenSer(variante));
+  else if (garten) W.ha.setze('input_text.beet', gardenSer(variante), 'anfang', { max: 64 });
   W.dok.createElement = (tag) => new Teil(tag);
   W.dok.createElementNS = (ns, tag) => new Teil(tag);
   const geraet = (name, w, h, areal) => {
-    const K = W.karte(name, { friend: false, garden_entity: garten ? 'input_text.beet' : null });
+    const K = W.karte(name, { friend: false, garden_entity: garten && !lokal ? 'input_text.beet' : null });
     const c = K.c;
     for (const f of ['_start', '_stop', '_interrupt', '_foodFromPlan']) delete c[f];
     const lauf = c._run;
@@ -138,7 +139,7 @@ export const ausflugswelt = async (ort, ruhig = false, start = ort === 'garten' 
     assert.equal(c._action, ort === 'garten' ? 'gardenTrip' : ort + 'Ausflug');
     assert.equal(c._ausflug?.ort, ort);
   }
-  return { W, A, B };
+  return { W, A, B, geraet };
 };
 
 export const zuhause = (c, s) => {
