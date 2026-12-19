@@ -1,9 +1,35 @@
 // Nur preview.html?tour. Die vorhandenen Karten, Uhr, Knöpfe und die simulierten
 // Helfer bleiben dieselben. Die Vorführung kommt nie ins Bündel der Karte.
+import { PFOTENSIEGEL } from '../src/grafik/pfotenpost.js';
+
 const icon = (inhalt) => `<svg viewBox="0 0 64 52" fill="none" stroke="#58402f" stroke-width="2"
   stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${inhalt}</svg>`;
 
 const piktogramme = {
+  briefkasten: icon(`
+    <path d="M18 37v11h5V37m14 0v11h5V37" fill="#ae7149"/>
+    <path d="M11 21L26 10L45 22V41H11Z" fill="#f3bd76"/>
+    <path d="M7 21L26 6L48 21L45 25L26 13L10 26Z" fill="#da6150"/>
+    <path d="M19 23h17" stroke-width="3.6"/>
+    <path d="M20 28H35V37H20Z" fill="#fffbee" stroke-width="1.5"/><path d="M20 28l7 6 8-6" stroke-width="1.2"/>
+    <path d="M43 32V4" stroke-width="3"/><path d="M44 5L58 3L55 9L59 14L44 16Z" fill="#ea5140"/>
+    <circle cx="43" cy="31" r="3" fill="#f4c450"/>`),
+  flaschenpost: icon(`
+    <path d="M4 36q6 4 12 0t12 0t12 0t12 0" stroke="#77b8b2" stroke-width="3"/>
+    <g transform="translate(9 17) rotate(-17)">
+      <path d="M-5 5h9v10h-9z" fill="#cb8a4c"/>
+      <path d="M3 5H14Q18 5 20 1Q22-3 28-3H46Q51-3 51 3V17Q51 23 46 23H28Q22 23 20 19Q18 15 14 15H3Z" fill="#89d6c6"/>
+      <path d="M24 6L45 4V14L24 16Z" fill="#fff0bc" stroke-width="1.5"/><path d="M34 5v10" stroke="#cc4c38" stroke-width="3"/>
+      <path d="M24 1H39M7 8h6" stroke="#fff"/><path d="M3 3h5v14H3Z" fill="#69b7a9"/>
+    </g><path d="M11 38q6 4 12 0t12 0t12 0t12 0M26 45h11" stroke="#418a92" stroke-width="3"/>`),
+  schatz: icon(`
+    <g transform="rotate(8 32 28)">
+      <rect x="11" y="6" width="42" height="37" rx="7" fill="#92b6b9"/>
+      <rect x="15" y="10" width="34" height="28" rx="5" fill="#fff6d5" stroke-width="1.5"/>
+      <g transform="translate(31 24) scale(.89)" stroke="none">${PFOTENSIEGEL}</g>
+    </g>
+    <path d="M6 45Q8 38 15 39Q19 35 25 41Q29 36 37 41Q45 36 52 41Q57 40 60 46Z" fill="#c68e5d"/>
+    <path d="M13 44l-5-7m43 6 6-7" stroke="#6b9856" stroke-width="3"/>`),
   pika: icon(`
     <circle cx="18" cy="17" r="10" fill="#d2af8d"/><circle cx="46" cy="17" r="10" fill="#d2af8d"/>
     <circle cx="18" cy="17" r="6" fill="#e9ab9a" stroke="none"/><circle cx="46" cy="17" r="6" fill="#e9ab9a" stroke="none"/>
@@ -62,7 +88,8 @@ const grundszenen = {
   bett: ['Lesen im Bett', 'Achte beim Sprung auf die Bettdecke. Gleich danach schlägt Pika das Buch mit dem Igel auf.'],
   besuch: ['Kirby zu Besuch', 'Kirby wartet an der Tür, bis Pika ihm Platz macht. Auch auf der schmalen Karte bleibt sein Gesicht zu sehen.'],
 };
-const tour = ['stein', 'igel', 'regen', 'bach'];
+const morgen = ['stein', 'igel', 'regen', 'bach'];
+const postzeiten = { briefkasten: 27000, flaschenpost: 46000, schatz: 27000 };
 const ausloeser = {
   stein: '[data-tief="stein"]', igel: '[data-igel="abend"]', regen: '#regenscheibe', bach: '#holzboot', wald: '#wald', waldsee: '#waldsee',
   schirm: '[data-tief="stein"]', winter: '#winterlied', hallo: '[data-cute="wieder"]', fangen: '[data-tief="fangen"]', heu: '[data-tief="heu"]',
@@ -84,22 +111,33 @@ export function morgentour(karten, wetter) {
     szenen[b.id] = [b.textContent, document.getElementById(b.getAttribute('aria-describedby')).textContent];
     ausloeser[b.id] = '#' + b.id;
   }
+  const start = new URLSearchParams(location.search).get('tour') ?? location.hash.slice(1);
+  const post = Object.keys(postzeiten);
+  const postDa = post.every((k) => Object.hasOwn(szenen, k));
+  const pfotenpost = postDa && (start === 'pfotenpost' || post.includes(start));
+  const tour = pfotenpost ? post : morgen;
+  const name = pfotenpost ? 'Pfotenpost' : 'Morgentour';
+  const dauerText = pfotenpost ? '100 s' : '2 min';
   const amSee = (k) => k === 'waldsee' || Object.hasOwn(seeVarianten, k);
-  const knopf = (k) => `<button data-szene="${k}" aria-pressed="false">${piktogramme[k] || ''}<span>${szenen[k][0]}</span></button>`;
-  document.title = 'Pika · Morgentour';
+  const knopf = (k) => `<button data-szene="${k}" aria-pressed="false">${tour.includes(k) ? piktogramme[k] : ''}<span>${szenen[k][0]}</span></button>`;
+  document.title = 'Pika · ' + name;
+  document.body.classList.toggle('pfotenpost', pfotenpost);
   feld.insertAdjacentHTML('beforebegin', `
     <header>
-      <div class="signet">${piktogramme.pika}<strong>Pika</strong><span>Morgentour</span></div>
-      <nav aria-label="Vorschau"><a href="areale.html">Vier Areale</a><a href="preview.html">Alle Knöpfe <span aria-hidden="true">↗</span></a></nav>
+      <div class="signet">${piktogramme.pika}<strong>Pika</strong><span>${name}</span></div>
+      <nav aria-label="Vorschau">
+        ${postDa ? `<a href="?tour${pfotenpost ? '' : '=pfotenpost'}">${pfotenpost ? 'Morgentour' : 'Pfotenpost'}</a>` : ''}
+        <a class="areale" href="areale.html">Vier Areale</a><a href="preview.html">Alle Knöpfe <span aria-hidden="true">↗</span></a>
+      </nav>
     </header>
     <div class="auftakt">
       <div aria-live="polite" aria-atomic="true"><h1 id="ort"></h1><p id="hinweis"></p></div>
       <button id="runde" aria-pressed="false">
         <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3Q4 1 6 2L16 8Q18 9 16 10L6 16Q4 17 4 15Z"/></svg>
-        <span>Tour starten</span><small>2 min</small>
+        <span>Tour starten</span><small>${dauerText}</small>
       </button>
     </div>
-    <div class="stationen" role="group" aria-label="Vier Stationen der Tour">${tour.map(knopf).join('')}</div>
+    <div class="stationen" role="group" aria-label="Stationen der ${name}">${tour.map(knopf).join('')}</div>
   `);
   feld.insertAdjacentHTML('afterend', `
     <section class="mehr">
@@ -124,7 +162,7 @@ export function morgentour(karten, wetter) {
     clearTimeout(timer);
     automatisch = an;
     if (!an) {
-      runde.querySelector('small').textContent = '2 min';
+      runde.querySelector('small').textContent = dauerText;
       if (wartet) hinweis.textContent = 'Wähle die nächste Szene, wenn Pika bereit ist.';
       wartet = false;
     }
@@ -218,9 +256,10 @@ export function morgentour(karten, wetter) {
     titel.textContent = begruessung ? 'Guten Morgen, Pika!' : name;
     hinweis.textContent = begruessung
       ? 'Vier Stationen in zwei Minuten. Probier auf einer Karte aus, was ein Tipp verändert, und schau auf der anderen einfach zu.'
-      : tipp + (amSee(k) ? ' ' + document.getElementById('spieltasten').textContent : '');
+      : tipp + (amSee(k) ? ' ' + document.getElementById('spieltasten').textContent
+        : post.includes(k) ? ' Du hast fünf Sekunden. Mit Tab wählen, dann Enter oder Leertaste drücken.' : '');
     for (const b of knoepfe) b.setAttribute('aria-pressed', String(!begruessung && b.dataset.szene === k));
-    runde.querySelector('small').textContent = automatisch ? `${nr + 1} / 4` : '2 min';
+    runde.querySelector('small').textContent = automatisch ? `${nr + 1} / ${tour.length}` : dauerText;
     const ort = feld.getBoundingClientRect();
     // Im Hochformat stehen die Karten untereinander. Passen beide ins Bild,
     // soll auch die untere von Anfang an mitspielen.
@@ -252,9 +291,10 @@ export function morgentour(karten, wetter) {
       if (nr + 1 < tour.length) zeig(tour[nr + 1]);
       else {
         lauf(false);
-        hinweis.textContent = 'Wieder zu Hause. Jede Station lässt sich einzeln wiederholen.';
+        hinweis.textContent = pfotenpost ? 'Drei Schätze, dieselbe Pfote. Wähle eine Station, um den anderen Ausgang auszuprobieren.'
+          : 'Wieder zu Hause. Jede Station lässt sich einzeln wiederholen.';
       }
-    }, dauer);
+    }, pfotenpost ? postzeiten[k] : dauer);
   }
 
   for (const b of knoepfe) b.addEventListener('click', () => {
@@ -268,8 +308,7 @@ export function morgentour(karten, wetter) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (automatisch || wartet)) lauf(false);
   });
-  const start = new URLSearchParams(location.search).get('tour') ?? location.hash.slice(1);
-  if (start === 'runde') lauf(true);
+  if (start === 'runde' || (pfotenpost && start === 'pfotenpost')) lauf(true);
   if (automatisch) zeig(tour[0]);
   else if (Object.hasOwn(szenen, start)) zeig(start);
   else zeig('hallo', true);

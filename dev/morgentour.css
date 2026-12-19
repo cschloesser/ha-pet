@@ -103,6 +103,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #b46130; outline-offs
 }
 .stationen button:hover, .mehr button:hover { background: #f0ebdc; }
 .stationen svg { width: 50px; flex: none; }
+.pfotenpost .stationen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pfotenpost .stationen button[aria-pressed="true"] { background: #dcefe5; border-color: #9dcabb; }
 .stationen button[aria-pressed="true"], .mehr button[aria-pressed="true"] { background: #e4edda; color: #234733; border-color: #b7cba9; }
 .wrap {
   display: grid;
@@ -156,6 +158,7 @@ footer { padding: 16px 0 30px; border-top: 1px solid var(--linie); font-size: 13
   .auftakt { padding: 24px 0; }
 }
 @media (max-width: 710px) {
+  .pfotenpost .stationen button { flex-direction: column; align-items: center; text-align: center; gap: 2px; }
   .stationen { grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px 0; }
   .stationen button { justify-content: flex-start; min-height: 53px; gap: 10px; }
   .stationen button + button::before { display: none; }
@@ -169,6 +172,7 @@ footer { padding: 16px 0 30px; border-top: 1px solid var(--linie); font-size: 13
   footer { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media (max-width: 500px) {
+  nav a.areale:not(:first-child) { display: none; }
   body { width: calc(100% - 28px); }
   nav { gap: 12px; }
   nav a { font-size: 13px; }
