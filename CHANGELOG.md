@@ -2,6 +2,15 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.65.0 (2026-12-19)
+
+**Köttel und gedrehte Häufchen**
+
+- Etwa jedes vierte Häufchen hat jetzt eine gedrehte Spitze. Die vier bisherigen Köttelgruppen bleiben erhalten. Häufigkeit, Sauberkeit und Wegputzen bleiben gleich.
+- In der Vorschau kannst du [Pika zuschauen](preview.html#haeufchen-machen) und die Formen [am Stein](preview.html#haeufchen) oder [auf der vollen Wiese](preview.html#haeufchen-voll) vergleichen.
+
+Nach dem Update die Karte neu laden. Die Konfiguration bleibt unverändert.
+
 ## 0.64.0 (2026-12-19)
 
 **Freunde, Ausflüge und Garten**

@@ -3,7 +3,7 @@
 import { rnd, pick, seeded } from '../logik/hilfen.js';
 import { GAIN, POOP, sec } from '../logik/zustand.js';
 import { poopClean, poopWhen } from '../logik/beschaeftigungen.js';
-import { POO_SVG, SCOOP_SVG } from '../grafik/szene.js';
+import { POO_SVG, pooRoll, SCOOP_SVG } from '../grafik/szene.js';
 import { urlaubEnd } from '../logik/urlaub.js';
 
 export class Haeufchen {
@@ -24,6 +24,7 @@ export class Haeufchen {
       p.classList.remove('look-b');
       p.classList.add('squat');
       await this._wait(1000);
+      if (this._poopPending !== pile) return;
       this._revealPending();
       await this._wait(350);
       p.classList.remove('squat');
@@ -33,7 +34,8 @@ export class Haeufchen {
       if (Math.random() < 0.5) this._say(pick(['mip!', 'iiep!']));
       await this._wait(rnd(600, 1100));
     } finally {
-      this._revealPending();
+      // Bei einem Neustart kann schon das nächste Häufchen warten.
+      if (this._poopPending === pile) this._revealPending();
     }
   }
 
@@ -122,7 +124,7 @@ export class Haeufchen {
     const lying = [];
     for (const [k, due] of this._poopTimes(st.c, now).entries()) {
       if (due > now || lying.length >= POOP.max) break;
-      const r = seeded(cs, k, 11);
+      const r = pooRoll(cs, k);
       const taken = lying.filter((p) => p.slot != null).map((p) => p.slot);
       let pile;
       if (taken.length < POOP.latrine) {

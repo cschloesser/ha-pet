@@ -133,7 +133,7 @@ import {
   RUECK, RUECK_TXT, rueckDatum, rueckTage, rueckMonat, rueckJm, rueckJmPlus, rueckJmVgl, rueckSerien, rueckSummen, rueckGast, rueckSatz, rueckFazit,
 } from './logik/rueckblick.js';
 import { AREALE, randStil } from './grafik/areale.js';
-import { LOOKOUT_SVG, LOOKOUT_RAND } from './grafik/szene.js';
+import { LOOKOUT_SVG, LOOKOUT_RAND, pooRoll, pooSwirl } from './grafik/szene.js';
 import { KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON } from './grafik/freunde.js';
 import { FRIEND_SVG } from './grafik/besucher.js';
 import { PikaPetCard } from './karte.js';
@@ -177,7 +177,7 @@ if (typeof globalThis !== 'undefined' && typeof globalThis.__pikaTest === 'funct
     CHRONIK, chronikDatum, chronikTag, chronikStart, chronikVersatz, chronikZoneOk, chronikKod, chronikLies, chronikMisch, chronikBilanz,
     chronikTage, chronikFehlt, chronikPlan, diaryDerive,
     RUECK, RUECK_TXT, rueckDatum, rueckTage, rueckMonat, rueckJm, rueckJmPlus, rueckJmVgl, rueckSerien, rueckSummen, rueckGast, rueckSatz, rueckFazit,
-    AREALE, randStil, LOOKOUT_SVG, LOOKOUT_RAND,
+    AREALE, randStil, LOOKOUT_SVG, LOOKOUT_RAND, pooRoll, pooSwirl,
     FRIENDS, FRIEND_KEYS, friendKind, FRIEND_SVG, KIRBY_SVG, RUFUS_SVG, KATZUMI_SVG, FRIEND_ICON, MEM_BITS,
     ROOM_ACTS, ROOM_SET, ROOM_AREALE, RU, ROOM_GY, ROOM_W, ROOM_PAD, ROOM_BED_UP, ROOM_PAW, roomGeo, ROOM_T, ROOM_BED_MIN, ROOM_OUT_MIN, roomWeights, ROOM_SOUP, roomSoup,
     ROOM_PIC, roomPic, ROOM_JAR, roomJars, ROOM_SHELF, ROOM_SHELF_W, roomShelf, roomMem, roomMemSvg, DREAM, giftLvs,

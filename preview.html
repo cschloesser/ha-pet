@@ -79,6 +79,7 @@
 </div>
 <div class="bar"><b>Häufchen</b>
   <button id="poo1">nächstes Häufchen</button>
+  <button id="poo-mix">Formen vergleichen</button>
   <button id="poo4">+4 Std.</button>
   <button id="poo24">+1 Tag</button>
   <button id="sniff">dran schnuppern</button>
@@ -501,6 +502,12 @@
   <output id="garten-portionen" hidden></output>
 </div>
 <div id="spielhilfe" tabindex="-1" hidden>
+  <span id="haeufchen" hidden>
+    <strong>Köttel und gedrehte Häufchen</strong>
+    <button id="haeufchen-machen" data-poo="1">Pika zuschauen</button>
+    <button id="haeufchen-stein" data-poo="3">3 am Stein</button>
+    <button id="haeufchen-voll" data-poo="8">8 insgesamt</button>
+  </span>
   <span id="gartenhilfe" hidden><strong>„Grüner Daumen“ zeigt Pikas nächsten Schritt.</strong> Nach 6 Stunden keimt die Saat, nach 24 Stunden blüht sie. Nach 48 Stunden kann Pika ernten und Marmelade kochen. Nach 72 Stunden sät er wieder, auch wenn noch Marmelade da ist. Verpasst er das Frühstück, gibt es sein Brot am Nachmittag oder Abend. Die Vorschau springt bei Bedarf zum nächsten Tag.</span>
   <span id="beerenhilfe" hidden><strong>Wer teilt die letzte Erdbeere?</strong> Tipp auf die Beere, dann teilt Pika. Schaust du einfach zu, teilt Pino.</span>
   <span id="kartonhilfe" hidden><strong>Wo ist Katzumi?</strong> Klopf mit einem Tipp an den Karton, dann schaut sie heraus. Sonst macht sie es sich darin gemütlich.</span>
@@ -873,6 +880,51 @@
     const c = cards[0];
     const n = c._stats && c._poopTimes(c._stats.c, c._now() + 864e5).find((t) => t > c._now());
     if (n) shift(n - cards[0]._now() + 1000);
+  });
+  const vergleich = document.getElementById('poo-mix');
+  const haeufchen = document.getElementById('haeufchen');
+  vergleich.disabled = !window.PIKA?.pooSwirl;
+  for (const b of haeufchen.querySelectorAll('button')) b.disabled = vergleich.disabled;
+  vergleich.addEventListener('click', () => document.getElementById('haeufchen-stein').click());
+  let demoPutz;
+  for (const b of haeufchen.querySelectorAll('button')) b.addEventListener('click', () => {
+    const n = Number(b.dataset.poo);
+    spielWetter();
+    zeigHilfe(haeufchen);
+    b.focus({ preventScroll: true });
+    // Eine gedrehte Form am Stein und eine weitere auf der Wiese.
+    // Beim Vorspulen bleiben die ersten drei an derselben Stelle liegen.
+    const a = cards[0];
+    if (n === 1 || cards.some((c) => c._stats.c !== demoPutz || c._stats.m)) {
+      let cs = Math.floor(Math.max(a._haNow(), ...cards.map((c) => c._stats.c)) / 1000);
+      const gedreht = (k) => PIKA.pooSwirl(PIKA.pooRoll(cs, k));
+      do { cs++; } while (!gedreht(0) || gedreht(1) || gedreht(2) || [3, 4, 5, 6, 7].filter(gedreht).length !== 1);
+      demoPutz = cs * 1000;
+      for (const c of cards) c._dbgShift = 0;
+      states[basis.entity] = { state: PIKA.serialize({ ...a._stats, c: demoPutz, l: demoPutz, m: 0 }), attributes: {} };
+      push();
+    }
+    const zeit = a._poopTimes(demoPutz, demoPutz + 4 * 864e5)[n - 1];
+    beiSicht(haeufchen, (c) => {
+      if (c._stats.c !== demoPutz) return; // Auf der ersten Karte schon weggeschaufelt.
+      c._stop();
+      c._sleepNow(false);
+      // Nach dem Hüpfer schaut er vom rechten Rand auf die freie Wiese zurück.
+      c._setX(n === 1 ? c._W * .46 : c._g.xR, true);
+      c._face(n === 1 ? 1 : -1, true);
+      c._greetDue = false;
+      c._dbgShift = zeit - c._haNow() + (n === 1 ? 1000 : n === 3 ? 5 * 6e4 : 5 * 36e5);
+      c._poopCache = null;
+      if (n === 1) {
+        const [p] = c._poops().piles;
+        c._poopPending = { ...p, key: c._pileKey(p) };
+        c._next = 'poop';
+      } else {
+        c._renderStats();
+        c._next = 'look';
+      }
+      c._start();
+    });
   });
   document.getElementById('poo4').addEventListener('click', () => shift(4 * 36e5));
   document.getElementById('poo24').addEventListener('click', () => shift(24 * 36e5));
@@ -1581,11 +1633,28 @@
     return { stand: beet, essen, spaet };
   };
   // Auf schmalen Bildschirmen kommt die zweite Karte erst beim Scrollen ins Bild.
-  // Der Aufbruch wartet auch auf die eigene Sichtbarkeitsmeldung der Karte.
-  let gartenSicht;
-  const gartenStart = (c, sicht, { stand, essen, spaet }) => {
-    if (sicht !== gartenSicht || spielhilfe.hidden || gartenHilfe.hidden || !c.isConnected || c._urlaubOn()) return;
-    if (!c._g || c._away()) return sicht.observe(c);
+  // Die Vorführung wartet auch auf die eigene Sichtbarkeitsmeldung der Karte.
+  let demoSicht;
+  const beiSicht = (hilfe, start) => {
+    demoSicht?.disconnect();
+    const versuch = (c, sicht) => {
+      if (sicht !== demoSicht || spielhilfe.hidden || hilfe.hidden || !c.isConnected || c._urlaubOn()) return;
+      if (!c._g || c._away()) return sicht.observe(c);
+      start(c);
+    };
+    demoSicht = new IntersectionObserver((eintraege, sicht) => {
+      for (const { target: c, isIntersecting } of eintraege) {
+        if (!isIntersecting) continue;
+        sicht.unobserve(c);
+        requestAnimationFrame(() => versuch(c, sicht));
+      }
+    });
+    for (const c of cards) {
+      if (c._ioDa) versuch(c, demoSicht);
+      else demoSicht.observe(c);
+    }
+  };
+  const gartenStart = (c, { stand, essen, spaet }) => {
     c._stop();
     c._stopCritters();
     c._friendStop();
@@ -1602,7 +1671,6 @@
     c._friendPlan();
   };
   const zeigGarten = (knopf) => {
-    gartenSicht?.disconnect();
     spielWetter();
     // Beide erleben denselben Schritt, auch wenn die zweite Karte erst
     // nach der Ernte der ersten in den Garten kommt.
@@ -1610,27 +1678,20 @@
     if (demo.essen === 'fruehstueck') document.querySelector(demo.spaet ? '[data-sun="245,4,0"]' : '[data-sun="110,8,0"]').click();
     knopf.focus({ preventScroll: true });
     zeigHilfe(gartenHilfe);
-    gartenSicht = new IntersectionObserver((eintraege, sicht) => {
-      for (const { target: c, isIntersecting } of eintraege) {
-        if (!isIntersecting) continue;
-        sicht.unobserve(c);
-        requestAnimationFrame(() => gartenStart(c, sicht, demo));
-      }
-    });
-    for (const c of cards) {
-      if (c._ioDa) gartenStart(c, gartenSicht, demo);
-      else gartenSicht.observe(c);
-    }
+    beiSicht(gartenHilfe, (c) => gartenStart(c, demo));
   };
   for (const b of document.querySelectorAll('#bar-garten button')) {
     b.disabled = typeof cards[0]._gardenEnter !== 'function' || !window.PIKA?.gardenSer || (!!b.dataset.gartenEssen && !gartenEssen);
     b.addEventListener('click', () => zeigGarten(b));
   }
-  const gartenLink = () => {
+  const demoLink = () => {
+    if (TOUR) return;
     const ziel = document.getElementById(location.hash.slice(1));
-    if (!TOUR && ziel?.matches('#bar-garten button')) ziel.click();
+    if (ziel === haeufchen) vergleich.click();
+    if (!vergleich.disabled && ziel?.matches('#haeufchen button')) ziel.click();
+    if (ziel?.matches('#bar-garten button')) ziel.click();
   };
-  window.addEventListener('hashchange', gartenLink);
+  window.addEventListener('hashchange', demoLink);
 
   // ==================== Süßes ====================
   const cuteGo = (c, act) => { c._next = act; c._nextAt = Date.now(); c._interrupt(); }; // _nextAt: Berührungen verfallen sonst
@@ -2310,7 +2371,7 @@
     cards[0]._diaryOpen('rueck');
   });
   // ==================== Ende Chronik ====================
-  gartenLink();
+  demoLink();
   if (TOUR) import('./dev/morgentour.js').then(({ morgentour }) => morgentour(cards, wxStory));
 </script>
 </body>

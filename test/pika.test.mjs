@@ -1382,6 +1382,36 @@ test('Häufchen: ein zurückgehaltenes wird nicht Stunden später vorgeführt, u
   assert.equal(T.poopClean(Array.from({ length: 8 }, () => ({ due: now - 30 * 36e5 })), now), 0);
 });
 
+test('Häufchen: vier Köttelgruppen und eine gedrehte Form sehen beim Plopp und beim Laden gleich aus', async (t) => {
+  t.mock.method(DOK, 'createElement', () => Object.assign(new Att(), { setAttribute() {}, addEventListener() {} }));
+  const karte = (r) => {
+    const c = buehne(380, 184);
+    const p = { r, k: 0, slot: 0, due: NOW };
+    Object.assign(c, {
+      _stats: { c: NOW }, _now: () => NOW, _poops: () => ({ piles: [p] }), _pileEls: new Map(),
+      _wait() {}, _walkTo() {}, _face() {}, _puff() {}, _renderBars() {}, _keyTap() {}, _say() {},
+    });
+    c._poopPending = { ...p, key: c._pileKey(p) };
+    return c;
+  };
+  const gruppen = new Set();
+  for (const r of [0, 0.2, 0.4, 0.749, 0.75, 0.999]) {
+    const live = karte(r);
+    const spaeter = karte(r);
+    await live._poop();
+    spaeter._layPending();
+    const [el] = live._pileEls.values();
+    const [ruhig] = spaeter._pileEls.values();
+    assert.equal(el.html, ruhig.html);
+    assert.ok(el.classList.contains('plop') && !ruhig.classList.contains('plop'));
+    assert.equal(el.html.includes('<ellipse'), r < 0.75);
+    assert.equal(el.html.includes('<path'), r >= 0.75);
+    assert.doesNotMatch(el.html, /<circle|<text/);
+    if (r < 0.75) gruppen.add(el.html);
+  }
+  assert.equal(gruppen.size, 4);
+});
+
 test('Pino: wird die Uhr nach seiner Ankunft gestellt, geht er trotzdem zur Zeit aus dem Besuchsplan', async () => {
   const c = Object.create(T.PikaPetCard.prototype);
   let weg = 0;

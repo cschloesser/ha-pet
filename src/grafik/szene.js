@@ -1,7 +1,7 @@
 // Szene: Vorratsgrenze, Heuhaufen, Gras, Aussichtsstein, Blume, Futter, Symbole der Statusleiste, Häufchen,
 // Kehrschaufel
 
-import { rnd } from '../logik/hilfen.js';
+import { rnd, seeded } from '../logik/hilfen.js';
 import { flowerMid } from '../logik/wetter.js';
 import { RAND_SVG } from './areale.js';
 
@@ -114,7 +114,20 @@ const ICON_HEART = `<svg viewBox="0 0 24 24"><path fill="#f07a95" d="M12 21.4l-1
 const STAR = 'M12 1 Q13.4 10.6 23 12 Q13.4 13.4 12 23 Q10.6 13.4 1 12 Q10.6 10.6 12 1Z';
 const ICON_SPARK = `<svg viewBox="0 0 24 24"><path fill="#5fb9de" d="${STAR}"/><path fill="#5fb9de" transform="translate(15 0) scale(.38)" d="${STAR}"/></svg>`;
 
-// Häufchen aus 3–5 runden Köttelchen (viewBox 24 × 14, Boden bei y 14). r = fester Zufall 0..1
+// r ist auf allen Geräten gleich. Ein Viertel sind gedrehte Häufchen, der Rest sind vier Köttelgruppen.
+const POO_CLASSIC = 0.75;
+const pooRoll = (cs, k) => seeded(cs, k, 11);
+const pooSwirl = (r) => r >= POO_CLASSIC;
+// Drei leicht versetzte Windungen. Die unterste ist etwa so breit wie drei Köttel.
+const POO_SWIRL = `<svg viewBox="0 0 24 17" aria-hidden="true">
+    <g stroke="#3f2a1b" stroke-width=".85" stroke-linejoin="round">
+      <path d="M6.6 10.6 C2.7 11 2.3 15.7 6.4 16.3 Q12 17 17.7 16.1 C21.6 15.6 21.1 10.1 17.1 9.7Z" fill="#70462b"/>
+      <path d="M8.8 6 C5.1 6.3 4.2 10.9 7.9 11.4 Q12 12 16.7 10.6 C19.8 9.6 18.6 5.4 15 5.3Z" fill="#805131"/>
+      <path d="M10.8 .8 C12.8 3.5 8.3 2.9 8.3 5.6 C8.3 7.5 12.2 7.3 14.8 6.1 C17 5 15.4 1.6 10.8 .8Z" fill="#885735"/>
+    </g>
+    <path d="M5.5 13.8 q.5 -1.2 2.8 -1 M7.6 9.1 q.5 -1.2 2.6 -1.1 M10 5.1 l1.4 -.8"
+          fill="none" stroke="#b48559" stroke-width="1" stroke-linecap="round"/>
+  </svg>`;
 const POO_LAYOUTS = [
   [[8.5, 10.6], [15.5, 10.8], [12, 5.6]],
   [[5.5, 10.8], [12, 11], [18.5, 10.6], [9, 5.8], [15.4, 6]],
@@ -122,7 +135,8 @@ const POO_LAYOUTS = [
   [[8, 10.8], [14.6, 10.6], [11.4, 5.6], [20.6, 11.6]],
 ];
 const POO_SVG = (r) => {
-  const pts = POO_LAYOUTS[Math.floor(r * POO_LAYOUTS.length)];
+  if (pooSwirl(r)) return POO_SWIRL;
+  const pts = POO_LAYOUTS[Math.floor(r / POO_CLASSIC * POO_LAYOUTS.length)];
   return `<svg viewBox="0 0 24 14" aria-hidden="true">${pts.map(([x, y], i) => {
     const rx = 3.3 - (i % 2) * 0.25;
     return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.9}" fill="#6e4b30" stroke="#3f2a1b" stroke-width=".7"/>`
@@ -139,5 +153,5 @@ const SCOOP_SVG = `
 
 export {
   STASH_MAX, HAY_SVG, TUFTS_SVG, LOOKOUT_SVG, LOOKOUT_RAND, FLOWER_SVG, HAY_BITE, FOOD, ICON_LEAF, ICON_HEART, STAR, ICON_SPARK,
-  POO_SVG, SCOOP_SVG,
+  POO_SVG, pooRoll, pooSwirl, SCOOP_SVG,
 };
