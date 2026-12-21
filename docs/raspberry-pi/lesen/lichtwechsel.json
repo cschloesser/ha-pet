@@ -1,0 +1,57 @@
+{
+  "wechsel": 1000,
+  "sichtbar": 495,
+  "maximaleKoeffizientendifferenz": 0.0000010000000000287557,
+  "abweichungen": [
+    {
+      "nr": 175,
+      "standard": "brightness(0.746276) saturate(0.898297)",
+      "pi": "brightness(0.746275) saturate(0.898297)"
+    },
+    {
+      "nr": 293,
+      "standard": "brightness(0.690639) saturate(0.859388)",
+      "pi": "brightness(0.690639) saturate(0.859387)"
+    },
+    {
+      "nr": 457,
+      "standard": "brightness(0.805259) saturate(0.858188)",
+      "pi": "brightness(0.805259) saturate(0.858187)"
+    },
+    {
+      "nr": 495,
+      "standard": "brightness(0.809264) saturate(0.87476)",
+      "pi": "brightness(0.809264) saturate(0.874761)"
+    },
+    {
+      "nr": 759,
+      "standard": "brightness(0.697186) saturate(0.865158)",
+      "pi": "brightness(0.697187) saturate(0.865158)"
+    },
+    {
+      "nr": 765,
+      "standard": "brightness(0.703833) saturate(0.871029)",
+      "pi": "brightness(0.703833) saturate(0.87103)"
+    },
+    {
+      "nr": 840,
+      "standard": "brightness(0.964035) saturate(0.97409)",
+      "pi": "brightness(0.964035) saturate(0.974091)"
+    },
+    {
+      "nr": 851,
+      "standard": "brightness(0.763109) saturate(0.888878)",
+      "pi": "brightness(0.763109) saturate(0.888877)"
+    },
+    {
+      "nr": 853,
+      "standard": "brightness(0.75329) saturate(0.901591)",
+      "pi": "brightness(0.753291) saturate(0.901591)"
+    },
+    {
+      "nr": 949,
+      "standard": "brightness(0.778256) saturate(0.885838)",
+      "pi": "brightness(0.778257) saturate(0.885838)"
+    }
+  ]
+}

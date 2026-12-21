@@ -1,0 +1,4968 @@
+{
+  "plattform": "win32",
+  "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+  "datum": "2026-12-20T17:58:54.296Z",
+  "software": true,
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "browser": "Chrome/159.0.8154.113",
+  "grafik": {
+    "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+    "compositing": "disabled_software",
+    "raster": "disabled_software",
+    "canvas": "nicht gemeldet"
+  },
+  "standard": [
+    [
+      0,
+      "brightness(0.834591) saturate(0.875944)",
+      "brightness(0.834591) saturate(0.875944)"
+    ],
+    [
+      1,
+      "brightness(0.845795) saturate(0.884346)",
+      "brightness(0.845795) saturate(0.884346)"
+    ],
+    [
+      3,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      6,
+      "brightness(0.951914) saturate(0.963936)",
+      "brightness(0.951914) saturate(0.963936)"
+    ],
+    [
+      8,
+      "brightness(0.829975) saturate(0.872481)",
+      "brightness(0.829975) saturate(0.872481)"
+    ],
+    [
+      10,
+      "brightness(0.959338) saturate(0.969503)",
+      "brightness(0.959338) saturate(0.969503)"
+    ],
+    [
+      11,
+      "brightness(0.903645) saturate(0.985037)",
+      "brightness(0.903645) saturate(0.985037)"
+    ],
+    [
+      13,
+      "brightness(0.709322) saturate(0.867704)",
+      "brightness(0.709322) saturate(0.867704)"
+    ],
+    [
+      14,
+      "brightness(0.69666) saturate(0.860059)",
+      "brightness(0.69666) saturate(0.860059)"
+    ],
+    [
+      15,
+      "brightness(0.701044) saturate(0.862082)",
+      "brightness(0.701044) saturate(0.862082)"
+    ],
+    [
+      19,
+      "brightness(0.700875) saturate(0.865762)",
+      "brightness(0.700875) saturate(0.865762)"
+    ],
+    [
+      20,
+      "brightness(0.696304) saturate(0.86231)",
+      "brightness(0.696304) saturate(0.86231)"
+    ],
+    [
+      21,
+      "brightness(0.716177) saturate(0.859951)",
+      "brightness(0.716177) saturate(0.859951)"
+    ],
+    [
+      22,
+      "brightness(0.714882) saturate(0.859595)",
+      "brightness(0.714882) saturate(0.859595)"
+    ],
+    [
+      26,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      31,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      32,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      36,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      39,
+      "brightness(0.954175) saturate(0.965631)",
+      "brightness(0.954175) saturate(0.965631)"
+    ],
+    [
+      44,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      45,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      46,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      47,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      48,
+      "brightness(0.74817) saturate(0.85)",
+      "brightness(0.74817) saturate(0.85)"
+    ],
+    [
+      49,
+      "brightness(0.790999) saturate(0.85)",
+      "brightness(0.790999) saturate(0.85)"
+    ],
+    [
+      52,
+      "brightness(0.876153) saturate(0.984747)",
+      "brightness(0.876153) saturate(0.984747)"
+    ],
+    [
+      55,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      56,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      61,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      63,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      66,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      67,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      68,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      69,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      70,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      71,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      73,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      74,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      78,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      79,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      80,
+      "brightness(0.736302) saturate(0.85)",
+      "brightness(0.736302) saturate(0.85)"
+    ],
+    [
+      81,
+      "brightness(0.694018) saturate(0.85)",
+      "brightness(0.694018) saturate(0.85)"
+    ],
+    [
+      82,
+      "brightness(0.680085) saturate(0.85)",
+      "brightness(0.680085) saturate(0.85)"
+    ],
+    [
+      83,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      85,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      86,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      87,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      88,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      92,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      93,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      95,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      97,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      98,
+      "brightness(0.722561) saturate(0.85)",
+      "brightness(0.722561) saturate(0.85)"
+    ],
+    [
+      99,
+      "brightness(0.700755) saturate(0.85)",
+      "brightness(0.700755) saturate(0.85)"
+    ],
+    [
+      100,
+      "brightness(0.712977) saturate(0.85)",
+      "brightness(0.712977) saturate(0.85)"
+    ],
+    [
+      101,
+      "brightness(0.706916) saturate(0.85)",
+      "brightness(0.706916) saturate(0.85)"
+    ],
+    [
+      103,
+      "brightness(0.792712) saturate(0.947263)",
+      "brightness(0.792712) saturate(0.947263)"
+    ],
+    [
+      105,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      106,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      108,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      109,
+      "brightness(0.699371) saturate(0.85)",
+      "brightness(0.699371) saturate(0.85)"
+    ],
+    [
+      111,
+      "brightness(0.799643) saturate(0.85)",
+      "brightness(0.799643) saturate(0.85)"
+    ],
+    [
+      113,
+      "brightness(0.849175) saturate(0.997542)",
+      "brightness(0.849175) saturate(0.997542)"
+    ],
+    [
+      116,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      118,
+      "brightness(0.861578)",
+      "brightness(0.861578)"
+    ],
+    [
+      119,
+      "brightness(0.909614)",
+      "brightness(0.909614)"
+    ],
+    [
+      124,
+      "brightness(0.725352) saturate(0.890017)",
+      "brightness(0.725352) saturate(0.890017)"
+    ],
+    [
+      125,
+      "brightness(0.700808) saturate(0.86836)",
+      "brightness(0.700808) saturate(0.86836)"
+    ],
+    [
+      126,
+      "brightness(0.736436) saturate(0.861765)",
+      "brightness(0.736436) saturate(0.861765)"
+    ],
+    [
+      128,
+      "brightness(0.798436) saturate(0.850289)",
+      "brightness(0.798436) saturate(0.850289)"
+    ],
+    [
+      130,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      131,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      132,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      133,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      135,
+      "brightness(0.683349) saturate(0.85)",
+      "brightness(0.683349) saturate(0.85)"
+    ],
+    [
+      139,
+      "brightness(0.836167) saturate(0.882955)",
+      "brightness(0.836167) saturate(0.882955)"
+    ],
+    [
+      140,
+      "brightness(0.889782) saturate(0.921259)",
+      "brightness(0.889782) saturate(0.921259)"
+    ],
+    [
+      145,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      146,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      147,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      150,
+      "brightness(0.953898) saturate(0.969303)",
+      "brightness(0.953898) saturate(0.969303)"
+    ],
+    [
+      152,
+      "none",
+      "none"
+    ],
+    [
+      157,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      158,
+      "brightness(0.950866)",
+      "brightness(0.950866)"
+    ],
+    [
+      159,
+      "brightness(0.862843) saturate(0.951255)",
+      "brightness(0.862843) saturate(0.951255)"
+    ],
+    [
+      162,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      165,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      168,
+      "brightness(0.798529) saturate(0.868288)",
+      "brightness(0.798529) saturate(0.868288)"
+    ],
+    [
+      169,
+      "brightness(0.799928) saturate(0.850893)",
+      "brightness(0.799928) saturate(0.850893)"
+    ],
+    [
+      171,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      172,
+      "brightness(0.714475) saturate(0.85)",
+      "brightness(0.714475) saturate(0.85)"
+    ],
+    [
+      173,
+      "brightness(0.749268) saturate(0.88851)",
+      "brightness(0.749268) saturate(0.88851)"
+    ],
+    [
+      175,
+      "brightness(0.746276) saturate(0.898297)",
+      "brightness(0.746276) saturate(0.898297)"
+    ],
+    [
+      177,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      178,
+      "saturate(0.853504) brightness(1.04883)",
+      "saturate(0.853504) brightness(1.04883)"
+    ],
+    [
+      180,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      181,
+      "brightness(0.821628) saturate(0.914884)",
+      "brightness(0.821628) saturate(0.914884)"
+    ],
+    [
+      182,
+      "brightness(0.82596) saturate(0.92788)",
+      "brightness(0.82596) saturate(0.92788)"
+    ],
+    [
+      184,
+      "brightness(0.848724) saturate(0.888659)",
+      "brightness(0.848724) saturate(0.888659)"
+    ],
+    [
+      188,
+      "brightness(0.824138) saturate(0.882498)",
+      "brightness(0.824138) saturate(0.882498)"
+    ],
+    [
+      191,
+      "brightness(0.684981) saturate(0.854395)",
+      "brightness(0.684981) saturate(0.854395)"
+    ],
+    [
+      192,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      195,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      198,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      200,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      201,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      202,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      203,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      205,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      207,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      208,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      210,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      211,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      213,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      214,
+      "brightness(0.700558) saturate(0.868139)",
+      "brightness(0.700558) saturate(0.868139)"
+    ],
+    [
+      217,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      220,
+      "brightness(0.756082) saturate(0.85)",
+      "brightness(0.756082) saturate(0.85)"
+    ],
+    [
+      221,
+      "brightness(0.685216) saturate(0.85)",
+      "brightness(0.685216) saturate(0.85)"
+    ],
+    [
+      222,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      223,
+      "brightness(0.720241) saturate(0.885507)",
+      "brightness(0.720241) saturate(0.885507)"
+    ],
+    [
+      227,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      228,
+      "brightness(0.770321) saturate(0.929695)",
+      "brightness(0.770321) saturate(0.929695)"
+    ],
+    [
+      229,
+      "brightness(0.683839) saturate(0.853387)",
+      "brightness(0.683839) saturate(0.853387)"
+    ],
+    [
+      233,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      236,
+      "brightness(0.727482) saturate(0.891896)",
+      "brightness(0.727482) saturate(0.891896)"
+    ],
+    [
+      238,
+      "saturate(0.907939) brightness(1.03069)",
+      "saturate(0.907939) brightness(1.03069)"
+    ],
+    [
+      243,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      247,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      249,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      250,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      251,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      252,
+      "brightness(0.793084) saturate(0.85)",
+      "brightness(0.793084) saturate(0.85)"
+    ],
+    [
+      253,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      262,
+      "saturate(0.98011) brightness(1.00663)",
+      "saturate(0.98011) brightness(1.00663)"
+    ],
+    [
+      263,
+      "saturate(0.999614) brightness(1.00013)",
+      "saturate(0.999614) brightness(1.00013)"
+    ],
+    [
+      264,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      266,
+      "brightness(0.685667) saturate(0.85)",
+      "brightness(0.685667) saturate(0.85)"
+    ],
+    [
+      269,
+      "brightness(0.797867) saturate(0.954)",
+      "brightness(0.797867) saturate(0.954)"
+    ],
+    [
+      270,
+      "brightness(0.687452) saturate(0.856575)",
+      "brightness(0.687452) saturate(0.856575)"
+    ],
+    [
+      271,
+      "brightness(0.693162) saturate(0.861613)",
+      "brightness(0.693162) saturate(0.861613)"
+    ],
+    [
+      273,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      275,
+      "brightness(0.709468) saturate(0.85)",
+      "brightness(0.709468) saturate(0.85)"
+    ],
+    [
+      276,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      278,
+      "saturate(0.95631) brightness(1.01456)",
+      "saturate(0.95631) brightness(1.01456)"
+    ],
+    [
+      280,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      282,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      284,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      285,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      286,
+      "saturate(0.967266) brightness(1.01091)",
+      "saturate(0.967266) brightness(1.01091)"
+    ],
+    [
+      287,
+      "saturate(0.971391) brightness(1.00954)",
+      "saturate(0.971391) brightness(1.00954)"
+    ],
+    [
+      288,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      293,
+      "brightness(0.690639) saturate(0.859388)",
+      "brightness(0.690639) saturate(0.859388)"
+    ],
+    [
+      294,
+      "brightness(0.767599) saturate(0.927294)",
+      "brightness(0.767599) saturate(0.927294)"
+    ],
+    [
+      295,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      298,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      308,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      309,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      311,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      315,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      317,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      319,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      320,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      321,
+      "brightness(0.814306) saturate(0.892919)",
+      "brightness(0.814306) saturate(0.892919)"
+    ],
+    [
+      322,
+      "brightness(0.768512) saturate(0.878285)",
+      "brightness(0.768512) saturate(0.878285)"
+    ],
+    [
+      323,
+      "brightness(0.710624) saturate(0.859786)",
+      "brightness(0.710624) saturate(0.859786)"
+    ],
+    [
+      325,
+      "brightness(0.860206) saturate(0.933831)",
+      "brightness(0.860206) saturate(0.933831)"
+    ],
+    [
+      327,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      330,
+      "saturate(0.985297) brightness(1.0049)",
+      "saturate(0.985297) brightness(1.0049)"
+    ],
+    [
+      333,
+      "brightness(0.849954) saturate(0.887465)",
+      "brightness(0.849954) saturate(0.887465)"
+    ],
+    [
+      337,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      340,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      341,
+      "brightness(0.778366) saturate(0.85)",
+      "brightness(0.778366) saturate(0.85)"
+    ],
+    [
+      343,
+      "brightness(0.725923) saturate(0.85)",
+      "brightness(0.725923) saturate(0.85)"
+    ],
+    [
+      345,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      347,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      349,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      350,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      351,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      352,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      355,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      358,
+      "brightness(0.710539) saturate(0.85)",
+      "brightness(0.710539) saturate(0.85)"
+    ],
+    [
+      359,
+      "brightness(0.778918) saturate(0.85)",
+      "brightness(0.778918) saturate(0.85)"
+    ],
+    [
+      360,
+      "brightness(0.951753) saturate(0.967266)",
+      "brightness(0.951753) saturate(0.967266)"
+    ],
+    [
+      362,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      364,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      366,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      368,
+      "brightness(0.718952) saturate(0.884369)",
+      "brightness(0.718952) saturate(0.884369)"
+    ],
+    [
+      369,
+      "brightness(0.687769) saturate(0.856855)",
+      "brightness(0.687769) saturate(0.856855)"
+    ],
+    [
+      372,
+      "brightness(0.807854) saturate(0.875926)",
+      "brightness(0.807854) saturate(0.875926)"
+    ],
+    [
+      374,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      376,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      382,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      383,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      384,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      388,
+      "brightness(0.9192) saturate(0.998684)",
+      "brightness(0.9192) saturate(0.998684)"
+    ],
+    [
+      390,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      391,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      392,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      394,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      398,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      400,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      406,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      407,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      408,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      409,
+      "brightness(0.76179) saturate(0.922168)",
+      "brightness(0.76179) saturate(0.922168)"
+    ],
+    [
+      411,
+      "saturate(0.882561) brightness(1.03915)",
+      "saturate(0.882561) brightness(1.03915)"
+    ],
+    [
+      412,
+      "saturate(0.850031) brightness(1.04999)",
+      "saturate(0.850031) brightness(1.04999)"
+    ],
+    [
+      418,
+      "brightness(0.685764) saturate(0.855086)",
+      "brightness(0.685764) saturate(0.855086)"
+    ],
+    [
+      421,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      422,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      423,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      424,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      425,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      427,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      429,
+      "brightness(0.823363) saturate(0.92009)",
+      "brightness(0.823363) saturate(0.92009)"
+    ],
+    [
+      430,
+      "brightness(0.739622) saturate(0.879149)",
+      "brightness(0.739622) saturate(0.879149)"
+    ],
+    [
+      431,
+      "brightness(0.781259) saturate(0.859048)",
+      "brightness(0.781259) saturate(0.859048)"
+    ],
+    [
+      435,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      443,
+      "saturate(0.968218) brightness(1.01059)",
+      "saturate(0.968218) brightness(1.01059)"
+    ],
+    [
+      444,
+      "saturate(0.861079) brightness(1.04631)",
+      "saturate(0.861079) brightness(1.04631)"
+    ],
+    [
+      446,
+      "saturate(0.859962) brightness(1.04668)",
+      "saturate(0.859962) brightness(1.04668)"
+    ],
+    [
+      447,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      448,
+      "brightness(0.753918) saturate(0.85)",
+      "brightness(0.753918) saturate(0.85)"
+    ],
+    [
+      450,
+      "brightness(0.999981) saturate(0.999988)",
+      "brightness(0.999981) saturate(0.999988)"
+    ],
+    [
+      451,
+      "brightness(0.90752) saturate(0.999996)",
+      "brightness(0.90752) saturate(0.999996)"
+    ],
+    [
+      457,
+      "brightness(0.805259) saturate(0.858188)",
+      "brightness(0.805259) saturate(0.858188)"
+    ],
+    [
+      459,
+      "brightness(0.708979) saturate(0.851894)",
+      "brightness(0.708979) saturate(0.851894)"
+    ],
+    [
+      460,
+      "brightness(0.693789) saturate(0.850901)",
+      "brightness(0.693789) saturate(0.850901)"
+    ],
+    [
+      462,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      463,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      465,
+      "saturate(0.884067) brightness(1.03864)",
+      "saturate(0.884067) brightness(1.03864)"
+    ],
+    [
+      466,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      467,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      468,
+      "brightness(0.756898) saturate(0.85)",
+      "brightness(0.756898) saturate(0.85)"
+    ],
+    [
+      469,
+      "brightness(0.699484) saturate(0.85)",
+      "brightness(0.699484) saturate(0.85)"
+    ],
+    [
+      470,
+      "brightness(0.755931) saturate(0.906253)",
+      "brightness(0.755931) saturate(0.906253)"
+    ],
+    [
+      471,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      472,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      473,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      474,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      475,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      476,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      478,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      479,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      480,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      482,
+      "brightness(0.749923) saturate(0.85)",
+      "brightness(0.749923) saturate(0.85)"
+    ],
+    [
+      483,
+      "brightness(0.710545) saturate(0.85)",
+      "brightness(0.710545) saturate(0.85)"
+    ],
+    [
+      486,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      488,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      495,
+      "brightness(0.809264) saturate(0.87476)",
+      "brightness(0.809264) saturate(0.87476)"
+    ],
+    [
+      497,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      499,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      501,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      510,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      511,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      514,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      515,
+      "brightness(0.80289) saturate(0.852168)",
+      "brightness(0.80289) saturate(0.852168)"
+    ],
+    [
+      516,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      518,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      523,
+      "brightness(0.71602) saturate(0.881782)",
+      "brightness(0.71602) saturate(0.881782)"
+    ],
+    [
+      529,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      537,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      538,
+      "brightness(0.720368) saturate(0.85)",
+      "brightness(0.720368) saturate(0.85)"
+    ],
+    [
+      542,
+      "brightness(0.824118) saturate(0.977163)",
+      "brightness(0.824118) saturate(0.977163)"
+    ],
+    [
+      543,
+      "brightness(0.724577) saturate(0.889332)",
+      "brightness(0.724577) saturate(0.889332)"
+    ],
+    [
+      544,
+      "brightness(0.708456) saturate(0.875108)",
+      "brightness(0.708456) saturate(0.875108)"
+    ],
+    [
+      545,
+      "brightness(0.790709) saturate(0.947684)",
+      "brightness(0.790709) saturate(0.947684)"
+    ],
+    [
+      546,
+      "brightness(0.824435) saturate(0.977443)",
+      "brightness(0.824435) saturate(0.977443)"
+    ],
+    [
+      547,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      548,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      552,
+      "brightness(0.760455) saturate(0.85)",
+      "brightness(0.760455) saturate(0.85)"
+    ],
+    [
+      553,
+      "brightness(0.685304) saturate(0.85)",
+      "brightness(0.685304) saturate(0.85)"
+    ],
+    [
+      556,
+      "brightness(0.841976) saturate(0.992916)",
+      "brightness(0.841976) saturate(0.992916)"
+    ],
+    [
+      562,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      568,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      571,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      572,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      573,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      574,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      575,
+      "brightness(0.687062) saturate(0.85)",
+      "brightness(0.687062) saturate(0.85)"
+    ],
+    [
+      578,
+      "brightness(0.71564) saturate(0.85)",
+      "brightness(0.71564) saturate(0.85)"
+    ],
+    [
+      579,
+      "brightness(0.758493) saturate(0.85)",
+      "brightness(0.758493) saturate(0.85)"
+    ],
+    [
+      581,
+      "brightness(0.777657) saturate(0.85)",
+      "brightness(0.777657) saturate(0.85)"
+    ],
+    [
+      582,
+      "brightness(0.796222) saturate(0.85)",
+      "brightness(0.796222) saturate(0.85)"
+    ],
+    [
+      584,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      585,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      587,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      588,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      591,
+      "brightness(0.7575) saturate(0.918383)",
+      "brightness(0.7575) saturate(0.918383)"
+    ],
+    [
+      592,
+      "brightness(0.701416) saturate(0.868897)",
+      "brightness(0.701416) saturate(0.868897)"
+    ],
+    [
+      593,
+      "brightness(0.810187) saturate(0.964871)",
+      "brightness(0.810187) saturate(0.964871)"
+    ],
+    [
+      594,
+      "brightness(0.849709) saturate(0.999743)",
+      "brightness(0.849709) saturate(0.999743)"
+    ],
+    [
+      595,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      596,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      597,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      599,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      601,
+      "brightness(0.741285) saturate(0.85)",
+      "brightness(0.741285) saturate(0.85)"
+    ],
+    [
+      602,
+      "brightness(0.764653) saturate(0.85)",
+      "brightness(0.764653) saturate(0.85)"
+    ],
+    [
+      604,
+      "brightness(0.960281) saturate(0.970211)",
+      "brightness(0.960281) saturate(0.970211)"
+    ],
+    [
+      608,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      609,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      611,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      612,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      613,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      615,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      616,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      618,
+      "brightness(0.790561) saturate(0.85)",
+      "brightness(0.790561) saturate(0.85)"
+    ],
+    [
+      619,
+      "brightness(0.795797) saturate(0.85375)",
+      "brightness(0.795797) saturate(0.85375)"
+    ],
+    [
+      621,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      622,
+      "saturate(0.85227) brightness(1.04924)",
+      "saturate(0.85227) brightness(1.04924)"
+    ],
+    [
+      623,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      624,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      625,
+      "brightness(0.940673) saturate(0.955505)",
+      "brightness(0.940673) saturate(0.955505)"
+    ],
+    [
+      627,
+      "brightness(0.840802) saturate(0.880601)",
+      "brightness(0.840802) saturate(0.880601)"
+    ],
+    [
+      630,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      631,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      634,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      636,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      637,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      643,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      646,
+      "brightness(0.789172) saturate(0.85)",
+      "brightness(0.789172) saturate(0.85)"
+    ],
+    [
+      649,
+      "brightness(0.680561) saturate(0.85)",
+      "brightness(0.680561) saturate(0.85)"
+    ],
+    [
+      650,
+      "brightness(0.680011) saturate(0.85)",
+      "brightness(0.680011) saturate(0.85)"
+    ],
+    [
+      651,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      652,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      653,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      655,
+      "saturate(0.929622) brightness(1.02346)",
+      "saturate(0.929622) brightness(1.02346)"
+    ],
+    [
+      657,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      658,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      660,
+      "brightness(0.906547) saturate(0.92991)",
+      "brightness(0.906547) saturate(0.92991)"
+    ],
+    [
+      661,
+      "brightness(0.843288) saturate(0.882466)",
+      "brightness(0.843288) saturate(0.882466)"
+    ],
+    [
+      663,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      664,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      666,
+      "brightness(0.775686) saturate(0.85)",
+      "brightness(0.775686) saturate(0.85)"
+    ],
+    [
+      668,
+      "brightness(0.685838) saturate(0.85)",
+      "brightness(0.685838) saturate(0.85)"
+    ],
+    [
+      669,
+      "brightness(0.6835) saturate(0.85)",
+      "brightness(0.6835) saturate(0.85)"
+    ],
+    [
+      671,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      674,
+      "brightness(0.776049) saturate(0.85)",
+      "brightness(0.776049) saturate(0.85)"
+    ],
+    [
+      676,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      679,
+      "brightness(0.95365)",
+      "brightness(0.95365)"
+    ],
+    [
+      681,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      682,
+      "saturate(0.853264) brightness(1.04891)",
+      "saturate(0.853264) brightness(1.04891)"
+    ],
+    [
+      683,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      687,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      689,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      692,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      693,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      695,
+      "brightness(0.780257) saturate(0.856143)",
+      "brightness(0.780257) saturate(0.856143)"
+    ],
+    [
+      697,
+      "brightness(0.88643) saturate(0.92565)",
+      "brightness(0.88643) saturate(0.92565)"
+    ],
+    [
+      698,
+      "brightness(0.87742) saturate(0.917764)",
+      "brightness(0.87742) saturate(0.917764)"
+    ],
+    [
+      704,
+      "brightness(0.687062) saturate(0.85)",
+      "brightness(0.687062) saturate(0.85)"
+    ],
+    [
+      705,
+      "brightness(0.745519) saturate(0.85)",
+      "brightness(0.745519) saturate(0.85)"
+    ],
+    [
+      707,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      710,
+      "brightness(0.857222) saturate(0.914504)",
+      "brightness(0.857222) saturate(0.914504)"
+    ],
+    [
+      711,
+      "brightness(0.777519) saturate(0.885494)",
+      "brightness(0.777519) saturate(0.885494)"
+    ],
+    [
+      712,
+      "brightness(0.685305) saturate(0.851931)",
+      "brightness(0.685305) saturate(0.851931)"
+    ],
+    [
+      713,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      714,
+      "saturate(0.95152) brightness(1.01616)",
+      "saturate(0.95152) brightness(1.01616)"
+    ],
+    [
+      716,
+      "brightness(0.880374) saturate(0.910281)",
+      "brightness(0.880374) saturate(0.910281)"
+    ],
+    [
+      725,
+      "brightness(0.755298) saturate(0.863913)",
+      "brightness(0.755298) saturate(0.863913)"
+    ],
+    [
+      727,
+      "brightness(0.922482) saturate(0.961884)",
+      "brightness(0.922482) saturate(0.961884)"
+    ],
+    [
+      728,
+      "brightness(0.919912) saturate(0.959536)",
+      "brightness(0.919912) saturate(0.959536)"
+    ],
+    [
+      729,
+      "brightness(0.863123) saturate(0.933608)",
+      "brightness(0.863123) saturate(0.933608)"
+    ],
+    [
+      730,
+      "brightness(0.820769) saturate(0.877509)",
+      "brightness(0.820769) saturate(0.877509)"
+    ],
+    [
+      731,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      735,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      736,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      738,
+      "brightness(0.800584) saturate(0.956398)",
+      "brightness(0.800584) saturate(0.956398)"
+    ],
+    [
+      740,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      741,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      742,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      744,
+      "saturate(0.946798) brightness(1.01773)",
+      "saturate(0.946798) brightness(1.01773)"
+    ],
+    [
+      750,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      753,
+      "brightness(0.774322) saturate(0.85)",
+      "brightness(0.774322) saturate(0.85)"
+    ],
+    [
+      756,
+      "brightness(0.70248) saturate(0.85)",
+      "brightness(0.70248) saturate(0.85)"
+    ],
+    [
+      757,
+      "brightness(0.680009) saturate(0.85)",
+      "brightness(0.680009) saturate(0.85)"
+    ],
+    [
+      759,
+      "brightness(0.697186) saturate(0.865158)",
+      "brightness(0.697186) saturate(0.865158)"
+    ],
+    [
+      760,
+      "brightness(0.776885) saturate(0.935483)",
+      "brightness(0.776885) saturate(0.935483)"
+    ],
+    [
+      761,
+      "brightness(0.847107) saturate(0.997447)",
+      "brightness(0.847107) saturate(0.997447)"
+    ],
+    [
+      764,
+      "brightness(0.781362) saturate(0.939437)",
+      "brightness(0.781362) saturate(0.939437)"
+    ],
+    [
+      765,
+      "brightness(0.703833) saturate(0.871029)",
+      "brightness(0.703833) saturate(0.871029)"
+    ],
+    [
+      766,
+      "brightness(0.680076) saturate(0.850067)",
+      "brightness(0.680076) saturate(0.850067)"
+    ],
+    [
+      767,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      770,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      771,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      773,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      776,
+      "brightness(0.819648) saturate(0.908945)",
+      "brightness(0.819648) saturate(0.908945)"
+    ],
+    [
+      778,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      781,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      782,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      783,
+      "saturate(0.862) brightness(1.046)",
+      "saturate(0.862) brightness(1.046)"
+    ],
+    [
+      784,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      785,
+      "brightness(0.931899)",
+      "brightness(0.931899)"
+    ],
+    [
+      786,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      787,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      788,
+      "brightness(0.802586) saturate(0.857758)",
+      "brightness(0.802586) saturate(0.857758)"
+    ],
+    [
+      791,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      792,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      793,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      794,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      795,
+      "brightness(0.800196) saturate(0.956056)",
+      "brightness(0.800196) saturate(0.956056)"
+    ],
+    [
+      796,
+      "brightness(0.800055) saturate(0.879775)",
+      "brightness(0.800055) saturate(0.879775)"
+    ],
+    [
+      798,
+      "brightness(0.831806) saturate(0.973964)",
+      "brightness(0.831806) saturate(0.973964)"
+    ],
+    [
+      799,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      800,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      803,
+      "brightness(0.825952) saturate(0.918415)",
+      "brightness(0.825952) saturate(0.918415)"
+    ],
+    [
+      804,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      808,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      809,
+      "brightness(0.817905) saturate(0.971681)",
+      "brightness(0.817905) saturate(0.971681)"
+    ],
+    [
+      810,
+      "brightness(0.826424) saturate(0.979198)",
+      "brightness(0.826424) saturate(0.979198)"
+    ],
+    [
+      812,
+      "brightness(0.723537) saturate(0.888415)",
+      "brightness(0.723537) saturate(0.888415)"
+    ],
+    [
+      813,
+      "brightness(0.684475) saturate(0.853948)",
+      "brightness(0.684475) saturate(0.853948)"
+    ],
+    [
+      814,
+      "brightness(0.702659) saturate(0.862365)",
+      "brightness(0.702659) saturate(0.862365)"
+    ],
+    [
+      815,
+      "brightness(0.693754) saturate(0.857506)",
+      "brightness(0.693754) saturate(0.857506)"
+    ],
+    [
+      817,
+      "brightness(0.856683) saturate(0.930246)",
+      "brightness(0.856683) saturate(0.930246)"
+    ],
+    [
+      820,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      821,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      822,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      825,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      830,
+      "brightness(0.69947) saturate(0.85)",
+      "brightness(0.69947) saturate(0.85)"
+    ],
+    [
+      832,
+      "brightness(0.684127) saturate(0.85)",
+      "brightness(0.684127) saturate(0.85)"
+    ],
+    [
+      834,
+      "brightness(0.816368) saturate(0.967717)",
+      "brightness(0.816368) saturate(0.967717)"
+    ],
+    [
+      836,
+      "brightness(0.915345) saturate(0.954656)",
+      "brightness(0.915345) saturate(0.954656)"
+    ],
+    [
+      838,
+      "brightness(0.981128) saturate(0.987674)",
+      "brightness(0.981128) saturate(0.987674)"
+    ],
+    [
+      840,
+      "brightness(0.964035) saturate(0.97409)",
+      "brightness(0.964035) saturate(0.97409)"
+    ],
+    [
+      841,
+      "brightness(0.988345) saturate(0.991604)",
+      "brightness(0.988345) saturate(0.991604)"
+    ],
+    [
+      842,
+      "brightness(0.940413) saturate(0.955567)",
+      "brightness(0.940413) saturate(0.955567)"
+    ],
+    [
+      845,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      846,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      847,
+      "brightness(0.9382) saturate(0.95365)",
+      "brightness(0.9382) saturate(0.95365)"
+    ],
+    [
+      849,
+      "brightness(0.99891) saturate(0.999182)",
+      "brightness(0.99891) saturate(0.999182)"
+    ],
+    [
+      851,
+      "brightness(0.763109) saturate(0.888878)",
+      "brightness(0.763109) saturate(0.888878)"
+    ],
+    [
+      852,
+      "brightness(0.721812) saturate(0.869559)",
+      "brightness(0.721812) saturate(0.869559)"
+    ],
+    [
+      853,
+      "brightness(0.75329) saturate(0.901591)",
+      "brightness(0.75329) saturate(0.901591)"
+    ],
+    [
+      854,
+      "brightness(0.788662) saturate(0.862523)",
+      "brightness(0.788662) saturate(0.862523)"
+    ],
+    [
+      856,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      859,
+      "brightness(0.837091) saturate(0.877818)",
+      "brightness(0.837091) saturate(0.877818)"
+    ],
+    [
+      863,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      864,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      865,
+      "brightness(0.812515) saturate(0.859386)",
+      "brightness(0.812515) saturate(0.859386)"
+    ],
+    [
+      866,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      867,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      868,
+      "saturate(0.963415) brightness(1.01219)",
+      "saturate(0.963415) brightness(1.01219)"
+    ],
+    [
+      869,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      871,
+      "brightness(0.795985) saturate(0.866755)",
+      "brightness(0.795985) saturate(0.866755)"
+    ],
+    [
+      875,
+      "brightness(0.715869) saturate(0.855354)",
+      "brightness(0.715869) saturate(0.855354)"
+    ],
+    [
+      881,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      882,
+      "brightness(0.950046) saturate(0.962535)",
+      "brightness(0.950046) saturate(0.962535)"
+    ],
+    [
+      883,
+      "brightness(0.900518) saturate(0.941895)",
+      "brightness(0.900518) saturate(0.941895)"
+    ],
+    [
+      884,
+      "brightness(0.882529) saturate(0.934399)",
+      "brightness(0.882529) saturate(0.934399)"
+    ],
+    [
+      888,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      889,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      890,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      892,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      893,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      898,
+      "brightness(0.793516) saturate(0.854974)",
+      "brightness(0.793516) saturate(0.854974)"
+    ],
+    [
+      901,
+      "brightness(0.804514) saturate(0.853444)",
+      "brightness(0.804514) saturate(0.853444)"
+    ],
+    [
+      902,
+      "brightness(0.800014) saturate(0.850011)",
+      "brightness(0.800014) saturate(0.850011)"
+    ],
+    [
+      905,
+      "brightness(0.736533) saturate(0.85)",
+      "brightness(0.736533) saturate(0.85)"
+    ],
+    [
+      906,
+      "brightness(0.724265) saturate(0.85)",
+      "brightness(0.724265) saturate(0.85)"
+    ],
+    [
+      908,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      909,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      910,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      911,
+      "saturate(0.936022) brightness(1.02133)",
+      "saturate(0.936022) brightness(1.02133)"
+    ],
+    [
+      913,
+      "saturate(0.850079) brightness(1.04997)",
+      "saturate(0.850079) brightness(1.04997)"
+    ],
+    [
+      914,
+      "saturate(0.927082) brightness(1.02431)",
+      "saturate(0.927082) brightness(1.02431)"
+    ],
+    [
+      921,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      925,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      928,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      933,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      936,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      941,
+      "brightness(0.799704) saturate(0.850432)",
+      "brightness(0.799704) saturate(0.850432)"
+    ],
+    [
+      942,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      944,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      946,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      949,
+      "brightness(0.778256) saturate(0.885838)",
+      "brightness(0.778256) saturate(0.885838)"
+    ],
+    [
+      951,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      952,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      954,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      956,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      957,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      958,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      962,
+      "brightness(0.6815) saturate(0.851324)",
+      "brightness(0.6815) saturate(0.851324)"
+    ],
+    [
+      964,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      965,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      966,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      972,
+      "brightness(0.842776) saturate(0.926301)",
+      "brightness(0.842776) saturate(0.926301)"
+    ],
+    [
+      977,
+      "brightness(0.750999) saturate(0.912646)",
+      "brightness(0.750999) saturate(0.912646)"
+    ],
+    [
+      982,
+      "brightness(0.780137) saturate(0.85127)",
+      "brightness(0.780137) saturate(0.85127)"
+    ],
+    [
+      989,
+      "brightness(0.997514) saturate(0.998849)",
+      "brightness(0.997514) saturate(0.998849)"
+    ],
+    [
+      990,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      993,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      996,
+      "brightness(0.715443) saturate(0.881274)",
+      "brightness(0.715443) saturate(0.881274)"
+    ],
+    [
+      997,
+      "brightness(0.932885) saturate(0.971997)",
+      "brightness(0.932885) saturate(0.971997)"
+    ],
+    [
+      998,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ]
+  ],
+  "raspberry_pi": [
+    [
+      0,
+      "brightness(0.834591) saturate(0.875944)",
+      "brightness(0.834591) saturate(0.875944)"
+    ],
+    [
+      1,
+      "brightness(0.845795) saturate(0.884346)",
+      "brightness(0.845795) saturate(0.884346)"
+    ],
+    [
+      3,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      6,
+      "brightness(0.951914) saturate(0.963936)",
+      "brightness(0.951914) saturate(0.963936)"
+    ],
+    [
+      8,
+      "brightness(0.829975) saturate(0.872481)",
+      "brightness(0.829975) saturate(0.872481)"
+    ],
+    [
+      10,
+      "brightness(0.959338) saturate(0.969503)",
+      "brightness(0.959338) saturate(0.969503)"
+    ],
+    [
+      11,
+      "brightness(0.903645) saturate(0.985037)",
+      "brightness(0.903645) saturate(0.985037)"
+    ],
+    [
+      13,
+      "brightness(0.709322) saturate(0.867704)",
+      "brightness(0.709322) saturate(0.867704)"
+    ],
+    [
+      14,
+      "brightness(0.69666) saturate(0.860059)",
+      "brightness(0.69666) saturate(0.860059)"
+    ],
+    [
+      15,
+      "brightness(0.701044) saturate(0.862082)",
+      "brightness(0.701044) saturate(0.862082)"
+    ],
+    [
+      19,
+      "brightness(0.700875) saturate(0.865762)",
+      "brightness(0.700875) saturate(0.865762)"
+    ],
+    [
+      20,
+      "brightness(0.696304) saturate(0.86231)",
+      "brightness(0.696304) saturate(0.86231)"
+    ],
+    [
+      21,
+      "brightness(0.716177) saturate(0.859951)",
+      "brightness(0.716177) saturate(0.859951)"
+    ],
+    [
+      22,
+      "brightness(0.714882) saturate(0.859595)",
+      "brightness(0.714882) saturate(0.859595)"
+    ],
+    [
+      26,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      31,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      32,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      36,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      39,
+      "brightness(0.954175) saturate(0.965631)",
+      "brightness(0.954175) saturate(0.965631)"
+    ],
+    [
+      44,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      45,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      46,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      47,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      48,
+      "brightness(0.74817) saturate(0.85)",
+      "brightness(0.74817) saturate(0.85)"
+    ],
+    [
+      49,
+      "brightness(0.790999) saturate(0.85)",
+      "brightness(0.790999) saturate(0.85)"
+    ],
+    [
+      52,
+      "brightness(0.876153) saturate(0.984747)",
+      "brightness(0.876153) saturate(0.984747)"
+    ],
+    [
+      55,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      56,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      61,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      63,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      66,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      67,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      68,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      69,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      70,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      71,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      73,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      74,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      78,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      79,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      80,
+      "brightness(0.736302) saturate(0.85)",
+      "brightness(0.736302) saturate(0.85)"
+    ],
+    [
+      81,
+      "brightness(0.694018) saturate(0.85)",
+      "brightness(0.694018) saturate(0.85)"
+    ],
+    [
+      82,
+      "brightness(0.680085) saturate(0.85)",
+      "brightness(0.680085) saturate(0.85)"
+    ],
+    [
+      83,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      85,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      86,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      87,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      88,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      92,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      93,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      95,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      97,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      98,
+      "brightness(0.722561) saturate(0.85)",
+      "brightness(0.722561) saturate(0.85)"
+    ],
+    [
+      99,
+      "brightness(0.700755) saturate(0.85)",
+      "brightness(0.700755) saturate(0.85)"
+    ],
+    [
+      100,
+      "brightness(0.712977) saturate(0.85)",
+      "brightness(0.712977) saturate(0.85)"
+    ],
+    [
+      101,
+      "brightness(0.706916) saturate(0.85)",
+      "brightness(0.706916) saturate(0.85)"
+    ],
+    [
+      103,
+      "brightness(0.792712) saturate(0.947263)",
+      "brightness(0.792712) saturate(0.947263)"
+    ],
+    [
+      105,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      106,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      108,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      109,
+      "brightness(0.699371) saturate(0.85)",
+      "brightness(0.699371) saturate(0.85)"
+    ],
+    [
+      111,
+      "brightness(0.799643) saturate(0.85)",
+      "brightness(0.799643) saturate(0.85)"
+    ],
+    [
+      113,
+      "brightness(0.849175) saturate(0.997542)",
+      "brightness(0.849175) saturate(0.997542)"
+    ],
+    [
+      116,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      118,
+      "brightness(0.861578)",
+      "brightness(0.861578)"
+    ],
+    [
+      119,
+      "brightness(0.909614)",
+      "brightness(0.909614)"
+    ],
+    [
+      124,
+      "brightness(0.725352) saturate(0.890017)",
+      "brightness(0.725352) saturate(0.890017)"
+    ],
+    [
+      125,
+      "brightness(0.700808) saturate(0.86836)",
+      "brightness(0.700808) saturate(0.86836)"
+    ],
+    [
+      126,
+      "brightness(0.736436) saturate(0.861765)",
+      "brightness(0.736436) saturate(0.861765)"
+    ],
+    [
+      128,
+      "brightness(0.798436) saturate(0.850289)",
+      "brightness(0.798436) saturate(0.850289)"
+    ],
+    [
+      130,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      131,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      132,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      133,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      135,
+      "brightness(0.683349) saturate(0.85)",
+      "brightness(0.683349) saturate(0.85)"
+    ],
+    [
+      139,
+      "brightness(0.836167) saturate(0.882955)",
+      "brightness(0.836167) saturate(0.882955)"
+    ],
+    [
+      140,
+      "brightness(0.889782) saturate(0.921259)",
+      "brightness(0.889782) saturate(0.921259)"
+    ],
+    [
+      145,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      146,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      147,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      150,
+      "brightness(0.953898) saturate(0.969303)",
+      "brightness(0.953898) saturate(0.969303)"
+    ],
+    [
+      152,
+      "none",
+      "none"
+    ],
+    [
+      157,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      158,
+      "brightness(0.950866)",
+      "brightness(0.950866)"
+    ],
+    [
+      159,
+      "brightness(0.862843) saturate(0.951255)",
+      "brightness(0.862843) saturate(0.951255)"
+    ],
+    [
+      162,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      165,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      168,
+      "brightness(0.798529) saturate(0.868288)",
+      "brightness(0.798529) saturate(0.868288)"
+    ],
+    [
+      169,
+      "brightness(0.799928) saturate(0.850893)",
+      "brightness(0.799928) saturate(0.850893)"
+    ],
+    [
+      171,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      172,
+      "brightness(0.714475) saturate(0.85)",
+      "brightness(0.714475) saturate(0.85)"
+    ],
+    [
+      173,
+      "brightness(0.749268) saturate(0.88851)",
+      "brightness(0.749268) saturate(0.88851)"
+    ],
+    [
+      175,
+      "brightness(0.746276) saturate(0.898297)",
+      "brightness(0.746275) saturate(0.898297)"
+    ],
+    [
+      177,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      178,
+      "saturate(0.853504) brightness(1.04883)",
+      "saturate(0.853504) brightness(1.04883)"
+    ],
+    [
+      180,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      181,
+      "brightness(0.821628) saturate(0.914884)",
+      "brightness(0.821628) saturate(0.914884)"
+    ],
+    [
+      182,
+      "brightness(0.82596) saturate(0.92788)",
+      "brightness(0.82596) saturate(0.92788)"
+    ],
+    [
+      184,
+      "brightness(0.848724) saturate(0.888659)",
+      "brightness(0.848724) saturate(0.888659)"
+    ],
+    [
+      188,
+      "brightness(0.824138) saturate(0.882498)",
+      "brightness(0.824138) saturate(0.882498)"
+    ],
+    [
+      191,
+      "brightness(0.684981) saturate(0.854395)",
+      "brightness(0.684981) saturate(0.854395)"
+    ],
+    [
+      192,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      195,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      198,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      200,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      201,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      202,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      203,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      205,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      207,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      208,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      210,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      211,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      213,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      214,
+      "brightness(0.700558) saturate(0.868139)",
+      "brightness(0.700558) saturate(0.868139)"
+    ],
+    [
+      217,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      220,
+      "brightness(0.756082) saturate(0.85)",
+      "brightness(0.756082) saturate(0.85)"
+    ],
+    [
+      221,
+      "brightness(0.685216) saturate(0.85)",
+      "brightness(0.685216) saturate(0.85)"
+    ],
+    [
+      222,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      223,
+      "brightness(0.720241) saturate(0.885507)",
+      "brightness(0.720241) saturate(0.885507)"
+    ],
+    [
+      227,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      228,
+      "brightness(0.770321) saturate(0.929695)",
+      "brightness(0.770321) saturate(0.929695)"
+    ],
+    [
+      229,
+      "brightness(0.683839) saturate(0.853387)",
+      "brightness(0.683839) saturate(0.853387)"
+    ],
+    [
+      233,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      236,
+      "brightness(0.727482) saturate(0.891896)",
+      "brightness(0.727482) saturate(0.891896)"
+    ],
+    [
+      238,
+      "saturate(0.907939) brightness(1.03069)",
+      "saturate(0.907939) brightness(1.03069)"
+    ],
+    [
+      243,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      247,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      249,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      250,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      251,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      252,
+      "brightness(0.793084) saturate(0.85)",
+      "brightness(0.793084) saturate(0.85)"
+    ],
+    [
+      253,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      262,
+      "saturate(0.98011) brightness(1.00663)",
+      "saturate(0.98011) brightness(1.00663)"
+    ],
+    [
+      263,
+      "saturate(0.999614) brightness(1.00013)",
+      "saturate(0.999614) brightness(1.00013)"
+    ],
+    [
+      264,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      266,
+      "brightness(0.685667) saturate(0.85)",
+      "brightness(0.685667) saturate(0.85)"
+    ],
+    [
+      269,
+      "brightness(0.797867) saturate(0.954)",
+      "brightness(0.797867) saturate(0.954)"
+    ],
+    [
+      270,
+      "brightness(0.687452) saturate(0.856575)",
+      "brightness(0.687452) saturate(0.856575)"
+    ],
+    [
+      271,
+      "brightness(0.693162) saturate(0.861613)",
+      "brightness(0.693162) saturate(0.861613)"
+    ],
+    [
+      273,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      275,
+      "brightness(0.709468) saturate(0.85)",
+      "brightness(0.709468) saturate(0.85)"
+    ],
+    [
+      276,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      278,
+      "saturate(0.95631) brightness(1.01456)",
+      "saturate(0.95631) brightness(1.01456)"
+    ],
+    [
+      280,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      282,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      284,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      285,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      286,
+      "saturate(0.967266) brightness(1.01091)",
+      "saturate(0.967266) brightness(1.01091)"
+    ],
+    [
+      287,
+      "saturate(0.971391) brightness(1.00954)",
+      "saturate(0.971391) brightness(1.00954)"
+    ],
+    [
+      288,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      293,
+      "brightness(0.690639) saturate(0.859388)",
+      "brightness(0.690639) saturate(0.859387)"
+    ],
+    [
+      294,
+      "brightness(0.767599) saturate(0.927294)",
+      "brightness(0.767599) saturate(0.927294)"
+    ],
+    [
+      295,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      298,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      308,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      309,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      311,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      315,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      317,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      319,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      320,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      321,
+      "brightness(0.814306) saturate(0.892919)",
+      "brightness(0.814306) saturate(0.892919)"
+    ],
+    [
+      322,
+      "brightness(0.768512) saturate(0.878285)",
+      "brightness(0.768512) saturate(0.878285)"
+    ],
+    [
+      323,
+      "brightness(0.710624) saturate(0.859786)",
+      "brightness(0.710624) saturate(0.859786)"
+    ],
+    [
+      325,
+      "brightness(0.860206) saturate(0.933831)",
+      "brightness(0.860206) saturate(0.933831)"
+    ],
+    [
+      327,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      330,
+      "saturate(0.985297) brightness(1.0049)",
+      "saturate(0.985297) brightness(1.0049)"
+    ],
+    [
+      333,
+      "brightness(0.849954) saturate(0.887465)",
+      "brightness(0.849954) saturate(0.887465)"
+    ],
+    [
+      337,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      340,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      341,
+      "brightness(0.778366) saturate(0.85)",
+      "brightness(0.778366) saturate(0.85)"
+    ],
+    [
+      343,
+      "brightness(0.725923) saturate(0.85)",
+      "brightness(0.725923) saturate(0.85)"
+    ],
+    [
+      345,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      347,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      349,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      350,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      351,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      352,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      355,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      358,
+      "brightness(0.710539) saturate(0.85)",
+      "brightness(0.710539) saturate(0.85)"
+    ],
+    [
+      359,
+      "brightness(0.778918) saturate(0.85)",
+      "brightness(0.778918) saturate(0.85)"
+    ],
+    [
+      360,
+      "brightness(0.951753) saturate(0.967266)",
+      "brightness(0.951753) saturate(0.967266)"
+    ],
+    [
+      362,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      364,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      366,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      368,
+      "brightness(0.718952) saturate(0.884369)",
+      "brightness(0.718952) saturate(0.884369)"
+    ],
+    [
+      369,
+      "brightness(0.687769) saturate(0.856855)",
+      "brightness(0.687769) saturate(0.856855)"
+    ],
+    [
+      372,
+      "brightness(0.807854) saturate(0.875926)",
+      "brightness(0.807854) saturate(0.875926)"
+    ],
+    [
+      374,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      376,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      382,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      383,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      384,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      388,
+      "brightness(0.9192) saturate(0.998684)",
+      "brightness(0.9192) saturate(0.998684)"
+    ],
+    [
+      390,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      391,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      392,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      394,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      398,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      400,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      406,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      407,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      408,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      409,
+      "brightness(0.76179) saturate(0.922168)",
+      "brightness(0.76179) saturate(0.922168)"
+    ],
+    [
+      411,
+      "saturate(0.882561) brightness(1.03915)",
+      "saturate(0.882561) brightness(1.03915)"
+    ],
+    [
+      412,
+      "saturate(0.850031) brightness(1.04999)",
+      "saturate(0.850031) brightness(1.04999)"
+    ],
+    [
+      418,
+      "brightness(0.685764) saturate(0.855086)",
+      "brightness(0.685764) saturate(0.855086)"
+    ],
+    [
+      421,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      422,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      423,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      424,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      425,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      427,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      429,
+      "brightness(0.823363) saturate(0.92009)",
+      "brightness(0.823363) saturate(0.92009)"
+    ],
+    [
+      430,
+      "brightness(0.739622) saturate(0.879149)",
+      "brightness(0.739622) saturate(0.879149)"
+    ],
+    [
+      431,
+      "brightness(0.781259) saturate(0.859048)",
+      "brightness(0.781259) saturate(0.859048)"
+    ],
+    [
+      435,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      443,
+      "saturate(0.968218) brightness(1.01059)",
+      "saturate(0.968218) brightness(1.01059)"
+    ],
+    [
+      444,
+      "saturate(0.861079) brightness(1.04631)",
+      "saturate(0.861079) brightness(1.04631)"
+    ],
+    [
+      446,
+      "saturate(0.859962) brightness(1.04668)",
+      "saturate(0.859962) brightness(1.04668)"
+    ],
+    [
+      447,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      448,
+      "brightness(0.753918) saturate(0.85)",
+      "brightness(0.753918) saturate(0.85)"
+    ],
+    [
+      450,
+      "brightness(0.999981) saturate(0.999988)",
+      "brightness(0.999981) saturate(0.999988)"
+    ],
+    [
+      451,
+      "brightness(0.90752) saturate(0.999996)",
+      "brightness(0.90752) saturate(0.999996)"
+    ],
+    [
+      457,
+      "brightness(0.805259) saturate(0.858188)",
+      "brightness(0.805259) saturate(0.858187)"
+    ],
+    [
+      459,
+      "brightness(0.708979) saturate(0.851894)",
+      "brightness(0.708979) saturate(0.851894)"
+    ],
+    [
+      460,
+      "brightness(0.693789) saturate(0.850901)",
+      "brightness(0.693789) saturate(0.850901)"
+    ],
+    [
+      462,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      463,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      465,
+      "saturate(0.884067) brightness(1.03864)",
+      "saturate(0.884067) brightness(1.03864)"
+    ],
+    [
+      466,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      467,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      468,
+      "brightness(0.756898) saturate(0.85)",
+      "brightness(0.756898) saturate(0.85)"
+    ],
+    [
+      469,
+      "brightness(0.699484) saturate(0.85)",
+      "brightness(0.699484) saturate(0.85)"
+    ],
+    [
+      470,
+      "brightness(0.755931) saturate(0.906253)",
+      "brightness(0.755931) saturate(0.906253)"
+    ],
+    [
+      471,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      472,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      473,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      474,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      475,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      476,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      478,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      479,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      480,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      482,
+      "brightness(0.749923) saturate(0.85)",
+      "brightness(0.749923) saturate(0.85)"
+    ],
+    [
+      483,
+      "brightness(0.710545) saturate(0.85)",
+      "brightness(0.710545) saturate(0.85)"
+    ],
+    [
+      486,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      488,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      495,
+      "brightness(0.809264) saturate(0.87476)",
+      "brightness(0.809264) saturate(0.874761)"
+    ],
+    [
+      497,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      499,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      501,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      510,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      511,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      514,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      515,
+      "brightness(0.80289) saturate(0.852168)",
+      "brightness(0.80289) saturate(0.852168)"
+    ],
+    [
+      516,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      518,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      523,
+      "brightness(0.71602) saturate(0.881782)",
+      "brightness(0.71602) saturate(0.881782)"
+    ],
+    [
+      529,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      537,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      538,
+      "brightness(0.720368) saturate(0.85)",
+      "brightness(0.720368) saturate(0.85)"
+    ],
+    [
+      542,
+      "brightness(0.824118) saturate(0.977163)",
+      "brightness(0.824118) saturate(0.977163)"
+    ],
+    [
+      543,
+      "brightness(0.724577) saturate(0.889332)",
+      "brightness(0.724577) saturate(0.889332)"
+    ],
+    [
+      544,
+      "brightness(0.708456) saturate(0.875108)",
+      "brightness(0.708456) saturate(0.875108)"
+    ],
+    [
+      545,
+      "brightness(0.790709) saturate(0.947684)",
+      "brightness(0.790709) saturate(0.947684)"
+    ],
+    [
+      546,
+      "brightness(0.824435) saturate(0.977443)",
+      "brightness(0.824435) saturate(0.977443)"
+    ],
+    [
+      547,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      548,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      552,
+      "brightness(0.760455) saturate(0.85)",
+      "brightness(0.760455) saturate(0.85)"
+    ],
+    [
+      553,
+      "brightness(0.685304) saturate(0.85)",
+      "brightness(0.685304) saturate(0.85)"
+    ],
+    [
+      556,
+      "brightness(0.841976) saturate(0.992916)",
+      "brightness(0.841976) saturate(0.992916)"
+    ],
+    [
+      562,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      568,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      571,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      572,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      573,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      574,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      575,
+      "brightness(0.687062) saturate(0.85)",
+      "brightness(0.687062) saturate(0.85)"
+    ],
+    [
+      578,
+      "brightness(0.71564) saturate(0.85)",
+      "brightness(0.71564) saturate(0.85)"
+    ],
+    [
+      579,
+      "brightness(0.758493) saturate(0.85)",
+      "brightness(0.758493) saturate(0.85)"
+    ],
+    [
+      581,
+      "brightness(0.777657) saturate(0.85)",
+      "brightness(0.777657) saturate(0.85)"
+    ],
+    [
+      582,
+      "brightness(0.796222) saturate(0.85)",
+      "brightness(0.796222) saturate(0.85)"
+    ],
+    [
+      584,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      585,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      587,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      588,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      591,
+      "brightness(0.7575) saturate(0.918383)",
+      "brightness(0.7575) saturate(0.918383)"
+    ],
+    [
+      592,
+      "brightness(0.701416) saturate(0.868897)",
+      "brightness(0.701416) saturate(0.868897)"
+    ],
+    [
+      593,
+      "brightness(0.810187) saturate(0.964871)",
+      "brightness(0.810187) saturate(0.964871)"
+    ],
+    [
+      594,
+      "brightness(0.849709) saturate(0.999743)",
+      "brightness(0.849709) saturate(0.999743)"
+    ],
+    [
+      595,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      596,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      597,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      599,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      601,
+      "brightness(0.741285) saturate(0.85)",
+      "brightness(0.741285) saturate(0.85)"
+    ],
+    [
+      602,
+      "brightness(0.764653) saturate(0.85)",
+      "brightness(0.764653) saturate(0.85)"
+    ],
+    [
+      604,
+      "brightness(0.960281) saturate(0.970211)",
+      "brightness(0.960281) saturate(0.970211)"
+    ],
+    [
+      608,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      609,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      611,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      612,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      613,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      615,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      616,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      618,
+      "brightness(0.790561) saturate(0.85)",
+      "brightness(0.790561) saturate(0.85)"
+    ],
+    [
+      619,
+      "brightness(0.795797) saturate(0.85375)",
+      "brightness(0.795797) saturate(0.85375)"
+    ],
+    [
+      621,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      622,
+      "saturate(0.85227) brightness(1.04924)",
+      "saturate(0.85227) brightness(1.04924)"
+    ],
+    [
+      623,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      624,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      625,
+      "brightness(0.940673) saturate(0.955505)",
+      "brightness(0.940673) saturate(0.955505)"
+    ],
+    [
+      627,
+      "brightness(0.840802) saturate(0.880601)",
+      "brightness(0.840802) saturate(0.880601)"
+    ],
+    [
+      630,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      631,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      634,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      636,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      637,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      643,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      646,
+      "brightness(0.789172) saturate(0.85)",
+      "brightness(0.789172) saturate(0.85)"
+    ],
+    [
+      649,
+      "brightness(0.680561) saturate(0.85)",
+      "brightness(0.680561) saturate(0.85)"
+    ],
+    [
+      650,
+      "brightness(0.680011) saturate(0.85)",
+      "brightness(0.680011) saturate(0.85)"
+    ],
+    [
+      651,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      652,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      653,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      655,
+      "saturate(0.929622) brightness(1.02346)",
+      "saturate(0.929622) brightness(1.02346)"
+    ],
+    [
+      657,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      658,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      660,
+      "brightness(0.906547) saturate(0.92991)",
+      "brightness(0.906547) saturate(0.92991)"
+    ],
+    [
+      661,
+      "brightness(0.843288) saturate(0.882466)",
+      "brightness(0.843288) saturate(0.882466)"
+    ],
+    [
+      663,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      664,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      666,
+      "brightness(0.775686) saturate(0.85)",
+      "brightness(0.775686) saturate(0.85)"
+    ],
+    [
+      668,
+      "brightness(0.685838) saturate(0.85)",
+      "brightness(0.685838) saturate(0.85)"
+    ],
+    [
+      669,
+      "brightness(0.6835) saturate(0.85)",
+      "brightness(0.6835) saturate(0.85)"
+    ],
+    [
+      671,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      674,
+      "brightness(0.776049) saturate(0.85)",
+      "brightness(0.776049) saturate(0.85)"
+    ],
+    [
+      676,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      679,
+      "brightness(0.95365)",
+      "brightness(0.95365)"
+    ],
+    [
+      681,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      682,
+      "saturate(0.853264) brightness(1.04891)",
+      "saturate(0.853264) brightness(1.04891)"
+    ],
+    [
+      683,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      687,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      689,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      692,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      693,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      695,
+      "brightness(0.780257) saturate(0.856143)",
+      "brightness(0.780257) saturate(0.856143)"
+    ],
+    [
+      697,
+      "brightness(0.88643) saturate(0.92565)",
+      "brightness(0.88643) saturate(0.92565)"
+    ],
+    [
+      698,
+      "brightness(0.87742) saturate(0.917764)",
+      "brightness(0.87742) saturate(0.917764)"
+    ],
+    [
+      704,
+      "brightness(0.687062) saturate(0.85)",
+      "brightness(0.687062) saturate(0.85)"
+    ],
+    [
+      705,
+      "brightness(0.745519) saturate(0.85)",
+      "brightness(0.745519) saturate(0.85)"
+    ],
+    [
+      707,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      710,
+      "brightness(0.857222) saturate(0.914504)",
+      "brightness(0.857222) saturate(0.914504)"
+    ],
+    [
+      711,
+      "brightness(0.777519) saturate(0.885494)",
+      "brightness(0.777519) saturate(0.885494)"
+    ],
+    [
+      712,
+      "brightness(0.685305) saturate(0.851931)",
+      "brightness(0.685305) saturate(0.851931)"
+    ],
+    [
+      713,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      714,
+      "saturate(0.95152) brightness(1.01616)",
+      "saturate(0.95152) brightness(1.01616)"
+    ],
+    [
+      716,
+      "brightness(0.880374) saturate(0.910281)",
+      "brightness(0.880374) saturate(0.910281)"
+    ],
+    [
+      725,
+      "brightness(0.755298) saturate(0.863913)",
+      "brightness(0.755298) saturate(0.863913)"
+    ],
+    [
+      727,
+      "brightness(0.922482) saturate(0.961884)",
+      "brightness(0.922482) saturate(0.961884)"
+    ],
+    [
+      728,
+      "brightness(0.919912) saturate(0.959536)",
+      "brightness(0.919912) saturate(0.959536)"
+    ],
+    [
+      729,
+      "brightness(0.863123) saturate(0.933608)",
+      "brightness(0.863123) saturate(0.933608)"
+    ],
+    [
+      730,
+      "brightness(0.820769) saturate(0.877509)",
+      "brightness(0.820769) saturate(0.877509)"
+    ],
+    [
+      731,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      735,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      736,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      738,
+      "brightness(0.800584) saturate(0.956398)",
+      "brightness(0.800584) saturate(0.956398)"
+    ],
+    [
+      740,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      741,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      742,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      744,
+      "saturate(0.946798) brightness(1.01773)",
+      "saturate(0.946798) brightness(1.01773)"
+    ],
+    [
+      750,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      753,
+      "brightness(0.774322) saturate(0.85)",
+      "brightness(0.774322) saturate(0.85)"
+    ],
+    [
+      756,
+      "brightness(0.70248) saturate(0.85)",
+      "brightness(0.70248) saturate(0.85)"
+    ],
+    [
+      757,
+      "brightness(0.680009) saturate(0.85)",
+      "brightness(0.680009) saturate(0.85)"
+    ],
+    [
+      759,
+      "brightness(0.697186) saturate(0.865158)",
+      "brightness(0.697187) saturate(0.865158)"
+    ],
+    [
+      760,
+      "brightness(0.776885) saturate(0.935483)",
+      "brightness(0.776885) saturate(0.935483)"
+    ],
+    [
+      761,
+      "brightness(0.847107) saturate(0.997447)",
+      "brightness(0.847107) saturate(0.997447)"
+    ],
+    [
+      764,
+      "brightness(0.781362) saturate(0.939437)",
+      "brightness(0.781362) saturate(0.939437)"
+    ],
+    [
+      765,
+      "brightness(0.703833) saturate(0.871029)",
+      "brightness(0.703833) saturate(0.87103)"
+    ],
+    [
+      766,
+      "brightness(0.680076) saturate(0.850067)",
+      "brightness(0.680076) saturate(0.850067)"
+    ],
+    [
+      767,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      770,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      771,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      773,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      776,
+      "brightness(0.819648) saturate(0.908945)",
+      "brightness(0.819648) saturate(0.908945)"
+    ],
+    [
+      778,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      781,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      782,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      783,
+      "saturate(0.862) brightness(1.046)",
+      "saturate(0.862) brightness(1.046)"
+    ],
+    [
+      784,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      785,
+      "brightness(0.931899)",
+      "brightness(0.931899)"
+    ],
+    [
+      786,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      787,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      788,
+      "brightness(0.802586) saturate(0.857758)",
+      "brightness(0.802586) saturate(0.857758)"
+    ],
+    [
+      791,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      792,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      793,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      794,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      795,
+      "brightness(0.800196) saturate(0.956056)",
+      "brightness(0.800196) saturate(0.956056)"
+    ],
+    [
+      796,
+      "brightness(0.800055) saturate(0.879775)",
+      "brightness(0.800055) saturate(0.879775)"
+    ],
+    [
+      798,
+      "brightness(0.831806) saturate(0.973964)",
+      "brightness(0.831806) saturate(0.973964)"
+    ],
+    [
+      799,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      800,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      803,
+      "brightness(0.825952) saturate(0.918415)",
+      "brightness(0.825952) saturate(0.918415)"
+    ],
+    [
+      804,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      808,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      809,
+      "brightness(0.817905) saturate(0.971681)",
+      "brightness(0.817905) saturate(0.971681)"
+    ],
+    [
+      810,
+      "brightness(0.826424) saturate(0.979198)",
+      "brightness(0.826424) saturate(0.979198)"
+    ],
+    [
+      812,
+      "brightness(0.723537) saturate(0.888415)",
+      "brightness(0.723537) saturate(0.888415)"
+    ],
+    [
+      813,
+      "brightness(0.684475) saturate(0.853948)",
+      "brightness(0.684475) saturate(0.853948)"
+    ],
+    [
+      814,
+      "brightness(0.702659) saturate(0.862365)",
+      "brightness(0.702659) saturate(0.862365)"
+    ],
+    [
+      815,
+      "brightness(0.693754) saturate(0.857506)",
+      "brightness(0.693754) saturate(0.857506)"
+    ],
+    [
+      817,
+      "brightness(0.856683) saturate(0.930246)",
+      "brightness(0.856683) saturate(0.930246)"
+    ],
+    [
+      820,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      821,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      822,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      825,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      830,
+      "brightness(0.69947) saturate(0.85)",
+      "brightness(0.69947) saturate(0.85)"
+    ],
+    [
+      832,
+      "brightness(0.684127) saturate(0.85)",
+      "brightness(0.684127) saturate(0.85)"
+    ],
+    [
+      834,
+      "brightness(0.816368) saturate(0.967717)",
+      "brightness(0.816368) saturate(0.967717)"
+    ],
+    [
+      836,
+      "brightness(0.915345) saturate(0.954656)",
+      "brightness(0.915345) saturate(0.954656)"
+    ],
+    [
+      838,
+      "brightness(0.981128) saturate(0.987674)",
+      "brightness(0.981128) saturate(0.987674)"
+    ],
+    [
+      840,
+      "brightness(0.964035) saturate(0.97409)",
+      "brightness(0.964035) saturate(0.974091)"
+    ],
+    [
+      841,
+      "brightness(0.988345) saturate(0.991604)",
+      "brightness(0.988345) saturate(0.991604)"
+    ],
+    [
+      842,
+      "brightness(0.940413) saturate(0.955567)",
+      "brightness(0.940413) saturate(0.955567)"
+    ],
+    [
+      845,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      846,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      847,
+      "brightness(0.9382) saturate(0.95365)",
+      "brightness(0.9382) saturate(0.95365)"
+    ],
+    [
+      849,
+      "brightness(0.99891) saturate(0.999182)",
+      "brightness(0.99891) saturate(0.999182)"
+    ],
+    [
+      851,
+      "brightness(0.763109) saturate(0.888878)",
+      "brightness(0.763109) saturate(0.888877)"
+    ],
+    [
+      852,
+      "brightness(0.721812) saturate(0.869559)",
+      "brightness(0.721812) saturate(0.869559)"
+    ],
+    [
+      853,
+      "brightness(0.75329) saturate(0.901591)",
+      "brightness(0.753291) saturate(0.901591)"
+    ],
+    [
+      854,
+      "brightness(0.788662) saturate(0.862523)",
+      "brightness(0.788662) saturate(0.862523)"
+    ],
+    [
+      856,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      859,
+      "brightness(0.837091) saturate(0.877818)",
+      "brightness(0.837091) saturate(0.877818)"
+    ],
+    [
+      863,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      864,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      865,
+      "brightness(0.812515) saturate(0.859386)",
+      "brightness(0.812515) saturate(0.859386)"
+    ],
+    [
+      866,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      867,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      868,
+      "saturate(0.963415) brightness(1.01219)",
+      "saturate(0.963415) brightness(1.01219)"
+    ],
+    [
+      869,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      871,
+      "brightness(0.795985) saturate(0.866755)",
+      "brightness(0.795985) saturate(0.866755)"
+    ],
+    [
+      875,
+      "brightness(0.715869) saturate(0.855354)",
+      "brightness(0.715869) saturate(0.855354)"
+    ],
+    [
+      881,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      882,
+      "brightness(0.950046) saturate(0.962535)",
+      "brightness(0.950046) saturate(0.962535)"
+    ],
+    [
+      883,
+      "brightness(0.900518) saturate(0.941895)",
+      "brightness(0.900518) saturate(0.941895)"
+    ],
+    [
+      884,
+      "brightness(0.882529) saturate(0.934399)",
+      "brightness(0.882529) saturate(0.934399)"
+    ],
+    [
+      888,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      889,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      890,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      892,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      893,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      898,
+      "brightness(0.793516) saturate(0.854974)",
+      "brightness(0.793516) saturate(0.854974)"
+    ],
+    [
+      901,
+      "brightness(0.804514) saturate(0.853444)",
+      "brightness(0.804514) saturate(0.853444)"
+    ],
+    [
+      902,
+      "brightness(0.800014) saturate(0.850011)",
+      "brightness(0.800014) saturate(0.850011)"
+    ],
+    [
+      905,
+      "brightness(0.736533) saturate(0.85)",
+      "brightness(0.736533) saturate(0.85)"
+    ],
+    [
+      906,
+      "brightness(0.724265) saturate(0.85)",
+      "brightness(0.724265) saturate(0.85)"
+    ],
+    [
+      908,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      909,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      910,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      911,
+      "saturate(0.936022) brightness(1.02133)",
+      "saturate(0.936022) brightness(1.02133)"
+    ],
+    [
+      913,
+      "saturate(0.850079) brightness(1.04997)",
+      "saturate(0.850079) brightness(1.04997)"
+    ],
+    [
+      914,
+      "saturate(0.927082) brightness(1.02431)",
+      "saturate(0.927082) brightness(1.02431)"
+    ],
+    [
+      921,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      925,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      928,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      933,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      936,
+      "brightness(0.85)",
+      "brightness(0.85)"
+    ],
+    [
+      941,
+      "brightness(0.799704) saturate(0.850432)",
+      "brightness(0.799704) saturate(0.850432)"
+    ],
+    [
+      942,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      944,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      946,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      949,
+      "brightness(0.778256) saturate(0.885838)",
+      "brightness(0.778257) saturate(0.885838)"
+    ],
+    [
+      951,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      952,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      954,
+      "brightness(0.8) saturate(0.85)",
+      "brightness(0.8) saturate(0.85)"
+    ],
+    [
+      956,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      957,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      958,
+      "brightness(0.68) saturate(0.85)",
+      "brightness(0.68) saturate(0.85)"
+    ],
+    [
+      962,
+      "brightness(0.6815) saturate(0.851324)",
+      "brightness(0.6815) saturate(0.851324)"
+    ],
+    [
+      964,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      965,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      966,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      972,
+      "brightness(0.842776) saturate(0.926301)",
+      "brightness(0.842776) saturate(0.926301)"
+    ],
+    [
+      977,
+      "brightness(0.750999) saturate(0.912646)",
+      "brightness(0.750999) saturate(0.912646)"
+    ],
+    [
+      982,
+      "brightness(0.780137) saturate(0.85127)",
+      "brightness(0.780137) saturate(0.85127)"
+    ],
+    [
+      989,
+      "brightness(0.997514) saturate(0.998849)",
+      "brightness(0.997514) saturate(0.998849)"
+    ],
+    [
+      990,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      993,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ],
+    [
+      996,
+      "brightness(0.715443) saturate(0.881274)",
+      "brightness(0.715443) saturate(0.881274)"
+    ],
+    [
+      997,
+      "brightness(0.932885) saturate(0.971997)",
+      "brightness(0.932885) saturate(0.971997)"
+    ],
+    [
+      998,
+      "saturate(0.85) brightness(1.05)",
+      "saturate(0.85) brightness(1.05)"
+    ]
+  ]
+}

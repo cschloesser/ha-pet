@@ -35,6 +35,7 @@ const DEFAULTS = {
   show_stats: true,
   large_controls: false,
   pixel_aspect: 1,
+  renderer: 'standard',
   height: 180,
   // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
   appliances: null,
@@ -143,6 +144,7 @@ const CFG_WAIT = 60000;
 
 // Karten-Editor (getConfigForm): Beschriftungen und Hilfetexte der Felder
 const EDITOR_LABEL = {
+  renderer: 'Darstellung',
   large_controls: 'Große Bedienelemente', pixel_aspect: 'Pixelbreite geteilt durch Pixelhöhe',
   name: 'Name', areal: 'Bau', entity: 'Zustand (Text-Helfer, max. 100)', plan_entity: 'Tagesplan (Text-Helfer, max. 255)',
   chronicle_entity: 'Chronik (To-do-Liste)',
@@ -158,6 +160,7 @@ const EDITOR_LABEL = {
   window: 'Fenster und Türen (Kontakte)', depth: 'Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)',
 };
 const EDITOR_HELP = {
+  renderer: 'Raspberry Pi nutzt Canvas für einzelne Teile dieser Karte. Bei Problemen bleibt die normale Grafik sichtbar.',
   large_controls: 'Vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen, wenn genug Platz ist.',
   pixel_aspect: 'Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.',
   entity: 'Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.',

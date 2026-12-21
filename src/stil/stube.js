@@ -58,7 +58,7 @@ const STYLE_STUBE = `
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
   /* visibility allein hält Endlosschleifen nicht an. Nur verdeckte Bewegungen der Wiese anhalten.
      Das Wachstum einer neuen Blume muss sein animationend erreichen. Im Fenster bleiben Himmel und Wetter live. */
-  .scene:is(.raum-offen, .auf-ausflug) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
+  .scene:is(.raum-offen, .auf-ausflug) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .pi-rauch canvas, .lt.flk,
     .tvw, .tvl .tvg, .ff .fl, .gwhl, .gnet, .gdrift, .gbob, .gshm, .a2lff, .hb-i *, .hb-a, .hb-bar b,
     .hb-sm i, .fen-v1, .fen-v2, .sig-brush, .sig-led, .sig-wear.hang, .fflk, .flm, .fbl, .lsw, .fpn, .fmai .rb,
     .kite .kr, .kite .kb, .kite .kt, .bird.flying .wu, .flid, .mouse.run .mb, .mouse.run .mtail,

@@ -1,0 +1,880 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": false,
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "aufbau": "Je Profil ein neuer Chrome mit leerem Profil. Getrennte Detailspuren um Fangen, Laterne und Eintritt. Die tatsächliche GPU-Auslastung ist nicht gemessen.",
+  "kategorien": "blink.user_timing,devtools.timeline,disabled-by-default-devtools.timeline,gpu,viz,cc,disabled-by-default-gpu.service",
+  "zeiten": "abMs ab Performance.getMetrics an der Szenengrenze. Bildlücken [Beginn ab erstem rAF, Länge]. Ereignisse mit Wandzeit und CPU-Zeit des Threads in Mikrosekunden. Nur GPU-Flush und Abschluss des Renderpasses über 16,667 ms.",
+  "spuren": {
+    "standard": [
+      {
+        "szene": "Fangen mit Pino",
+        "ereignisse": 291701,
+        "spurdauerSollMs": 2900,
+        "bildlueckenMs": [
+          [
+            4429,
+            141.6
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 5146.9,
+          "dauerUs": 5039,
+          "threadUs": 5019
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 4424.2,
+            "dauerUs": 144709,
+            "threadUs": 5537
+          }
+        ]
+      },
+      {
+        "szene": "Laternenlauf",
+        "ereignisse": 260392,
+        "spurdauerSollMs": 4000,
+        "bildlueckenMs": [
+          [
+            13,
+            195.9
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 2.6,
+          "dauerUs": 7313,
+          "threadUs": 7059
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 15.8,
+            "dauerUs": 192074,
+            "threadUs": 8649
+          }
+        ]
+      },
+      {
+        "szene": "Tür und Bau öffnen",
+        "ereignisse": 516635,
+        "spurdauerSollMs": 5500,
+        "bildlueckenMs": [
+          [
+            1138,
+            187.6
+          ],
+          [
+            1333,
+            108.5
+          ],
+          [
+            1442,
+            133.2
+          ],
+          [
+            1717,
+            37.4
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 1118.9,
+          "dauerUs": 10210,
+          "threadUs": 10011
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1132.5,
+            "dauerUs": 191641,
+            "threadUs": 7987
+          },
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1332.3,
+            "dauerUs": 110821,
+            "threadUs": 6882
+          },
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1445.6,
+            "dauerUs": 130870,
+            "threadUs": 4577
+          },
+          {
+            "name": "SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass",
+            "thread": "CrGpuMain",
+            "abMs": 1721.3,
+            "dauerUs": 34702,
+            "threadUs": 93
+          }
+        ]
+      }
+    ],
+    "raspberry_pi": [
+      {
+        "szene": "Fangen mit Pino",
+        "ereignisse": 293838,
+        "spurdauerSollMs": 2900,
+        "bildlueckenMs": [
+          [
+            4421,
+            166.7
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 3569.4,
+          "dauerUs": 5632,
+          "threadUs": 5400
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 4417.3,
+            "dauerUs": 167847,
+            "threadUs": 6845
+          }
+        ]
+      },
+      {
+        "szene": "Laternenlauf",
+        "ereignisse": 275620,
+        "spurdauerSollMs": 4000,
+        "bildlueckenMs": [
+          [
+            13,
+            166.6
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 2.8,
+          "dauerUs": 9046,
+          "threadUs": 8759
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 16.9,
+            "dauerUs": 163617,
+            "threadUs": 8641
+          }
+        ]
+      },
+      {
+        "szene": "Tür und Bau öffnen",
+        "ereignisse": 528035,
+        "spurdauerSollMs": 5500,
+        "bildlueckenMs": [
+          [
+            1129,
+            183.3
+          ],
+          [
+            1321,
+            108.4
+          ],
+          [
+            1429,
+            124.9
+          ],
+          [
+            1563,
+            45.8
+          ]
+        ],
+        "laengsteRendereraufgabe": {
+          "name": "RunTask",
+          "thread": "CrRendererMain",
+          "abMs": 1114.5,
+          "dauerUs": 12434,
+          "threadUs": 12204
+        },
+        "gpu": [
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1129.5,
+            "dauerUs": 181768,
+            "threadUs": 10824
+          },
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1320.2,
+            "dauerUs": 108641,
+            "threadUs": 4755
+          },
+          {
+            "name": "RasterDecoderImpl::DoEndRasterCHROMIUM::Flush",
+            "thread": "CrGpuMain",
+            "abMs": 1431.1,
+            "dauerUs": 123762,
+            "threadUs": 4564
+          },
+          {
+            "name": "SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass",
+            "thread": "CrGpuMain",
+            "abMs": 1567.4,
+            "dauerUs": 41319,
+            "threadUs": 107
+          }
+        ]
+      }
+    ]
+  },
+  "umgekehrteStartfolge": [
+    [
+      {
+        "profil": "raspberry_pi",
+        "version": "0.67.1",
+        "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+        "szenen": [
+          {
+            "szene": "Ruhe bei Tag",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Spaziergang",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprünge am Stein",
+            "fps": 239.5,
+            "p95": 4.3,
+            "max": 21,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Fangen mit Pino",
+            "fps": 236.6,
+            "p95": 4.3,
+            "max": 158,
+            "luecken": [
+              [
+                4429,
+                158.2
+              ],
+              [
+                11192,
+                33.2
+              ]
+            ],
+            "verpasst60": 9
+          },
+          {
+            "szene": "Ruhe bei Nacht",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Laternenlauf",
+            "fps": 236.3,
+            "p95": 4.3,
+            "max": 192,
+            "luecken": [
+              [
+                13,
+                191.6
+              ]
+            ],
+            "verpasst60": 10
+          },
+          {
+            "szene": "Tür und Bau öffnen",
+            "fps": 192.5,
+            "p95": 4.3,
+            "max": 167,
+            "luecken": [
+              [
+                1125,
+                158.3
+              ],
+              [
+                1292,
+                91.6
+              ],
+              [
+                1383,
+                166.7
+              ],
+              [
+                1558,
+                37.4
+              ]
+            ],
+            "verpasst60": 22
+          },
+          {
+            "szene": "Lesen im Bett",
+            "fps": 239.8,
+            "p95": 4.3,
+            "max": 21,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Bau schließen",
+            "fps": 238,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprung aus dem Bau",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Starkregen",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Schneefall",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Ruhe bei Wärme",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pika",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pino",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          }
+        ]
+      },
+      {
+        "profil": "standard",
+        "version": "0.67.1",
+        "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+        "szenen": [
+          {
+            "szene": "Ruhe bei Tag",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Spaziergang",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprünge am Stein",
+            "fps": 237.9,
+            "p95": 4.3,
+            "max": 58,
+            "luecken": [
+              [
+                1771,
+                58.3
+              ]
+            ],
+            "verpasst60": 2
+          },
+          {
+            "szene": "Fangen mit Pino",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Ruhe bei Nacht",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Laternenlauf",
+            "fps": 239.8,
+            "p95": 4.3,
+            "max": 13,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Tür und Bau öffnen",
+            "fps": 238.8,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Lesen im Bett",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Bau schließen",
+            "fps": 237.1,
+            "p95": 4.3,
+            "max": 13,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprung aus dem Bau",
+            "fps": 239,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Starkregen",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Schneefall",
+            "fps": 239.8,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Ruhe bei Wärme",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pika",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pino",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "profil": "raspberry_pi",
+        "version": "0.67.0",
+        "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+        "szenen": [
+          {
+            "szene": "Ruhe bei Tag",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Spaziergang",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprünge am Stein",
+            "fps": 239.5,
+            "p95": 4.3,
+            "max": 21,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Fangen mit Pino",
+            "fps": 237.3,
+            "p95": 4.3,
+            "max": 158,
+            "luecken": [
+              [
+                4421,
+                158.3
+              ]
+            ],
+            "verpasst60": 8
+          },
+          {
+            "szene": "Ruhe bei Nacht",
+            "fps": 229.5,
+            "p95": 4.3,
+            "max": 229,
+            "luecken": [
+              [
+                1775,
+                229.2
+              ]
+            ],
+            "verpasst60": 13
+          },
+          {
+            "szene": "Laternenlauf",
+            "fps": 224.1,
+            "p95": 4.3,
+            "max": 429,
+            "luecken": [
+              [
+                12,
+                429.3
+              ],
+              [
+                483,
+                37.4
+              ],
+              [
+                3584,
+                29.1
+              ],
+              [
+                10417,
+                88
+              ],
+              [
+                10505,
+                93.8
+              ],
+              [
+                10671,
+                82
+              ],
+              [
+                10753,
+                47.2
+              ],
+              [
+                10884,
+                41.9
+              ]
+            ],
+            "verpasst60": 44
+          },
+          {
+            "szene": "Tür und Bau öffnen",
+            "fps": 187.9,
+            "p95": 4.3,
+            "max": 188,
+            "luecken": [
+              [
+                1129,
+                162.6
+              ],
+              [
+                1300,
+                116.6
+              ],
+              [
+                1417,
+                187.5
+              ],
+              [
+                1713,
+                41.7
+              ]
+            ],
+            "verpasst60": 27
+          },
+          {
+            "szene": "Lesen im Bett",
+            "fps": 239.7,
+            "p95": 4.3,
+            "max": 16,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Bau schließen",
+            "fps": 237,
+            "p95": 4.3,
+            "max": 9,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprung aus dem Bau",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Starkregen",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Schneefall",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Ruhe bei Wärme",
+            "fps": 239.8,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pika",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pino",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          }
+        ]
+      },
+      {
+        "profil": "standard",
+        "version": "0.67.0",
+        "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+        "szenen": [
+          {
+            "szene": "Ruhe bei Tag",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Spaziergang",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprünge am Stein",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Fangen mit Pino",
+            "fps": 239,
+            "p95": 4.3,
+            "max": 50,
+            "luecken": [
+              [
+                138,
+                50
+              ]
+            ],
+            "verpasst60": 2
+          },
+          {
+            "szene": "Ruhe bei Nacht",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Laternenlauf",
+            "fps": 239.9,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Tür und Bau öffnen",
+            "fps": 239.6,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Lesen im Bett",
+            "fps": 239.3,
+            "p95": 4.3,
+            "max": 42,
+            "luecken": [
+              [
+                5879,
+                41.7
+              ]
+            ],
+            "verpasst60": 2
+          },
+          {
+            "szene": "Bau schließen",
+            "fps": 238,
+            "p95": 4.3,
+            "max": 8,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Sprung aus dem Bau",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Starkregen",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Schneefall",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Ruhe bei Wärme",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pika",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 5,
+            "luecken": [],
+            "verpasst60": 0
+          },
+          {
+            "szene": "Wenden · Pino",
+            "fps": 240,
+            "p95": 4.3,
+            "max": 4,
+            "luecken": [],
+            "verpasst60": 0
+          }
+        ]
+      }
+    ]
+  ]
+}

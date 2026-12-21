@@ -2,6 +2,26 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.67.1 (2026-12-21)
+
+**Pika auf dem Raspberry Pi**
+
+Diese Veröffentlichung enthält auch die Änderungen aus der lokal geprüften 0.67.0. Das neue Profil lässt sich pro Karte unter **Pino, Tablet und Größe → Darstellung → Raspberry Pi** oder mit `renderer: raspberry_pi` aktivieren. Ohne Umstellung bleibt Standard aktiv.
+
+- Im Profil `raspberry_pi` bewegen sich die beiden Rundungen jeder Wolke zusammen mit der Wolke auf einer gemeinsamen Bahn. Eine kleine innere Hülle spart wiederholte Stilberechnungen, auch wenn durch das Fenster nur ein Ausschnitt der Wiese zu sehen ist.
+- Die Wolkenfarbe wechselt weiterhin über drei Sekunden. Auch beim Umschalten des Profils bleiben der laufende Farbwechsel, Wind und Tippfläche erhalten.
+- Das Pi-Profil blendet die drei pausierten Rauchflächen hinter der geöffneten Rückwand und auf Ausflügen aus. Im Garten verschwindet der Rauch zusammen mit dem Schornstein. Beim Schließen und bei der Heimkehr ziehen die Rauchkringel an ihrer bisherigen Position weiter.
+- Die [lokale Prüfung](docs/raspberry-pi-pruefbericht.md) erfasst einzelne Messpaare und vergleicht das Lesen nach dem Laternenlauf mit dem direkten Eintritt. Die Bildprüfung enthält zusätzlich den Bettsprung, die Decke, das Umblättern und den Blick zur Lampe.
+
+## 0.67.0 (lokaler Zwischenstand, in 0.67.1 enthalten)
+
+**Optionales Profil für den Raspberry Pi 4B**
+
+- Mit `renderer: raspberry_pi` ziehen die drei Rauchwolken auf kleinen Canvas-Flächen über den Schornstein. Bei fehlendem Kontext, Zeichenfehler oder Ressourcenverlust übernimmt automatisch die SVG-Grafik.
+- Das Pi-Profil spart Lichtfilter der unsichtbaren Kaffeegefäße ein. Erscheint eine Tasse mitten im Lichtwechsel, setzt sie die laufende Überblendung an der richtigen Stelle fort.
+- Standard ist weiterhin die bisherige Darstellung. Eine Karte umstellen oder zurückschalten geht im Editor unter **Darstellung** oder per YAML. Alle Karten verwenden dasselbe Bündel, dieselben Geschichten und die bisherigen Helfer.
+- Die lokale Messseite zeigt aktive Zeichenwege und Rückfälle. Die Zusatzprobe prüft auch animierte Wenden von Pika und Pino. [Prüfbericht](docs/raspberry-pi-pruefbericht.md) und [Anleitung für den Kiosk](docs/raspberry-pi-kiosk.md).
+
 ## 0.66.0 (2026-12-19)
 
 **Pikas Pfotenpost**

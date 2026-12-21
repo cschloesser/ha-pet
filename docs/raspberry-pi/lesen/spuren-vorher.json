@@ -1,0 +1,1890 @@
+{
+  "system": {
+    "version": "0.67.0",
+    "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "spuren": [
+    {
+      "weg": "direkt",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "dauerMs": 18516,
+      "bilder": 1112,
+      "msProS": {
+        "TaskDuration": 94.199,
+        "LayoutDuration": 3.903,
+        "RecalcStyleDuration": 41.255,
+        "ScriptDuration": 0.782,
+        "ThreadTime": 95.964,
+        "ProcessTime": 152.061
+      },
+      "heapBytes": [
+        6045184,
+        6164960
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 41833,
+        "Invalidierung": 39854,
+        "Layout": 1119,
+        "PrePaint": 1112,
+        "Paint": 3228,
+        "Layerize": 1112,
+        "Commit": 1112,
+        "UpdateLayer": 8927,
+        "RasterTask": 1029,
+        "FireAnimationFrame": 1113,
+        "TimerFire": 66,
+        "MajorGC": 4
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 761810,
+        "Invalidierung": 0,
+        "Layout": 61127,
+        "PrePaint": 119611,
+        "Paint": 136709,
+        "Layerize": 125244,
+        "Commit": 99055,
+        "UpdateLayer": 4859,
+        "RasterTask": 129446,
+        "FireAnimationFrame": 37823,
+        "TimerFire": 15324,
+        "MajorGC": 15502
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1112
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1112
+        ],
+        [
+          "DIV class='br'",
+          907
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          6
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 41833,
+        "wolken": 6672,
+        "kinder": 13344,
+        "sechsWolken": 1112,
+        "medianUs": 292,
+        "halbsekundenUs": [
+          131,
+          178.5,
+          219.5,
+          246.5,
+          281,
+          331,
+          367.5,
+          123.5,
+          167.5,
+          216,
+          247,
+          289,
+          337,
+          379.5,
+          451.5,
+          507.5,
+          555,
+          611.5,
+          646,
+          730.5,
+          754.5,
+          777.5,
+          842,
+          800.5,
+          181.5,
+          167,
+          206,
+          241,
+          160.5,
+          184.5,
+          234.5,
+          263.5,
+          305,
+          360.5,
+          435,
+          451,
+          166.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 3684,
+            "davorUs": 114,
+            "danachUs": 127.5
+          },
+          {
+            "ms": 11805,
+            "davorUs": 881,
+            "danachUs": 162
+          },
+          {
+            "ms": 12419,
+            "davorUs": 185,
+            "danachUs": 153.5
+          },
+          {
+            "ms": 14150,
+            "davorUs": 262,
+            "danachUs": 152.5
+          }
+        ]
+      }
+    },
+    {
+      "weg": "direkt",
+      "profil": "standard",
+      "runde": 1,
+      "dauerMs": 18549.2,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 95.804,
+        "LayoutDuration": 3.752,
+        "RecalcStyleDuration": 44.854,
+        "ScriptDuration": 1.246,
+        "ThreadTime": 97.052,
+        "ProcessTime": 145.352
+      },
+      "heapBytes": [
+        4105908,
+        4351732
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1123,
+        "stilElemente": 42984,
+        "Invalidierung": 41127,
+        "Layout": 1121,
+        "PrePaint": 1114,
+        "Paint": 3238,
+        "Layerize": 1114,
+        "Commit": 1141,
+        "UpdateLayer": 10261,
+        "RasterTask": 1095,
+        "FireAnimationFrame": 1115,
+        "TimerFire": 66,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 834246,
+        "Invalidierung": 0,
+        "Layout": 58606,
+        "PrePaint": 118214,
+        "Paint": 133872,
+        "Layerize": 127903,
+        "Commit": 77146,
+        "UpdateLayer": 11286,
+        "RasterTask": 144250,
+        "FireAnimationFrame": 47794,
+        "TimerFire": 20345,
+        "MajorGC": 12720
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1114
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1114
+        ],
+        [
+          "DIV class='br'",
+          912
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 42984,
+        "wolken": 6684,
+        "kinder": 13368,
+        "sechsWolken": 1114,
+        "medianUs": 379,
+        "halbsekundenUs": [
+          145,
+          179,
+          209,
+          273,
+          289,
+          297,
+          161.5,
+          140,
+          181.5,
+          215.5,
+          313.5,
+          399.5,
+          365,
+          403,
+          442,
+          522,
+          595.5,
+          684.5,
+          653,
+          705,
+          196,
+          256.5,
+          300,
+          374,
+          411.5,
+          443,
+          509.5,
+          543,
+          613,
+          688.5,
+          642,
+          722,
+          778.5,
+          790,
+          766,
+          232,
+          153
+        ],
+        "vorNachGC": [
+          {
+            "ms": 2887,
+            "davorUs": 313,
+            "danachUs": 144
+          },
+          {
+            "ms": 10017,
+            "davorUs": 701.5,
+            "danachUs": 179
+          },
+          {
+            "ms": 17301,
+            "davorUs": 867.5,
+            "danachUs": 193
+          }
+        ]
+      }
+    },
+    {
+      "weg": "isoliert",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "dauerMs": 18532.5,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 95.06,
+        "LayoutDuration": 3.811,
+        "RecalcStyleDuration": 41.477,
+        "ScriptDuration": 1.022,
+        "ThreadTime": 97.085,
+        "ProcessTime": 151.986
+      },
+      "heapBytes": [
+        6077220,
+        6118616
+      ],
+      "anzahl": {
+        "Invalidierung": 38024,
+        "FireAnimationFrame": 1114,
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 38710,
+        "Layout": 1119,
+        "PrePaint": 1112,
+        "Paint": 3201,
+        "Layerize": 1112,
+        "Commit": 1112,
+        "UpdateLayer": 7725,
+        "RasterTask": 734,
+        "TimerFire": 64,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "Invalidierung": 0,
+        "FireAnimationFrame": 43539,
+        "UpdateLayoutTree": 766223,
+        "Layout": 60002,
+        "PrePaint": 115757,
+        "Paint": 131953,
+        "Layerize": 132826,
+        "Commit": 99834,
+        "UpdateLayer": 4306,
+        "RasterTask": 113840,
+        "TimerFire": 16658,
+        "MajorGC": 10175
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1112
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1112
+        ],
+        [
+          "DIV class='br'",
+          880
+        ],
+        [
+          "svg class='st st-h'",
+          35
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop blink'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 38710,
+        "wolken": 6672,
+        "kinder": 13344,
+        "sechsWolken": 1112,
+        "medianUs": 345,
+        "halbsekundenUs": [
+          122.5,
+          176.5,
+          202.5,
+          241,
+          266.5,
+          314,
+          330.5,
+          111,
+          142,
+          193.5,
+          219.5,
+          262.5,
+          298.5,
+          359.5,
+          385,
+          438.5,
+          507,
+          521.5,
+          564.5,
+          655,
+          186,
+          199.5,
+          232,
+          293.5,
+          312.5,
+          395,
+          437,
+          441,
+          447,
+          559,
+          591.5,
+          684,
+          628.5,
+          706,
+          856.5,
+          740.5,
+          123.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 3732,
+            "davorUs": 112.5,
+            "danachUs": 110
+          },
+          {
+            "ms": 10111,
+            "davorUs": 673.5,
+            "danachUs": 166
+          },
+          {
+            "ms": 17810,
+            "davorUs": 791.5,
+            "danachUs": 133.5
+          }
+        ]
+      }
+    },
+    {
+      "weg": "isoliert",
+      "profil": "standard",
+      "runde": 1,
+      "dauerMs": 18549.2,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 94,
+        "LayoutDuration": 4.018,
+        "RecalcStyleDuration": 42.047,
+        "ScriptDuration": 1.214,
+        "ThreadTime": 95.199,
+        "ProcessTime": 141.374
+      },
+      "heapBytes": [
+        4133316,
+        4424856
+      ],
+      "anzahl": {
+        "Invalidierung": 37712,
+        "FireAnimationFrame": 1115,
+        "UpdateLayoutTree": 1122,
+        "stilElemente": 38768,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3206,
+        "Layerize": 1113,
+        "Commit": 1141,
+        "UpdateLayer": 8873,
+        "RasterTask": 816,
+        "MajorGC": 3,
+        "TimerFire": 64
+      },
+      "mikrosekunden": {
+        "Invalidierung": 0,
+        "FireAnimationFrame": 48032,
+        "UpdateLayoutTree": 780831,
+        "Layout": 62809,
+        "PrePaint": 124345,
+        "Paint": 139978,
+        "Layerize": 135539,
+        "Commit": 76620,
+        "UpdateLayer": 10664,
+        "RasterTask": 121282,
+        "MajorGC": 9157,
+        "TimerFire": 21052
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          882
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop blink'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 38768,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 338,
+        "halbsekundenUs": [
+          132,
+          178.5,
+          266,
+          299,
+          215,
+          250,
+          309.5,
+          167.5,
+          191.5,
+          255.5,
+          297.5,
+          318,
+          402.5,
+          205,
+          226.5,
+          320,
+          351.5,
+          372,
+          463.5,
+          515,
+          571,
+          607,
+          603.5,
+          729.5,
+          744,
+          821.5,
+          845,
+          208.5,
+          258.5,
+          319,
+          372,
+          394,
+          428.5,
+          431,
+          511.5,
+          486,
+          140.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 1882,
+            "davorUs": 310.5,
+            "danachUs": 185
+          },
+          {
+            "ms": 6679,
+            "davorUs": 448.5,
+            "danachUs": 176.5
+          },
+          {
+            "ms": 13496,
+            "davorUs": 850,
+            "danachUs": 202.5
+          }
+        ]
+      }
+    },
+    {
+      "weg": "voll",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "dauerMs": 18532.5,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 114.064,
+        "LayoutDuration": 4.438,
+        "RecalcStyleDuration": 52.047,
+        "ScriptDuration": 0.817,
+        "ThreadTime": 115.773,
+        "ProcessTime": 180.085
+      },
+      "heapBytes": [
+        6334412,
+        6476516
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 43066,
+        "Invalidierung": 40996,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3209,
+        "Layerize": 1113,
+        "Commit": 1113,
+        "UpdateLayer": 9005,
+        "RasterTask": 1016,
+        "FireAnimationFrame": 1114,
+        "TimerFire": 64,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 964074,
+        "Invalidierung": 0,
+        "Layout": 69729,
+        "PrePaint": 141505,
+        "Paint": 159208,
+        "Layerize": 148855,
+        "Commit": 113202,
+        "UpdateLayer": 5429,
+        "RasterTask": 147668,
+        "FireAnimationFrame": 42537,
+        "TimerFire": 16392,
+        "MajorGC": 5119
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          885
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop nosey'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 43066,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 408,
+        "halbsekundenUs": [
+          149,
+          226,
+          282.5,
+          333.5,
+          390.5,
+          230.5,
+          276,
+          158.5,
+          198,
+          240,
+          276,
+          335,
+          362,
+          427,
+          539,
+          590,
+          650.5,
+          662,
+          734.5,
+          429.5,
+          205,
+          255.5,
+          323.5,
+          367,
+          416.5,
+          457,
+          494,
+          529,
+          605.5,
+          682,
+          689,
+          788,
+          818,
+          864.5,
+          957.5,
+          950.5,
+          153
+        ],
+        "vorNachGC": [
+          {
+            "ms": 2387,
+            "davorUs": 404,
+            "danachUs": 200
+          },
+          {
+            "ms": 9754,
+            "davorUs": 689,
+            "danachUs": 170
+          },
+          {
+            "ms": 18003,
+            "davorUs": 954.5,
+            "danachUs": 148.5
+          }
+        ]
+      }
+    },
+    {
+      "weg": "voll",
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "dauerMs": 18532.6,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 95.279,
+        "LayoutDuration": 3.752,
+        "RecalcStyleDuration": 41.672,
+        "ScriptDuration": 0.775,
+        "ThreadTime": 96.687,
+        "ProcessTime": 152.264
+      },
+      "heapBytes": [
+        4493216,
+        4790612
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 42995,
+        "Invalidierung": 40899,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3209,
+        "Layerize": 1113,
+        "Commit": 1113,
+        "UpdateLayer": 8756,
+        "RasterTask": 1034,
+        "FireAnimationFrame": 1114,
+        "TimerFire": 64,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 770629,
+        "Invalidierung": 0,
+        "Layout": 59061,
+        "PrePaint": 123515,
+        "Paint": 136191,
+        "Layerize": 126385,
+        "Commit": 97950,
+        "UpdateLayer": 4898,
+        "RasterTask": 142647,
+        "FireAnimationFrame": 38492,
+        "TimerFire": 17708,
+        "MajorGC": 12176
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          885
+        ],
+        [
+          "svg class='st st-h'",
+          35
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop nosey'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 42995,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 294,
+        "halbsekundenUs": [
+          144,
+          196.5,
+          223,
+          159.5,
+          194.5,
+          227,
+          259,
+          133.5,
+          175.5,
+          229.5,
+          265.5,
+          316.5,
+          346.5,
+          388,
+          428.5,
+          168,
+          206.5,
+          240.5,
+          281.5,
+          363,
+          380,
+          448,
+          486.5,
+          502,
+          621,
+          661,
+          641.5,
+          716.5,
+          718.5,
+          755.5,
+          168.5,
+          233,
+          263,
+          318,
+          340.5,
+          403.5,
+          134.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 1683,
+            "davorUs": 245,
+            "danachUs": 146.5
+          },
+          {
+            "ms": 7617,
+            "davorUs": 442.5,
+            "danachUs": 155
+          },
+          {
+            "ms": 14917,
+            "davorUs": 873,
+            "danachUs": 162
+          }
+        ]
+      }
+    },
+    {
+      "weg": "voll",
+      "profil": "standard",
+      "runde": 1,
+      "dauerMs": 18549.3,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 99.048,
+        "LayoutDuration": 3.923,
+        "RecalcStyleDuration": 45.149,
+        "ScriptDuration": 1.097,
+        "ThreadTime": 100.219,
+        "ProcessTime": 151.342
+      },
+      "heapBytes": [
+        4422860,
+        4683136
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1122,
+        "stilElemente": 44071,
+        "Invalidierung": 42150,
+        "Layout": 1121,
+        "PrePaint": 1114,
+        "Paint": 3254,
+        "Layerize": 1114,
+        "Commit": 1114,
+        "UpdateLayer": 10105,
+        "RasterTask": 1026,
+        "FireAnimationFrame": 1115,
+        "TimerFire": 71,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 839881,
+        "Invalidierung": 0,
+        "Layout": 61762,
+        "PrePaint": 127952,
+        "Paint": 139583,
+        "Layerize": 137078,
+        "Commit": 77780,
+        "UpdateLayer": 5781,
+        "RasterTask": 150306,
+        "FireAnimationFrame": 45393,
+        "TimerFire": 19323,
+        "MajorGC": 7066
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1114
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1114
+        ],
+        [
+          "DIV class='br'",
+          928
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop blink'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin blink walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 44071,
+        "wolken": 6684,
+        "kinder": 13368,
+        "sechsWolken": 1114,
+        "medianUs": 364,
+        "halbsekundenUs": [
+          135,
+          201,
+          215,
+          298,
+          331,
+          421,
+          376,
+          144,
+          184.5,
+          232.5,
+          253,
+          307,
+          361,
+          435,
+          472,
+          600.5,
+          583.5,
+          663,
+          681.5,
+          709.5,
+          179,
+          246,
+          285,
+          322.5,
+          350,
+          429.5,
+          458.5,
+          527,
+          534.5,
+          613,
+          683.5,
+          690.5,
+          806,
+          712.5,
+          209,
+          254,
+          152
+        ],
+        "vorNachGC": [
+          {
+            "ms": 3319,
+            "davorUs": 452.5,
+            "danachUs": 128
+          },
+          {
+            "ms": 9901,
+            "davorUs": 724.5,
+            "danachUs": 178
+          },
+          {
+            "ms": 16852,
+            "davorUs": 789,
+            "danachUs": 175.5
+          }
+        ]
+      }
+    },
+    {
+      "weg": "voll",
+      "profil": "standard",
+      "runde": 2,
+      "dauerMs": 18532.6,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 95.614,
+        "LayoutDuration": 3.56,
+        "RecalcStyleDuration": 46.362,
+        "ScriptDuration": 0.983,
+        "ThreadTime": 96.601,
+        "ProcessTime": 142.195
+      },
+      "heapBytes": [
+        6325732,
+        6558904
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 44090,
+        "Invalidierung": 42101,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3207,
+        "Layerize": 1113,
+        "Commit": 1113,
+        "UpdateLayer": 9880,
+        "RasterTask": 1012,
+        "FireAnimationFrame": 1114,
+        "TimerFire": 64,
+        "MajorGC": 2
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 858816,
+        "Invalidierung": 0,
+        "Layout": 56036,
+        "PrePaint": 118745,
+        "Paint": 130893,
+        "Layerize": 123519,
+        "Commit": 70394,
+        "UpdateLayer": 5088,
+        "RasterTask": 131525,
+        "FireAnimationFrame": 43481,
+        "TimerFire": 15025,
+        "MajorGC": 2918
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          884
+        ],
+        [
+          "svg class='st st-h'",
+          35
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop nosey'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 44090,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 390,
+        "halbsekundenUs": [
+          120.5,
+          172,
+          203,
+          243.5,
+          323,
+          339.5,
+          366.5,
+          128,
+          162,
+          223,
+          258,
+          312.5,
+          336.5,
+          389,
+          457.5,
+          536.5,
+          583,
+          602,
+          713,
+          798.5,
+          828,
+          865,
+          191,
+          228,
+          277,
+          329,
+          370,
+          442,
+          470,
+          516,
+          584,
+          586.5,
+          668.5,
+          725.5,
+          774,
+          810.5,
+          142.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 3353,
+            "davorUs": 395.5,
+            "danachUs": 126
+          },
+          {
+            "ms": 10988,
+            "davorUs": 891.5,
+            "danachUs": 185
+          }
+        ]
+      }
+    },
+    {
+      "weg": "wetter",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "dauerMs": 18532.6,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 103.856,
+        "LayoutDuration": 4.108,
+        "RecalcStyleDuration": 45.155,
+        "ScriptDuration": 0.876,
+        "ThreadTime": 105.494,
+        "ProcessTime": 167.29
+      },
+      "heapBytes": [
+        5900120,
+        6213464
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 42828,
+        "Invalidierung": 41193,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3193,
+        "Layerize": 1113,
+        "Commit": 1113,
+        "UpdateLayer": 9036,
+        "RasterTask": 1044,
+        "FireAnimationFrame": 1114,
+        "TimerFire": 67,
+        "MajorGC": 4
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 835375,
+        "Invalidierung": 0,
+        "Layout": 64740,
+        "PrePaint": 133711,
+        "Paint": 146025,
+        "Layerize": 134590,
+        "Commit": 107338,
+        "UpdateLayer": 5431,
+        "RasterTask": 148213,
+        "FireAnimationFrame": 42258,
+        "TimerFire": 17393,
+        "MajorGC": 19907
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          867
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom blink bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 42828,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 316,
+        "halbsekundenUs": [
+          127,
+          181,
+          218.5,
+          287,
+          353,
+          386,
+          435,
+          157.5,
+          202,
+          173,
+          217,
+          276,
+          303.5,
+          343,
+          419.5,
+          457,
+          513.5,
+          564,
+          633,
+          643.5,
+          720.5,
+          732.5,
+          889,
+          911.5,
+          870,
+          186,
+          184.5,
+          198,
+          265,
+          308,
+          252,
+          214,
+          267,
+          331.5,
+          347.5,
+          384.5,
+          147
+        ],
+        "vorNachGC": [
+          {
+            "ms": 4451,
+            "davorUs": 214,
+            "danachUs": 150
+          },
+          {
+            "ms": 12558,
+            "davorUs": 918,
+            "danachUs": 174
+          },
+          {
+            "ms": 13172,
+            "davorUs": 195.5,
+            "danachUs": 169.5
+          },
+          {
+            "ms": 15236,
+            "davorUs": 324,
+            "danachUs": 173
+          }
+        ]
+      }
+    },
+    {
+      "weg": "wetter",
+      "profil": "standard",
+      "runde": 1,
+      "dauerMs": 18549.2,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 97.664,
+        "LayoutDuration": 4.02,
+        "RecalcStyleDuration": 43.813,
+        "ScriptDuration": 1.202,
+        "ThreadTime": 98.898,
+        "ProcessTime": 148.476
+      },
+      "heapBytes": [
+        4093864,
+        4384112
+      ],
+      "anzahl": {
+        "UpdateLayoutTree": 1122,
+        "stilElemente": 43928,
+        "Invalidierung": 42120,
+        "Layout": 1121,
+        "PrePaint": 1114,
+        "Paint": 3198,
+        "Layerize": 1114,
+        "Commit": 1143,
+        "UpdateLayer": 10245,
+        "RasterTask": 1102,
+        "TimerFire": 67,
+        "FireAnimationFrame": 1115,
+        "MajorGC": 4
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 814691,
+        "Invalidierung": 0,
+        "Layout": 63019,
+        "PrePaint": 135582,
+        "Paint": 144057,
+        "Layerize": 141279,
+        "Commit": 80620,
+        "UpdateLayer": 11670,
+        "RasterTask": 148683,
+        "TimerFire": 21129,
+        "FireAnimationFrame": 45683,
+        "MajorGC": 10457
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1114
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1114
+        ],
+        [
+          "DIV class='br'",
+          871
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom blink bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom bedhop nosey blink inbed left'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 43928,
+        "wolken": 6684,
+        "kinder": 13368,
+        "sechsWolken": 1114,
+        "medianUs": 345,
+        "halbsekundenUs": [
+          178,
+          211,
+          255.5,
+          305,
+          391,
+          426,
+          205,
+          157.5,
+          190,
+          246.5,
+          306.5,
+          377.5,
+          412,
+          451.5,
+          491,
+          602,
+          647.5,
+          369.5,
+          214.5,
+          267,
+          318.5,
+          341.5,
+          353,
+          380.5,
+          451,
+          463.5,
+          539,
+          634,
+          610.5,
+          694,
+          676,
+          746,
+          165.5,
+          233.5,
+          250.5,
+          274.5,
+          125
+        ],
+        "vorNachGC": [
+          {
+            "ms": 2935,
+            "davorUs": 461,
+            "danachUs": 163.5
+          },
+          {
+            "ms": 8750,
+            "davorUs": 622,
+            "danachUs": 155
+          },
+          {
+            "ms": 15885,
+            "davorUs": 767,
+            "danachUs": 142
+          }
+        ]
+      }
+    }
+  ]
+}

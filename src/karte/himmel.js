@@ -33,6 +33,7 @@ export class Himmel {
     if (!sc.contains(mode)) {
       sc.remove('day', 'dusk', 'night');
       sc.add(mode);
+      this._pi?.vormerken();
     }
     sc.toggle('sun-low', e != null && e < 8);
     sc.toggle('sun-down', e != null && e < -1);

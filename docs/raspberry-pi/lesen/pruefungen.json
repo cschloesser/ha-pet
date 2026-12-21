@@ -1,0 +1,174 @@
+{
+  "version": "0.67.1",
+  "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+  "browser": "Chrome/159.0.8154.113",
+  "node": "v24.22.3",
+  "bau": [
+    "npm run build",
+    "node dev/build.mjs --pruefen"
+  ],
+  "quelltests": {
+    "tests": 1144,
+    "suites": 0,
+    "pass": 1144,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 16124.2666
+  },
+  "rauch": [
+    {
+      "profil": "standard",
+      "ende": "2026-12-20T11:46:48.039Z",
+      "aufruf": "rauchtest.mjs",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2164 Knoten, 65 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2620 Knoten, 79 Animationen",
+        "Zeitraffer: 30 Minuten in 4.6 s, 631 Schritte der Lebensschleife; Knoten 2170 → 2121, Animationen 63 → 152",
+        "Methoden der Karte: 816 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "standard",
+      "ende": "2026-12-20T13:27:03.625Z",
+      "aufruf": "rauchtest.mjs --renderer standard --pfotenpost --waldsee --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2185 Knoten, 61 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2662 Knoten, 81 Animationen",
+        "Pfotenpost automatisch durchlaufen, alle sechs Ausgänge gesehen.",
+        "Waldsee (Touch): verkehrt",
+        "Waldsee (Tastatur): seerose (Zufall)",
+        "waldseeAusflug: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Waldsee (Touch): flaschenpost",
+        "Waldsee (Tastatur): flaschenpost",
+        "flaschenpost: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Methoden der Karte: 806 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "standard",
+      "ende": "2026-12-20T13:30:58.736Z",
+      "aufruf": "rauchtest.mjs --renderer standard --tour --wald --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2166 Knoten, 56 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2613 Knoten, 79 Animationen",
+        "Morgentour: Stein, Blatt, Fenster, Welle, Heimkehr, Blattschirm, Zugabe, Bett, Scrollpause, Futter im Napf und Hochformat auf beiden Karten geprüft.",
+        "Wald: beide Rhythmen und Heimkehr geprüft.",
+        "Methoden der Karte: 840 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "standard",
+      "ende": "2026-12-20T13:34:27.735Z",
+      "aufruf": "rauchtest.mjs --renderer standard --garten --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2176 Knoten, 58 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2620 Knoten, 79 Animationen",
+        "Grüner Daumen auf zwei Karten geprüft. Frühstück, Teilen, neue Saat mit halbem Glas und ein spätes Marmeladenbrot.",
+        "Methoden der Karte: 831 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "standard",
+      "ende": "2026-12-20T13:38:10.578Z",
+      "aufruf": "rauchtest.mjs --renderer standard --freunde --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2176 Knoten, 52 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2623 Knoten, 79 Animationen",
+        "berryFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "mailFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "treasureFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "boxFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "shakeFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Methoden der Karte: 793 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "ende": "2026-12-20T11:47:41.437Z",
+      "aufruf": "rauchtest.mjs --renderer raspberry_pi",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2178 Knoten, 67 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2630 Knoten, 79 Animationen",
+        "Zeitraffer: 30 Minuten in 4.9 s, 615 Schritte der Lebensschleife; Knoten 2169 → 2169, Animationen 60 → 64",
+        "Methoden der Karte: 823 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "ende": "2026-12-20T13:42:50.466Z",
+      "aufruf": "rauchtest.mjs --renderer raspberry_pi --pfotenpost --waldsee --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2169 Knoten, 61 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2629 Knoten, 79 Animationen",
+        "Pfotenpost automatisch durchlaufen, alle sechs Ausgänge gesehen.",
+        "Waldsee (Touch): verkehrt",
+        "Waldsee (Tastatur): seerose (Zufall)",
+        "waldseeAusflug: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Waldsee (Touch): flaschenpost",
+        "Waldsee (Tastatur): flaschenpost",
+        "flaschenpost: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Methoden der Karte: 804 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "ende": "2026-12-20T13:46:45.720Z",
+      "aufruf": "rauchtest.mjs --renderer raspberry_pi --tour --wald --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2479 Knoten, 92 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2630 Knoten, 79 Animationen",
+        "Morgentour: Stein, Blatt, Fenster, Welle, Heimkehr, Blattschirm, Zugabe, Bett, Scrollpause, Futter im Napf und Hochformat auf beiden Karten geprüft.",
+        "Wald: beide Rhythmen und Heimkehr geprüft.",
+        "Methoden der Karte: 845 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "ende": "2026-12-20T13:50:15.105Z",
+      "aufruf": "rauchtest.mjs --renderer raspberry_pi --garten --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2179 Knoten, 65 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2629 Knoten, 79 Animationen",
+        "Grüner Daumen auf zwei Karten geprüft. Frühstück, Teilen, neue Saat mit halbem Glas und ein spätes Marmeladenbrot.",
+        "Methoden der Karte: 826 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "ende": "2026-12-20T13:53:59.624Z",
+      "aufruf": "rauchtest.mjs --renderer raspberry_pi --freunde --zeit 0",
+      "ausgabe": [
+        "Geladen: 2 Karten, 2188 Knoten, 66 Animationen (chrome.exe)",
+        "Knöpfe: 392 der Vorschau, 6 in den Karten gedrückt",
+        "Danach: 2628 Knoten, 81 Animationen",
+        "berryFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "mailFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "treasureFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "boxFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "shakeFriend: Tipp, Zuschauen, Enter und Leertaste mit beiden Kartengrößen geprüft.",
+        "Methoden der Karte: 793 von 1320 sind gelaufen",
+        "Kein Fund."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1549 @@
+{
+  "system": {
+    "version": "0.67.0",
+    "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "pausen": [
+    {
+      "runde": 1,
+      "profil": "raspberry_pi",
+      "spur": true,
+      "detail": true,
+      "zeilen": [
+        {
+          "szene": "Unverändert",
+          "dauerMs": 4016.5,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 91.788,
+            "LayoutDuration": 3.575,
+            "RecalcStyleDuration": 42.104,
+            "ScriptDuration": 1.153,
+            "ThreadTime": 94.302,
+            "ProcessTime": 143.941
+          },
+          "heapBytes": [
+            4168636,
+            4059364
+          ],
+          "aufbau": {
+            "anzahl": 0
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5633,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6629,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 7,
+            "UpdateLayer": 295,
+            "RasterTask": 16,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11784,
+            "UpdateLayoutTree": 168800,
+            "Layout": 11701,
+            "PrePaint": 25046,
+            "Paint": 36135,
+            "Layerize": 13950,
+            "Commit": 20794,
+            "TimerFire": 665,
+            "UpdateLayer": 209,
+            "RasterTask": 1129,
+            "MajorGC": 6378
+          },
+          "stil": {
+            "stil": 6629,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 434,
+            "vorNachGC": [
+              {
+                "ms": 3821,
+                "davorUs": 534.5,
+                "danachUs": 175
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · st-flamme",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 85.416,
+            "LayoutDuration": 3.564,
+            "RecalcStyleDuration": 37.546,
+            "ScriptDuration": 1.737,
+            "ThreadTime": 87.685,
+            "ProcessTime": 129.454
+          },
+          "heapBytes": [
+            4060796,
+            4207088
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5047,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6511,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 724,
+            "Layerize": 241,
+            "Commit": 264,
+            "TimerFire": 12,
+            "UpdateLayer": 931,
+            "RasterTask": 97
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11943,
+            "UpdateLayoutTree": 150151,
+            "Layout": 12047,
+            "PrePaint": 24199,
+            "Paint": 35038,
+            "Layerize": 22009,
+            "Commit": 23224,
+            "TimerFire": 3248,
+            "UpdateLayer": 5401,
+            "RasterTask": 5495
+          },
+          "stil": {
+            "stil": 6511,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 373,
+            "vorNachGC": []
+          }
+        },
+        {
+          "szene": "Pause · st-dampf",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 87.942,
+            "LayoutDuration": 3.168,
+            "RecalcStyleDuration": 43.715,
+            "ScriptDuration": 0.923,
+            "ThreadTime": 90.422,
+            "ProcessTime": 136.52
+          },
+          "heapBytes": [
+            4218248,
+            4114360
+          ],
+          "aufbau": {
+            "anzahl": 3
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 4038,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 5820,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 482,
+            "Layerize": 241,
+            "Commit": 241,
+            "UpdateLayer": 318,
+            "TimerFire": 5,
+            "RasterTask": 15,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11022,
+            "UpdateLayoutTree": 175416,
+            "Layout": 10468,
+            "PrePaint": 22086,
+            "Paint": 32745,
+            "Layerize": 12204,
+            "Commit": 20867,
+            "UpdateLayer": 209,
+            "TimerFire": 423,
+            "RasterTask": 955,
+            "MajorGC": 4042
+          },
+          "stil": {
+            "stil": 5820,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 380,
+            "vorNachGC": [
+              {
+                "ms": 1895,
+                "davorUs": 788,
+                "danachUs": 178.5
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · pfall",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 92.352,
+            "LayoutDuration": 3.403,
+            "RecalcStyleDuration": 48.919,
+            "ScriptDuration": 0.982,
+            "ThreadTime": 94.524,
+            "ProcessTime": 136.074
+          },
+          "heapBytes": [
+            4116252,
+            4168544
+          ],
+          "aufbau": {
+            "anzahl": 3
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5021,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 5930,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 10,
+            "UpdateLayer": 482,
+            "RasterTask": 26
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11714,
+            "UpdateLayoutTree": 195949,
+            "Layout": 11158,
+            "PrePaint": 21410,
+            "Paint": 33753,
+            "Layerize": 14833,
+            "Commit": 20846,
+            "TimerFire": 912,
+            "UpdateLayer": 310,
+            "RasterTask": 1591
+          },
+          "stil": {
+            "stil": 5930,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 564,
+            "vorNachGC": []
+          }
+        },
+        {
+          "szene": "Pause · drift",
+          "dauerMs": 4016.6,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 58.432,
+            "LayoutDuration": 3.551,
+            "RecalcStyleDuration": 11.364,
+            "ScriptDuration": 0.945,
+            "ThreadTime": 60.738,
+            "ProcessTime": 105.13
+          },
+          "heapBytes": [
+            4170288,
+            4118196
+          ],
+          "aufbau": {
+            "anzahl": 6
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "TimerFire": 6,
+            "Invalidierung": 4236,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 2259,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "UpdateLayer": 274,
+            "RasterTask": 14,
+            "MajorGC": 2
+          },
+          "mikrosekunden": {
+            "TimerFire": 566,
+            "Invalidierung": 0,
+            "FireAnimationFrame": 10682,
+            "UpdateLayoutTree": 45567,
+            "Layout": 11594,
+            "PrePaint": 24402,
+            "Paint": 33425,
+            "Layerize": 19610,
+            "Commit": 20005,
+            "UpdateLayer": 157,
+            "RasterTask": 1785,
+            "MajorGC": 4418
+          },
+          "stil": {
+            "stil": 2259,
+            "wolken": 0,
+            "kinder": 0,
+            "sechsWolken": 0,
+            "medianUs": null,
+            "vorNachGC": [
+              {
+                "ms": 459,
+                "davorUs": null,
+                "danachUs": null
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · read",
+          "dauerMs": 4016.5,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 81.157,
+            "LayoutDuration": 2.606,
+            "RecalcStyleDuration": 35.484,
+            "ScriptDuration": 0.986,
+            "ThreadTime": 83.571,
+            "ProcessTime": 129.85
+          },
+          "heapBytes": [
+            4119172,
+            4114300
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5393,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6454,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 568,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 7,
+            "UpdateLayer": 325,
+            "RasterTask": 19,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11164,
+            "UpdateLayoutTree": 142389,
+            "Layout": 8193,
+            "PrePaint": 22876,
+            "Paint": 23983,
+            "Layerize": 16707,
+            "Commit": 20073,
+            "TimerFire": 690,
+            "UpdateLayer": 194,
+            "RasterTask": 1867,
+            "MajorGC": 3593
+          },
+          "stil": {
+            "stil": 6454,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 347,
+            "vorNachGC": [
+              {
+                "ms": 3743,
+                "davorUs": 522.5,
+                "danachUs": 180.5
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · breathe",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 86.561,
+            "LayoutDuration": 4.903,
+            "RecalcStyleDuration": 39.403,
+            "ScriptDuration": 1.23,
+            "ThreadTime": 88.687,
+            "ProcessTime": 130.172
+          },
+          "heapBytes": [
+            4115604,
+            4254560
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5593,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6474,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 724,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 11,
+            "UpdateLayer": 360,
+            "RasterTask": 22
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11858,
+            "UpdateLayoutTree": 157553,
+            "Layout": 16945,
+            "PrePaint": 25108,
+            "Paint": 34414,
+            "Layerize": 13961,
+            "Commit": 20684,
+            "TimerFire": 1810,
+            "UpdateLayer": 249,
+            "RasterTask": 1836
+          },
+          "stil": {
+            "stil": 6474,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 392,
+            "vorNachGC": []
+          }
+        },
+        {
+          "szene": "Unverändert",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 92.379,
+            "LayoutDuration": 3.58,
+            "RecalcStyleDuration": 42.798,
+            "ScriptDuration": 0.929,
+            "ThreadTime": 94.755,
+            "ProcessTime": 140.926
+          },
+          "heapBytes": [
+            4255688,
+            4171484
+          ],
+          "aufbau": {
+            "anzahl": 0
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5621,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6595,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "MajorGC": 1,
+            "TimerFire": 5,
+            "UpdateLayer": 264,
+            "RasterTask": 13
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 10041,
+            "UpdateLayoutTree": 171341,
+            "Layout": 11672,
+            "PrePaint": 25520,
+            "Paint": 35894,
+            "Layerize": 20323,
+            "Commit": 20616,
+            "MajorGC": 2284,
+            "TimerFire": 483,
+            "UpdateLayer": 177,
+            "RasterTask": 1718
+          },
+          "stil": {
+            "stil": 6595,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 392,
+            "vorNachGC": [
+              {
+                "ms": 1347,
+                "davorUs": 694,
+                "danachUs": 190.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "runde": 2,
+      "profil": "raspberry_pi",
+      "spur": true,
+      "detail": true,
+      "zeilen": [
+        {
+          "szene": "Unverändert",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 72.869,
+            "LayoutDuration": 3.237,
+            "RecalcStyleDuration": 27.567,
+            "ScriptDuration": 1.11,
+            "ThreadTime": 75.182,
+            "ProcessTime": 121.989
+          },
+          "heapBytes": [
+            5807964,
+            5874512
+          ],
+          "aufbau": {
+            "anzahl": 0
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5633,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6629,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 7,
+            "UpdateLayer": 270,
+            "RasterTask": 16,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11580,
+            "UpdateLayoutTree": 110637,
+            "Layout": 10604,
+            "PrePaint": 23081,
+            "Paint": 32840,
+            "Layerize": 13036,
+            "Commit": 21476,
+            "TimerFire": 687,
+            "UpdateLayer": 197,
+            "RasterTask": 1141,
+            "MajorGC": 1152
+          },
+          "stil": {
+            "stil": 6629,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 235,
+            "vorNachGC": [
+              {
+                "ms": 1986,
+                "davorUs": 316,
+                "danachUs": 190.5
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · breathe",
+          "dauerMs": 4016.6,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 86.066,
+            "LayoutDuration": 3.794,
+            "RecalcStyleDuration": 38.739,
+            "ScriptDuration": 1.263,
+            "ThreadTime": 88.356,
+            "ProcessTime": 135.176
+          },
+          "heapBytes": [
+            5875900,
+            5921820
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5816,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6513,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 724,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 12,
+            "UpdateLayer": 490,
+            "RasterTask": 26,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11308,
+            "UpdateLayoutTree": 155692,
+            "Layout": 12897,
+            "PrePaint": 22462,
+            "Paint": 32790,
+            "Layerize": 18845,
+            "Commit": 20621,
+            "TimerFire": 1811,
+            "UpdateLayer": 286,
+            "RasterTask": 2772,
+            "MajorGC": 1292
+          },
+          "stil": {
+            "stil": 6513,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 413,
+            "vorNachGC": [
+              {
+                "ms": 3202,
+                "davorUs": 588.5,
+                "danachUs": 161
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · read",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 80.182,
+            "LayoutDuration": 2.169,
+            "RecalcStyleDuration": 41.507,
+            "ScriptDuration": 0.878,
+            "ThreadTime": 82.428,
+            "ProcessTime": 122.887
+          },
+          "heapBytes": [
+            5923756,
+            5974660
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5004,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6302,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 498,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 5,
+            "UpdateLayer": 243,
+            "RasterTask": 15
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11091,
+            "UpdateLayoutTree": 166343,
+            "Layout": 6703,
+            "PrePaint": 20995,
+            "Paint": 19312,
+            "Layerize": 8919,
+            "Commit": 20843,
+            "TimerFire": 381,
+            "UpdateLayer": 162,
+            "RasterTask": 1184
+          },
+          "stil": {
+            "stil": 6302,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 454,
+            "vorNachGC": []
+          }
+        },
+        {
+          "szene": "Pause · drift",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 52.092,
+            "LayoutDuration": 3.091,
+            "RecalcStyleDuration": 10.219,
+            "ScriptDuration": 0.882,
+            "ThreadTime": 54.173,
+            "ProcessTime": 96.111
+          },
+          "heapBytes": [
+            5976068,
+            5879868
+          ],
+          "aufbau": {
+            "anzahl": 6
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 4295,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 2315,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 10,
+            "UpdateLayer": 432,
+            "RasterTask": 26,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 9827,
+            "UpdateLayoutTree": 41058,
+            "Layout": 10194,
+            "PrePaint": 21395,
+            "Paint": 32306,
+            "Layerize": 13297,
+            "Commit": 19420,
+            "TimerFire": 711,
+            "UpdateLayer": 236,
+            "RasterTask": 1619,
+            "MajorGC": 2405
+          },
+          "stil": {
+            "stil": 2315,
+            "wolken": 0,
+            "kinder": 0,
+            "sechsWolken": 0,
+            "medianUs": null,
+            "vorNachGC": [
+              {
+                "ms": 1931,
+                "davorUs": null,
+                "danachUs": null
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · pfall",
+          "dauerMs": 4016.434,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 75.912,
+            "LayoutDuration": 3.27,
+            "RecalcStyleDuration": 33.066,
+            "ScriptDuration": 0.861,
+            "ThreadTime": 77.942,
+            "ProcessTime": 115.991
+          },
+          "heapBytes": [
+            5881124,
+            5932588
+          ],
+          "aufbau": {
+            "anzahl": 3
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "RasterTask": 15,
+            "Invalidierung": 4961,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 5872,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "UpdateLayer": 222,
+            "TimerFire": 5
+          },
+          "mikrosekunden": {
+            "RasterTask": 1972,
+            "Invalidierung": 0,
+            "FireAnimationFrame": 10651,
+            "UpdateLayoutTree": 132651,
+            "Layout": 10846,
+            "PrePaint": 20675,
+            "Paint": 33413,
+            "Layerize": 17591,
+            "Commit": 19823,
+            "UpdateLayer": 140,
+            "TimerFire": 381
+          },
+          "stil": {
+            "stil": 5872,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 340,
+            "vorNachGC": []
+          }
+        },
+        {
+          "szene": "Pause · st-dampf",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 80.581,
+            "LayoutDuration": 3.008,
+            "RecalcStyleDuration": 36.538,
+            "ScriptDuration": 0.928,
+            "ThreadTime": 82.959,
+            "ProcessTime": 127.055
+          },
+          "heapBytes": [
+            5933984,
+            5881544
+          ],
+          "aufbau": {
+            "anzahl": 3
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 4427,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 5972,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 482,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 7,
+            "UpdateLayer": 325,
+            "RasterTask": 19,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 10768,
+            "UpdateLayoutTree": 146362,
+            "Layout": 10005,
+            "PrePaint": 20236,
+            "Paint": 29572,
+            "Layerize": 16972,
+            "Commit": 20132,
+            "TimerFire": 709,
+            "UpdateLayer": 230,
+            "RasterTask": 1942,
+            "MajorGC": 3348
+          },
+          "stil": {
+            "stil": 5972,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 331,
+            "vorNachGC": [
+              {
+                "ms": 1308,
+                "davorUs": 570.5,
+                "danachUs": 165
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Pause · st-flamme",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 94.85,
+            "LayoutDuration": 4.168,
+            "RecalcStyleDuration": 47.866,
+            "ScriptDuration": 1.132,
+            "ThreadTime": 97.236,
+            "ProcessTime": 144.563
+          },
+          "heapBytes": [
+            5882852,
+            5879220
+          ],
+          "aufbau": {
+            "anzahl": 1
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 4881,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6478,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 724,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 11,
+            "UpdateLayer": 513,
+            "RasterTask": 27,
+            "MajorGC": 1
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 11060,
+            "UpdateLayoutTree": 192478,
+            "Layout": 14480,
+            "PrePaint": 22725,
+            "Paint": 33545,
+            "Layerize": 13317,
+            "Commit": 21017,
+            "TimerFire": 1559,
+            "UpdateLayer": 303,
+            "RasterTask": 2061,
+            "MajorGC": 2042
+          },
+          "stil": {
+            "stil": 6478,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 539,
+            "vorNachGC": [
+              {
+                "ms": 3534,
+                "davorUs": 658,
+                "danachUs": 200.5
+              }
+            ]
+          }
+        },
+        {
+          "szene": "Unverändert",
+          "dauerMs": 4016.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 242,
+          "msProS": {
+            "TaskDuration": 83.283,
+            "LayoutDuration": 3.17,
+            "RecalcStyleDuration": 39.112,
+            "ScriptDuration": 0.925,
+            "ThreadTime": 85.27,
+            "ProcessTime": 124.72
+          },
+          "heapBytes": [
+            5880468,
+            5936568
+          ],
+          "aufbau": {
+            "anzahl": 0
+          },
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "anzahl": {
+            "Invalidierung": 5660,
+            "FireAnimationFrame": 243,
+            "UpdateLayoutTree": 241,
+            "stilElemente": 6597,
+            "Layout": 241,
+            "PrePaint": 241,
+            "Paint": 723,
+            "Layerize": 241,
+            "Commit": 241,
+            "TimerFire": 5,
+            "UpdateLayer": 289,
+            "RasterTask": 13
+          },
+          "mikrosekunden": {
+            "Invalidierung": 0,
+            "FireAnimationFrame": 9949,
+            "UpdateLayoutTree": 156626,
+            "Layout": 10391,
+            "PrePaint": 22403,
+            "Paint": 31948,
+            "Layerize": 18019,
+            "Commit": 19797,
+            "TimerFire": 503,
+            "UpdateLayer": 175,
+            "RasterTask": 1524
+          },
+          "stil": {
+            "stil": 6597,
+            "wolken": 1446,
+            "kinder": 2892,
+            "sechsWolken": 241,
+            "medianUs": 402,
+            "vorNachGC": []
+          }
+        }
+      ]
+    }
+  ],
+  "komponenten": [
+    {
+      "runde": 1,
+      "profil": "raspberry_pi",
+      "spur": false,
+      "detail": false,
+      "zeilen": [
+        {
+          "szene": "Komplett",
+          "dauerMs": 18532.6,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1113,
+          "msProS": {
+            "TaskDuration": 84.966,
+            "LayoutDuration": 2.366,
+            "RecalcStyleDuration": 36.646,
+            "ScriptDuration": 0.871,
+            "ThreadTime": 87.444,
+            "ProcessTime": 142.322
+          },
+          "heapBytes": [
+            4364008,
+            4717700
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Ohne Beobachter",
+          "dauerMs": 18532.5,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1113,
+          "msProS": {
+            "TaskDuration": 84.129,
+            "LayoutDuration": 2.241,
+            "RecalcStyleDuration": 37.904,
+            "ScriptDuration": 0.852,
+            "ThreadTime": 86.451,
+            "ProcessTime": 138.701
+          },
+          "heapBytes": [
+            4721228,
+            4777452
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Ohne Gefäßfilter",
+          "dauerMs": 18515.9,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1112,
+          "msProS": {
+            "TaskDuration": 88.99,
+            "LayoutDuration": 2.267,
+            "RecalcStyleDuration": 40.443,
+            "ScriptDuration": 0.85,
+            "ThreadTime": 91.274,
+            "ProcessTime": 145.063
+          },
+          "heapBytes": [
+            4607124,
+            4960744
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "SVG-Rauch",
+          "dauerMs": 18532.6,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1113,
+          "msProS": {
+            "TaskDuration": 83.888,
+            "LayoutDuration": 2.236,
+            "RecalcStyleDuration": 40.289,
+            "ScriptDuration": 0.917,
+            "ThreadTime": 85.569,
+            "ProcessTime": 132.363
+          },
+          "heapBytes": [
+            4965032,
+            4944120
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter"
+            ],
+            "bytes": 0,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Komplett",
+          "dauerMs": 18515.9,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1112,
+          "msProS": {
+            "TaskDuration": 91.489,
+            "LayoutDuration": 2.485,
+            "RecalcStyleDuration": 42.941,
+            "ScriptDuration": 0.925,
+            "ThreadTime": 93.778,
+            "ProcessTime": 148.44
+          },
+          "heapBytes": [
+            4955244,
+            5069224
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        }
+      ]
+    },
+    {
+      "runde": 2,
+      "profil": "raspberry_pi",
+      "spur": false,
+      "detail": false,
+      "zeilen": [
+        {
+          "szene": "Komplett",
+          "dauerMs": 18532.7,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1113,
+          "msProS": {
+            "TaskDuration": 90.322,
+            "LayoutDuration": 2.373,
+            "RecalcStyleDuration": 41.313,
+            "ScriptDuration": 0.871,
+            "ThreadTime": 92.942,
+            "ProcessTime": 149.102
+          },
+          "heapBytes": [
+            6571788,
+            6836692
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "SVG-Rauch",
+          "dauerMs": 18549.2,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1114,
+          "msProS": {
+            "TaskDuration": 87.008,
+            "LayoutDuration": 2.365,
+            "RecalcStyleDuration": 42.124,
+            "ScriptDuration": 0.881,
+            "ThreadTime": 88.649,
+            "ProcessTime": 135.056
+          },
+          "heapBytes": [
+            6841512,
+            6847620
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter"
+            ],
+            "bytes": 0,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Ohne Gefäßfilter",
+          "dauerMs": 18515.8,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1112,
+          "msProS": {
+            "TaskDuration": 90.422,
+            "LayoutDuration": 2.253,
+            "RecalcStyleDuration": 42.855,
+            "ScriptDuration": 0.858,
+            "ThreadTime": 93.265,
+            "ProcessTime": 149.065
+          },
+          "heapBytes": [
+            6895872,
+            6894140
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Ohne Beobachter",
+          "dauerMs": 18532.6,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1113,
+          "msProS": {
+            "TaskDuration": 87.816,
+            "LayoutDuration": 2.392,
+            "RecalcStyleDuration": 39.737,
+            "ScriptDuration": 0.784,
+            "ThreadTime": 90.595,
+            "ProcessTime": 145.617
+          },
+          "heapBytes": [
+            6897632,
+            6921508
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        },
+        {
+          "szene": "Komplett",
+          "dauerMs": 18515.9,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "bilder": 1112,
+          "msProS": {
+            "TaskDuration": 88.16,
+            "LayoutDuration": 2.374,
+            "RecalcStyleDuration": 40.906,
+            "ScriptDuration": 0.86,
+            "ThreadTime": 90.901,
+            "ProcessTime": 145.869
+          },
+          "heapBytes": [
+            6572980,
+            5095244
+          ],
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          }
+        }
+      ]
+    }
+  ]
+}

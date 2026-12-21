@@ -3,6 +3,11 @@
 const STYLE_COFFEE = `
   .cup, .cfoam, .cup > g > g, .cup .ttag, .cup .cst { display: none; }
   .coffee .cup { display: inline; }
+  /* Nur die Filter der unsichtbaren Gefäße. Die Pfoten folgen wie bisher
+     dem Fell. Beim Einblenden mitten im Lichtwechsel übernimmt die Tasse
+     die noch laufende Phase desselben Filters am Schal (siehe hybrid.js). */
+  .scene.pi .pika:not(.coffee) .cup > g > g > :not(.cps) { transition: none; }
+  .pika .cup.pi-anfang > g > g > :not(.cps) { filter: var(--pi-anfang) !important; transition: none; }
   .ck-glass .cup .k-glass, .ck-capp .cup .k-capp, .ck-esp .cup .k-esp, .ck-mug .cup .k-mug, .ck-tea .cup .ttag { display: inline; }
   .ck-milk .cup .cof { fill: #f7efe2; }
   .ck-tea .cup .lqs { fill: #c98a3a; }

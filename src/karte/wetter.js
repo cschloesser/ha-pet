@@ -1,6 +1,7 @@
 // Wetter: Lage lesen, Verlauf, Wolken, Niederschlag, Wind, Blitz, Regenbogen
 
-import { clamp, seeded } from '../logik/hilfen.js';
+import { clamp } from '../logik/hilfen.js';
+import { fallEbenen, fallHtml } from '../grafik/niederschlag.js';
 import { skyPos } from '../logik/himmel.js';
 import {
   windDeg, numAttr, windKmh, WEATHER, WX_HOLD, WX_LATE, WX_RETRY, wxCover, starOp, wxTemp, WX_KEEP, wxLogAdd, wxRows,
@@ -243,6 +244,7 @@ export class Wetter {
     const n = Math.round((cover / 100) * this._el.clouds.length);
     this._el.clouds.forEach((c, i) => c.classList.toggle('on', i < n));
     this._setPrecip(fx.rain, fx.snow);
+    this._pi?.vormerken();
     this._light();
     this._bowSync();
     const p = this._el.pika.classList;
@@ -283,31 +285,9 @@ export class Wetter {
     }
     sets[kind] = null;
     if (!n) return;
-    const snow = kind === 's';
-    const K = snow ? 2 : 1;
-    const u = (i, j, a, b) => a + seeded(K, i, j) * (b - a);
-    // Jedes Teilchen steht zweimal in seiner Ebene, eine halbe Ebenenhöhe auseinander (siehe .precip .pl)
-    const twice = (y, style) => `<i class="${kind}" style="top:${y.toFixed(1)}%;${style}"></i>`
-      + `<i class="${kind}" style="top:${(y + 50).toFixed(1)}%;${style}"></i>`;
-    const one = (i) => {
-      const at = `left:${u(i, 1, 0, 100).toFixed(1)}%`;
-      if (!snow) return twice(u(i, 0, 0, 50), `${at};opacity:${u(i, 2, 0.45, 0.95).toFixed(2)}`);
-      const s = u(i, 3, 2.5, 5).toFixed(1);
-      return twice(u(i, 0, 0, 50), `${at};width:${s}px;height:${s}px;opacity:${u(i, 2, 0.6, 1).toFixed(2)}`);
-    };
-    // Dauer einer Runde (1,2 Kartenhöhen): Regen 1,85–2,75 Höhen/s, Schnee 0,14–0,21 Höhen/s
-    const durs = snow ? [8.6, 7.1, 5.7] : [0.65, 0.53, 0.44];
-    const sways = snow ? [7.7, 6.3, 5.3] : null;
-    const t = Date.now() / 1000;
     const el = document.createElement('div');
     el.className = 'pset';
-    el.innerHTML = durs.map((d, l) => {
-      let h = '';
-      for (let i = l; i < n; i += durs.length) h += one(i);
-      const muster = `<div class="pm">${h}</div>`;
-      const inner = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${muster}</div>` : muster;
-      return `<div class="pl" style="--pd:${d}s;animation-delay:${(-((t + seeded(K, l) * d) % d)).toFixed(2)}s">${inner}</div>`;
-    }).join('');
+    el.innerHTML = fallHtml(kind, fallEbenen(kind, n, Date.now() / 1000));
     this._el.precip.appendChild(el);
     void el.offsetWidth; // erst ohne Deckkraft im Bild, dann einblenden
     el.classList.add('on');

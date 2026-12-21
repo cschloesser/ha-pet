@@ -1,0 +1,38 @@
+{
+  "software": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:30:12.085Z",
+    "software": true,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "version": "0.67.1",
+    "anzahl": 40,
+    "sofortMitLeerenObjekten": 31,
+    "restNachEinemBild": 0
+  },
+  "gpu": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:30:22.781Z",
+    "software": false,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "version": "0.67.1",
+    "anzahl": 40,
+    "sofortMitLeerenObjekten": 1,
+    "restNachEinemBild": 0
+  }
+}

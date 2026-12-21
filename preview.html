@@ -734,6 +734,7 @@
     }
   }
   const basis = { name: 'Pika', entity: 'input_text.pika_status', plan_entity: 'input_text.pika_plan', garden_entity: GARTEN_ID };
+  if (new URLSearchParams(location.search).get('renderer') === 'raspberry_pi') basis.renderer = 'raspberry_pi';
   cards.forEach((c) => c.setConfig(basis));
   push();
 

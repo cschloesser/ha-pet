@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pika · Bildvergleich</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #233831; background: #f7f5eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1540px; padding: 28px clamp(16px, 3vw, 52px); }
+  header, nav, .steuerung, .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  header, .zeile { justify-content: space-between; }
+  h1 { font-size: clamp(24px, 3vw, 36px); letter-spacing: -.03em; margin: 2px 0 10px; }
+  p { line-height: 1.5; margin: 0; }
+  small { font-size: 13px; font-weight: 650; color: #48665b; }
+  button, select { font: inherit; font-weight: 550; color: inherit; background: #fffef9; border: 1px solid #bed0bf;
+    padding: 10px 15px; border-radius: 9px; cursor: pointer; min-height: 44px; }
+  button[aria-pressed=true] { color: white; background: #19584a; border-color: #19584a; }
+  :focus-visible { outline: 3px solid #cd682f; outline-offset: 3px; }
+  .steuerung { margin: 15px 0 20px; padding-top: 16px; border-top: 1px solid #cbd4c8; }
+  .steuerung select { flex: 1; min-width: 13rem; }
+  .steuerung button { font-size: 22px; line-height: 1; }
+  .galerie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 9px; font-weight: 650; }
+  a { color: #1d5e51; text-underline-offset: .2em; }
+  figcaption a { font-size: 13px; font-weight: 500; }
+  img { display: block; width: 100%; height: auto; border-radius: 12px; }
+  #daten { margin: 20px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  #daten div { padding: 12px 0; border-top: 2px solid #ccd5c8; }
+  #daten b { display: block; font-size: 23px; font-variant-numeric: tabular-nums; }
+  details { margin: 16px 0 24px; }
+  summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
+  #vergleich { max-width: 1024px; margin: auto; }
+  #buehne { position: relative; }
+  #buehne img + img { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--teiler)); }
+  #buehne i { position: absolute; top: 0; bottom: 0; left: var(--teiler); width: 2px; background: #fff; box-shadow: 0 0 3px #264238; }
+  input { width: 100%; accent-color: #19584a; margin: 14px 0; }
+  #info { font-size: 14px; color: #4a5d55; max-width: 100ch; }
+  @media(max-width: 740px) { .galerie { grid-template-columns: 1fr; } #daten { grid-template-columns: 1fr 1fr; } }
+  @media(max-width: 560px) {
+    .steuerung { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+    .steuerung select { grid-row: 1; grid-column: 1 / -1; min-width: 0; width: 100%; }
+    #phase { grid-row: 2; grid-column: 2; text-align: center; }
+  }
+</style>
+<header>
+  <div><small id="quelle"></small><h1>Pika im Bildvergleich</h1></div>
+  <nav aria-label="Bildpaar">
+    <button id="stand" aria-pressed="false">Ausgang und Standard</button>
+    <button id="pi" aria-pressed="true">Standard und Raspberry Pi</button>
+  </nav>
+</header>
+<div class="steuerung">
+  <button id="links" aria-label="Vorheriges Motiv">←</button>
+  <select id="motiv" aria-label="Motiv"></select>
+  <button id="rechts" aria-label="Nächstes Motiv">→</button>
+  <small id="phase" aria-live="polite"></small>
+</div>
+<div class="galerie">
+  <figure><figcaption><span id="titelA"></span><a id="linkA" target="_blank">Originalgröße</a></figcaption><img id="fotoA" alt=""></figure>
+  <figure><figcaption><span id="titelB"></span><a id="linkB" target="_blank">Originalgröße</a></figcaption><img id="fotoB" alt=""></figure>
+</div>
+<section id="daten" aria-live="polite"></section>
+<p id="info"></p>
+<details open>
+  <summary>Beide Bilder und Differenz × 8</summary>
+  <a id="triptychon" target="_blank"><img id="diff" alt="Bilder nebeneinander und achtfach verstärkte RGB-Abweichung"></a>
+</details>
+<details>
+  <summary>Mit dem Schieberegler vergleichen</summary>
+  <div id="vergleich">
+    <div id="buehne" style="--teiler:50%"><img id="vorher" alt=""><img id="nachher" alt=""><i></i></div>
+    <input id="regler" type="range" min="0" max="100" step="0.1" value="50" aria-label="Trennlinie verschieben">
+  </div>
+</details>
+<script id="datenquelle" type="application/json">DATEN_HIER</script>
+<script>
+  const id = s => document.getElementById(s);
+  const { system, unterschiede, phasen, version, original, dpr } = JSON.parse(id('datenquelle').textContent);
+  const namen = {
+    tag: 'Warmer Tag', kalt: 'Kalte Wiese', rauchring: 'Rauchring', abendwind: 'Dämmerung und Wind', nacht: 'Nacht',
+    'wende-anlauf': 'Wende im Anlauf', 'wende-front': 'Pika und Pino von vorn', 'wende-ziel': 'Wende zum Ziel',
+    gegenwende: 'Gegenwende', sprung: 'Sprung auf den Stein', regen: 'Regen', regenwechsel: 'Regen wird stärker',
+    starkregen: 'Starkregen', blattschirm: 'Wende unter dem Blattschirm', tuer: 'Eintritt',
+    oeffnen: 'Kreisblende öffnet', 'oeffnen-spaet': 'Vor dem Öffnen des Baus', lesen: 'Lesen bei Regen',
+    'vor-bau': 'Nach dem Laternenlauf', 'blick-hinein': 'Die Blende öffnet sich', 'an-der-tuer': 'Im Bau',
+    bettsprung: 'Sprung aufs Bett', bettdecke: 'Unter die Decke', leselicht: 'Leselicht an', 'buch-auf': 'Buch auf',
+    'im-bett': 'Lesen im Bett', blatt: 'Umblättern', flackern: 'Blick zur Lampe', weiterlesen: 'Weiterlesen',
+    'muetze-ab': 'Mütze ab', 'aus-dem-bett': 'Sprung aus dem Bett', 'blick-hinaus': 'Die Blende schließt sich',
+    'wieder-draussen': 'Wieder draußen',
+    schliessen: 'Kreisblende schließt', 'schliessen-spaet': 'Kurz vor dem Schließen', austritt: 'Wieder draußen',
+    schneeregen: 'Regen geht in Schnee über', schnee: 'Schnee', schneewind: 'Schneefall im Wind',
+    'briefkasten-wahl': 'Pinos Briefkasten', 'briefkasten-tipp': 'Tipp auf die Fahne',
+    'flaschenpost-wahl': 'Post am Waldsee', 'flaschenpost-tipp': 'Tipp auf das Wasser',
+    'tasse-spaet': 'Tasse im Lichtwechsel', 'tasse-umkehr': 'Tasse nach Lichtumkehr',
+    'muetze-spaet': 'Mütze im Lichtwechsel', 'buch-spaet': 'Buch im Lichtwechsel',
+    'schatz-wahl': 'Rufus auf Schatzsuche', 'schatz-tipp': 'Tipp auf die Dose',
+    schmal: 'Schmale Karte', kaffee: 'Cappuccino', buch: 'Buch bei Lichtwechsel', ukulele: 'Ukulele',
+  };
+  for (const [motiv, text] of Object.entries({
+    wiese: 'Vor dem Gartenbesuch', hinweg: 'Hinweg', garten: 'Ankunft im Garten',
+    beet: 'Am Erdbeerbeet', rueckweg: 'Rückweg', heimkehr: 'Wieder am Bau',
+  })) {
+    namen[motiv + '-hell'] = text + ' am Tag';
+    namen[motiv + '-dunkel'] = text + ' bei Nacht';
+  }
+  const zahl = n => n.toLocaleString('de-DE', { maximumFractionDigits: 6 });
+  const auswahl = id('motiv');
+  for (const [i, p] of phasen.entries()) auswahl.add(new Option(String(i+1).padStart(2,'0') + '   ' + (namen[p.name] || p.name), p.name));
+  let paar = 'pi';
+  id('quelle').textContent = 'Desktop · ' + system.browser + (system.software ? ' · Software-Rasterung' : ' · ' + system.grafik.geraet) + ' · DPR ' + dpr;
+  function zeigen() {
+    const p = phasen[auswahl.selectedIndex];
+    const d = unterschiede[p.name][paar];
+    const pi = paar === 'pi';
+    const a = pi ? 'standard' : 'original', b = pi ? 'raspberry_pi' : 'standard';
+    const pfad = s => p.name + '-' + s + '.png';
+    id('stand').setAttribute('aria-pressed', !pi);
+    id('pi').setAttribute('aria-pressed', pi);
+    id('titelA').textContent = pi ? 'Standard ' + version : 'Ausgang ' + original;
+    id('titelB').textContent = (pi ? 'Raspberry Pi ' : 'Standard ') + version;
+    id('fotoA').src = id('vorher').src = id('linkA').href = pfad(a);
+    id('fotoB').src = id('nachher').src = id('linkB').href = pfad(b);
+    for(const k of ['A','B']) id('foto'+k).alt = (namen[p.name] || p.name) + ' · ' + id('titel'+k).textContent;
+    id('diff').src = id('triptychon').href = pfad(paar);
+    id('phase').textContent = d.w + ' × ' + d.h + ' · ' + zahl(p.t) + ' ms auf der Testuhr'
+      + (p.wende != null ? ' · Wende ' + zahl(p.wende) + ' ms' : p.blende != null ? ' · Blende ' + zahl(p.blende) + ' ms' : '');
+    id('daten').replaceChildren();
+    for(const [text,wert] of [['Abweichende Pixel',d.pixel],['Über 16 Stufen',d.ueber16],['Maximum je Kanal',d.max],['Mittlerer Abstand',d.mae]]) {
+      const feld = document.createElement('div'), z = document.createElement('b'), titel = document.createElement('small');
+      titel.textContent = text; z.textContent = zahl(wert);
+      feld.append(titel,z); id('daten').append(feld);
+    }
+    id('info').textContent = 'Verglichen werden alle Pixel bei gleicher Phase. Die Abstände gelten für Rot, Grün und Blau auf einer Skala von 0 bis 255. Schwarz im Differenzbild bedeutet Übereinstimmung. Ein Klick öffnet die PNG-Datei in Originalgröße.';
+    history.replaceState(null,'','#'+paar+'/'+p.name);
+  }
+  const [modus, motiv] = location.hash.slice(1).split('/');
+  if (modus === 'stand') paar = 'stand';
+  auswahl.value = [motiv, 'im-bett', 'beet-hell', 'wende-front'].find(k => Object.hasOwn(unterschiede, k)) ?? phasen[0].name;
+  auswahl.onchange = zeigen;
+  for(const name of ['pi','stand']) id(name).onclick = () => { paar = name; zeigen(); };
+  for(const [name, delta] of [['links', -1],['rechts', 1]]) id(name).onclick = () => {
+    auswahl.selectedIndex = (auswahl.selectedIndex + delta + phasen.length) % phasen.length;
+    zeigen();
+  };
+  id('regler').oninput = e => id('buehne').style.setProperty('--teiler', e.target.value + '%');
+  zeigen();
+</script>
+</html>

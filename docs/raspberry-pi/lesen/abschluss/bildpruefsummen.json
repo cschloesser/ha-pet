@@ -1,0 +1,244 @@
+{
+  "algorithmus": "SHA-256",
+  "dpr": 1,
+  "vorher": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T07:44:52.712Z",
+    "software": true,
+    "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    }
+  },
+  "nachher": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T17:53:55.991Z",
+    "software": true,
+    "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    }
+  },
+  "bilder": [
+    {
+      "profil": "standard",
+      "motiv": "vor-bau",
+      "ms": 65200,
+      "vorher": "7ad929f3f937e2c734ffd7f4e0be4b395ca8f1249b1a14dedc1f721e8c0d3cdb",
+      "nachher": "7ad929f3f937e2c734ffd7f4e0be4b395ca8f1249b1a14dedc1f721e8c0d3cdb"
+    },
+    {
+      "profil": "standard",
+      "motiv": "blick-hinein",
+      "ms": 66770,
+      "vorher": "81ca358cebe35c3a4c0170b65b36f31e7c35028fcac65fe50dbcae7ce28f029f",
+      "nachher": "81ca358cebe35c3a4c0170b65b36f31e7c35028fcac65fe50dbcae7ce28f029f"
+    },
+    {
+      "profil": "standard",
+      "motiv": "an-der-tuer",
+      "ms": 68470,
+      "vorher": "19a0787ce2c06d05faea03a3fe93b0b904dbc6481702f32aba4a16821c113d50",
+      "nachher": "19a0787ce2c06d05faea03a3fe93b0b904dbc6481702f32aba4a16821c113d50"
+    },
+    {
+      "profil": "standard",
+      "motiv": "bettsprung",
+      "ms": 72150,
+      "vorher": "e70af34d10e9df686efdd1e56e23071ae3b3bdb571a275ef6dff93eaa66e94ff",
+      "nachher": "e70af34d10e9df686efdd1e56e23071ae3b3bdb571a275ef6dff93eaa66e94ff"
+    },
+    {
+      "profil": "standard",
+      "motiv": "bettdecke",
+      "ms": 72310,
+      "vorher": "b218c9197836cd396dd507340c0a9c306506d66fe38b1f354dffc6093d0d2530",
+      "nachher": "b218c9197836cd396dd507340c0a9c306506d66fe38b1f354dffc6093d0d2530"
+    },
+    {
+      "profil": "standard",
+      "motiv": "leselicht",
+      "ms": 73560,
+      "vorher": "7c6feabc15042f6a0559d08d42699383302f28365e3c16f93e2d56f2a4081dde",
+      "nachher": "7c6feabc15042f6a0559d08d42699383302f28365e3c16f93e2d56f2a4081dde"
+    },
+    {
+      "profil": "standard",
+      "motiv": "buch-auf",
+      "ms": 74275,
+      "vorher": "48f7fd831ec77befa5302f30076d333c05ac4636466693c61ef2777ea114831c",
+      "nachher": "48f7fd831ec77befa5302f30076d333c05ac4636466693c61ef2777ea114831c"
+    },
+    {
+      "profil": "standard",
+      "motiv": "im-bett",
+      "ms": 76870,
+      "vorher": "7c5d65db4cf682c26ce164cceb36ef0b7fd97f3027813dcf5d01fb2bb80b0b11",
+      "nachher": "7c5d65db4cf682c26ce164cceb36ef0b7fd97f3027813dcf5d01fb2bb80b0b11"
+    },
+    {
+      "profil": "standard",
+      "motiv": "blatt",
+      "ms": 78020,
+      "vorher": "0565ccf2b29899cbd850ea5b9c4d5a8bea0d72718ef1d71d95cef52c9687df6f",
+      "nachher": "0565ccf2b29899cbd850ea5b9c4d5a8bea0d72718ef1d71d95cef52c9687df6f"
+    },
+    {
+      "profil": "standard",
+      "motiv": "flackern",
+      "ms": 78630,
+      "vorher": "5d88823563976f4b1a472a7ee0738edbe5de7db15110a6c009324c4d23590fd2",
+      "nachher": "5d88823563976f4b1a472a7ee0738edbe5de7db15110a6c009324c4d23590fd2"
+    },
+    {
+      "profil": "standard",
+      "motiv": "weiterlesen",
+      "ms": 82220,
+      "vorher": "f7b7b1f41787744e030d5b9d7d23b3e1b930ecbdcb56ba3a2de3e2dcc18fb79f",
+      "nachher": "f7b7b1f41787744e030d5b9d7d23b3e1b930ecbdcb56ba3a2de3e2dcc18fb79f"
+    },
+    {
+      "profil": "standard",
+      "motiv": "muetze-ab",
+      "ms": 86030,
+      "vorher": "570f48b93913f1696e4c53cf53f3c16b00919ed206318df8500b72698d6f0867",
+      "nachher": "570f48b93913f1696e4c53cf53f3c16b00919ed206318df8500b72698d6f0867"
+    },
+    {
+      "profil": "standard",
+      "motiv": "aus-dem-bett",
+      "ms": 86545,
+      "vorher": "d2510dbc958deb598a75cb4d48d4a4430f8c6eca94f2b7d4c1c77675979ad7c3",
+      "nachher": "d2510dbc958deb598a75cb4d48d4a4430f8c6eca94f2b7d4c1c77675979ad7c3"
+    },
+    {
+      "profil": "standard",
+      "motiv": "blick-hinaus",
+      "ms": 90270,
+      "vorher": "80e35699b31262e236f79c5d70d7afa204af47af25a55257060c79a9fa3dca47",
+      "nachher": "80e35699b31262e236f79c5d70d7afa204af47af25a55257060c79a9fa3dca47"
+    },
+    {
+      "profil": "standard",
+      "motiv": "wieder-draussen",
+      "ms": 91745,
+      "vorher": "b8c0d54fdd579b46179475d8b058e3860c8a0b18bb73bf1f983c0eba9bea8ab2",
+      "nachher": "b8c0d54fdd579b46179475d8b058e3860c8a0b18bb73bf1f983c0eba9bea8ab2"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "vor-bau",
+      "ms": 65200,
+      "vorher": "8e4d9f6b697fd90d10110886fb0be324baee0b5e1034748fad20eeb42a2817ec",
+      "nachher": "8e4d9f6b697fd90d10110886fb0be324baee0b5e1034748fad20eeb42a2817ec"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "blick-hinein",
+      "ms": 66770,
+      "vorher": "81ca358cebe35c3a4c0170b65b36f31e7c35028fcac65fe50dbcae7ce28f029f",
+      "nachher": "81ca358cebe35c3a4c0170b65b36f31e7c35028fcac65fe50dbcae7ce28f029f"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "an-der-tuer",
+      "ms": 68470,
+      "vorher": "19a0787ce2c06d05faea03a3fe93b0b904dbc6481702f32aba4a16821c113d50",
+      "nachher": "19a0787ce2c06d05faea03a3fe93b0b904dbc6481702f32aba4a16821c113d50"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "bettsprung",
+      "ms": 72150,
+      "vorher": "e70af34d10e9df686efdd1e56e23071ae3b3bdb571a275ef6dff93eaa66e94ff",
+      "nachher": "e70af34d10e9df686efdd1e56e23071ae3b3bdb571a275ef6dff93eaa66e94ff"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "bettdecke",
+      "ms": 72310,
+      "vorher": "b218c9197836cd396dd507340c0a9c306506d66fe38b1f354dffc6093d0d2530",
+      "nachher": "b218c9197836cd396dd507340c0a9c306506d66fe38b1f354dffc6093d0d2530"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "leselicht",
+      "ms": 73560,
+      "vorher": "7c6feabc15042f6a0559d08d42699383302f28365e3c16f93e2d56f2a4081dde",
+      "nachher": "7c6feabc15042f6a0559d08d42699383302f28365e3c16f93e2d56f2a4081dde"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "buch-auf",
+      "ms": 74275,
+      "vorher": "48f7fd831ec77befa5302f30076d333c05ac4636466693c61ef2777ea114831c",
+      "nachher": "48f7fd831ec77befa5302f30076d333c05ac4636466693c61ef2777ea114831c"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "im-bett",
+      "ms": 76870,
+      "vorher": "7c5d65db4cf682c26ce164cceb36ef0b7fd97f3027813dcf5d01fb2bb80b0b11",
+      "nachher": "7c5d65db4cf682c26ce164cceb36ef0b7fd97f3027813dcf5d01fb2bb80b0b11"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "blatt",
+      "ms": 78020,
+      "vorher": "0565ccf2b29899cbd850ea5b9c4d5a8bea0d72718ef1d71d95cef52c9687df6f",
+      "nachher": "0565ccf2b29899cbd850ea5b9c4d5a8bea0d72718ef1d71d95cef52c9687df6f"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "flackern",
+      "ms": 78630,
+      "vorher": "5d88823563976f4b1a472a7ee0738edbe5de7db15110a6c009324c4d23590fd2",
+      "nachher": "5d88823563976f4b1a472a7ee0738edbe5de7db15110a6c009324c4d23590fd2"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "weiterlesen",
+      "ms": 82220,
+      "vorher": "f7b7b1f41787744e030d5b9d7d23b3e1b930ecbdcb56ba3a2de3e2dcc18fb79f",
+      "nachher": "f7b7b1f41787744e030d5b9d7d23b3e1b930ecbdcb56ba3a2de3e2dcc18fb79f"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "muetze-ab",
+      "ms": 86030,
+      "vorher": "570f48b93913f1696e4c53cf53f3c16b00919ed206318df8500b72698d6f0867",
+      "nachher": "570f48b93913f1696e4c53cf53f3c16b00919ed206318df8500b72698d6f0867"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "aus-dem-bett",
+      "ms": 86545,
+      "vorher": "d2510dbc958deb598a75cb4d48d4a4430f8c6eca94f2b7d4c1c77675979ad7c3",
+      "nachher": "d2510dbc958deb598a75cb4d48d4a4430f8c6eca94f2b7d4c1c77675979ad7c3"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "blick-hinaus",
+      "ms": 90270,
+      "vorher": "80e35699b31262e236f79c5d70d7afa204af47af25a55257060c79a9fa3dca47",
+      "nachher": "80e35699b31262e236f79c5d70d7afa204af47af25a55257060c79a9fa3dca47"
+    },
+    {
+      "profil": "raspberry_pi",
+      "motiv": "wieder-draussen",
+      "ms": 91745,
+      "vorher": "b996b4087a07ce4fb8a485a3bfdec87cf398bab5fe5cfd0d7721efc50d4dc516",
+      "nachher": "b996b4087a07ce4fb8a485a3bfdec87cf398bab5fe5cfd0d7721efc50d4dc516"
+    }
+  ]
+}

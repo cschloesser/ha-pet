@@ -63,7 +63,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.66.0";
+  var VERSION = "0.67.1";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -95,6 +95,7 @@
     show_stats: true,
     large_controls: false,
     pixel_aspect: 1,
+    renderer: "standard",
     height: 180,
     // Haus-Bote: Geräte, deren Fortschritt und Fertig-Zustand der Pika zeigt (siehe src/karte/haus-bote.js)
     appliances: null,
@@ -182,6 +183,7 @@
   };
   var CFG_WAIT = 6e4;
   var EDITOR_LABEL = {
+    renderer: "Darstellung",
     large_controls: "Große Bedienelemente",
     pixel_aspect: "Pixelbreite geteilt durch Pixelhöhe",
     name: "Name",
@@ -224,6 +226,7 @@
     depth: "Tiefe (Pika und Besuch laufen auch auf einer hinteren Spur)"
   };
   var EDITOR_HELP = {
+    renderer: "Raspberry Pi nutzt Canvas für einzelne Teile dieser Karte. Bei Problemen bleibt die normale Grafik sichtbar.",
     large_controls: "Vergrößert die Statusleiste und die Knöpfe für Futter und Päckchen, wenn genug Platz ist.",
     pixel_aspect: "Für quadratische Pixel bei 1 lassen. Wirkt ein Kreis zu breit, seine gemessene Breite durch seine Höhe teilen.",
     entity: "Damit alle Geräte denselben Pika sehen. Leer: nur in diesem Browser.",
@@ -258,11 +261,11 @@
   var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   var clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   var pause = (ms) => new Promise((r) => setTimeout(r, ms));
-  var pauseBis = (ms, ...gruppen) => new Promise((weiter) => {
+  var pauseBis = (ms, ...gruppen) => new Promise((weiter2) => {
     const fertig = () => {
       clearTimeout(timer);
       for (const g of gruppen) g?.delete(fertig);
-      weiter();
+      weiter2();
     };
     const timer = setTimeout(fertig, ms);
     for (const g of gruppen) g?.add(fertig);
@@ -2501,6 +2504,54 @@
     return nachHinten ? [v, h] : [h, v];
   };
 
+  // src/grafik/niederschlag.js
+  var NIEDERSCHLAG = {
+    flocke: "#fff",
+    tropfen: ["rgba(255, 255, 255, 0)", "rgba(215, 232, 255, .85)"],
+    breite: 1.5,
+    hoehe: 0.08
+  };
+  function fallEbenen(kind, n, t) {
+    const schnee = kind === "s";
+    const k = schnee ? 2 : 1;
+    const u = (i, j, a, b) => a + seeded(k, i, j) * (b - a);
+    const dauern = schnee ? [8.6, 7.1, 5.7] : [0.65, 0.53, 0.44];
+    return dauern.map((dauer, l) => {
+      const pendel = schnee ? [7.7, 6.3, 5.3][l] : 0;
+      const teilchen = [];
+      for (let i = l; i < n; i += dauern.length) {
+        const y = u(i, 0, 0, 50);
+        teilchen.push({
+          x: u(i, 1, 0, 100).toFixed(1),
+          y: y.toFixed(1),
+          y2: (y + 50).toFixed(1),
+          deckkraft: (schnee ? u(i, 2, 0.6, 1) : u(i, 2, 0.45, 0.95)).toFixed(2),
+          groesse: schnee ? u(i, 3, 2.5, 5).toFixed(1) : null
+        });
+      }
+      return {
+        dauer,
+        phase: (-((t + seeded(k, l) * dauer) % dauer)).toFixed(2),
+        pendel,
+        versatz: pendel && (-(t % pendel)).toFixed(2),
+        teilchen
+      };
+    });
+  }
+  function fallHtml(kind, ebenen, mitTeilchen = true) {
+    return ebenen.map(({ dauer, phase: phase2, pendel, versatz, teilchen }) => {
+      let h = "";
+      if (mitTeilchen) for (const { x, y, y2, deckkraft, groesse } of teilchen) {
+        const mass = groesse ? `width:${groesse}px;height:${groesse}px;` : "";
+        const stil = `left:${x}%;${mass}opacity:${deckkraft}`;
+        h += `<i class="${kind}" style="top:${y}%;${stil}"></i><i class="${kind}" style="top:${y2}%;${stil}"></i>`;
+      }
+      const muster = `<div class="pm">${h}</div>`;
+      const innen = pendel ? `<div class="pw" style="--pw:${pendel}s;animation-delay:${versatz}s">${muster}</div>` : muster;
+      return `<div class="pl" style="--pd:${dauer}s;animation-delay:${phase2}s">${innen}</div>`;
+    }).join("");
+  }
+
   // src/grafik/areale.js
   var HOLE_GRAD = `<radialGradient id="holeg" cx=".5" cy=".9" r=".85">
       <stop offset="0" stop-color="#0d0907"/><stop offset="1" stop-color="#3b302a"/></radialGradient>`;
@@ -3251,12 +3302,20 @@
      so bleibt jede Wolke bei einem Windwechsel, wo sie ist. */
   .cloud {
     position: absolute; left: calc(var(--H) * -.6); width: calc(var(--H) * .42 * var(--s)); height: calc(var(--H) * .1 * var(--s));
-    border-radius: 999px; background: var(--cloud, #fff); opacity: 0; transition: opacity 3s, background 3s;
+    border-radius: 999px; color: var(--cloud, #fff); background: currentColor; opacity: 0; transition: opacity 3s, color 3s;
     animation: drift var(--d) linear infinite; animation-delay: var(--dl);
   }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .cloud::before { width: 45%; aspect-ratio: 1; left: 15%; bottom: 30%; }
-  .cloud::after { width: 32%; aspect-ratio: 1; left: 50%; bottom: 35%; }
+  /* Normal sitzen beide Kuppen direkt auf der Wolke. Bei jedem Schritt von drift rechnet Chromium
+     sonst auch deren geerbten Hintergrund neu. Im Pi-Profil liegt dieselbe Form auf einem eigenen
+     Kind. currentColor folgt der einen laufenden Farbe auch bei einem Profilwechsel mitten im Regen. */
+  .pi-wolke { position: absolute; inset: 0; pointer-events: none; }
+  .cloud:empty::before, .cloud:empty::after { background: inherit; }
+  .pi-wolke::before, .pi-wolke::after { background: currentColor; }
+  :is(.cloud:empty, .pi-wolke)::before, :is(.cloud:empty, .pi-wolke)::after {
+    content: ''; position: absolute; border-radius: 50%;
+  }
+  :is(.cloud:empty, .pi-wolke)::before { width: 45%; aspect-ratio: 1; left: 15%; bottom: 30%; }
+  :is(.cloud:empty, .pi-wolke)::after { width: 32%; aspect-ratio: 1; left: 50%; bottom: 35%; }
   /* Ausgeblendete Wolken (und Nebel) stehen still: jede laufende Animation hält die Bildwiederholung in Gang */
   .cloud:not(.on), .scene:not(.foggy) .fog i { animation-play-state: paused; }
   .cloud.on { opacity: .92; }
@@ -3393,15 +3452,25 @@
   @keyframes ktail { from { transform: skewX(-14deg); } to { transform: skewX(14deg); } }
   .pane { fill: #cfe6f2; }
   /* Schornsteinrauch bei Kälte und abends, zieht mit dem Wind */
-  .smoke circle { fill: #eef1f4; opacity: 0; transform-box: fill-box; transform-origin: center; }
-  .chilly .smoke circle, .dusk .smoke circle, .night .smoke circle { animation: smoke 6s linear infinite; }
-  .smoke circle:nth-child(2) { animation-delay: -2s; }
-  .smoke circle:nth-child(3) { animation-delay: -4s; }
-  .night .smoke circle { fill: #8f99ad; }
+  .smoke :is(circle, canvas) { fill: #eef1f4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .chilly .smoke :is(circle, canvas), .dusk .smoke :is(circle, canvas), .night .smoke :is(circle, canvas) { animation: smoke 6s linear infinite; }
+  .smoke :is(circle, canvas):nth-child(2) { animation-delay: -2s; }
+  .smoke :is(circle, canvas):nth-child(3) { animation-delay: -4s; }
+  .night .smoke :is(circle, canvas) { fill: #8f99ad; }
+  /* Die fertigen drei kleinen Zeichnungen ersetzen nur die Kreise. Das SVG
+     mit Licht, Fenster und antippbarem Rauchring bleibt an seinem Ort. */
+  .pi-rauch { position: absolute; z-index: ${BZ.licht}; transform-origin: 0 0; pointer-events: none; }
+  .pi-rauch canvas { position: absolute; }
+  /* Erst hinter der vollständig geöffneten Rückwand oder der Ausflugskulisse.
+     Der Schornstein liegt links vom Fenster. Im Garten verschwindet er mit
+     der ganzen Lichtebene. visibility erhält die drei Rauchphasen. */
+  .scene:is(.raum-offen, .auf-ausflug) .pi-rauch { visibility: hidden; }
+  .pi-rauch + .lights .smoke { display: none; }
+  .pi-rauch + .lights .smoke circle { animation: none !important; }
   @keyframes smoke {
     0% { transform: translate(0, 0) scale(.6); opacity: 0; }
     15% { opacity: .75; }
-    100% { transform: translate(var(--smx, -6px), -16px) scale(2.3); opacity: 0; }
+    100% { transform: translate(calc(var(--smx, -6px) * var(--smu, 1)), calc(-16px * var(--smu, 1))) scale(2.3); opacity: 0; }
   }
   .mtns .mtn { display: none; }
   .areal-alpin .mtns .mtn { display: inline; }
@@ -3505,10 +3574,10 @@
   @keyframes psway { 25% { transform: translateX(8px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .precip i { position: absolute; }
   .precip .r {
-    width: 1.5px; height: calc(var(--H) * .08); border-radius: 1px;
-    background: linear-gradient(rgba(255, 255, 255, 0), rgba(215, 232, 255, .85));
+    width: ${NIEDERSCHLAG.breite}px; height: calc(var(--H) * ${NIEDERSCHLAG.hoehe}); border-radius: 1px;
+    background: linear-gradient(${NIEDERSCHLAG.tropfen.join(", ")});
   }
-  .precip .s { border-radius: 50%; background: #fff; }
+  .precip .s { border-radius: 50%; background: ${NIEDERSCHLAG.flocke}; }
   /* Regenbogen nach dem Schauer: ein Ring um den Gegenpunkt der Sonne, hinter den Hügeln (die untere Hälfte liegt
      unter dem Horizont). Ort, Größe und Deckkraft setzt _bowSync alle 20 s, die Deckkraft gleitet dazwischen. */
   .rbow {
@@ -4693,7 +4762,7 @@
   .scene.snowcover .flower { animation-play-state: paused; }
   /* Weniger Bewegung gewünscht (Systemeinstellung): Wolken, Sterne, Blumen, Rauch, Niederschlag und Blinklichter ruhen */
   @media (prefers-reduced-motion: reduce) {
-    .stars b, .flower, .smoke circle, .precip .pl, .precip .pw, .fog i, .lt.flk, .br, .brolly,
+    .stars b, .flower, .smoke :is(circle, canvas), .precip .pl, .precip .pw, .fog i, .lt.flk, .br, .brolly,
     .plane .bcn, .plane .strobe, .fbl, .flm, .fflk, .lsw, .hb-i, .hb-tw, .hb-heat > g, .hb-steam > g {
       animation: none !important;
     }
@@ -4722,14 +4791,14 @@
     }
     /* Der Schornsteinrauch ruht ohne Animation unsichtbar (seine Deckkraft kommt nur aus den Keyframes): Dann steht
        ein Wölkchen aus drei versetzten Kringeln über dem Schornstein, in Windrichtung (--smx) geneigt */
-    .chilly .smoke circle, .dusk .smoke circle, .night .smoke circle {
-      opacity: .6; transform: translate(calc(var(--smx, -6px) * .12), -3px) scale(.9);
+    .chilly .smoke :is(circle, canvas), .dusk .smoke :is(circle, canvas), .night .smoke :is(circle, canvas) {
+      opacity: .6; transform: translate(calc(var(--smx, -6px) * .12 * var(--smu, 1)), calc(-3px * var(--smu, 1))) scale(.9);
     }
-    .chilly .smoke circle:nth-child(2), .dusk .smoke circle:nth-child(2), .night .smoke circle:nth-child(2) {
-      opacity: .45; transform: translate(calc(var(--smx, -6px) * .45), -8px) scale(1.45);
+    .chilly .smoke :is(circle, canvas):nth-child(2), .dusk .smoke :is(circle, canvas):nth-child(2), .night .smoke :is(circle, canvas):nth-child(2) {
+      opacity: .45; transform: translate(calc(var(--smx, -6px) * .45 * var(--smu, 1)), calc(-8px * var(--smu, 1))) scale(1.45);
     }
-    .chilly .smoke circle:nth-child(3), .dusk .smoke circle:nth-child(3), .night .smoke circle:nth-child(3) {
-      opacity: .3; transform: translate(calc(var(--smx, -6px) * .9), -13.5px) scale(2);
+    .chilly .smoke :is(circle, canvas):nth-child(3), .dusk .smoke :is(circle, canvas):nth-child(3), .night .smoke :is(circle, canvas):nth-child(3) {
+      opacity: .3; transform: translate(calc(var(--smx, -6px) * .9 * var(--smu, 1)), calc(-13.5px * var(--smu, 1))) scale(2);
     }
     .tv-on .tvl .tvg, .tv .bk .rim { opacity: .6; }
     .zzz span { opacity: .9; }
@@ -5805,6 +5874,11 @@
   var STYLE_COFFEE = `
   .cup, .cfoam, .cup > g > g, .cup .ttag, .cup .cst { display: none; }
   .coffee .cup { display: inline; }
+  /* Nur die Filter der unsichtbaren Gefäße. Die Pfoten folgen wie bisher
+     dem Fell. Beim Einblenden mitten im Lichtwechsel übernimmt die Tasse
+     die noch laufende Phase desselben Filters am Schal (siehe hybrid.js). */
+  .scene.pi .pika:not(.coffee) .cup > g > g > :not(.cps) { transition: none; }
+  .pika .cup.pi-anfang > g > g > :not(.cps) { filter: var(--pi-anfang) !important; transition: none; }
   .ck-glass .cup .k-glass, .ck-capp .cup .k-capp, .ck-esp .cup .k-esp, .ck-mug .cup .k-mug, .ck-tea .cup .ttag { display: inline; }
   .ck-milk .cup .cof { fill: #f7efe2; }
   .ck-tea .cup .lqs { fill: #c98a3a; }
@@ -8602,7 +8676,7 @@
     .fore, .grass, .acts, .actsf, .held) { visibility: hidden; transition: visibility 0s .95s; }
   /* visibility allein hält Endlosschleifen nicht an. Nur verdeckte Bewegungen der Wiese anhalten.
      Das Wachstum einer neuen Blume muss sein animationend erreichen. Im Fenster bleiben Himmel und Wetter live. */
-  .scene:is(.raum-offen, .auf-ausflug) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .lt.flk,
+  .scene:is(.raum-offen, .auf-ausflug) :is(.flower:not(.grow, .picked), .fly, .fly *, .smoke circle, .pi-rauch canvas, .lt.flk,
     .tvw, .tvl .tvg, .ff .fl, .gwhl, .gnet, .gdrift, .gbob, .gshm, .a2lff, .hb-i *, .hb-a, .hb-bar b,
     .hb-sm i, .fen-v1, .fen-v2, .sig-brush, .sig-led, .sig-wear.hang, .fflk, .flm, .fbl, .lsw, .fpn, .fmai .rb,
     .kite .kr, .kite .kb, .kite .kt, .bird.flying .wu, .flid, .mouse.run .mb, .mouse.run .mtail,
@@ -11055,6 +11129,216 @@
     return diaryPick(RUECK_TXT.fazit, "rb", t0, S.n).replace("{a}", rueckDatum(S.erster, { jahr })).replace("{n}", S.n === 1 ? "ein Tag steht" : `${S.n} Tage stehen`).replace("{g}", diaryPick(g, "rbg", t0, S.n).replace("{z}", S.gut));
   };
 
+  // src/grafik/hybrid.js
+  var FAKTOR = 5;
+  var MAX_BYTES = 1024 * 1024;
+  var phase = (el) => el?.firstElementChild?.getAnimations?.()[0]?.currentTime;
+  var weiter = (el, t) => {
+    if (t == null) return;
+    for (const kind of el.children) {
+      const a = kind.getAnimations?.()[0];
+      if (a) a.currentTime = t;
+    }
+  };
+  function freigeben(rauch) {
+    rauch.el.remove();
+    for (const bild3 of rauch.el.children) {
+      bild3.removeEventListener("contextlost", rauch.verloren);
+      bild3.width = bild3.height = 0;
+    }
+  }
+  function filterFortsetzen(pika, neu) {
+    const filter = (a) => a.transitionProperty === "filter";
+    const licht = pika.querySelector(".scarf")?.getAnimations().find(filter);
+    const cup = pika.querySelector(".cup");
+    const laufend = () => cup.getAnimations({ subtree: true }).filter(filter);
+    if (!licht || licht.playState === "finished") {
+      for (const a of laufend()) a.finish();
+      return;
+    }
+    if (neu) {
+      const [start] = licht.effect.getKeyframes();
+      const hatteStil = cup.hasAttribute("style");
+      try {
+        cup.style.setProperty("--pi-anfang", start.filter);
+        cup.classList.add("pi-anfang");
+        void pika.offsetWidth;
+      } finally {
+        cup.classList.remove("pi-anfang");
+        cup.style.removeProperty("--pi-anfang");
+        if (!hatteStil && !cup.style.length) cup.removeAttribute("style");
+      }
+    }
+    const { duration } = licht.effect.getTiming();
+    for (const a of laufend()) {
+      if (!neu && a.effect.getTiming().duration === duration) continue;
+      a.effect.updateTiming({ duration });
+      a.currentTime = licht.currentTime ?? 0;
+    }
+    return true;
+  }
+  var PiRenderer = class {
+    constructor(karte) {
+      this.karte = karte;
+      this.neueDichte = () => this.sync();
+      this.rauch = null;
+      this.grund = null;
+    }
+    status() {
+      return {
+        aktiv: [
+          ...this.beobachter ? ["Gefäßfilter"] : [],
+          ...this.wolken?.length ? ["Wolkenkuppen"] : [],
+          ...this.rauch ? ["Rauch · Canvas 2D"] : []
+        ],
+        bytes: this.rauch?.bytes ?? 0,
+        grenze: MAX_BYTES,
+        rueckfaelle: [this.grund, this.filterFehler].filter(Boolean)
+      };
+    }
+    filterStart() {
+      if (this.beobachter || this.filterFehler) return;
+      const { pika, scene } = this.karte._el;
+      if (!pika?.getAnimations || !window.MutationObserver || !window.CSSTransition || !window.KeyframeEffect?.prototype.updateTiming || !window.KeyframeEffect.prototype.getKeyframes || !pika.querySelector(".cup") || !pika.querySelector(".scarf")) {
+        this.filterFehler = "Gefäßfilter: Animationsschnittstelle oder Grafik fehlt";
+        return;
+      }
+      let sichtbar = pika.classList.contains("coffee");
+      let nachgefuehrt = false;
+      const beobachter = new MutationObserver(() => {
+        if (this.beobachter !== beobachter) return;
+        const an = pika.classList.contains("coffee");
+        if (an && (!sichtbar || nachgefuehrt)) nachgefuehrt = this.filterSync(!sichtbar);
+        sichtbar = an;
+      });
+      for (const el of [pika, scene]) beobachter.observe(el, { attributes: true, attributeFilter: ["class"] });
+      this.beobachter = beobachter;
+      scene.classList.add("pi");
+    }
+    filterSync(neu = true) {
+      try {
+        return filterFortsetzen(this.karte._el.pika, neu);
+      } catch {
+        this.filterFehler = "Gefäßfilter: Standard";
+        this.filterStop();
+      }
+    }
+    filterStop() {
+      this.beobachter?.disconnect();
+      this.beobachter = null;
+      this.karte._el.scene.classList.remove("pi");
+    }
+    pause(profilwechsel = false) {
+      this.auftrag = null;
+      for (const form of this.wolken || []) form.remove();
+      this.wolken = null;
+      if (this.beobachter) {
+        this.filterStop();
+        if (profilwechsel && !this.karte._el.pika.classList.contains("coffee")) this.filterSync();
+      }
+      this.medien?.removeEventListener("change", this.neueDichte);
+      this.medien = null;
+      this.zurueck();
+    }
+    zurueck(grund = null) {
+      this.grund = grund;
+      const alt = this.rauch;
+      if (!alt) return;
+      this.rauch = null;
+      const t = phase(alt.el);
+      freigeben(alt);
+      weiter(alt.quelle, t);
+    }
+    // Himmel, Wind und Figur können im selben HA-Update wechseln. Erst nach
+    // den letzten Klassen die Stile auslesen, sonst startet ein Zwischenzustand
+    // einen eigenen Farbverlauf. Eine Mikrotask liegt noch vor dem nächsten Bild.
+    vormerken() {
+      if (this.auftrag || !this.karte._attached || this.karte._away0) return;
+      const job = () => {
+        if (this.auftrag === job) this.sync();
+      };
+      this.auftrag = job;
+      queueMicrotask(job);
+    }
+    sync() {
+      this.auftrag = null;
+      const c = this.karte;
+      if (c._pi !== this || !c._attached || c._away0 || !c._g) return;
+      this.filterStart();
+      if (!this.wolken && c._el.clouds?.length) {
+        this.wolken = c._el.clouds.map((wolke3) => {
+          const form = document.createElement("span");
+          form.className = "pi-wolke";
+          form.setAttribute("aria-hidden", "true");
+          wolke3.append(form);
+          return form;
+        });
+      }
+      const dpr = window.devicePixelRatio || 1;
+      if (!this.medien || this.dpr !== dpr) {
+        this.medien?.removeEventListener("change", this.neueDichte);
+        this.dpr = dpr;
+        const m = window.matchMedia?.("(resolution: " + dpr + "dppx)");
+        this.medien = m?.addEventListener ? m : null;
+        this.medien?.addEventListener("change", this.neueDichte);
+      }
+      const { scene, lights } = c._el;
+      const k = scene.classList;
+      const nacht = k.contains("night");
+      if (!nacht && !k.contains("dusk") && !k.contains("chilly")) return this.zurueck();
+      const quelle = lights?.querySelector?.("svg .smoke");
+      if (!quelle) return this.zurueck();
+      const u = c._g.bur.u;
+      const key = [u, lights.style.left, lights.style.top, dpr, c._pixelBreite, nacht].join("|");
+      if (this.rauch?.quelle === quelle && this.rauch.key === key) return;
+      const el = document.createElement("div");
+      const neu = { el, quelle, key, bytes: 0, verloren: () => {
+        if (this.rauch === neu) this.zurueck("Rauch: Kontext verloren");
+      } };
+      try {
+        el.className = "smoke pi-rauch";
+        el.setAttribute("aria-hidden", "true");
+        el.style.left = lights.style.left;
+        el.style.top = lights.style.top;
+        el.style.transform = "scale(" + u / FAKTOR + ")";
+        el.style.setProperty("--smu", FAKTOR);
+        for (const kreis of quelle.children) {
+          const { cx, cy, r } = kreis;
+          const radius = r.baseVal.value;
+          const n = Math.ceil(2 * radius * u * 2.3 * dpr * Math.max(1, 1 / c._pixelBreite));
+          neu.bytes += n * n * 4;
+          if (!(n > 0) || neu.bytes + (this.rauch?.bytes || 0) > MAX_BYTES) throw new Error("Speichergrenze");
+          const bild3 = document.createElement("canvas");
+          el.append(bild3);
+          bild3.width = bild3.height = n;
+          bild3.style.width = bild3.style.height = 2 * radius * FAKTOR + "px";
+          bild3.style.left = (cx.baseVal.value - radius) * FAKTOR + "px";
+          bild3.style.top = (cy.baseVal.value - radius) * FAKTOR + "px";
+          const ctx = bild3.getContext("2d");
+          if (!ctx || ctx.isContextLost?.()) throw new Error("kein 2D-Kontext");
+          const farbe = getComputedStyle(kreis).fill;
+          if (!farbe || farbe === "none" || farbe.startsWith("url(")) throw new Error("Unbekannte Füllung");
+          ctx.fillStyle = farbe;
+          ctx.beginPath();
+          ctx.arc(n / 2, n / 2, n / 2, 0, Math.PI * 2);
+          ctx.fill();
+          if (ctx.isContextLost?.()) throw new Error("Kontext verloren");
+          bild3.addEventListener("contextlost", neu.verloren, { once: true });
+        }
+        if (!el.childElementCount) throw new Error("Zeichnung fehlt");
+        const t = phase(this.rauch?.el ?? quelle);
+        if (this.rauch) freigeben(this.rauch);
+        this.rauch = neu;
+        this.grund = null;
+        lights.before(el);
+        weiter(el, t);
+      } catch (e) {
+        if (this.rauch !== neu) freigeben(neu);
+        this.zurueck("Rauch: " + (e?.message || "Zeichenfehler"));
+      }
+    }
+  };
+
   // src/karte/editor.js
   var Editor = class {
     // Karten-Editor (HA-Formular): die häufigen Optionen mit Auswahlfeldern, Geräte, Kaffee und Geburtstage als YAML-Felder.
@@ -11118,6 +11402,10 @@
             { name: "friend_name", selector: text },
             { name: "screen_entity", selector: ent(["switch", "light", "input_boolean", "binary_sensor"]) },
             { name: "height", selector: num(120, 800, 10, "px") },
+            { name: "renderer", default: "standard", selector: { select: { mode: "dropdown", options: [
+              { value: "standard", label: "Standard" },
+              { value: "raspberry_pi", label: "Raspberry Pi" }
+            ] } } },
             { name: "large_controls", selector: bool, default: false },
             { name: "pixel_aspect", selector: num(0.75, 1.5, 1e-4), default: 1 }
           ]),
@@ -11875,6 +12163,7 @@
       this._layoutBote(first);
       this._layoutSig();
       this._layoutGift(first);
+      this._pi?.sync();
       this._gardenLayout();
       if (!first) {
         this._planeSnap();
@@ -12148,6 +12437,8 @@
       this._away0 = away;
       this._el.scene.classList.toggle("paused", away);
       this._fxAnims(away);
+      if (away) this._pi?.pause();
+      else this._pi?.sync();
       if (away) {
         this._hidAt = document.hidden || this._screenDark() ? Date.now() : null;
         this._goneAt ??= Date.now();
@@ -12569,6 +12860,7 @@
     _tickCore() {
       this._renderStats();
       this._seenMark();
+      if (this._pi && this._pi.dpr !== (window.devicePixelRatio || 1)) this._pi.sync();
       this._roomDenk();
       this._igelCheck();
       if (this._plan) this._hayFromPlan();
@@ -14931,7 +15223,7 @@
       if (this._action === "watchIgel" || this._action === "winterLied") this._interrupt();
       if (this._lied) this._liedAus();
       this._critId++;
-      this._critWait?.forEach((weiter) => weiter());
+      this._critWait?.forEach((weiter2) => weiter2());
       Object.values(this._critT).forEach((t) => clearTimeout(t));
       this._critT = {};
       for (const k of CRIT_KINDS) {
@@ -14987,7 +15279,7 @@
       const c = { ...props, scared: false, wecker: /* @__PURE__ */ new Set() };
       c.scare = () => {
         c.scared = true;
-        c.wecker.forEach((weiter) => weiter());
+        c.wecker.forEach((weiter2) => weiter2());
       };
       return c;
     }
@@ -15727,7 +16019,7 @@
       const t = i.zeit();
       if (t < IGEL.da || t >= IGEL.blatt) return;
       i.tipp = i.merk.tipp = { t, fang: !!i.dabei };
-      i.wecker.forEach((weiter) => weiter());
+      i.wecker.forEach((weiter2) => weiter2());
     }
     _igelFlug(i, ab) {
       const { w, x, y, blatt: blatt3 } = i;
@@ -15925,7 +16217,7 @@
       i.dabei = i.merk.dabei = true;
       p.style.setProperty("--ig-t", `${-i.zeit()}ms`);
       p.classList.add("ig-freund");
-      i.wecker.forEach((weiter) => weiter());
+      i.wecker.forEach((weiter2) => weiter2());
       try {
         await this._wait(IGEL.ende - 550 - i.zeit());
       } finally {
@@ -17753,8 +18045,8 @@
         const mitte = (mund.x + schnabel.x) / 2;
         const ton = { x: mitte, y: Math.min(mund.y, schnabel.y) - 0.17 * this._H };
         for (let i = 0; i < 2; i++) {
-          const weiter = i ? 0.8 : 0.48;
-          const ziel = (von) => ({ x: von.x + (mitte - von.x) * weiter, y: ton.y });
+          const weiter2 = i ? 0.8 : 0.48;
+          const ziel = (von) => ({ x: von.x + (mitte - von.x) * weiter2, y: ton.y });
           b.el.classList.add("singt");
           this._liedTon(s, "vogel", schnabel, ziel(schnabel), 1850);
           await this._wait(850);
@@ -20016,7 +20308,7 @@
       }
       return this._walkTeil(x, speed, steady, lane, back);
     }
-    async _walkTeil(x, speed, steady, lane, back, weiter = false) {
+    async _walkTeil(x, speed, steady, lane, back, weiter2 = false) {
       const { pW } = this._g;
       if (!this._cfg.depth) lane = 0;
       const dx = x - this._x;
@@ -20057,7 +20349,7 @@
         if (gait) p.classList.remove(gait);
       }
       p.classList.remove("walking");
-      if (!weiter) this._cls("lnd", 600, true);
+      if (!weiter2) this._cls("lnd", 600, true);
       this._bubbleRefit();
     }
     async _approach(x, speed) {
@@ -25207,7 +25499,7 @@
     // Kontrolle übernehmen: Pinos laufender eigener Schritt endet
     _frTake(fr) {
       fr.tok++;
-      fr.wecker?.forEach((weiter) => weiter());
+      fr.wecker?.forEach((weiter2) => weiter2());
     }
     // Gemeinsames Spiel: Pino gehört solange der Aktion des Pikas. w(ms) wartet wie _wait und bricht ab,
     // wenn Pino weg ist oder gehen will. keepLane: Pino bleibt auf seiner Spur (Fangen wechselt sie selbst).
@@ -27204,6 +27496,7 @@
       if (!sc.contains(mode)) {
         sc.remove("day", "dusk", "night");
         sc.add(mode);
+        this._pi?.vormerken();
       }
       sc.toggle("sun-low", e != null && e < 8);
       sc.toggle("sun-down", e != null && e < -1);
@@ -27834,6 +28127,7 @@
       const n = Math.round(cover / 100 * this._el.clouds.length);
       this._el.clouds.forEach((c, i) => c.classList.toggle("on", i < n));
       this._setPrecip(fx.rain, fx.snow);
+      this._pi?.vormerken();
       this._light();
       this._bowSync();
       const p = this._el.pika.classList;
@@ -27863,28 +28157,9 @@
       }
       sets[kind] = null;
       if (!n) return;
-      const snow = kind === "s";
-      const K2 = snow ? 2 : 1;
-      const u = (i, j, a, b) => a + seeded(K2, i, j) * (b - a);
-      const twice = (y, style) => `<i class="${kind}" style="top:${y.toFixed(1)}%;${style}"></i><i class="${kind}" style="top:${(y + 50).toFixed(1)}%;${style}"></i>`;
-      const one = (i) => {
-        const at = `left:${u(i, 1, 0, 100).toFixed(1)}%`;
-        if (!snow) return twice(u(i, 0, 0, 50), `${at};opacity:${u(i, 2, 0.45, 0.95).toFixed(2)}`);
-        const s = u(i, 3, 2.5, 5).toFixed(1);
-        return twice(u(i, 0, 0, 50), `${at};width:${s}px;height:${s}px;opacity:${u(i, 2, 0.6, 1).toFixed(2)}`);
-      };
-      const durs = snow ? [8.6, 7.1, 5.7] : [0.65, 0.53, 0.44];
-      const sways = snow ? [7.7, 6.3, 5.3] : null;
-      const t = Date.now() / 1e3;
       const el = document.createElement("div");
       el.className = "pset";
-      el.innerHTML = durs.map((d, l) => {
-        let h = "";
-        for (let i = l; i < n; i += durs.length) h += one(i);
-        const muster = `<div class="pm">${h}</div>`;
-        const inner2 = sways ? `<div class="pw" style="--pw:${sways[l]}s;animation-delay:${(-(t % sways[l])).toFixed(2)}s">${muster}</div>` : muster;
-        return `<div class="pl" style="--pd:${d}s;animation-delay:${(-((t + seeded(K2, l) * d) % d)).toFixed(2)}s">${inner2}</div>`;
-      }).join("");
+      el.innerHTML = fallHtml(kind, fallEbenen(kind, n, Date.now() / 1e3));
       this._el.precip.appendChild(el);
       void el.offsetWidth;
       el.classList.add("on");
@@ -28737,10 +29012,10 @@
     // ---------- Haus-Bote: Aktionen ----------
     // Ziel-Gerät: Wunsch aus der Vorschau (_boteFocus = Typ oder Index), sonst das erste passende; beim Beschäftigen
     // mit laufenden Geräten keins, das gerade pausiert, auf den Start wartet oder eine Störung hat
-    _boteFind(type, phase) {
+    _boteFind(type, phase2) {
       const f3 = this._boteFocus;
       this._boteFocus = null;
-      const ok = (a) => a.el && a.spec && a.phase === phase && !a.live && (!type || a.type === type) && !(phase === "run" && BOTE_HALT.has(a.st));
+      const ok = (a) => a.el && a.spec && a.phase === phase2 && !a.live && (!type || a.type === type) && !(phase2 === "run" && BOTE_HALT.has(a.st));
       const list = this._bote?.list || [];
       return list.find((a) => ok(a) && f3 != null && (a.type === f3 || a.idx === f3)) || list.find(ok) || null;
     }
@@ -40330,6 +40605,18 @@
       this._sent = [];
       this._feldSeen = { s: [], g: [] };
     }
+    // Diagnose für die lokale Messseite und den Kiosk. Keine Meldung an HA.
+    rendererStatus() {
+      return {
+        gewuenscht: this._rendererWunsch ?? "standard",
+        profil: this._cfg?.renderer ?? "standard",
+        ...this._pi?.status() ?? {
+          aktiv: [],
+          bytes: 0,
+          rueckfaelle: this._rendererWunsch && this._rendererWunsch !== "standard" ? ["Unbekanntes Profil"] : []
+        }
+      };
+    }
     setConfig(config) {
       const cfg = { ...DEFAULTS, ...config || {} };
       const roh = String(cfg.name);
@@ -40347,6 +40634,13 @@
       this._lsRename(this._cfg?.name, cfg.name);
       const tiefeAus = this._cfg?.depth && !cfg.depth;
       if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
+      this._rendererWunsch = typeof cfg.renderer === "string" && cfg.renderer ? cfg.renderer : "ungültig";
+      if (cfg.renderer === "raspberry_pi") this._pi ??= new PiRenderer(this);
+      else {
+        cfg.renderer = "standard";
+        this._pi?.pause(true);
+        this._pi = null;
+      }
       this._cfg = cfg;
       if (!this._el) this._build();
       const breite = Number(cfg.pixel_aspect);
@@ -40415,6 +40709,7 @@
       }
       this._renderStats();
       if (this.isConnected) this._attach();
+      this._pi?.sync();
     }
     set hass(hass) {
       const fresh = hass !== this._hass;
@@ -40609,6 +40904,7 @@
       this._timers.push(setInterval(() => this._regrow(), 15e4));
       this._tickGarden();
       this._layout();
+      this._pi?.sync();
       const abgleich = Date.now() - this._detachAt > 2e3 || !!(this._cfg.plan_entity && (this._foods.length || this._gb));
       if (this._g && this._detachAt) {
         this._blindAt = Date.now();
@@ -40644,6 +40940,7 @@
     _detach() {
       if (!this._attached) return;
       this._attached = false;
+      this._pi?.pause();
       this._detachAt = Date.now();
       if (this._away0 === false) this._seenFort();
       clearTimeout(this._sichtT);

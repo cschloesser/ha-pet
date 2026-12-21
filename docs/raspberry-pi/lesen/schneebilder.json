@@ -1,0 +1,3723 @@
+{
+  "software": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:39:10.458Z",
+    "software": true,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "versionen": {
+      "original": "0.67.0",
+      "profil": "0.67.1"
+    },
+    "dpr": 1,
+    "maske": null,
+    "vollbild": true,
+    "proben": [
+      {
+        "name": "wechsel-0",
+        "phase": {
+          "t": 4430,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-1",
+        "phase": {
+          "t": 5620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-2",
+        "phase": {
+          "t": 6620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-3",
+        "phase": {
+          "t": 8450,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-265",
+        "phase": {
+          "t": 8715,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-1140",
+        "phase": {
+          "t": 9855,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-270-265",
+        "phase": {
+          "t": 10120,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-270-1140",
+        "phase": {
+          "t": 11260,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-90-265",
+        "phase": {
+          "t": 11525,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-90-1140",
+        "phase": {
+          "t": 12665,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-270-265",
+        "phase": {
+          "t": 12930,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-270-1140",
+        "phase": {
+          "t": 14070,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-90-265",
+        "phase": {
+          "t": 14335,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-90-1140",
+        "phase": {
+          "t": 15475,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-270-265",
+        "phase": {
+          "t": 15740,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-270-1140",
+        "phase": {
+          "t": 16880,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-90-265",
+        "phase": {
+          "t": 17145,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-90-1140",
+        "phase": {
+          "t": 18285,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-270-265",
+        "phase": {
+          "t": 18550,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-270-1140",
+        "phase": {
+          "t": 19690,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold twitch-l"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-90-265",
+        "phase": {
+          "t": 19955,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-90-1140",
+        "phase": {
+          "t": 21095,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-270-265",
+        "phase": {
+          "t": 21360,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-270-1140",
+        "phase": {
+          "t": 22500,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "schneeregen",
+        "phase": {
+          "t": 23870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 160,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "gemischt",
+        "phase": {
+          "t": 26870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 50,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "blende",
+        "phase": {
+          "t": 32620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside",
+          "blende": 350
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "fenster",
+        "phase": {
+          "t": 34170,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inroom blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-0",
+        "phase": {
+          "t": 38420,
+          "w": 360,
+          "h": 560,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 360,
+          "h": 560,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-1",
+        "phase": {
+          "t": 42670,
+          "w": 350,
+          "h": 248,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 350,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-2",
+        "phase": {
+          "t": 46920,
+          "w": 371,
+          "h": 248,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 371,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-3",
+        "phase": {
+          "t": 51170,
+          "w": 372,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 372,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-4",
+        "phase": {
+          "t": 55420,
+          "w": 373,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 373,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-5",
+        "phase": {
+          "t": 59670,
+          "w": 640,
+          "h": 360,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 640,
+          "h": 360,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-6",
+        "phase": {
+          "t": 63920,
+          "w": 1024,
+          "h": 600,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      }
+    ]
+  },
+  "softwareDpr2": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:39:46.038Z",
+    "software": true,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "versionen": {
+      "original": "0.67.0",
+      "profil": "0.67.1"
+    },
+    "dpr": 2,
+    "maske": null,
+    "vollbild": true,
+    "proben": [
+      {
+        "name": "wechsel-0",
+        "phase": {
+          "t": 4430,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-1",
+        "phase": {
+          "t": 5620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-2",
+        "phase": {
+          "t": 6620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-3",
+        "phase": {
+          "t": 8450,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-265",
+        "phase": {
+          "t": 8715,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-1140",
+        "phase": {
+          "t": 9855,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-270-265",
+        "phase": {
+          "t": 10120,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-270-1140",
+        "phase": {
+          "t": 11260,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-90-265",
+        "phase": {
+          "t": 11525,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-90-1140",
+        "phase": {
+          "t": 12665,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-270-265",
+        "phase": {
+          "t": 12930,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-270-1140",
+        "phase": {
+          "t": 14070,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-90-265",
+        "phase": {
+          "t": 14335,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-90-1140",
+        "phase": {
+          "t": 15475,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-270-265",
+        "phase": {
+          "t": 15740,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-270-1140",
+        "phase": {
+          "t": 16880,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-90-265",
+        "phase": {
+          "t": 17145,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-90-1140",
+        "phase": {
+          "t": 18285,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-270-265",
+        "phase": {
+          "t": 18550,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-3-270-1140",
+        "phase": {
+          "t": 19690,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold twitch-l"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-90-265",
+        "phase": {
+          "t": 19955,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-90-1140",
+        "phase": {
+          "t": 21095,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-270-265",
+        "phase": {
+          "t": 21360,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-270-1140",
+        "phase": {
+          "t": 22500,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "schneeregen",
+        "phase": {
+          "t": 23870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 160,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "gemischt",
+        "phase": {
+          "t": 26870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 50,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "blende",
+        "phase": {
+          "t": 32620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside",
+          "blende": 350
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "fenster",
+        "phase": {
+          "t": 34170,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inroom blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-0",
+        "phase": {
+          "t": 38420,
+          "w": 360,
+          "h": 560,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 720,
+          "h": 1120,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-1",
+        "phase": {
+          "t": 42670,
+          "w": 350,
+          "h": 248,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 700,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-2",
+        "phase": {
+          "t": 46920,
+          "w": 371,
+          "h": 248,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 742,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-3",
+        "phase": {
+          "t": 51170,
+          "w": 372,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 744,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-4",
+        "phase": {
+          "t": 55420,
+          "w": 373,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 746,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-5",
+        "phase": {
+          "t": 59670,
+          "w": 640,
+          "h": 360,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 1280,
+          "h": 720,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-6",
+        "phase": {
+          "t": 63920,
+          "w": 1024,
+          "h": 600,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      }
+    ]
+  },
+  "gpu": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:40:37.681Z",
+    "software": false,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "versionen": {
+      "original": "0.67.0",
+      "profil": "0.67.1"
+    },
+    "dpr": 1,
+    "maske": null,
+    "vollbild": true,
+    "proben": [
+      {
+        "name": "wechsel-0",
+        "phase": {
+          "t": 4430,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 49,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.00004,
+          "bereich": [
+            8,
+            223,
+            973,
+            503
+          ]
+        }
+      },
+      {
+        "name": "wechsel-1",
+        "phase": {
+          "t": 5620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 51,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000041,
+          "bereich": [
+            8,
+            74,
+            843,
+            511
+          ]
+        }
+      },
+      {
+        "name": "wechsel-2",
+        "phase": {
+          "t": 6620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 17,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000011,
+          "bereich": [
+            327,
+            280,
+            877,
+            519
+          ]
+        }
+      },
+      {
+        "name": "wechsel-3",
+        "phase": {
+          "t": 8450,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-265",
+        "phase": {
+          "t": 8715,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 11,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.00001,
+          "bereich": [
+            332,
+            404,
+            415,
+            496
+          ]
+        }
+      },
+      {
+        "name": "wind-0-90-1140",
+        "phase": {
+          "t": 9855,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 5,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            67,
+            348,
+            171,
+            351
+          ]
+        }
+      },
+      {
+        "name": "wind-0-270-265",
+        "phase": {
+          "t": 10120,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 1,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            171,
+            348,
+            171,
+            348
+          ]
+        }
+      },
+      {
+        "name": "wind-0-270-1140",
+        "phase": {
+          "t": 11260,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 1,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            171,
+            348,
+            171,
+            348
+          ]
+        }
+      },
+      {
+        "name": "wind-1-90-265",
+        "phase": {
+          "t": 11525,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 10,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000009,
+          "bereich": [
+            171,
+            266,
+            855,
+            541
+          ]
+        }
+      },
+      {
+        "name": "wind-1-90-1140",
+        "phase": {
+          "t": 12665,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            15,
+            301,
+            490,
+            348
+          ]
+        }
+      },
+      {
+        "name": "wind-1-270-265",
+        "phase": {
+          "t": 12930,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 1,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            171,
+            348,
+            171,
+            348
+          ]
+        }
+      },
+      {
+        "name": "wind-1-270-1140",
+        "phase": {
+          "t": 14070,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 16,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000017,
+          "bereich": [
+            111,
+            204,
+            873,
+            378
+          ]
+        }
+      },
+      {
+        "name": "wind-2-90-265",
+        "phase": {
+          "t": 14335,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000006,
+          "bereich": [
+            61,
+            350,
+            71,
+            353
+          ]
+        }
+      },
+      {
+        "name": "wind-2-90-1140",
+        "phase": {
+          "t": 15475,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-2-270-265",
+        "phase": {
+          "t": 15740,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 17,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000016,
+          "bereich": [
+            8,
+            266,
+            824,
+            537
+          ]
+        }
+      },
+      {
+        "name": "wind-2-270-1140",
+        "phase": {
+          "t": 16880,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 17,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000015,
+          "bereich": [
+            98,
+            266,
+            824,
+            335
+          ]
+        }
+      },
+      {
+        "name": "wind-3-90-265",
+        "phase": {
+          "t": 17145,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 11,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.00001,
+          "bereich": [
+            98,
+            269,
+            817,
+            348
+          ]
+        }
+      },
+      {
+        "name": "wind-3-90-1140",
+        "phase": {
+          "t": 18285,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 5,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000004,
+          "bereich": [
+            601,
+            280,
+            877,
+            377
+          ]
+        }
+      },
+      {
+        "name": "wind-3-270-265",
+        "phase": {
+          "t": 18550,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 4,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            582,
+            227,
+            701,
+            507
+          ]
+        }
+      },
+      {
+        "name": "wind-3-270-1140",
+        "phase": {
+          "t": 19690,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold twitch-l"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 11,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000011,
+          "bereich": [
+            159,
+            266,
+            824,
+            523
+          ]
+        }
+      },
+      {
+        "name": "wind-4-90-265",
+        "phase": {
+          "t": 19955,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-4-90-1140",
+        "phase": {
+          "t": 21095,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 9,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            8,
+            302,
+            750,
+            492
+          ]
+        }
+      },
+      {
+        "name": "wind-4-270-265",
+        "phase": {
+          "t": 21360,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 17,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000017,
+          "bereich": [
+            8,
+            266,
+            778,
+            380
+          ]
+        }
+      },
+      {
+        "name": "wind-4-270-1140",
+        "phase": {
+          "t": 22500,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 9,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000008,
+          "bereich": [
+            520,
+            266,
+            877,
+            377
+          ]
+        }
+      },
+      {
+        "name": "schneeregen",
+        "phase": {
+          "t": 23870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 160,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 25,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000023,
+          "bereich": [
+            45,
+            227,
+            974,
+            383
+          ]
+        }
+      },
+      {
+        "name": "gemischt",
+        "phase": {
+          "t": 26870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 50,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000004,
+          "bereich": [
+            63,
+            4,
+            487,
+            208
+          ]
+        }
+      },
+      {
+        "name": "blende",
+        "phase": {
+          "t": 32620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside",
+          "blende": 350
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 371,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000261,
+          "bereich": [
+            37,
+            50,
+            888,
+            544
+          ]
+        }
+      },
+      {
+        "name": "fenster",
+        "phase": {
+          "t": 34170,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inroom blink"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            622,
+            53,
+            682,
+            76
+          ]
+        }
+      },
+      {
+        "name": "format-0",
+        "phase": {
+          "t": 38420,
+          "w": 360,
+          "h": 560,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 360,
+          "h": 560,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-1",
+        "phase": {
+          "t": 42670,
+          "w": 350,
+          "h": 248,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 350,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-2",
+        "phase": {
+          "t": 46920,
+          "w": 371,
+          "h": 248,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 371,
+          "h": 248,
+          "pixel": 11,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000076,
+          "bereich": [
+            9,
+            1,
+            102,
+            175
+          ]
+        }
+      },
+      {
+        "name": "format-3",
+        "phase": {
+          "t": 51170,
+          "w": 372,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 372,
+          "h": 248,
+          "pixel": 3,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000025,
+          "bereich": [
+            1,
+            23,
+            69,
+            162
+          ]
+        }
+      },
+      {
+        "name": "format-4",
+        "phase": {
+          "t": 55420,
+          "w": 373,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 373,
+          "h": 248,
+          "pixel": 2,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000014,
+          "bereich": [
+            16,
+            53,
+            308,
+            67
+          ]
+        }
+      },
+      {
+        "name": "format-5",
+        "phase": {
+          "t": 59670,
+          "w": 640,
+          "h": 360,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 640,
+          "h": 360,
+          "pixel": 39,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000088,
+          "bereich": [
+            1,
+            75,
+            564,
+            332
+          ]
+        }
+      },
+      {
+        "name": "format-6",
+        "phase": {
+          "t": 63920,
+          "w": 1024,
+          "h": 600,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      }
+    ]
+  },
+  "gpuDpr2": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T09:41:02.236Z",
+    "software": false,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "versionen": {
+      "original": "0.67.0",
+      "profil": "0.67.1"
+    },
+    "dpr": 2,
+    "maske": null,
+    "vollbild": true,
+    "proben": [
+      {
+        "name": "wechsel-0",
+        "phase": {
+          "t": 4430,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 13,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            1156,
+            949,
+            1248,
+            1023
+          ]
+        }
+      },
+      {
+        "name": "wechsel-1",
+        "phase": {
+          "t": 5620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0,
+          "bereich": [
+            1225,
+            991,
+            1225,
+            991
+          ]
+        }
+      },
+      {
+        "name": "wechsel-2",
+        "phase": {
+          "t": 6620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 190,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wechsel-3",
+        "phase": {
+          "t": 8450,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 48,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            290,
+            601,
+            839,
+            641
+          ]
+        }
+      },
+      {
+        "name": "wind-0-90-265",
+        "phase": {
+          "t": 8715,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-0-90-1140",
+        "phase": {
+          "t": 9855,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 20,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            833,
+            940,
+            958,
+            998
+          ]
+        }
+      },
+      {
+        "name": "wind-0-270-265",
+        "phase": {
+          "t": 10120,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 32,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            188,
+            270,
+            962,
+            1051
+          ]
+        }
+      },
+      {
+        "name": "wind-0-270-1140",
+        "phase": {
+          "t": 11260,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "0.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-90-265",
+        "phase": {
+          "t": 11525,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 37,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            80,
+            603,
+            839,
+            879
+          ]
+        }
+      },
+      {
+        "name": "wind-1-90-1140",
+        "phase": {
+          "t": 12665,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 42,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            336,
+            334,
+            839,
+            644
+          ]
+        }
+      },
+      {
+        "name": "wind-1-270-265",
+        "phase": {
+          "t": 12930,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "wind-1-270-1140",
+        "phase": {
+          "t": 14070,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-5.6deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 35,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000006,
+          "bereich": [
+            229,
+            406,
+            839,
+            644
+          ]
+        }
+      },
+      {
+        "name": "wind-2-90-265",
+        "phase": {
+          "t": 14335,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold nosey"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 68,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000016,
+          "bereich": [
+            354,
+            345,
+            1046,
+            645
+          ]
+        }
+      },
+      {
+        "name": "wind-2-90-1140",
+        "phase": {
+          "t": 15475,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 63,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000012,
+          "bereich": [
+            984,
+            530,
+            1658,
+            617
+          ]
+        }
+      },
+      {
+        "name": "wind-2-270-265",
+        "phase": {
+          "t": 15740,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 75,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000019,
+          "bereich": [
+            354,
+            160,
+            1810,
+            704
+          ]
+        }
+      },
+      {
+        "name": "wind-2-270-1140",
+        "phase": {
+          "t": 16880,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-14.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 74,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000018,
+          "bereich": [
+            336,
+            176,
+            1403,
+            645
+          ]
+        }
+      },
+      {
+        "name": "wind-3-90-265",
+        "phase": {
+          "t": 17145,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 127,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000029,
+          "bereich": [
+            354,
+            530,
+            1810,
+            719
+          ]
+        }
+      },
+      {
+        "name": "wind-3-90-1140",
+        "phase": {
+          "t": 18285,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 112,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000019,
+          "bereich": [
+            290,
+            530,
+            1634,
+            904
+          ]
+        }
+      },
+      {
+        "name": "wind-3-270-265",
+        "phase": {
+          "t": 18550,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 58,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000011,
+          "bereich": [
+            290,
+            554,
+            1810,
+            1065
+          ]
+        }
+      },
+      {
+        "name": "wind-3-270-1140",
+        "phase": {
+          "t": 19690,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold twitch-l"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 5,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000001,
+          "bereich": [
+            842,
+            803,
+            2045,
+            950
+          ]
+        }
+      },
+      {
+        "name": "wind-4-90-265",
+        "phase": {
+          "t": 19955,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000002,
+          "bereich": [
+            1809,
+            554,
+            1810,
+            554
+          ]
+        }
+      },
+      {
+        "name": "wind-4-90-1140",
+        "phase": {
+          "t": 21095,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 111,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000023,
+          "bereich": [
+            290,
+            601,
+            982,
+            645
+          ]
+        }
+      },
+      {
+        "name": "wind-4-270-265",
+        "phase": {
+          "t": 21360,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 168,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000034,
+          "bereich": [
+            290,
+            530,
+            1658,
+            645
+          ]
+        }
+      },
+      {
+        "name": "wind-4-270-1140",
+        "phase": {
+          "t": 22500,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 119,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.00002,
+          "bereich": [
+            290,
+            286,
+            1658,
+            644
+          ]
+        }
+      },
+      {
+        "name": "schneeregen",
+        "phase": {
+          "t": 23870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 160,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 165,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000044,
+          "bereich": [
+            95,
+            209,
+            2012,
+            1019
+          ]
+        }
+      },
+      {
+        "name": "gemischt",
+        "phase": {
+          "t": 26870,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 50,
+          "tropfen": 50,
+          "pose": "pika cold wet"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 144,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.000037,
+          "bereich": [
+            116,
+            309,
+            1810,
+            964
+          ]
+        }
+      },
+      {
+        "name": "blende",
+        "phase": {
+          "t": 32620,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside",
+          "blende": 350
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "fenster",
+        "phase": {
+          "t": 34170,
+          "w": 1024,
+          "h": 600,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inroom blink"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 46,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000012,
+          "bereich": [
+            545,
+            151,
+            1422,
+            590
+          ]
+        }
+      },
+      {
+        "name": "format-0",
+        "phase": {
+          "t": 38420,
+          "w": 360,
+          "h": 560,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 720,
+          "h": 1120,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-1",
+        "phase": {
+          "t": 42670,
+          "w": 350,
+          "h": 248,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 700,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-2",
+        "phase": {
+          "t": 46920,
+          "w": 371,
+          "h": 248,
+          "hoch": true,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 742,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-3",
+        "phase": {
+          "t": 51170,
+          "w": 372,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 744,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-4",
+        "phase": {
+          "t": 55420,
+          "w": 373,
+          "h": 248,
+          "hoch": false,
+          "pixel": 1,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 746,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      {
+        "name": "format-5",
+        "phase": {
+          "t": 59670,
+          "w": 640,
+          "h": 360,
+          "hoch": false,
+          "pixel": 1.07421875,
+          "wind": "28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside blink"
+        },
+        "delta": {
+          "w": 1280,
+          "h": 720,
+          "pixel": 143,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000086,
+          "bereich": [
+            59,
+            353,
+            1022,
+            486
+          ]
+        }
+      },
+      {
+        "name": "format-6",
+        "phase": {
+          "t": 63920,
+          "w": 1024,
+          "h": 600,
+          "hoch": true,
+          "pixel": 0.75,
+          "wind": "-28.0deg",
+          "flocken": 110,
+          "tropfen": 0,
+          "pose": "pika cold inside"
+        },
+        "delta": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      }
+    ]
+  }
+}

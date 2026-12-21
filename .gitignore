@@ -4,3 +4,7 @@ node_modules/
 
 # Vergleichskarte für die Vorschau (?karte=dev/alt.js), nicht einchecken
 dev/alt.js
+
+# Installationsspezifische Anleitung und Änderungsvorschlag für den privaten Kiosk
+docs/raspberry-pi-kiosk-lokal.md
+docs/raspberry-pi-kiosk.patch

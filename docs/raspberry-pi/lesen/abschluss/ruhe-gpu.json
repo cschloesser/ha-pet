@@ -1,0 +1,404 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": false,
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "frei": 4,
+  "spur": 2,
+  "runden": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "szenen": [
+    {
+      "szene": "Warmer Tag",
+      "standard": {
+        "sekunden": 60.019,
+        "rafProS": 225.427,
+        "p95Ms": 6,
+        "maxMs": 9,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 164.804,
+        "stilMsProS": 121.924,
+        "heapMiB": 10.394,
+        "canvasBytes": 0,
+        "paintMsProS": 2.65,
+        "paintProS": 85.899,
+        "lichtPaint": 0,
+        "aktiv": []
+      },
+      "raspberry_pi": {
+        "sekunden": 60.018,
+        "rafProS": 239.946,
+        "p95Ms": 4.3,
+        "maxMs": 8,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 67.348,
+        "stilMsProS": 22.37,
+        "heapMiB": 10.22,
+        "canvasBytes": 0,
+        "paintMsProS": 2.514,
+        "paintProS": 85.646,
+        "lichtPaint": 0,
+        "aktiv": [
+          "Gefäßfilter",
+          "Wolkenkuppen"
+        ]
+      },
+      "paare": [
+        {
+          "standard": {
+            "hauptthread": 151.967,
+            "stil": 106.916,
+            "layout": 1.004,
+            "skript": 2.229,
+            "msProAufruf": 0.633,
+            "LayoutCount": 920,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 66.852,
+            "stil": 22.134,
+            "layout": 0.873,
+            "skript": 2.123,
+            "msProAufruf": 0.279,
+            "LayoutCount": 918,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -85.115
+        },
+        {
+          "standard": {
+            "hauptthread": 196.116,
+            "stil": 152.382,
+            "layout": 0.873,
+            "skript": 2.3,
+            "msProAufruf": 0.817,
+            "LayoutCount": 917,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 65.001,
+            "stil": 21.929,
+            "layout": 0.918,
+            "skript": 2.115,
+            "msProAufruf": 0.271,
+            "LayoutCount": 920,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -131.115
+        },
+        {
+          "standard": {
+            "hauptthread": 162.569,
+            "stil": 116.096,
+            "layout": 0.891,
+            "skript": 2.151,
+            "msProAufruf": 0.678,
+            "LayoutCount": 916,
+            "RecalcStyleCount": 3600
+          },
+          "raspberry_pi": {
+            "hauptthread": 69.381,
+            "stil": 22.914,
+            "layout": 0.941,
+            "skript": 2.081,
+            "msProAufruf": 0.289,
+            "LayoutCount": 918,
+            "RecalcStyleCount": 3600
+          },
+          "differenz": -93.188
+        },
+        {
+          "standard": {
+            "hauptthread": 148.564,
+            "stil": 112.304,
+            "layout": 0.711,
+            "skript": 1.561,
+            "msProAufruf": 0.817,
+            "LayoutCount": 716,
+            "RecalcStyleCount": 2728
+          },
+          "raspberry_pi": {
+            "hauptthread": 68.159,
+            "stil": 22.505,
+            "layout": 0.895,
+            "skript": 2.045,
+            "msProAufruf": 0.284,
+            "LayoutCount": 918,
+            "RecalcStyleCount": 3599
+          },
+          "differenz": -80.405
+        }
+      ],
+      "medianMsProS": -89.151
+    },
+    {
+      "szene": "Kalter Tag",
+      "standard": {
+        "sekunden": 60.021,
+        "rafProS": 225.486,
+        "p95Ms": 6,
+        "maxMs": 7,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 161.876,
+        "stilMsProS": 101,
+        "heapMiB": 9.479,
+        "canvasBytes": 0,
+        "paintMsProS": 9.49,
+        "paintProS": 394.781,
+        "lichtPaint": 5459,
+        "aktiv": []
+      },
+      "raspberry_pi": {
+        "sekunden": 60.018,
+        "rafProS": 239.997,
+        "p95Ms": 4.3,
+        "maxMs": 5,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 75.269,
+        "stilMsProS": 28.371,
+        "heapMiB": 9.201,
+        "canvasBytes": 30000,
+        "paintMsProS": 1.759,
+        "paintProS": 62.029,
+        "lichtPaint": 0,
+        "aktiv": [
+          "Gefäßfilter",
+          "Wolkenkuppen",
+          "Rauch · Canvas 2D"
+        ]
+      },
+      "paare": [
+        {
+          "standard": {
+            "hauptthread": 167.469,
+            "stil": 101.904,
+            "layout": 2.995,
+            "skript": 2.039,
+            "msProAufruf": 0.698,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 73.021,
+            "stil": 27.556,
+            "layout": 0.67,
+            "skript": 2.023,
+            "msProAufruf": 0.304,
+            "LayoutCount": 691,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -94.448
+        },
+        {
+          "standard": {
+            "hauptthread": 185.952,
+            "stil": 120.041,
+            "layout": 3.034,
+            "skript": 2.186,
+            "msProAufruf": 0.775,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 74.958,
+            "stil": 28.23,
+            "layout": 0.715,
+            "skript": 2.117,
+            "msProAufruf": 0.312,
+            "LayoutCount": 692,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -110.994
+        },
+        {
+          "standard": {
+            "hauptthread": 184.373,
+            "stil": 118.422,
+            "layout": 3.027,
+            "skript": 2.169,
+            "msProAufruf": 0.768,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 76.607,
+            "stil": 28.712,
+            "layout": 0.743,
+            "skript": 2.123,
+            "msProAufruf": 0.319,
+            "LayoutCount": 693,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -107.766
+        },
+        {
+          "standard": {
+            "hauptthread": 109.722,
+            "stil": 63.641,
+            "layout": 2.138,
+            "skript": 1.439,
+            "msProAufruf": 0.603,
+            "LayoutCount": 2731,
+            "RecalcStyleCount": 2731
+          },
+          "raspberry_pi": {
+            "hauptthread": 76.49,
+            "stil": 28.984,
+            "layout": 0.694,
+            "skript": 2.147,
+            "msProAufruf": 0.319,
+            "LayoutCount": 693,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -33.232
+        }
+      ],
+      "medianMsProS": -101.107
+    },
+    {
+      "szene": "Nacht",
+      "standard": {
+        "sekunden": 60.017,
+        "rafProS": 225.452,
+        "p95Ms": 6,
+        "maxMs": 7,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 201.122,
+        "stilMsProS": 128.977,
+        "heapMiB": 9.352,
+        "canvasBytes": 0,
+        "paintMsProS": 9.997,
+        "paintProS": 406.154,
+        "lichtPaint": 5466,
+        "aktiv": []
+      },
+      "raspberry_pi": {
+        "sekunden": 60.018,
+        "rafProS": 239.997,
+        "p95Ms": 4.4,
+        "maxMs": 5,
+        "verpasstProS": 0,
+        "hauptthreadMsProS": 109.664,
+        "stilMsProS": 42.787,
+        "heapMiB": 9.414,
+        "canvasBytes": 30000,
+        "paintMsProS": 2.973,
+        "paintProS": 83.688,
+        "lichtPaint": 0,
+        "aktiv": [
+          "Gefäßfilter",
+          "Wolkenkuppen",
+          "Rauch · Canvas 2D"
+        ]
+      },
+      "paare": [
+        {
+          "standard": {
+            "hauptthread": 194.769,
+            "stil": 117.882,
+            "layout": 3.093,
+            "skript": 2.115,
+            "msProAufruf": 0.812,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 104.192,
+            "stil": 40.935,
+            "layout": 0.918,
+            "skript": 2.151,
+            "msProAufruf": 0.434,
+            "LayoutCount": 905,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -90.577
+        },
+        {
+          "standard": {
+            "hauptthread": 225.046,
+            "stil": 147.56,
+            "layout": 2.992,
+            "skript": 2.26,
+            "msProAufruf": 0.938,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 107.19,
+            "stil": 40.917,
+            "layout": 0.967,
+            "skript": 2.225,
+            "msProAufruf": 0.447,
+            "LayoutCount": 905,
+            "RecalcStyleCount": 3600
+          },
+          "differenz": -117.856
+        },
+        {
+          "standard": {
+            "hauptthread": 227.604,
+            "stil": 150.102,
+            "layout": 3.032,
+            "skript": 2.201,
+            "msProAufruf": 0.948,
+            "LayoutCount": 3601,
+            "RecalcStyleCount": 3601
+          },
+          "raspberry_pi": {
+            "hauptthread": 103.937,
+            "stil": 41.573,
+            "layout": 0.929,
+            "skript": 2.134,
+            "msProAufruf": 0.433,
+            "LayoutCount": 903,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -123.667
+        },
+        {
+          "standard": {
+            "hauptthread": 157.071,
+            "stil": 100.366,
+            "layout": 2.227,
+            "skript": 1.502,
+            "msProAufruf": 0.864,
+            "LayoutCount": 2728,
+            "RecalcStyleCount": 2728
+          },
+          "raspberry_pi": {
+            "hauptthread": 123.336,
+            "stil": 47.721,
+            "layout": 1.134,
+            "skript": 2.443,
+            "msProAufruf": 0.514,
+            "LayoutCount": 905,
+            "RecalcStyleCount": 3601
+          },
+          "differenz": -33.735
+        }
+      ],
+      "medianMsProS": -104.216
+    }
+  ]
+}

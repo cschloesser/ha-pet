@@ -1,0 +1,2497 @@
+{
+  "bedingungen": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "fassungen": [
+    {
+      "version": "0.67.0",
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387"
+    },
+    {
+      "version": "0.67.1",
+      "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+    }
+  ],
+  "laeufe": [
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runde": 5,
+      "ende": "2026-12-20T08:40:21.738Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 58.187,
+            "LayoutDuration": 1.626,
+            "RecalcStyleDuration": 28.442,
+            "ScriptDuration": 1.348,
+            "ThreadTime": 59.492,
+            "ProcessTime": 86.293
+          },
+          "heapBytes": [
+            10897360,
+            11021412
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.5,
+          "bilder": 305,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.411,
+            "LayoutDuration": 2.255,
+            "RecalcStyleDuration": 25.652,
+            "ScriptDuration": 0.972,
+            "ThreadTime": 74.901,
+            "ProcessTime": 109.385
+          },
+          "heapBytes": [
+            11021412,
+            3960440
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8099.7,
+          "bilder": 487,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.911,
+            "LayoutDuration": 3.169,
+            "RecalcStyleDuration": 30.525,
+            "ScriptDuration": 1.096,
+            "ThreadTime": 85.792,
+            "ProcessTime": 160.433
+          },
+          "heapBytes": [
+            3960440,
+            4047664
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17599.2,
+          "bilder": 1057,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 90.06,
+            "LayoutDuration": 2.983,
+            "RecalcStyleDuration": 35.358,
+            "ScriptDuration": 1.023,
+            "ThreadTime": 91.671,
+            "ProcessTime": 149.795
+          },
+          "heapBytes": [
+            4077556,
+            4430984
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 75.925,
+            "LayoutDuration": 1.699,
+            "RecalcStyleDuration": 38.379,
+            "ScriptDuration": 0.881,
+            "ThreadTime": 77.478,
+            "ProcessTime": 116.435
+          },
+          "heapBytes": [
+            4142492,
+            4250628
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13732.8,
+          "bilder": 825,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 96.327,
+            "LayoutDuration": 3.016,
+            "RecalcStyleDuration": 34.227,
+            "ScriptDuration": 0.916,
+            "ThreadTime": 98.21,
+            "ProcessTime": 156.634
+          },
+          "heapBytes": [
+            4250628,
+            4411808
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2449.8,
+          "bilder": 139,
+          "p95": 33.3,
+          "max": 33,
+          "verpasst60": 9,
+          "msProS": {
+            "TaskDuration": 129.802,
+            "LayoutDuration": 2.331,
+            "RecalcStyleDuration": 57.463,
+            "ScriptDuration": 1.637,
+            "ThreadTime": 131.45,
+            "ProcessTime": 223.64
+          },
+          "heapBytes": [
+            4218388,
+            4346192
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18532.6,
+          "bilder": 1113,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 93.956,
+            "LayoutDuration": 2.47,
+            "RecalcStyleDuration": 46.505,
+            "ScriptDuration": 0.991,
+            "ThreadTime": 95.477,
+            "ProcessTime": 145.781
+          },
+          "heapBytes": [
+            4346192,
+            4655452
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1033.3,
+          "bilder": 59,
+          "p95": 33.3,
+          "max": 50,
+          "verpasst60": 4,
+          "msProS": {
+            "TaskDuration": 145.227,
+            "LayoutDuration": 2.393,
+            "RecalcStyleDuration": 63.43,
+            "ScriptDuration": 0.695,
+            "ThreadTime": 147.308,
+            "ProcessTime": 244.146
+          },
+          "heapBytes": [
+            4656872,
+            4463480
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1749.9,
+          "bilder": 105,
+          "p95": 16.8,
+          "max": 33,
+          "verpasst60": 1,
+          "msProS": {
+            "TaskDuration": 116.804,
+            "LayoutDuration": 1.953,
+            "RecalcStyleDuration": 51.918,
+            "ScriptDuration": 0.792,
+            "ThreadTime": 117.908,
+            "ProcessTime": 193.167
+          },
+          "heapBytes": [
+            4463480,
+            4508212
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 90.817,
+            "LayoutDuration": 2.406,
+            "RecalcStyleDuration": 45.975,
+            "ScriptDuration": 0.945,
+            "ThreadTime": 92.27,
+            "ProcessTime": 139.927
+          },
+          "heapBytes": [
+            4511084,
+            4702580
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.4,
+          "bilder": 288,
+          "p95": 33.4,
+          "max": 50,
+          "verpasst60": 74,
+          "msProS": {
+            "TaskDuration": 63.332,
+            "LayoutDuration": 1.31,
+            "RecalcStyleDuration": 30.529,
+            "ScriptDuration": 0.708,
+            "ThreadTime": 64.643,
+            "ProcessTime": 98.815
+          },
+          "heapBytes": [
+            4485960,
+            4606388
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 47.905,
+            "LayoutDuration": 1.24,
+            "RecalcStyleDuration": 23.039,
+            "ScriptDuration": 0.924,
+            "ThreadTime": 49.231,
+            "ProcessTime": 78.786
+          },
+          "heapBytes": [
+            4494060,
+            4643640
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.7,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 87.618,
+            "LayoutDuration": 2.326,
+            "RecalcStyleDuration": 34.564,
+            "ScriptDuration": 5.151,
+            "ThreadTime": 89.334,
+            "ProcessTime": 158.29
+          },
+          "heapBytes": [
+            4710728,
+            5263484
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.9,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.018,
+            "LayoutDuration": 2.192,
+            "RecalcStyleDuration": 28.398,
+            "ScriptDuration": 4.621,
+            "ThreadTime": 80.798,
+            "ProcessTime": 148.85
+          },
+          "heapBytes": [
+            5466820,
+            4949500
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runde": 5,
+      "ende": "2026-12-20T08:42:37.501Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 51.953,
+            "LayoutDuration": 0.59,
+            "RecalcStyleDuration": 26.594,
+            "ScriptDuration": 1.25,
+            "ThreadTime": 54.056,
+            "ProcessTime": 89.813
+          },
+          "heapBytes": [
+            6455568,
+            6580152
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.4,
+          "bilder": 305,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 80.368,
+            "LayoutDuration": 2.046,
+            "RecalcStyleDuration": 28.567,
+            "ScriptDuration": 0.995,
+            "ThreadTime": 83.085,
+            "ProcessTime": 127.021
+          },
+          "heapBytes": [
+            6580152,
+            6658000
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8099.7,
+          "bilder": 487,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 88.643,
+            "LayoutDuration": 2.918,
+            "RecalcStyleDuration": 31.519,
+            "ScriptDuration": 0.968,
+            "ThreadTime": 91.355,
+            "ProcessTime": 168.062
+          },
+          "heapBytes": [
+            6658000,
+            6598088
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17499.4,
+          "bilder": 1051,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 86.565,
+            "LayoutDuration": 2.415,
+            "RecalcStyleDuration": 31.693,
+            "ScriptDuration": 0.917,
+            "ThreadTime": 89.213,
+            "ProcessTime": 155.983
+          },
+          "heapBytes": [
+            6617184,
+            6785632
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 63.846,
+            "LayoutDuration": 0.52,
+            "RecalcStyleDuration": 30.059,
+            "ScriptDuration": 0.837,
+            "ThreadTime": 66.739,
+            "ProcessTime": 120.454
+          },
+          "heapBytes": [
+            6479596,
+            6572296
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13716.2,
+          "bilder": 824,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 89.584,
+            "LayoutDuration": 2.322,
+            "RecalcStyleDuration": 30.508,
+            "ScriptDuration": 0.851,
+            "ThreadTime": 92.356,
+            "ProcessTime": 152.821
+          },
+          "heapBytes": [
+            6572296,
+            6723412
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2449.8,
+          "bilder": 146,
+          "p95": 16.8,
+          "max": 33,
+          "verpasst60": 2,
+          "msProS": {
+            "TaskDuration": 122.597,
+            "LayoutDuration": 1.7,
+            "RecalcStyleDuration": 54.674,
+            "ScriptDuration": 1.126,
+            "ThreadTime": 124.872,
+            "ProcessTime": 227.415
+          },
+          "heapBytes": [
+            6517656,
+            6569156
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18516,
+          "bilder": 1112,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 100.863,
+            "LayoutDuration": 2.502,
+            "RecalcStyleDuration": 49.758,
+            "ScriptDuration": 0.626,
+            "ThreadTime": 102.906,
+            "ProcessTime": 163.579
+          },
+          "heapBytes": [
+            6569156,
+            6814792
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1049.9,
+          "bilder": 63,
+          "p95": 16.8,
+          "max": 33,
+          "verpasst60": 1,
+          "msProS": {
+            "TaskDuration": 139.901,
+            "LayoutDuration": 2.33,
+            "RecalcStyleDuration": 62.989,
+            "ScriptDuration": 0.802,
+            "ThreadTime": 141.483,
+            "ProcessTime": 217.847
+          },
+          "heapBytes": [
+            6523212,
+            6633448
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1749.9,
+          "bilder": 106,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 123.062,
+            "LayoutDuration": 1.387,
+            "RecalcStyleDuration": 54.602,
+            "ScriptDuration": 0.657,
+            "ThreadTime": 125.579,
+            "ProcessTime": 226.554
+          },
+          "heapBytes": [
+            6633448,
+            6596772
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 5999.8,
+          "bilder": 360,
+          "p95": 16.8,
+          "max": 33,
+          "verpasst60": 1,
+          "msProS": {
+            "TaskDuration": 99.977,
+            "LayoutDuration": 1.432,
+            "RecalcStyleDuration": 62.444,
+            "ScriptDuration": 0.661,
+            "ThreadTime": 101.882,
+            "ProcessTime": 161.714
+          },
+          "heapBytes": [
+            6599176,
+            6801116
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 5999.7,
+          "bilder": 314,
+          "p95": 33.3,
+          "max": 34,
+          "verpasst60": 47,
+          "msProS": {
+            "TaskDuration": 63.486,
+            "LayoutDuration": 0.368,
+            "RecalcStyleDuration": 33.851,
+            "ScriptDuration": 0.517,
+            "ThreadTime": 65.503,
+            "ProcessTime": 113.413
+          },
+          "heapBytes": [
+            6564024,
+            6689300
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 47.012,
+            "LayoutDuration": 1.258,
+            "RecalcStyleDuration": 23.096,
+            "ScriptDuration": 0.939,
+            "ThreadTime": 48.398,
+            "ProcessTime": 78.959
+          },
+          "heapBytes": [
+            6565592,
+            6695860
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.7,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 86.431,
+            "LayoutDuration": 2.214,
+            "RecalcStyleDuration": 34.715,
+            "ScriptDuration": 4.88,
+            "ThreadTime": 88.195,
+            "ProcessTime": 155.761
+          },
+          "heapBytes": [
+            6945296,
+            7318296
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.992,
+            "LayoutDuration": 2.146,
+            "RecalcStyleDuration": 30.486,
+            "ScriptDuration": 5.033,
+            "ThreadTime": 81.585,
+            "ProcessTime": 147.529
+          },
+          "heapBytes": [
+            6631068,
+            6874016
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runde": 5,
+      "ende": "2026-12-20T08:44:58.895Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 64.373,
+            "LayoutDuration": 1.843,
+            "RecalcStyleDuration": 31.847,
+            "ScriptDuration": 1.365,
+            "ThreadTime": 65.666,
+            "ProcessTime": 93.705
+          },
+          "heapBytes": [
+            10899888,
+            11024352
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.4,
+          "bilder": 305,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.392,
+            "LayoutDuration": 2.502,
+            "RecalcStyleDuration": 27.24,
+            "ScriptDuration": 1.006,
+            "ThreadTime": 80.911,
+            "ProcessTime": 117.586
+          },
+          "heapBytes": [
+            11024352,
+            3963292
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8116.4,
+          "bilder": 488,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.533,
+            "LayoutDuration": 3.159,
+            "RecalcStyleDuration": 29.304,
+            "ScriptDuration": 1.051,
+            "ThreadTime": 84.49,
+            "ProcessTime": 162.133
+          },
+          "heapBytes": [
+            3963292,
+            4050196
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17565.9,
+          "bilder": 1055,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 86.757,
+            "LayoutDuration": 2.858,
+            "RecalcStyleDuration": 33.588,
+            "ScriptDuration": 0.989,
+            "ThreadTime": 88.481,
+            "ProcessTime": 148.701
+          },
+          "heapBytes": [
+            4080088,
+            4428668
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 5999.8,
+          "bilder": 361,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 77.72,
+            "LayoutDuration": 1.696,
+            "RecalcStyleDuration": 40.744,
+            "ScriptDuration": 0.905,
+            "ThreadTime": 79.23,
+            "ProcessTime": 116.991
+          },
+          "heapBytes": [
+            4145032,
+            4252992
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13732.8,
+          "bilder": 825,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 98.06,
+            "LayoutDuration": 3.02,
+            "RecalcStyleDuration": 35.821,
+            "ScriptDuration": 0.919,
+            "ThreadTime": 99.766,
+            "ProcessTime": 154.289
+          },
+          "heapBytes": [
+            4252992,
+            4415028
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2433.3,
+          "bilder": 145,
+          "p95": 16.7,
+          "max": 33,
+          "verpasst60": 2,
+          "msProS": {
+            "TaskDuration": 134.35,
+            "LayoutDuration": 2.31,
+            "RecalcStyleDuration": 61.429,
+            "ScriptDuration": 1.787,
+            "ThreadTime": 135.822,
+            "ProcessTime": 228.702
+          },
+          "heapBytes": [
+            4220816,
+            4404012
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18515.9,
+          "bilder": 1112,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.896,
+            "LayoutDuration": 2.395,
+            "RecalcStyleDuration": 39.821,
+            "ScriptDuration": 0.866,
+            "ThreadTime": 87.424,
+            "ProcessTime": 137.081
+          },
+          "heapBytes": [
+            4404012,
+            4666676
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1050,
+          "bilder": 62,
+          "p95": 16.7,
+          "max": 50,
+          "verpasst60": 2,
+          "msProS": {
+            "TaskDuration": 145.441,
+            "LayoutDuration": 2.649,
+            "RecalcStyleDuration": 65.036,
+            "ScriptDuration": 0.954,
+            "ThreadTime": 146.53,
+            "ProcessTime": 222.739
+          },
+          "heapBytes": [
+            4387588,
+            4503560
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1733.2,
+          "bilder": 105,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 121.344,
+            "LayoutDuration": 1.919,
+            "RecalcStyleDuration": 51.508,
+            "ScriptDuration": 0.826,
+            "ThreadTime": 123.13,
+            "ProcessTime": 211.252
+          },
+          "heapBytes": [
+            4503560,
+            4467980
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 96.03,
+            "LayoutDuration": 2.178,
+            "RecalcStyleDuration": 54.648,
+            "ScriptDuration": 0.932,
+            "ThreadTime": 97.257,
+            "ProcessTime": 140.452
+          },
+          "heapBytes": [
+            4471032,
+            4716784
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.5,
+          "bilder": 315,
+          "p95": 33.3,
+          "max": 33,
+          "verpasst60": 47,
+          "msProS": {
+            "TaskDuration": 61.986,
+            "LayoutDuration": 1.321,
+            "RecalcStyleDuration": 31.302,
+            "ScriptDuration": 0.713,
+            "ThreadTime": 63.375,
+            "ProcessTime": 97.36
+          },
+          "heapBytes": [
+            4488492,
+            4623760
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 53.04,
+            "LayoutDuration": 1.209,
+            "RecalcStyleDuration": 28.448,
+            "ScriptDuration": 0.955,
+            "ThreadTime": 54.198,
+            "ProcessTime": 82.41
+          },
+          "heapBytes": [
+            4497196,
+            4637060
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5233.1,
+          "bilder": 315,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 89.843,
+            "LayoutDuration": 2.345,
+            "RecalcStyleDuration": 36.487,
+            "ScriptDuration": 5.353,
+            "ThreadTime": 91.551,
+            "ProcessTime": 160.858
+          },
+          "heapBytes": [
+            4798500,
+            4952880
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.868,
+            "LayoutDuration": 2.352,
+            "RecalcStyleDuration": 32.163,
+            "ScriptDuration": 4.834,
+            "ThreadTime": 85.658,
+            "ProcessTime": 152.467
+          },
+          "heapBytes": [
+            5153816,
+            5431544
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runde": 5,
+      "ende": "2026-12-20T08:47:14.688Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 42.234,
+            "LayoutDuration": 0.621,
+            "RecalcStyleDuration": 12.737,
+            "ScriptDuration": 1.232,
+            "ThreadTime": 44.534,
+            "ProcessTime": 88.145
+          },
+          "heapBytes": [
+            6475344,
+            6517560
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.6,
+          "bilder": 305,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 66.963,
+            "LayoutDuration": 1.817,
+            "RecalcStyleDuration": 17.484,
+            "ScriptDuration": 0.903,
+            "ThreadTime": 69.398,
+            "ProcessTime": 117.15
+          },
+          "heapBytes": [
+            6517560,
+            6505044
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8099.7,
+          "bilder": 487,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.685,
+            "LayoutDuration": 2.629,
+            "RecalcStyleDuration": 20.236,
+            "ScriptDuration": 0.907,
+            "ThreadTime": 76.134,
+            "ProcessTime": 149.755
+          },
+          "heapBytes": [
+            6505044,
+            6568004
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17532.7,
+          "bilder": 1053,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 77.729,
+            "LayoutDuration": 2.378,
+            "RecalcStyleDuration": 23.332,
+            "ScriptDuration": 0.932,
+            "ThreadTime": 80.135,
+            "ProcessTime": 145.497
+          },
+          "heapBytes": [
+            6587104,
+            6767580
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 51.928,
+            "LayoutDuration": 0.558,
+            "RecalcStyleDuration": 17.737,
+            "ScriptDuration": 0.883,
+            "ThreadTime": 54.559,
+            "ProcessTime": 106.81
+          },
+          "heapBytes": [
+            6479972,
+            6571608
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13716.1,
+          "bilder": 824,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 84.51,
+            "LayoutDuration": 2.42,
+            "RecalcStyleDuration": 23.663,
+            "ScriptDuration": 0.858,
+            "ThreadTime": 87.051,
+            "ProcessTime": 146.442
+          },
+          "heapBytes": [
+            6571608,
+            6700764
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2433.3,
+          "bilder": 146,
+          "p95": 16.7,
+          "max": 33,
+          "verpasst60": 1,
+          "msProS": {
+            "TaskDuration": 118.875,
+            "LayoutDuration": 1.765,
+            "RecalcStyleDuration": 47.976,
+            "ScriptDuration": 1.048,
+            "ThreadTime": 120.923,
+            "ProcessTime": 224.865
+          },
+          "heapBytes": [
+            6519032,
+            6567360
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18532.6,
+          "bilder": 1113,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 66.765,
+            "LayoutDuration": 2.318,
+            "RecalcStyleDuration": 18.923,
+            "ScriptDuration": 0.599,
+            "ThreadTime": 68.674,
+            "ProcessTime": 126.361
+          },
+          "heapBytes": [
+            6567360,
+            6805552
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1033.4,
+          "bilder": 59,
+          "p95": 33.3,
+          "max": 50,
+          "verpasst60": 4,
+          "msProS": {
+            "TaskDuration": 133.174,
+            "LayoutDuration": 2.373,
+            "RecalcStyleDuration": 54.7,
+            "ScriptDuration": 0.851,
+            "ThreadTime": 135.172,
+            "ProcessTime": 216.464
+          },
+          "heapBytes": [
+            6524884,
+            6632508
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1750,
+          "bilder": 106,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 114.393,
+            "LayoutDuration": 1.261,
+            "RecalcStyleDuration": 44.442,
+            "ScriptDuration": 0.649,
+            "ThreadTime": 116.715,
+            "ProcessTime": 217.514
+          },
+          "heapBytes": [
+            6632508,
+            6595920
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 60.241,
+            "LayoutDuration": 1.313,
+            "RecalcStyleDuration": 24.142,
+            "ScriptDuration": 0.924,
+            "ThreadTime": 62.722,
+            "ProcessTime": 120.295
+          },
+          "heapBytes": [
+            6598300,
+            6800848
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.4,
+          "bilder": 328,
+          "p95": 33.3,
+          "max": 33,
+          "verpasst60": 34,
+          "msProS": {
+            "TaskDuration": 41.814,
+            "LayoutDuration": 0.376,
+            "RecalcStyleDuration": 15.737,
+            "ScriptDuration": 0.554,
+            "ThreadTime": 43.544,
+            "ProcessTime": 84.629
+          },
+          "heapBytes": [
+            6562516,
+            6701076
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 34.337,
+            "LayoutDuration": 1.217,
+            "RecalcStyleDuration": 11.385,
+            "ScriptDuration": 0.889,
+            "ThreadTime": 35.711,
+            "ProcessTime": 62.524
+          },
+          "heapBytes": [
+            6563296,
+            6701556
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.7,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.129,
+            "LayoutDuration": 2.264,
+            "RecalcStyleDuration": 27.013,
+            "ScriptDuration": 4.767,
+            "ThreadTime": 80.628,
+            "ProcessTime": 146.377
+          },
+          "heapBytes": [
+            6961300,
+            7239820
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.9,
+          "bilder": 316,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.184,
+            "LayoutDuration": 2.276,
+            "RecalcStyleDuration": 20.061,
+            "ScriptDuration": 4.914,
+            "ThreadTime": 74.918,
+            "ProcessTime": 146.29
+          },
+          "heapBytes": [
+            7442676,
+            6805868
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runde": 6,
+      "ende": "2026-12-20T08:49:35.867Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 38.175,
+            "LayoutDuration": 0.616,
+            "RecalcStyleDuration": 12.461,
+            "ScriptDuration": 1.257,
+            "ThreadTime": 40.173,
+            "ProcessTime": 73.193
+          },
+          "heapBytes": [
+            10939120,
+            11065544
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.4,
+          "bilder": 305,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.861,
+            "LayoutDuration": 1.917,
+            "RecalcStyleDuration": 18.125,
+            "ScriptDuration": 0.944,
+            "ThreadTime": 71.173,
+            "ProcessTime": 114.078
+          },
+          "heapBytes": [
+            11065544,
+            3997752
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8083,
+          "bilder": 486,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.833,
+            "LayoutDuration": 2.755,
+            "RecalcStyleDuration": 20.657,
+            "ScriptDuration": 1.042,
+            "ThreadTime": 76.359,
+            "ProcessTime": 146.92
+          },
+          "heapBytes": [
+            3997752,
+            4149388
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17499.3,
+          "bilder": 1051,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 80.348,
+            "LayoutDuration": 2.577,
+            "RecalcStyleDuration": 24.784,
+            "ScriptDuration": 1.006,
+            "ThreadTime": 82.797,
+            "ProcessTime": 146.063
+          },
+          "heapBytes": [
+            4179596,
+            4457180
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 49.7,
+            "LayoutDuration": 0.546,
+            "RecalcStyleDuration": 16.527,
+            "ScriptDuration": 0.815,
+            "ThreadTime": 52.214,
+            "ProcessTime": 103.41
+          },
+          "heapBytes": [
+            4186896,
+            4282724
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13699.4,
+          "bilder": 823,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.81,
+            "LayoutDuration": 2.379,
+            "RecalcStyleDuration": 21.38,
+            "ScriptDuration": 0.826,
+            "ThreadTime": 82.26,
+            "ProcessTime": 140.895
+          },
+          "heapBytes": [
+            4282724,
+            4461312
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2416.6,
+          "bilder": 143,
+          "p95": 16.8,
+          "max": 33,
+          "verpasst60": 3,
+          "msProS": {
+            "TaskDuration": 119.684,
+            "LayoutDuration": 1.84,
+            "RecalcStyleDuration": 48.018,
+            "ScriptDuration": 1.702,
+            "ThreadTime": 121.851,
+            "ProcessTime": 223.707
+          },
+          "heapBytes": [
+            4279144,
+            4465724
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18515.9,
+          "bilder": 1112,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.816,
+            "LayoutDuration": 2.447,
+            "RecalcStyleDuration": 19.572,
+            "ScriptDuration": 0.646,
+            "ThreadTime": 70.754,
+            "ProcessTime": 128.253
+          },
+          "heapBytes": [
+            4465724,
+            4746276
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1033.3,
+          "bilder": 63,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 121.57,
+            "LayoutDuration": 2.189,
+            "RecalcStyleDuration": 47.76,
+            "ScriptDuration": 0.781,
+            "ThreadTime": 123.227,
+            "ProcessTime": 197.262
+          },
+          "heapBytes": [
+            4447420,
+            4567420
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1750,
+          "bilder": 106,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 108.435,
+            "LayoutDuration": 1.265,
+            "RecalcStyleDuration": 42.53,
+            "ScriptDuration": 0.618,
+            "ThreadTime": 110.163,
+            "ProcessTime": 204.837
+          },
+          "heapBytes": [
+            4567420,
+            4552332
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 60.703,
+            "LayoutDuration": 1.196,
+            "RecalcStyleDuration": 24.397,
+            "ScriptDuration": 0.922,
+            "ThreadTime": 63.065,
+            "ProcessTime": 120.952
+          },
+          "heapBytes": [
+            4555124,
+            4726332
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.4,
+          "bilder": 324,
+          "p95": 33.3,
+          "max": 50,
+          "verpasst60": 38,
+          "msProS": {
+            "TaskDuration": 45.306,
+            "LayoutDuration": 0.403,
+            "RecalcStyleDuration": 16.727,
+            "ScriptDuration": 0.516,
+            "ThreadTime": 47.024,
+            "ProcessTime": 90.21
+          },
+          "heapBytes": [
+            4548012,
+            4685584
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 31.251,
+            "LayoutDuration": 1.182,
+            "RecalcStyleDuration": 10.221,
+            "ScriptDuration": 0.902,
+            "ThreadTime": 32.543,
+            "ProcessTime": 57.829
+          },
+          "heapBytes": [
+            4555664,
+            4749804
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.9,
+          "bilder": 316,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 78.022,
+            "LayoutDuration": 2.215,
+            "RecalcStyleDuration": 25.487,
+            "ScriptDuration": 5,
+            "ThreadTime": 79.689,
+            "ProcessTime": 148.552
+          },
+          "heapBytes": [
+            5079224,
+            4812884
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 69.941,
+            "LayoutDuration": 2.166,
+            "RecalcStyleDuration": 19.965,
+            "ScriptDuration": 5.013,
+            "ThreadTime": 71.569,
+            "ProcessTime": 135.907
+          },
+          "heapBytes": [
+            5016228,
+            5267536
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runde": 6,
+      "ende": "2026-12-20T08:51:51.608Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 54.197,
+            "LayoutDuration": 1.468,
+            "RecalcStyleDuration": 26.472,
+            "ScriptDuration": 1.109,
+            "ThreadTime": 55.476,
+            "ProcessTime": 82.032
+          },
+          "heapBytes": [
+            6490544,
+            6613344
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.4,
+          "bilder": 305,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.595,
+            "LayoutDuration": 2.183,
+            "RecalcStyleDuration": 25.881,
+            "ScriptDuration": 0.876,
+            "ThreadTime": 73.909,
+            "ProcessTime": 104.639
+          },
+          "heapBytes": [
+            6613344,
+            6690028
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8116.3,
+          "bilder": 488,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 84.456,
+            "LayoutDuration": 3.041,
+            "RecalcStyleDuration": 30.797,
+            "ScriptDuration": 0.924,
+            "ThreadTime": 86.349,
+            "ProcessTime": 161.844
+          },
+          "heapBytes": [
+            6690028,
+            6671412
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17532.7,
+          "bilder": 1053,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 88.79,
+            "LayoutDuration": 2.811,
+            "RecalcStyleDuration": 33.932,
+            "ScriptDuration": 0.876,
+            "ThreadTime": 90.384,
+            "ProcessTime": 149.692
+          },
+          "heapBytes": [
+            6690144,
+            6812928
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 64.75,
+            "LayoutDuration": 1.44,
+            "RecalcStyleDuration": 33.399,
+            "ScriptDuration": 0.674,
+            "ThreadTime": 66.074,
+            "ProcessTime": 100.349
+          },
+          "heapBytes": [
+            6496772,
+            6603408
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13716.1,
+          "bilder": 824,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.692,
+            "LayoutDuration": 2.548,
+            "RecalcStyleDuration": 30.017,
+            "ScriptDuration": 0.768,
+            "ThreadTime": 87.371,
+            "ProcessTime": 137.807
+          },
+          "heapBytes": [
+            6603408,
+            6737384
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2383.2,
+          "bilder": 144,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 110.401,
+            "LayoutDuration": 1.893,
+            "RecalcStyleDuration": 48.985,
+            "ScriptDuration": 1.156,
+            "ThreadTime": 111.914,
+            "ProcessTime": 196.259
+          },
+          "heapBytes": [
+            6526828,
+            6574840
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18532.7,
+          "bilder": 1113,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 77.564,
+            "LayoutDuration": 1.989,
+            "RecalcStyleDuration": 38.57,
+            "ScriptDuration": 0.783,
+            "ThreadTime": 78.879,
+            "ProcessTime": 120.866
+          },
+          "heapBytes": [
+            6574840,
+            6822264
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1033.3,
+          "bilder": 63,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 123.407,
+            "LayoutDuration": 2.235,
+            "RecalcStyleDuration": 54.337,
+            "ScriptDuration": 0.924,
+            "ThreadTime": 124.611,
+            "ProcessTime": 183.563
+          },
+          "heapBytes": [
+            6530472,
+            6634128
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1766.6,
+          "bilder": 107,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 109.744,
+            "LayoutDuration": 1.709,
+            "RecalcStyleDuration": 45.922,
+            "ScriptDuration": 0.796,
+            "ThreadTime": 111.907,
+            "ProcessTime": 194.188
+          },
+          "heapBytes": [
+            6634128,
+            6598272
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.362,
+            "LayoutDuration": 1.943,
+            "RecalcStyleDuration": 48.109,
+            "ScriptDuration": 0.809,
+            "ThreadTime": 86.313,
+            "ProcessTime": 124.218
+          },
+          "heapBytes": [
+            6601448,
+            6802312
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 71.525,
+            "LayoutDuration": 1.304,
+            "RecalcStyleDuration": 42.862,
+            "ScriptDuration": 0.755,
+            "ThreadTime": 72.713,
+            "ProcessTime": 102.112
+          },
+          "heapBytes": [
+            6565284,
+            6708600
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 44.358,
+            "LayoutDuration": 1.111,
+            "RecalcStyleDuration": 24.076,
+            "ScriptDuration": 0.831,
+            "ThreadTime": 45.528,
+            "ProcessTime": 68.75
+          },
+          "heapBytes": [
+            6565188,
+            6702688
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74.877,
+            "LayoutDuration": 1.92,
+            "RecalcStyleDuration": 29.414,
+            "ScriptDuration": 4.059,
+            "ThreadTime": 76.357,
+            "ProcessTime": 137.555
+          },
+          "heapBytes": [
+            6686148,
+            7434476
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5233.1,
+          "bilder": 315,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.647,
+            "LayoutDuration": 1.784,
+            "RecalcStyleDuration": 26.083,
+            "ScriptDuration": 4.04,
+            "ThreadTime": 70.09,
+            "ProcessTime": 127.648
+          },
+          "heapBytes": [
+            6720588,
+            6926808
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runde": 6,
+      "ende": "2026-12-20T08:54:12.622Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 49.649,
+            "LayoutDuration": 0.611,
+            "RecalcStyleDuration": 25.317,
+            "ScriptDuration": 1.276,
+            "ThreadTime": 51.598,
+            "ProcessTime": 83.794
+          },
+          "heapBytes": [
+            10935940,
+            11062380
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.4,
+          "bilder": 305,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.857,
+            "LayoutDuration": 1.91,
+            "RecalcStyleDuration": 24.715,
+            "ScriptDuration": 0.936,
+            "ThreadTime": 75.299,
+            "ProcessTime": 117.441
+          },
+          "heapBytes": [
+            11062380,
+            3998184
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8083,
+          "bilder": 486,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 71.727,
+            "LayoutDuration": 2.395,
+            "RecalcStyleDuration": 24.833,
+            "ScriptDuration": 0.954,
+            "ThreadTime": 74.008,
+            "ProcessTime": 139.145
+          },
+          "heapBytes": [
+            3998184,
+            4147000
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17466,
+          "bilder": 1049,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74,
+            "LayoutDuration": 2.15,
+            "RecalcStyleDuration": 26.319,
+            "ScriptDuration": 0.892,
+            "ThreadTime": 76.574,
+            "ProcessTime": 136.407
+          },
+          "heapBytes": [
+            4177208,
+            4464420
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 53.337,
+            "LayoutDuration": 0.443,
+            "RecalcStyleDuration": 26.902,
+            "ScriptDuration": 0.752,
+            "ThreadTime": 55.718,
+            "ProcessTime": 96.494
+          },
+          "heapBytes": [
+            4183644,
+            4292480
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13732.8,
+          "bilder": 825,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 80.404,
+            "LayoutDuration": 2.143,
+            "RecalcStyleDuration": 27.647,
+            "ScriptDuration": 0.815,
+            "ThreadTime": 82.956,
+            "ProcessTime": 135.892
+          },
+          "heapBytes": [
+            4292480,
+            4456452
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2399.8,
+          "bilder": 145,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 108.8,
+            "LayoutDuration": 1.611,
+            "RecalcStyleDuration": 46.583,
+            "ScriptDuration": 1.659,
+            "ThreadTime": 111.305,
+            "ProcessTime": 200.733
+          },
+          "heapBytes": [
+            4275364,
+            4456184
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18516,
+          "bilder": 1112,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.676,
+            "LayoutDuration": 2.14,
+            "RecalcStyleDuration": 35.582,
+            "ScriptDuration": 0.834,
+            "ThreadTime": 82.133,
+            "ProcessTime": 133.647
+          },
+          "heapBytes": [
+            4456184,
+            4729408
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1016.6,
+          "bilder": 62,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 119.02,
+            "LayoutDuration": 2.082,
+            "RecalcStyleDuration": 50.439,
+            "ScriptDuration": 0.898,
+            "ThreadTime": 121.146,
+            "ProcessTime": 186.468
+          },
+          "heapBytes": [
+            4444624,
+            4557256
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1749.9,
+          "bilder": 106,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 107.565,
+            "LayoutDuration": 1.197,
+            "RecalcStyleDuration": 45.584,
+            "ScriptDuration": 0.572,
+            "ThreadTime": 110.192,
+            "ProcessTime": 197.139
+          },
+          "heapBytes": [
+            4557256,
+            4521192
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 76.174,
+            "LayoutDuration": 1.011,
+            "RecalcStyleDuration": 45.819,
+            "ScriptDuration": 0.827,
+            "ThreadTime": 78.651,
+            "ProcessTime": 129.731
+          },
+          "heapBytes": [
+            4523984,
+            4768624
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 5999.7,
+          "bilder": 360,
+          "p95": 16.7,
+          "max": 33,
+          "verpasst60": 1,
+          "msProS": {
+            "TaskDuration": 60.314,
+            "LayoutDuration": 0.482,
+            "RecalcStyleDuration": 32.252,
+            "ScriptDuration": 0.515,
+            "ThreadTime": 62.332,
+            "ProcessTime": 104.993
+          },
+          "heapBytes": [
+            4541520,
+            4682264
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 45.889,
+            "LayoutDuration": 1.084,
+            "RecalcStyleDuration": 22.705,
+            "ScriptDuration": 0.847,
+            "ThreadTime": 47.279,
+            "ProcessTime": 75.567
+          },
+          "heapBytes": [
+            4548384,
+            4692424
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5233.1,
+          "bilder": 315,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.344,
+            "LayoutDuration": 1.86,
+            "RecalcStyleDuration": 28.049,
+            "ScriptDuration": 4.457,
+            "ThreadTime": 73.682,
+            "ProcessTime": 132.35
+          },
+          "heapBytes": [
+            5018632,
+            5112236
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5233.1,
+          "bilder": 315,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.471,
+            "LayoutDuration": 1.998,
+            "RecalcStyleDuration": 27.423,
+            "ScriptDuration": 4.622,
+            "ThreadTime": 74.073,
+            "ProcessTime": 133.536
+          },
+          "heapBytes": [
+            5303016,
+            5586312
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runde": 6,
+      "ende": "2026-12-20T08:56:28.397Z",
+      "szenen": [
+        {
+          "szene": "Ruhe bei Tag",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 51.937,
+            "LayoutDuration": 1.499,
+            "RecalcStyleDuration": 24.929,
+            "ScriptDuration": 1.163,
+            "ThreadTime": 53.122,
+            "ProcessTime": 79.845
+          },
+          "heapBytes": [
+            6454048,
+            6576524
+          ]
+        },
+        {
+          "szene": "Spaziergang",
+          "dauerMs": 5066.5,
+          "bilder": 305,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 66.881,
+            "LayoutDuration": 2.117,
+            "RecalcStyleDuration": 23.531,
+            "ScriptDuration": 0.859,
+            "ThreadTime": 68.182,
+            "ProcessTime": 98.178
+          },
+          "heapBytes": [
+            6576524,
+            6652732
+          ]
+        },
+        {
+          "szene": "Sprünge am Stein",
+          "dauerMs": 8116.3,
+          "bilder": 488,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.955,
+            "LayoutDuration": 2.752,
+            "RecalcStyleDuration": 25.467,
+            "ScriptDuration": 0.837,
+            "ThreadTime": 74.901,
+            "ProcessTime": 145.768
+          },
+          "heapBytes": [
+            6652732,
+            6660592
+          ]
+        },
+        {
+          "szene": "Fangen mit Pino",
+          "dauerMs": 17532.6,
+          "bilder": 1053,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74.551,
+            "LayoutDuration": 2.378,
+            "RecalcStyleDuration": 27.866,
+            "ScriptDuration": 0.838,
+            "ThreadTime": 76.348,
+            "ProcessTime": 132.178
+          },
+          "heapBytes": [
+            6679336,
+            6813544
+          ]
+        },
+        {
+          "szene": "Ruhe bei Nacht",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 56.936,
+            "LayoutDuration": 1.332,
+            "RecalcStyleDuration": 28.038,
+            "ScriptDuration": 0.739,
+            "ThreadTime": 57.903,
+            "ProcessTime": 88.053
+          },
+          "heapBytes": [
+            6485932,
+            6592380
+          ]
+        },
+        {
+          "szene": "Laternenlauf",
+          "dauerMs": 13732.8,
+          "bilder": 825,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 87.464,
+            "LayoutDuration": 2.607,
+            "RecalcStyleDuration": 30.496,
+            "ScriptDuration": 0.868,
+            "ThreadTime": 89.257,
+            "ProcessTime": 142.507
+          },
+          "heapBytes": [
+            6592380,
+            6721484
+          ]
+        },
+        {
+          "szene": "Tür und Bau öffnen",
+          "dauerMs": 2399.9,
+          "bilder": 137,
+          "p95": 33.2,
+          "max": 33,
+          "verpasst60": 8,
+          "msProS": {
+            "TaskDuration": 139.48,
+            "LayoutDuration": 2.403,
+            "RecalcStyleDuration": 63.414,
+            "ScriptDuration": 1.323,
+            "ThreadTime": 141.137,
+            "ProcessTime": 243.666
+          },
+          "heapBytes": [
+            6515856,
+            6558628
+          ]
+        },
+        {
+          "szene": "Lesen im Bett",
+          "dauerMs": 18532.6,
+          "bilder": 1113,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 93.943,
+            "LayoutDuration": 2.59,
+            "RecalcStyleDuration": 46.523,
+            "ScriptDuration": 0.872,
+            "ThreadTime": 95.535,
+            "ProcessTime": 145.776
+          },
+          "heapBytes": [
+            6558628,
+            6798708
+          ]
+        },
+        {
+          "szene": "Bau schließen",
+          "dauerMs": 1066.6,
+          "bilder": 61,
+          "p95": 33.3,
+          "max": 33,
+          "verpasst60": 4,
+          "msProS": {
+            "TaskDuration": 141.885,
+            "LayoutDuration": 2.627,
+            "RecalcStyleDuration": 63.907,
+            "ScriptDuration": 0.836,
+            "ThreadTime": 142.996,
+            "ProcessTime": 214.491
+          },
+          "heapBytes": [
+            6520496,
+            6624660
+          ]
+        },
+        {
+          "szene": "Sprung aus dem Bau",
+          "dauerMs": 1766.7,
+          "bilder": 107,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 134.274,
+            "LayoutDuration": 2.174,
+            "RecalcStyleDuration": 55.744,
+            "ScriptDuration": 0.801,
+            "ThreadTime": 136.861,
+            "ProcessTime": 235.328
+          },
+          "heapBytes": [
+            6624660,
+            6586416
+          ]
+        },
+        {
+          "szene": "Starkregen",
+          "dauerMs": 6016.4,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 94.581,
+            "LayoutDuration": 2.234,
+            "RecalcStyleDuration": 52.437,
+            "ScriptDuration": 0.9,
+            "ThreadTime": 95.78,
+            "ProcessTime": 139.822
+          },
+          "heapBytes": [
+            6589420,
+            6789472
+          ]
+        },
+        {
+          "szene": "Schneefall",
+          "dauerMs": 6016.5,
+          "bilder": 292,
+          "p95": 33.4,
+          "max": 50,
+          "verpasst60": 70,
+          "msProS": {
+            "TaskDuration": 66.441,
+            "LayoutDuration": 1.3,
+            "RecalcStyleDuration": 34.487,
+            "ScriptDuration": 0.704,
+            "ThreadTime": 67.61,
+            "ProcessTime": 102.874
+          },
+          "heapBytes": [
+            6555004,
+            6680180
+          ]
+        },
+        {
+          "szene": "Ruhe bei Wärme",
+          "dauerMs": 6016.5,
+          "bilder": 362,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 49.387,
+            "LayoutDuration": 1.243,
+            "RecalcStyleDuration": 24.895,
+            "ScriptDuration": 0.9,
+            "ThreadTime": 50.753,
+            "ProcessTime": 81.663
+          },
+          "heapBytes": [
+            6558592,
+            6651808
+          ]
+        },
+        {
+          "szene": "Wenden · Pika",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 87.128,
+            "LayoutDuration": 2.245,
+            "RecalcStyleDuration": 35.596,
+            "ScriptDuration": 4.951,
+            "ThreadTime": 88.831,
+            "ProcessTime": 156.734
+          },
+          "heapBytes": [
+            6628464,
+            7051968
+          ]
+        },
+        {
+          "szene": "Wenden · Pino",
+          "dauerMs": 5249.8,
+          "bilder": 316,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 87.196,
+            "LayoutDuration": 2.399,
+            "RecalcStyleDuration": 34.143,
+            "ScriptDuration": 5.195,
+            "ThreadTime": 89.085,
+            "ProcessTime": 157.934
+          },
+          "heapBytes": [
+            7250344,
+            7441688
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4405 @@
+{
+  "software": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:21:07.681Z",
+      "software": true,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+        "compositing": "disabled_software",
+        "raster": "disabled_software",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "unterschiede": {
+      "tag": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 15,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 3,
+          "mae": 0.00002,
+          "bereich": [
+            298,
+            474,
+            663,
+            534
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "kalt": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 13,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000013,
+          "bereich": [
+            295,
+            480,
+            629,
+            507
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 592,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000782,
+          "bereich": [
+            235,
+            160,
+            629,
+            507
+          ]
+        }
+      },
+      "rauchring": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 473,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000563,
+          "bereich": [
+            245,
+            183,
+            622,
+            536
+          ]
+        }
+      },
+      "abendwind": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 573,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.001545,
+          "bereich": [
+            279,
+            182,
+            348,
+            263
+          ]
+        }
+      },
+      "nacht": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 14160,
+          "ueber16": 185,
+          "ueber64": 0,
+          "max": 45,
+          "mae": 0.020673,
+          "bereich": [
+            158,
+            178,
+            406,
+            523
+          ]
+        }
+      },
+      "wende-anlauf": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 701,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.000881,
+          "bereich": [
+            239,
+            168,
+            288,
+            254
+          ]
+        }
+      },
+      "wende-front": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 688,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.000914,
+          "bereich": [
+            238,
+            167,
+            635,
+            535
+          ]
+        }
+      },
+      "wende-ziel": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 3,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            592,
+            499,
+            593,
+            525
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 714,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.001024,
+          "bereich": [
+            238,
+            166,
+            593,
+            525
+          ]
+        }
+      },
+      "gegenwende": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 714,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.001145,
+          "bereich": [
+            236,
+            162,
+            287,
+            250
+          ]
+        }
+      },
+      "sprung": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 519,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000695,
+          "bereich": [
+            245,
+            183,
+            289,
+            263
+          ]
+        }
+      },
+      "regen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 679,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 20,
+          "mae": 0.002002,
+          "bereich": [
+            227,
+            158,
+            285,
+            247
+          ]
+        }
+      },
+      "regenwechsel": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 678,
+          "ueber16": 11,
+          "ueber64": 0,
+          "max": 36,
+          "mae": 0.003262,
+          "bereich": [
+            218,
+            170,
+            284,
+            255
+          ]
+        }
+      },
+      "starkregen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 746,
+          "ueber16": 18,
+          "ueber64": 0,
+          "max": 28,
+          "mae": 0.003526,
+          "bereich": [
+            221,
+            173,
+            954,
+            322
+          ]
+        }
+      },
+      "blattschirm": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 19,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000018,
+          "bereich": [
+            298,
+            403,
+            592,
+            494
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 806,
+          "ueber16": 21,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.00393,
+          "bereich": [
+            219,
+            171,
+            954,
+            322
+          ]
+        }
+      },
+      "tuer": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 809,
+          "ueber16": 6,
+          "ueber64": 0,
+          "max": 18,
+          "mae": 0.00312,
+          "bereich": [
+            210,
+            159,
+            954,
+            323
+          ]
+        }
+      },
+      "oeffnen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 144,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000126,
+          "bereich": [
+            761,
+            276,
+            952,
+            322
+          ]
+        }
+      },
+      "oeffnen-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "lesen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schliessen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schliessen-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 136,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000119,
+          "bereich": [
+            761,
+            276,
+            952,
+            322
+          ]
+        }
+      },
+      "austritt": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 772,
+          "ueber16": 22,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.003842,
+          "bereich": [
+            220,
+            173,
+            950,
+            323
+          ]
+        }
+      },
+      "schneeregen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 639,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.00112,
+          "bereich": [
+            234,
+            157,
+            286,
+            247
+          ]
+        }
+      },
+      "schnee": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 653,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.00081,
+          "bereich": [
+            240,
+            171,
+            288,
+            256
+          ]
+        }
+      },
+      "schneewind": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 488,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.00068,
+          "bereich": [
+            280,
+            181,
+            349,
+            261
+          ]
+        }
+      },
+      "schmal": {
+        "stand": {
+          "w": 364,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 364,
+          "h": 248,
+          "pixel": 191,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.004077,
+          "bereich": [
+            110,
+            74,
+            139,
+            108
+          ]
+        }
+      },
+      "kaffee": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 613,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.00075,
+          "bereich": [
+            241,
+            175,
+            289,
+            258
+          ]
+        }
+      },
+      "buch": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 783,
+          "ueber16": 31,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.004482,
+          "bereich": [
+            237,
+            165,
+            287,
+            252
+          ]
+        }
+      },
+      "ukulele": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 571,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.00152,
+          "bereich": [
+            234,
+            157,
+            287,
+            247
+          ]
+        }
+      },
+      "briefkasten-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 540,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000691,
+          "bereich": [
+            251,
+            182,
+            290,
+            262
+          ]
+        }
+      },
+      "briefkasten-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 662,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.000922,
+          "bereich": [
+            248,
+            172,
+            289,
+            256
+          ]
+        }
+      },
+      "flaschenpost-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "flaschenpost-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schatz-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 625,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000836,
+          "bereich": [
+            249,
+            175,
+            290,
+            258
+          ]
+        }
+      },
+      "schatz-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 668,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.000915,
+          "bereich": [
+            246,
+            165,
+            290,
+            252
+          ]
+        }
+      },
+      "tasse-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 747,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000992,
+          "bereich": [
+            238,
+            168,
+            288,
+            254
+          ]
+        }
+      },
+      "tasse-umkehr": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 641,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.001023,
+          "bereich": [
+            237,
+            166,
+            288,
+            253
+          ]
+        }
+      },
+      "muetze-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 720,
+          "ueber16": 9,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.002217,
+          "bereich": [
+            150,
+            185,
+            289,
+            529
+          ]
+        }
+      },
+      "buch-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 750,
+          "ueber16": 7,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.001964,
+          "bereich": [
+            150,
+            181,
+            289,
+            529
+          ]
+        }
+      }
+    },
+    "version": "0.67.0",
+    "original": "0.66.0",
+    "dpr": 1
+  },
+  "gpu": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:21:43.719Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "unterschiede": {
+      "tag": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "kalt": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 9,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000008,
+          "bereich": [
+            96,
+            328,
+            412,
+            435
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 757,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.00107,
+          "bereich": [
+            235,
+            160,
+            287,
+            248
+          ]
+        }
+      },
+      "rauchring": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 468,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000605,
+          "bereich": [
+            245,
+            183,
+            289,
+            263
+          ]
+        }
+      },
+      "abendwind": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 4,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            17,
+            301,
+            455,
+            315
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 523,
+          "ueber16": 4,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.001654,
+          "bereich": [
+            279,
+            183,
+            348,
+            263
+          ]
+        }
+      },
+      "nacht": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 16382,
+          "ueber16": 164,
+          "ueber64": 0,
+          "max": 40,
+          "mae": 0.023506,
+          "bereich": [
+            158,
+            178,
+            406,
+            523
+          ]
+        }
+      },
+      "wende-anlauf": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            17,
+            301,
+            455,
+            320
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 655,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.000913,
+          "bereich": [
+            238,
+            169,
+            288,
+            254
+          ]
+        }
+      },
+      "wende-front": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            17,
+            301,
+            455,
+            320
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 720,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.001044,
+          "bereich": [
+            238,
+            168,
+            288,
+            254
+          ]
+        }
+      },
+      "wende-ziel": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000006,
+          "bereich": [
+            17,
+            301,
+            455,
+            456
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 692,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000913,
+          "bereich": [
+            237,
+            166,
+            287,
+            252
+          ]
+        }
+      },
+      "gegenwende": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            17,
+            301,
+            455,
+            320
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 710,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000873,
+          "bereich": [
+            236,
+            162,
+            287,
+            250
+          ]
+        }
+      },
+      "sprung": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            11,
+            300,
+            463,
+            321
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 500,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.000649,
+          "bereich": [
+            245,
+            183,
+            289,
+            263
+          ]
+        }
+      },
+      "regen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 786,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.002171,
+          "bereich": [
+            59,
+            6,
+            962,
+            560
+          ]
+        }
+      },
+      "regenwechsel": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 4,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            208,
+            304,
+            436,
+            321
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 675,
+          "ueber16": 18,
+          "ueber64": 0,
+          "max": 28,
+          "mae": 0.003658,
+          "bereich": [
+            176,
+            170,
+            885,
+            536
+          ]
+        }
+      },
+      "starkregen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 25,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.00002,
+          "bereich": [
+            59,
+            39,
+            956,
+            386
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 638,
+          "ueber16": 19,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.003466,
+          "bereich": [
+            88,
+            39,
+            1018,
+            435
+          ]
+        }
+      },
+      "blattschirm": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 25,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000021,
+          "bereich": [
+            59,
+            40,
+            912,
+            401
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 661,
+          "ueber16": 37,
+          "ueber64": 0,
+          "max": 33,
+          "mae": 0.004147,
+          "bereich": [
+            96,
+            171,
+            895,
+            401
+          ]
+        }
+      },
+      "tuer": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 32,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000027,
+          "bereich": [
+            55,
+            67,
+            1017,
+            505
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 646,
+          "ueber16": 27,
+          "ueber64": 0,
+          "max": 50,
+          "mae": 0.003539,
+          "bereich": [
+            101,
+            63,
+            1021,
+            516
+          ]
+        }
+      },
+      "oeffnen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 164,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000105,
+          "bereich": [
+            156,
+            62,
+            951,
+            552
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 561,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.001157,
+          "bereich": [
+            8,
+            62,
+            1018,
+            599
+          ]
+        }
+      },
+      "oeffnen-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 167,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000103,
+          "bereich": [
+            156,
+            289,
+            569,
+            552
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 576,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.00171,
+          "bereich": [
+            7,
+            508,
+            948,
+            599
+          ]
+        }
+      },
+      "lesen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 4897,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.004177,
+          "bereich": [
+            785,
+            308,
+            934,
+            470
+          ]
+        }
+      },
+      "schliessen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 7,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000004,
+          "bereich": [
+            112,
+            19,
+            118,
+            19
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 631,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.001762,
+          "bereich": [
+            8,
+            19,
+            506,
+            599
+          ]
+        }
+      },
+      "schliessen-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 20,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000014,
+          "bereich": [
+            112,
+            13,
+            924,
+            329
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 676,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.001235,
+          "bereich": [
+            7,
+            19,
+            911,
+            599
+          ]
+        }
+      },
+      "austritt": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 30,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000025,
+          "bereich": [
+            3,
+            14,
+            829,
+            463
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 632,
+          "ueber16": 33,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.004159,
+          "bereich": [
+            3,
+            25,
+            802,
+            575
+          ]
+        }
+      },
+      "schneeregen": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 766,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.00147,
+          "bereich": [
+            176,
+            152,
+            898,
+            536
+          ]
+        }
+      },
+      "schnee": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 3,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            24,
+            361,
+            32,
+            364
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 624,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000879,
+          "bereich": [
+            24,
+            171,
+            928,
+            365
+          ]
+        }
+      },
+      "schneewind": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 3,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000003,
+          "bereich": [
+            24,
+            361,
+            32,
+            364
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 479,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000784,
+          "bereich": [
+            24,
+            181,
+            928,
+            365
+          ]
+        }
+      },
+      "schmal": {
+        "stand": {
+          "w": 364,
+          "h": 248,
+          "pixel": 6,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000033,
+          "bereich": [
+            257,
+            119,
+            363,
+            139
+          ]
+        },
+        "pi": {
+          "w": 364,
+          "h": 248,
+          "pixel": 194,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.004579,
+          "bereich": [
+            110,
+            74,
+            363,
+            139
+          ]
+        }
+      },
+      "kaffee": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 560,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 4,
+          "mae": 0.000649,
+          "bereich": [
+            242,
+            174,
+            892,
+            534
+          ]
+        }
+      },
+      "buch": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 27,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000032,
+          "bereich": [
+            125,
+            276,
+            943,
+            448
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 792,
+          "ueber16": 13,
+          "ueber64": 0,
+          "max": 40,
+          "mae": 0.00363,
+          "bereich": [
+            10,
+            165,
+            943,
+            448
+          ]
+        }
+      },
+      "ukulele": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 32,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.00004,
+          "bereich": [
+            125,
+            404,
+            338,
+            448
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 791,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.001688,
+          "bereich": [
+            125,
+            156,
+            892,
+            534
+          ]
+        }
+      },
+      "briefkasten-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000008,
+          "bereich": [
+            627,
+            279,
+            973,
+            372
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 544,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.0007,
+          "bereich": [
+            7,
+            182,
+            973,
+            531
+          ]
+        }
+      },
+      "briefkasten-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000008,
+          "bereich": [
+            627,
+            279,
+            973,
+            372
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 681,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000959,
+          "bereich": [
+            7,
+            171,
+            973,
+            533
+          ]
+        }
+      },
+      "flaschenpost-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 2,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 38,
+          "mae": 0.00008,
+          "bereich": [
+            85,
+            447,
+            89,
+            459
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "flaschenpost-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            538,
+            215,
+            546,
+            248
+          ]
+        }
+      },
+      "schatz-wahl": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 53,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.000087,
+          "bereich": [
+            125,
+            293,
+            1022,
+            448
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 612,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.000773,
+          "bereich": [
+            63,
+            175,
+            1022,
+            534
+          ]
+        }
+      },
+      "schatz-tipp": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 53,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.000087,
+          "bereich": [
+            125,
+            293,
+            1022,
+            448
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 770,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.001023,
+          "bereich": [
+            63,
+            166,
+            1022,
+            535
+          ]
+        }
+      },
+      "tasse-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 711,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.001094,
+          "bereich": [
+            238,
+            169,
+            892,
+            533
+          ]
+        }
+      },
+      "tasse-umkehr": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 13,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000009,
+          "bereich": [
+            659,
+            276,
+            943,
+            365
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 678,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.001151,
+          "bereich": [
+            10,
+            166,
+            943,
+            503
+          ]
+        }
+      },
+      "muetze-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 487,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.0006,
+          "bereich": [
+            159,
+            185,
+            892,
+            533
+          ]
+        }
+      },
+      "buch-spaet": {
+        "stand": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000006,
+          "bereich": [
+            659,
+            276,
+            943,
+            365
+          ]
+        },
+        "pi": {
+          "w": 1024,
+          "h": 600,
+          "pixel": 553,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 4,
+          "mae": 0.000578,
+          "bereich": [
+            10,
+            181,
+            943,
+            372
+          ]
+        }
+      }
+    },
+    "version": "0.67.0",
+    "original": "0.66.0",
+    "dpr": 1
+  },
+  "softwareDpr2": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:23:21.631Z",
+      "software": true,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+        "compositing": "disabled_software",
+        "raster": "disabled_software",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "unterschiede": {
+      "tag": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "kalt": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1225,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000443,
+          "bereich": [
+            470,
+            320,
+            574,
+            497
+          ]
+        }
+      },
+      "rauchring": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1066,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.000317,
+          "bereich": [
+            491,
+            366,
+            578,
+            526
+          ]
+        }
+      },
+      "abendwind": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1151,
+          "ueber16": 5,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.000841,
+          "bereich": [
+            559,
+            365,
+            696,
+            525
+          ]
+        }
+      },
+      "nacht": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 64216,
+          "ueber16": 201,
+          "ueber64": 0,
+          "max": 50,
+          "mae": 0.019821,
+          "bereich": [
+            316,
+            357,
+            813,
+            1048
+          ]
+        }
+      },
+      "wende-anlauf": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1679,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.000553,
+          "bereich": [
+            478,
+            338,
+            576,
+            508
+          ]
+        }
+      },
+      "wende-front": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1679,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000582,
+          "bereich": [
+            477,
+            336,
+            575,
+            507
+          ]
+        }
+      },
+      "wende-ziel": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1819,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.000608,
+          "bereich": [
+            476,
+            333,
+            575,
+            505
+          ]
+        }
+      },
+      "gegenwende": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1940,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.000827,
+          "bereich": [
+            473,
+            325,
+            574,
+            500
+          ]
+        }
+      },
+      "sprung": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1146,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 6,
+          "mae": 0.00036,
+          "bereich": [
+            491,
+            366,
+            579,
+            525
+          ]
+        }
+      },
+      "regen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1600,
+          "ueber16": 3,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.001028,
+          "bereich": [
+            455,
+            317,
+            569,
+            495
+          ]
+        }
+      },
+      "regenwechsel": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1398,
+          "ueber16": 16,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.001688,
+          "bereich": [
+            438,
+            342,
+            567,
+            511
+          ]
+        }
+      },
+      "starkregen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1271,
+          "ueber16": 20,
+          "ueber64": 0,
+          "max": 24,
+          "mae": 0.001739,
+          "bereich": [
+            442,
+            348,
+            570,
+            515
+          ]
+        }
+      },
+      "blattschirm": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1318,
+          "ueber16": 22,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.001582,
+          "bereich": [
+            439,
+            343,
+            568,
+            512
+          ]
+        }
+      },
+      "tuer": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1381,
+          "ueber16": 29,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.001618,
+          "bereich": [
+            422,
+            319,
+            559,
+            497
+          ]
+        }
+      },
+      "oeffnen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "oeffnen-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "lesen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schliessen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schliessen-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "austritt": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1267,
+          "ueber16": 16,
+          "ueber64": 0,
+          "max": 25,
+          "mae": 0.001499,
+          "bereich": [
+            442,
+            347,
+            569,
+            514
+          ]
+        }
+      },
+      "schneeregen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1601,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000771,
+          "bereich": [
+            468,
+            315,
+            573,
+            493
+          ]
+        }
+      },
+      "schnee": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1545,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 6,
+          "mae": 0.00048,
+          "bereich": [
+            481,
+            344,
+            576,
+            512
+          ]
+        }
+      },
+      "schneewind": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 981,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000364,
+          "bereich": [
+            560,
+            363,
+            698,
+            523
+          ]
+        }
+      },
+      "schmal": {
+        "stand": {
+          "w": 728,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 728,
+          "h": 496,
+          "pixel": 423,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.001737,
+          "bereich": [
+            221,
+            148,
+            278,
+            216
+          ]
+        }
+      },
+      "kaffee": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1392,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 6,
+          "mae": 0.000407,
+          "bereich": [
+            484,
+            350,
+            577,
+            516
+          ]
+        }
+      },
+      "buch": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1985,
+          "ueber16": 43,
+          "ueber64": 0,
+          "max": 33,
+          "mae": 0.00199,
+          "bereich": [
+            475,
+            330,
+            575,
+            504
+          ]
+        }
+      },
+      "ukulele": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1336,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.001119,
+          "bereich": [
+            468,
+            313,
+            573,
+            493
+          ]
+        }
+      },
+      "briefkasten-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1283,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.000471,
+          "bereich": [
+            503,
+            364,
+            579,
+            525
+          ]
+        }
+      },
+      "briefkasten-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1686,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.00053,
+          "bereich": [
+            496,
+            344,
+            579,
+            512
+          ]
+        }
+      },
+      "flaschenpost-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "flaschenpost-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schatz-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1437,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000446,
+          "bereich": [
+            499,
+            352,
+            579,
+            517
+          ]
+        }
+      },
+      "schatz-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1643,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.000554,
+          "bereich": [
+            492,
+            332,
+            579,
+            505
+          ]
+        }
+      },
+      "tasse-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1772,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000599,
+          "bereich": [
+            478,
+            338,
+            576,
+            508
+          ]
+        }
+      },
+      "tasse-umkehr": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1223,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.000586,
+          "bereich": [
+            476,
+            334,
+            575,
+            506
+          ]
+        }
+      },
+      "muetze-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1050,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.000342,
+          "bereich": [
+            493,
+            371,
+            579,
+            529
+          ]
+        }
+      },
+      "buch-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1204,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 4,
+          "mae": 0.000312,
+          "bereich": [
+            490,
+            363,
+            578,
+            524
+          ]
+        }
+      }
+    },
+    "version": "0.67.0",
+    "original": "0.66.0",
+    "dpr": 2
+  },
+  "gpuDpr2": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:22:23.014Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "unterschiede": {
+      "tag": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 4,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000001,
+          "bereich": [
+            1182,
+            963,
+            1192,
+            992
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "kalt": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 4,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000001,
+          "bereich": [
+            1185,
+            1014,
+            1210,
+            1059
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2105,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000661,
+          "bereich": [
+            146,
+            320,
+            1290,
+            1063
+          ]
+        }
+      },
+      "rauchring": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 10,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            1253,
+            327,
+            1645,
+            1048
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1064,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000312,
+          "bereich": [
+            491,
+            367,
+            1292,
+            1048
+          ]
+        }
+      },
+      "abendwind": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1081,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.000807,
+          "bereich": [
+            114,
+            366,
+            696,
+            788
+          ]
+        }
+      },
+      "nacht": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 12,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            915,
+            934,
+            1328,
+            1059
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 59600,
+          "ueber16": 212,
+          "ueber64": 0,
+          "max": 40,
+          "mae": 0.016732,
+          "bereich": [
+            316,
+            357,
+            1291,
+            1059
+          ]
+        }
+      },
+      "wende-anlauf": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1513,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000528,
+          "bereich": [
+            478,
+            338,
+            1252,
+            1042
+          ]
+        }
+      },
+      "wende-front": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1880,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 11,
+          "mae": 0.000671,
+          "bereich": [
+            477,
+            336,
+            1260,
+            1063
+          ]
+        }
+      },
+      "wende-ziel": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 7,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000001,
+          "bereich": [
+            1153,
+            948,
+            1195,
+            1045
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1787,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000492,
+          "bereich": [
+            476,
+            322,
+            1774,
+            1045
+          ]
+        }
+      },
+      "gegenwende": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 10,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000002,
+          "bereich": [
+            1288,
+            950,
+            1336,
+            1062
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1819,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.000529,
+          "bereich": [
+            473,
+            326,
+            1811,
+            1057
+          ]
+        }
+      },
+      "sprung": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1172,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.000369,
+          "bereich": [
+            146,
+            366,
+            1258,
+            1050
+          ]
+        }
+      },
+      "regen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2098,
+          "ueber16": 4,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.001152,
+          "bereich": [
+            114,
+            2,
+            1631,
+            1153
+          ]
+        }
+      },
+      "regenwechsel": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 26,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            244,
+            46,
+            1771,
+            1000
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1399,
+          "ueber16": 26,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.001702,
+          "bereich": [
+            244,
+            237,
+            1786,
+            1015
+          ]
+        }
+      },
+      "starkregen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 159,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000031,
+          "bereich": [
+            102,
+            1,
+            1786,
+            1119
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1610,
+          "ueber16": 38,
+          "ueber64": 0,
+          "max": 49,
+          "mae": 0.002011,
+          "bereich": [
+            71,
+            3,
+            1973,
+            1198
+          ]
+        }
+      },
+      "blattschirm": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 202,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000039,
+          "bereich": [
+            1,
+            12,
+            1991,
+            1164
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1716,
+          "ueber16": 34,
+          "ueber64": 0,
+          "max": 51,
+          "mae": 0.001614,
+          "bereich": [
+            1,
+            30,
+            2018,
+            1195
+          ]
+        }
+      },
+      "tuer": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 361,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000069,
+          "bereich": [
+            126,
+            92,
+            1773,
+            1194
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1665,
+          "ueber16": 13,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.001517,
+          "bereich": [
+            79,
+            95,
+            2044,
+            1194
+          ]
+        }
+      },
+      "oeffnen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 118,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000023,
+          "bereich": [
+            671,
+            20,
+            1936,
+            1185
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 148,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000028,
+          "bereich": [
+            465,
+            14,
+            2043,
+            1185
+          ]
+        }
+      },
+      "oeffnen-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0,
+          "bereich": [
+            1210,
+            531,
+            1210,
+            531
+          ]
+        }
+      },
+      "lesen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 53,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000009,
+          "bereich": [
+            320,
+            732,
+            1881,
+            1103
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      },
+      "schliessen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0,
+          "bereich": [
+            1951,
+            103,
+            1968,
+            145
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 31,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000006,
+          "bereich": [
+            1901,
+            158,
+            2045,
+            577
+          ]
+        }
+      },
+      "schliessen-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 8,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000001,
+          "bereich": [
+            1102,
+            16,
+            1545,
+            224
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 143,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000024,
+          "bereich": [
+            1052,
+            3,
+            2011,
+            1118
+          ]
+        }
+      },
+      "austritt": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 146,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000028,
+          "bereich": [
+            2,
+            57,
+            2015,
+            1046
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1685,
+          "ueber16": 20,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.001537,
+          "bereich": [
+            2,
+            3,
+            1865,
+            1158
+          ]
+        }
+      },
+      "schneeregen": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 62,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000015,
+          "bereich": [
+            566,
+            258,
+            1272,
+            1041
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2280,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.001175,
+          "bereich": [
+            349,
+            203,
+            1861,
+            1199
+          ]
+        }
+      },
+      "schnee": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1518,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 6,
+          "mae": 0.000522,
+          "bereich": [
+            480,
+            344,
+            1292,
+            810
+          ]
+        }
+      },
+      "schneewind": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 36,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000006,
+          "bereich": [
+            728,
+            829,
+            728,
+            960
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 930,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 5,
+          "mae": 0.000317,
+          "bereich": [
+            560,
+            363,
+            956,
+            620
+          ]
+        }
+      },
+      "schmal": {
+        "stand": {
+          "w": 728,
+          "h": 496,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 728,
+          "h": 496,
+          "pixel": 505,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.001863,
+          "bereich": [
+            39,
+            35,
+            630,
+            433
+          ]
+        }
+      },
+      "kaffee": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 97,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000023,
+          "bereich": [
+            0,
+            529,
+            1667,
+            1072
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1336,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 8,
+          "mae": 0.000358,
+          "bereich": [
+            352,
+            350,
+            1667,
+            1079
+          ]
+        }
+      },
+      "buch": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 43,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 31,
+          "mae": 0.00002,
+          "bereich": [
+            328,
+            505,
+            1293,
+            1072
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1986,
+          "ueber16": 35,
+          "ueber64": 0,
+          "max": 31,
+          "mae": 0.001949,
+          "bereich": [
+            328,
+            330,
+            1329,
+            1078
+          ]
+        }
+      },
+      "ukulele": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 76,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.000019,
+          "bereich": [
+            328,
+            505,
+            1245,
+            1075
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 2233,
+          "ueber16": 6,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.001113,
+          "bereich": [
+            63,
+            313,
+            1357,
+            1075
+          ]
+        }
+      },
+      "briefkasten-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 25,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            240,
+            622,
+            1183,
+            957
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1224,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 9,
+          "mae": 0.000393,
+          "bereich": [
+            240,
+            364,
+            1185,
+            1079
+          ]
+        }
+      },
+      "briefkasten-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 5,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 41,
+          "mae": 0.000016,
+          "bereich": [
+            146,
+            720,
+            894,
+            969
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1567,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 41,
+          "mae": 0.000497,
+          "bereich": [
+            146,
+            344,
+            1428,
+            1075
+          ]
+        }
+      },
+      "flaschenpost-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 16,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            1163,
+            371,
+            1182,
+            440
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 16,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            1163,
+            371,
+            1182,
+            440
+          ]
+        }
+      },
+      "flaschenpost-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 26,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000004,
+          "bereich": [
+            987,
+            542,
+            1041,
+            654
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 30,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.000014,
+          "bereich": [
+            436,
+            542,
+            1041,
+            663
+          ]
+        }
+      },
+      "schatz-wahl": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 89,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000017,
+          "bereich": [
+            613,
+            28,
+            1273,
+            1078
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1311,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 12,
+          "mae": 0.00036,
+          "bereich": [
+            499,
+            352,
+            1273,
+            1078
+          ]
+        }
+      },
+      "schatz-tipp": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1888,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.000613,
+          "bereich": [
+            492,
+            332,
+            1163,
+            1028
+          ]
+        }
+      },
+      "tasse-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 22,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000005,
+          "bereich": [
+            367,
+            444,
+            1268,
+            1058
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1728,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 10,
+          "mae": 0.000663,
+          "bereich": [
+            478,
+            338,
+            1329,
+            1040
+          ]
+        }
+      },
+      "tasse-umkehr": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 36,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000007,
+          "bereich": [
+            240,
+            666,
+            1283,
+            1059
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1524,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 13,
+          "mae": 0.000609,
+          "bereich": [
+            240,
+            333,
+            1349,
+            1079
+          ]
+        }
+      },
+      "muetze-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 16,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 1,
+          "mae": 0.000004,
+          "bereich": [
+            367,
+            444,
+            367,
+            459
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1102,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 7,
+          "mae": 0.00035,
+          "bereich": [
+            493,
+            371,
+            1667,
+            1055
+          ]
+        }
+      },
+      "buch-spaet": {
+        "stand": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 43,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.000015,
+          "bereich": [
+            92,
+            64,
+            1293,
+            1047
+          ]
+        },
+        "pi": {
+          "w": 2048,
+          "h": 1200,
+          "pixel": 1166,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.00031,
+          "bereich": [
+            92,
+            64,
+            1329,
+            1052
+          ]
+        }
+      }
+    },
+    "version": "0.67.0",
+    "original": "0.66.0",
+    "dpr": 2
+  }
+}

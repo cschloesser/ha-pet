@@ -1,0 +1,201 @@
+{
+  "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "leseprobe": {
+    "Lesen · standard": {
+      "zahl": 4,
+      "hauptthread": 77.4175,
+      "median": 76.48,
+      "stil": 37.038,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Lesen · raspberry_pi": {
+      "zahl": 4,
+      "hauptthread": 75.1945,
+      "median": 75.03,
+      "stil": 34.50475,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    }
+  },
+  "eintritt": {
+    "Nach Eintritt · raspberry_pi": {
+      "zahl": 1,
+      "hauptthread": 73.866,
+      "median": 73.866,
+      "stil": 34.991,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Wiederholung · raspberry_pi": {
+      "zahl": 1,
+      "hauptthread": 69.5,
+      "median": 69.5,
+      "stil": 32.065,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Profilwechsel · standard": {
+      "zahl": 1,
+      "hauptthread": 65.784,
+      "median": 65.784,
+      "stil": 30.796,
+      "p95": 16.7,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Rückkehr · raspberry_pi": {
+      "zahl": 1,
+      "hauptthread": 70.986,
+      "median": 70.986,
+      "stil": 33.455,
+      "p95": 16.7,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Nach Eintritt · standard": {
+      "zahl": 1,
+      "hauptthread": 72.571,
+      "median": 72.571,
+      "stil": 36.117,
+      "p95": 16.7,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Wiederholung · standard": {
+      "zahl": 1,
+      "hauptthread": 64.803,
+      "median": 64.803,
+      "stil": 30.565,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Profilwechsel · raspberry_pi": {
+      "zahl": 1,
+      "hauptthread": 68.269,
+      "median": 68.269,
+      "stil": 31.903,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    },
+    "Rückkehr · standard": {
+      "zahl": 1,
+      "hauptthread": 66.348,
+      "median": 66.348,
+      "stil": 32.044,
+      "p95": 16.7,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 0
+    }
+  },
+  "gefaesse": {
+    "Öffnen · Original": {
+      "zahl": 6,
+      "hauptthread": 111.93966666666665,
+      "median": 109.3535,
+      "stil": 54.43883333333334,
+      "p95": 16.8,
+      "max": 33,
+      "rAF": 59.86666666666667,
+      "verpasst60": 2,
+      "licht": 0,
+      "paint": 6.013333333333334
+    },
+    "Schließen · Original": {
+      "zahl": 6,
+      "hauptthread": 142.96116666666666,
+      "median": 138.58550000000002,
+      "stil": 67.22283333333334,
+      "p95": 16.8,
+      "max": 33,
+      "rAF": 59.68333333333334,
+      "verpasst60": 2,
+      "licht": 0,
+      "paint": 9.987859424920128
+    },
+    "Austritt · Original": {
+      "zahl": 6,
+      "hauptthread": 111.98733333333332,
+      "median": 111.32249999999999,
+      "stil": 52.17316666666667,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 5.727104377104378
+    },
+    "Öffnen · Gefäßfilter": {
+      "zahl": 6,
+      "hauptthread": 97.64333333333333,
+      "median": 95.1525,
+      "stil": 45.26999999999999,
+      "p95": 16.8,
+      "max": 33,
+      "rAF": 59.93333333333334,
+      "verpasst60": 1,
+      "licht": 0,
+      "paint": 5.860151933701657
+    },
+    "Schließen · Gefäßfilter": {
+      "zahl": 6,
+      "hauptthread": 131.94466666666668,
+      "median": 133.68200000000002,
+      "stil": 60.790333333333336,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 9.57621359223301
+    },
+    "Austritt · Gefäßfilter": {
+      "zahl": 6,
+      "hauptthread": 105.32749999999999,
+      "median": 102.928,
+      "stil": 50.2035,
+      "p95": 16.8,
+      "max": 17,
+      "rAF": 60,
+      "verpasst60": 0,
+      "licht": 0,
+      "paint": 5.418112889637741
+    }
+  }
+}

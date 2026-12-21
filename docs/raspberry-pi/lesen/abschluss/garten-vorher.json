@@ -1,0 +1,330 @@
+{
+  "system": {
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "datum": "2026-12-20T17:52:21.837Z",
+    "software": true,
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "browser": "Chrome/159.0.8154.113",
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    }
+  },
+  "unterschiede": {
+    "wiese-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 527,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 7,
+        "mae": 0.000733,
+        "bereich": [
+          245,
+          183,
+          289,
+          263
+        ]
+      }
+    },
+    "hinweg-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    "garten-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 2680,
+        "ueber16": 984,
+        "ueber64": 0,
+        "max": 51,
+        "mae": 0.051234,
+        "bereich": [
+          204,
+          186,
+          491,
+          546
+        ]
+      }
+    },
+    "beet-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 2664,
+        "ueber16": 984,
+        "ueber64": 0,
+        "max": 51,
+        "mae": 0.051215,
+        "bereich": [
+          204,
+          186,
+          490,
+          546
+        ]
+      }
+    },
+    "rueckweg-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    "heimkehr-hell": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 580,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 6,
+        "mae": 0.000755,
+        "bereich": [
+          243,
+          179,
+          289,
+          260
+        ]
+      }
+    },
+    "wiese-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 11174,
+        "ueber16": 8,
+        "ueber64": 0,
+        "max": 25,
+        "mae": 0.011153,
+        "bereich": [
+          158,
+          174,
+          406,
+          523
+        ]
+      }
+    },
+    "hinweg-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    "garten-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 3763,
+        "ueber16": 1950,
+        "ueber64": 78,
+        "max": 71,
+        "mae": 0.114439,
+        "bereich": [
+          195,
+          177,
+          501,
+          548
+        ]
+      }
+    },
+    "beet-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 3734,
+        "ueber16": 1950,
+        "ueber64": 78,
+        "max": 71,
+        "mae": 0.114412,
+        "bereich": [
+          195,
+          177,
+          499,
+          548
+        ]
+      }
+    },
+    "rueckweg-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 1210,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 2,
+        "mae": 0.000886,
+        "bereich": [
+          359,
+          369,
+          406,
+          470
+        ]
+      }
+    },
+    "heimkehr-dunkel": {
+      "stand": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 1024,
+        "h": 600,
+        "pixel": 10861,
+        "ueber16": 11,
+        "ueber64": 0,
+        "max": 34,
+        "mae": 0.011181,
+        "bereich": [
+          158,
+          170,
+          403,
+          523
+        ]
+      }
+    }
+  },
+  "version": "0.67.1",
+  "original": "0.67.0",
+  "dpr": 1
+}

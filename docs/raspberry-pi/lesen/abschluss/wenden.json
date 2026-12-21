@@ -1,0 +1,2606 @@
+{
+  "plattform": "win32",
+  "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+  "datum": "2026-12-20T17:56:15.799Z",
+  "software": true,
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "browser": "Chrome/159.0.8154.113",
+  "grafik": {
+    "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+    "compositing": "disabled_software",
+    "raster": "disabled_software",
+    "canvas": "nicht gemeldet"
+  },
+  "resultate": [
+    {
+      "motiv": "links",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 4,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 5,
+        "mae": 0.000065,
+        "bereich": [
+          257,
+          106,
+          261,
+          164
+        ]
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 14,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 1,
+        "mae": 0.000068,
+        "bereich": [
+          58,
+          125,
+          284,
+          234
+        ]
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "links",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 6,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 1,
+        "mae": 0.000019,
+        "bereich": [
+          177,
+          127,
+          306,
+          173
+        ]
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 43,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 3,
+        "mae": 0.000275,
+        "bereich": [
+          64,
+          106,
+          301,
+          176
+        ]
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "rechts",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 56,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 3,
+        "mae": 0.000352,
+        "bereich": [
+          104,
+          114,
+          294,
+          220
+        ]
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "zurueck",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 400,
+        "h": 258,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "blueten",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 15,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 3,
+        "mae": 0.000153,
+        "bereich": [
+          95,
+          269,
+          190,
+          276
+        ]
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "muetze",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 0,
+      "ms": 0,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 1,
+      "ms": 16.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 2,
+      "ms": 33.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 3,
+      "ms": 50,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 4,
+      "ms": 66.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 5,
+      "ms": 83.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 6,
+      "ms": 100,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 7,
+      "ms": 116.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 8,
+      "ms": 133.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 9,
+      "ms": 150,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 417,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 8,
+        "mae": 0.005502,
+        "bereich": [
+          112,
+          179,
+          213,
+          288
+        ]
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 10,
+      "ms": 166.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 11,
+      "ms": 183.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 12,
+      "ms": 200,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 5,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 1,
+        "mae": 0.000023,
+        "bereich": [
+          166,
+          232,
+          170,
+          233
+        ]
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 13,
+      "ms": 216.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 14,
+      "ms": 233.33,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 15,
+      "ms": 250,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    },
+    {
+      "motiv": "schirm",
+      "nr": 16,
+      "ms": 266.67,
+      "stand": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      },
+      "pi": {
+        "w": 324,
+        "h": 310,
+        "pixel": 0,
+        "ueber16": 0,
+        "ueber64": 0,
+        "max": 0,
+        "mae": 0,
+        "bereich": null
+      }
+    }
+  ]
+}

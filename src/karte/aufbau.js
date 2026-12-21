@@ -461,6 +461,7 @@ export class Aufbau {
     this._layoutBote(first);
     this._layoutSig();
     this._layoutGift(first);
+    this._pi?.sync();
     this._gardenLayout();
     if (!first) {
       this._planeSnap();

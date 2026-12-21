@@ -1,0 +1,1684 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "spuren": [
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "dauerMs": 18532.5,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 62.594,
+        "LayoutDuration": 3.444,
+        "RecalcStyleDuration": 17.378,
+        "ScriptDuration": 0.918,
+        "ThreadTime": 63.522,
+        "ProcessTime": 105.25
+      },
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 29709,
+        "Invalidierung": 41052,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3216,
+        "Layerize": 1113,
+        "Commit": 1113,
+        "UpdateLayer": 8528,
+        "RasterTask": 1032,
+        "TimerFire": 64,
+        "FireAnimationFrame": 1114,
+        "MajorGC": 2
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 321247,
+        "Invalidierung": 0,
+        "Layout": 53966,
+        "PrePaint": 111288,
+        "Paint": 122038,
+        "Layerize": 120356,
+        "Commit": 64049,
+        "UpdateLayer": 4641,
+        "RasterTask": 139288,
+        "TimerFire": 16529,
+        "FireAnimationFrame": 38498,
+        "MajorGC": 3077
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          893
+        ],
+        [
+          "svg class='st st-h'",
+          35
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop nosey'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 29709,
+        "wolken": 6678,
+        "kinder": 18,
+        "sechsWolken": 1113,
+        "medianUs": 37,
+        "halbsekundenUs": [
+          40.5,
+          40,
+          37,
+          31,
+          33,
+          31,
+          40,
+          38,
+          36.5,
+          33,
+          32.5,
+          35.5,
+          32.5,
+          40.5,
+          31,
+          36.5,
+          34.5,
+          39,
+          34,
+          42,
+          42,
+          37,
+          35.5,
+          37.5,
+          36.5,
+          36.5,
+          40,
+          38,
+          46.5,
+          35.5,
+          40.5,
+          38,
+          38.5,
+          41,
+          38,
+          35,
+          32
+        ],
+        "vorNachGC": [
+          {
+            "ms": 4335,
+            "davorUs": 33.5,
+            "danachUs": 35
+          },
+          {
+            "ms": 13585,
+            "davorUs": 44.5,
+            "danachUs": 36
+          }
+        ]
+      }
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "dauerMs": 18549.3,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 61.991,
+        "LayoutDuration": 3.447,
+        "RecalcStyleDuration": 17.083,
+        "ScriptDuration": 0.889,
+        "ThreadTime": 62.852,
+        "ProcessTime": 104.311
+      },
+      "anzahl": {
+        "UpdateLayoutTree": 1122,
+        "stilElemente": 29744,
+        "Invalidierung": 41068,
+        "Layout": 1121,
+        "PrePaint": 1114,
+        "Paint": 3215,
+        "Layerize": 1114,
+        "Commit": 1115,
+        "UpdateLayer": 8395,
+        "RasterTask": 1036,
+        "FireAnimationFrame": 1115,
+        "TimerFire": 64,
+        "MajorGC": 2
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 315849,
+        "Invalidierung": 0,
+        "Layout": 54796,
+        "PrePaint": 109470,
+        "Paint": 119951,
+        "Layerize": 119589,
+        "Commit": 63864,
+        "UpdateLayer": 4679,
+        "RasterTask": 133524,
+        "FireAnimationFrame": 37992,
+        "TimerFire": 15280,
+        "MajorGC": 3582
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1114
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1114
+        ],
+        [
+          "DIV class='br'",
+          889
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop nosey'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom nosey bedhop'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 29744,
+        "wolken": 6684,
+        "kinder": 18,
+        "sechsWolken": 1114,
+        "medianUs": 37,
+        "halbsekundenUs": [
+          38,
+          34,
+          41,
+          35,
+          33.5,
+          40,
+          34,
+          32,
+          35,
+          32,
+          32,
+          34,
+          34,
+          41,
+          34.5,
+          35.5,
+          35,
+          40,
+          39,
+          45,
+          41.5,
+          36.5,
+          38,
+          36.5,
+          39.5,
+          36,
+          51.5,
+          42,
+          36.5,
+          34,
+          34.5,
+          35,
+          39,
+          38,
+          37,
+          36.5,
+          31.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 3738,
+            "davorUs": 38,
+            "danachUs": 31
+          },
+          {
+            "ms": 14084,
+            "davorUs": 36.5,
+            "danachUs": 36
+          }
+        ]
+      }
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "dauerMs": 18549.2,
+      "bilder": 1114,
+      "msProS": {
+        "TaskDuration": 85.224,
+        "LayoutDuration": 3.467,
+        "RecalcStyleDuration": 38.419,
+        "ScriptDuration": 0.948,
+        "ThreadTime": 86.134,
+        "ProcessTime": 130.088
+      },
+      "anzahl": {
+        "UpdateLayoutTree": 1123,
+        "stilElemente": 44200,
+        "Invalidierung": 41965,
+        "Layout": 1121,
+        "PrePaint": 1114,
+        "Paint": 3198,
+        "Layerize": 1114,
+        "Commit": 1114,
+        "UpdateLayer": 9749,
+        "RasterTask": 1033,
+        "FireAnimationFrame": 1115,
+        "TimerFire": 66,
+        "MajorGC": 3
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 712184,
+        "Invalidierung": 0,
+        "Layout": 54813,
+        "PrePaint": 115149,
+        "Paint": 126310,
+        "Layerize": 123021,
+        "Commit": 67578,
+        "UpdateLayer": 5257,
+        "RasterTask": 139672,
+        "FireAnimationFrame": 39097,
+        "TimerFire": 17105,
+        "MajorGC": 7810
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1114
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1114
+        ],
+        [
+          "DIV class='br'",
+          872
+        ],
+        [
+          "svg class='st st-h'",
+          36
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom rin blink'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom rin blink walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom bedhop'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 44200,
+        "wolken": 6684,
+        "kinder": 13368,
+        "sechsWolken": 1114,
+        "medianUs": 293.5,
+        "halbsekundenUs": [
+          157.5,
+          198,
+          152,
+          203.5,
+          225.5,
+          298,
+          330,
+          148.5,
+          184,
+          217.5,
+          275.5,
+          275,
+          361,
+          412,
+          163,
+          237,
+          292,
+          276,
+          326,
+          373,
+          388.5,
+          454,
+          446,
+          641,
+          605.5,
+          686.5,
+          728.5,
+          601.5,
+          158.5,
+          208.5,
+          224.5,
+          271,
+          307,
+          415.5,
+          407.5,
+          461.5,
+          126
+        ],
+        "vorNachGC": [
+          {
+            "ms": 985,
+            "davorUs": 188,
+            "danachUs": 138
+          },
+          {
+            "ms": 6885,
+            "davorUs": 439.5,
+            "danachUs": 167
+          },
+          {
+            "ms": 14035,
+            "davorUs": 689.5,
+            "danachUs": 143.5
+          }
+        ]
+      }
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "dauerMs": 18532.6,
+      "bilder": 1113,
+      "msProS": {
+        "TaskDuration": 87.416,
+        "LayoutDuration": 3.365,
+        "RecalcStyleDuration": 41.205,
+        "ScriptDuration": 0.903,
+        "ThreadTime": 88.306,
+        "ProcessTime": 132.34
+      },
+      "anzahl": {
+        "UpdateLayoutTree": 1121,
+        "stilElemente": 44115,
+        "Invalidierung": 42044,
+        "Layout": 1120,
+        "PrePaint": 1113,
+        "Paint": 3212,
+        "Layerize": 1113,
+        "Commit": 1114,
+        "UpdateLayer": 9933,
+        "RasterTask": 1006,
+        "FireAnimationFrame": 1114,
+        "TimerFire": 63,
+        "MajorGC": 2
+      },
+      "mikrosekunden": {
+        "UpdateLayoutTree": 762564,
+        "Invalidierung": 0,
+        "Layout": 52708,
+        "PrePaint": 111883,
+        "Paint": 123779,
+        "Layerize": 120877,
+        "Commit": 68355,
+        "UpdateLayer": 5377,
+        "RasterTask": 132515,
+        "FireAnimationFrame": 39927,
+        "TimerFire": 14456,
+        "MajorGC": 3515
+      },
+      "lichtPaint": 0,
+      "elemente": [
+        [
+          "#document",
+          1113
+        ],
+        [
+          "svg class='st-fx st-fx-dampf'",
+          1113
+        ],
+        [
+          "DIV class='br'",
+          890
+        ],
+        [
+          "svg class='st st-h'",
+          35
+        ],
+        [
+          "DIV class='bubble say on'",
+          15
+        ],
+        [
+          "DIV class='bubble say'",
+          11
+        ],
+        [
+          "DIV class='hop'",
+          8
+        ],
+        [
+          "DIV class='jump hop1'",
+          5
+        ],
+        [
+          "svg class='st st-v'",
+          4
+        ],
+        [
+          "DIV class='flip'",
+          3
+        ],
+        [
+          "DIV class='shadow hop1'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom bedhop inbed left'",
+          2
+        ],
+        [
+          "DIV class='pika wet inroom left bedhop'",
+          2
+        ],
+        [
+          "DIV class='pika wet nosey inroom rin walking'",
+          1
+        ],
+        [
+          "DIV class='shadow'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom crouch'",
+          1
+        ],
+        [
+          "DIV class='pika wet inroom bedhop'",
+          1
+        ],
+        [
+          "DIV class='psay hop1'",
+          1
+        ]
+      ],
+      "stil": {
+        "stil": 44115,
+        "wolken": 6678,
+        "kinder": 13356,
+        "sechsWolken": 1113,
+        "medianUs": 351,
+        "halbsekundenUs": [
+          136.5,
+          175,
+          239.5,
+          289,
+          289,
+          175,
+          178.5,
+          115.5,
+          170,
+          236.5,
+          238,
+          271,
+          321.5,
+          414,
+          429,
+          412,
+          456,
+          608,
+          555,
+          676.5,
+          669.5,
+          581,
+          175.5,
+          219.5,
+          241.5,
+          292,
+          357,
+          376,
+          447,
+          490,
+          545.5,
+          544.5,
+          634,
+          633,
+          604,
+          605,
+          127.5
+        ],
+        "vorNachGC": [
+          {
+            "ms": 2670,
+            "davorUs": 299.5,
+            "danachUs": 157
+          },
+          {
+            "ms": 10820,
+            "davorUs": 636,
+            "danachUs": 150
+          }
+        ]
+      }
+    }
+  ],
+  "zustaende": [
+    {
+      "profil": "raspberry_pi",
+      "ebenen": {
+        "Vor Eintritt": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Vor Lesen": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Im Bett": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Im Bett nach dem Flackern": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Nach Lesen": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        }
+      },
+      "punkte": [
+        {
+          "punkt": "Vor Eintritt",
+          "szene": "scene areal-huegel stash tiefe moon-up gross pi chilly wind-w sun-low shade overcast dense storm windy dusk",
+          "pose": "pika left wet lnd",
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            0,
+            0,
+            1024,
+            600
+          ],
+          "knoten": 1319,
+          "svg": 31,
+          "canvas": 3,
+          "svgVerborgen": 7,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "none",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Wolkenkuppen",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 8,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 158,
+            "eintraege": 242,
+            "filterSync": 0,
+            "sync": 3
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · brolly · brolly · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · eswing · ear ear-l · visible": 2,
+            "running · eswing · ear ear-r · visible": 2,
+            "running · fblink · fbl · visible": 20,
+            "running · fflame · flm · visible": 3,
+            "running · lnd · hop · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · smoke · smoke pi-rauch · visible": 3,
+            "running · sway-wind · flower · visible": 5,
+            "running · transform · clouds · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1,
+            "running · transform · pika left wet lnd · visible": 1,
+            "running · transform · psay · visible": 1
+          }
+        },
+        {
+          "punkt": "Vor Lesen",
+          "szene": "scene areal-huegel stash tiefe moon-up gross pi chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom rin",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1623,
+          "svg": 35,
+          "canvas": 3,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "none",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Wolkenkuppen",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 9,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 168,
+            "eintraege": 255,
+            "filterSync": 0,
+            "sync": 3
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke pi-rauch · hidden": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · fill · arms · visible": 2,
+            "running · fill · barm · visible": 2,
+            "running · fill · bk · visible": 1,
+            "running · fill · book · visible": 1,
+            "running · fill · bpal · visible": 1,
+            "running · fill · brolly · visible": 1,
+            "running · fill · bstick · visible": 1,
+            "running · fill · cap · visible": 5,
+            "running · fill · cps · visible": 4,
+            "running · fill · dpl · visible": 1,
+            "running · fill · dpr · visible": 1,
+            "running · fill · ear ear-f · visible": 2,
+            "running · fill · ear ear-l · visible": 2,
+            "running · fill · ear ear-r · visible": 2,
+            "running · fill · ellipse · visible": 1,
+            "running · fill · epaws · visible": 1,
+            "running · fill · feet · visible": 1,
+            "running · fill · g · visible": 1,
+            "running · fill · gcan · visible": 1,
+            "running · fill · gspy · visible": 1,
+            "running · fill · mouth-g · visible": 1,
+            "running · fill · paws · visible": 1,
+            "running · fill · pbl · visible": 1,
+            "running · fill · peb · visible": 1,
+            "running · fill · pgl · visible": 1,
+            "running · fill · rgrip · visible": 1,
+            "running · fill · sboat · visible": 1,
+            "running · fill · sleg · visible": 1,
+            "running · fill · slr · visible": 2,
+            "running · fill · tab · visible": 1,
+            "running · fill · uke · visible": 1,
+            "running · fill · ustrum · visible": 1,
+            "running · fill · wand · visible": 1,
+            "running · fill · yo · visible": 1,
+            "running · filter · hats · visible": 1,
+            "running · filter · scarf · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · st-rin · clipw · visible": 1,
+            "running · stop-color · stop · visible": 3,
+            "running · stroke · cap · visible": 1,
+            "running · transform · bubble say · visible": 1,
+            "running · transform · bubble think · visible": 1,
+            "running · transform · clouds · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1
+          }
+        },
+        {
+          "punkt": "Im Bett",
+          "szene": "scene areal-huegel stash tiefe moon-up gross pi chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom inbed left rcap reading blush tickle",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1623,
+          "svg": 35,
+          "canvas": 3,
+          "schichten": {
+            "sky": 5,
+            "stars": 28,
+            "meteors": 1,
+            "sun": 1,
+            "moon": 4,
+            "mtns": 7,
+            "rbow": 1,
+            "clouds": 13,
+            "planes": 1,
+            "hills": 7,
+            "mice": 1,
+            "fest-b": 151,
+            "land": 104,
+            "smoke": 4,
+            "lights": 23,
+            "tvl": 3,
+            "birds": 1,
+            "kites": 1,
+            "flowers": 56,
+            "foods": 1,
+            "gifts": 20,
+            "props": 1,
+            "friends": 1,
+            "ff": 12,
+            "acts": 1,
+            "pika": 513,
+            "held": 1,
+            "psay": 15,
+            "fore": 12,
+            "fest-f": 49,
+            "grass": 4,
+            "actsf": 1,
+            "poops": 1,
+            "wetter": 204,
+            "raumkreis": 308,
+            "fxr": 1,
+            "phits": 1,
+            "ptags": 1,
+            "fx": 3,
+            "stats": 24,
+            "tbbtn": 6,
+            "feed": 8,
+            "gbtn": 18,
+            "garden": 1,
+            "sr": 1
+          },
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "none",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Wolkenkuppen",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 10,
+            "takte": 2,
+            "raf": 1
+          },
+          "beobachter": {
+            "aufrufe": 188,
+            "eintraege": 282,
+            "filterSync": 0,
+            "sync": 3
+          },
+          "animationen": {
+            "finished · rcap · cap · visible": 1,
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke pi-rauch · hidden": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · opacity · chk · visible": 2,
+            "running · pfall · pl · visible": 3,
+            "running · read · face · visible": 1,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · tickle · hop · visible": 1,
+            "running · transform · chk · visible": 2,
+            "running · width · bar-g · visible": 1,
+            "running · width · bar-s · visible": 1
+          }
+        },
+        {
+          "punkt": "Im Bett nach dem Flackern",
+          "szene": "scene areal-huegel stash tiefe moon-up gross pi chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom inbed left rcap reading nosey",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1623,
+          "svg": 35,
+          "canvas": 3,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "none",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Wolkenkuppen",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 9,
+            "takte": 2,
+            "raf": 1
+          },
+          "beobachter": {
+            "aufrufe": 197,
+            "eintraege": 291,
+            "filterSync": 0,
+            "sync": 3
+          },
+          "animationen": {
+            "finished · rcap · cap · visible": 1,
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke pi-rauch · hidden": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · pfall · pl · visible": 3,
+            "running · read · face · visible": 1,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1
+          }
+        },
+        {
+          "punkt": "Nach Lesen",
+          "szene": "scene areal-huegel stash tiefe moon-up gross pi chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom left nosey",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1623,
+          "svg": 35,
+          "canvas": 3,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "none",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "raspberry_pi",
+            "profil": "raspberry_pi",
+            "aktiv": [
+              "Gefäßfilter",
+              "Wolkenkuppen",
+              "Rauch · Canvas 2D"
+            ],
+            "bytes": 30000,
+            "grenze": 1048576,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 8,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 213,
+            "eintraege": 312,
+            "filterSync": 0,
+            "sync": 3
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke pi-rauch · hidden": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · ear ear-l · visible": 2,
+            "running · WA · ear ear-r · visible": 2,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · nwig · nose · visible": 1,
+            "running · opacity · st-lampe · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · transform · clouds · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1,
+            "running · wskj · wsk · visible": 1
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "ebenen": {
+        "Vor Eintritt": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Vor Lesen": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Im Bett": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Im Bett nach dem Flackern": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        },
+        "Nach Lesen": {
+          "gesamt": 4,
+          "mitInhalt": 2
+        }
+      },
+      "punkte": [
+        {
+          "punkt": "Vor Eintritt",
+          "szene": "scene areal-huegel stash tiefe moon-up gross chilly wind-w sun-low shade overcast dense storm windy dusk",
+          "pose": "pika left wet lnd",
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            0,
+            0,
+            1024,
+            600
+          ],
+          "knoten": 1309,
+          "svg": 31,
+          "canvas": 0,
+          "svgVerborgen": 7,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "inline",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "standard",
+            "profil": "standard",
+            "aktiv": [],
+            "bytes": 0,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 8,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 0,
+            "eintraege": 0
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · brolly · brolly · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · eswing · ear ear-l · visible": 2,
+            "running · eswing · ear ear-r · visible": 2,
+            "running · fblink · fbl · visible": 20,
+            "running · fflame · flm · visible": 3,
+            "running · lnd · hop · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · smoke · smoke · visible": 3,
+            "running · sway-wind · flower · visible": 5,
+            "running · transform · clouds · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1,
+            "running · transform · pika left wet lnd · visible": 1,
+            "running · transform · psay · visible": 1
+          }
+        },
+        {
+          "punkt": "Vor Lesen",
+          "szene": "scene areal-huegel stash tiefe moon-up gross chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom rin blink",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1613,
+          "svg": 35,
+          "canvas": 0,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "inline",
+          "gefaessfilter": 26,
+          "aktiv": {
+            "gewuenscht": "standard",
+            "profil": "standard",
+            "aktiv": [],
+            "bytes": 0,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 10,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 0,
+            "eintraege": 0
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke · visible": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · fill · arms · visible": 2,
+            "running · fill · barm · visible": 2,
+            "running · fill · bk · visible": 1,
+            "running · fill · book · visible": 1,
+            "running · fill · bpal · visible": 1,
+            "running · fill · brolly · visible": 1,
+            "running · fill · bstick · visible": 1,
+            "running · fill · cap · visible": 5,
+            "running · fill · cps · visible": 4,
+            "running · fill · dpl · visible": 1,
+            "running · fill · dpr · visible": 1,
+            "running · fill · ear ear-f · visible": 2,
+            "running · fill · ear ear-l · visible": 2,
+            "running · fill · ear ear-r · visible": 2,
+            "running · fill · ellipse · visible": 1,
+            "running · fill · epaws · visible": 1,
+            "running · fill · feet · visible": 1,
+            "running · fill · g · visible": 1,
+            "running · fill · gcan · visible": 1,
+            "running · fill · gspy · visible": 1,
+            "running · fill · mouth-g · visible": 1,
+            "running · fill · paws · visible": 1,
+            "running · fill · pbl · visible": 1,
+            "running · fill · peb · visible": 1,
+            "running · fill · pgl · visible": 1,
+            "running · fill · rgrip · visible": 1,
+            "running · fill · sboat · visible": 1,
+            "running · fill · sleg · visible": 1,
+            "running · fill · slr · visible": 2,
+            "running · fill · tab · visible": 1,
+            "running · fill · uke · visible": 1,
+            "running · fill · ustrum · visible": 1,
+            "running · fill · wand · visible": 1,
+            "running · fill · yo · visible": 1,
+            "running · filter · cst · visible": 4,
+            "running · filter · hats · visible": 1,
+            "running · filter · k-capp · visible": 5,
+            "running · filter · k-esp · visible": 4,
+            "running · filter · k-glass · visible": 3,
+            "running · filter · k-mug · visible": 5,
+            "running · filter · lq · visible": 1,
+            "running · filter · lqs · visible": 3,
+            "running · filter · scarf · visible": 1,
+            "running · filter · ttag · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · stop-color · stop · visible": 3,
+            "running · stroke · cap · visible": 1,
+            "running · transform · clouds · visible": 1,
+            "running · transform · eye eye-l · visible": 1,
+            "running · transform · eye eye-r · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1
+          }
+        },
+        {
+          "punkt": "Im Bett",
+          "szene": "scene areal-huegel stash tiefe moon-up gross chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom inbed left rcap reading blush tickle",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1613,
+          "svg": 35,
+          "canvas": 0,
+          "schichten": {
+            "sky": 5,
+            "stars": 28,
+            "meteors": 1,
+            "sun": 1,
+            "moon": 4,
+            "mtns": 7,
+            "rbow": 1,
+            "clouds": 7,
+            "planes": 1,
+            "hills": 7,
+            "mice": 1,
+            "fest-b": 151,
+            "land": 104,
+            "lights": 23,
+            "tvl": 3,
+            "birds": 1,
+            "kites": 1,
+            "flowers": 56,
+            "foods": 1,
+            "gifts": 20,
+            "props": 1,
+            "friends": 1,
+            "ff": 12,
+            "acts": 1,
+            "pika": 513,
+            "held": 1,
+            "psay": 15,
+            "fore": 12,
+            "fest-f": 49,
+            "grass": 4,
+            "actsf": 1,
+            "poops": 1,
+            "wetter": 204,
+            "raumkreis": 308,
+            "fxr": 1,
+            "phits": 1,
+            "ptags": 1,
+            "fx": 3,
+            "stats": 24,
+            "tbbtn": 6,
+            "feed": 8,
+            "gbtn": 18,
+            "garden": 1,
+            "sr": 1
+          },
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "inline",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "standard",
+            "profil": "standard",
+            "aktiv": [],
+            "bytes": 0,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 10,
+            "takte": 2,
+            "raf": 1
+          },
+          "beobachter": {
+            "aufrufe": 0,
+            "eintraege": 0
+          },
+          "animationen": {
+            "finished · rcap · cap · visible": 1,
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke · visible": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · opacity · chk · visible": 2,
+            "running · pfall · pl · visible": 3,
+            "running · read · face · visible": 1,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · tickle · hop · visible": 1,
+            "running · transform · chk · visible": 2,
+            "running · width · bar-g · visible": 1,
+            "running · width · bar-s · visible": 1
+          }
+        },
+        {
+          "punkt": "Im Bett nach dem Flackern",
+          "szene": "scene areal-huegel stash tiefe moon-up gross chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom inbed left rcap reading twitch-l",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1613,
+          "svg": 35,
+          "canvas": 0,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "inline",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "standard",
+            "profil": "standard",
+            "aktiv": [],
+            "bytes": 0,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 9,
+            "takte": 2,
+            "raf": 1
+          },
+          "beobachter": {
+            "aufrufe": 0,
+            "eintraege": 0
+          },
+          "animationen": {
+            "finished · rcap · cap · visible": 1,
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke · visible": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · pfall · pl · visible": 3,
+            "running · read · face · visible": 1,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · twitch · ear ear-l · visible": 2
+          }
+        },
+        {
+          "punkt": "Nach Lesen",
+          "szene": "scene areal-huegel stash tiefe moon-up gross chilly wind-w sun-low shade overcast dense storm windy dusk stube raum-offen",
+          "pose": "pika wet inroom left blink",
+          "raum": true,
+          "pino": false,
+          "blende": false,
+          "wetter": "[{\"cover\":95,\"rain\":95,\"snow\":0,\"fog\":false,\"flash\":false,\"storm\":true,\"hail\":false,\"windy\":true,\"cold\":false,\"chilly\":true,\"snowcover\":false,\"snow01\":0,\"dense\":true,\"wet\":true,\"shelter\":true},6,true]",
+          "gleiten": [
+            "running",
+            "aus"
+          ],
+          "sonne": "0",
+          "laterne": true,
+          "laternenknoten": 19,
+          "laternenschein": true,
+          "ausschnitt": [
+            522.46,
+            226.83,
+            86.68,
+            93.11
+          ],
+          "knoten": 1613,
+          "svg": 35,
+          "canvas": 0,
+          "svgVerborgen": 18,
+          "gruppen": 1,
+          "alteGruppen": 0,
+          "tropfen": 190,
+          "rauchSvg": "inline",
+          "gefaessfilter": 0,
+          "aktiv": {
+            "gewuenscht": "standard",
+            "profil": "standard",
+            "aktiv": [],
+            "bytes": 0,
+            "rueckfaelle": []
+          },
+          "zeitgeber": {
+            "wecker": 8,
+            "takte": 2,
+            "raf": 0
+          },
+          "beobachter": {
+            "aufrufe": 0,
+            "eintraege": 0
+          },
+          "animationen": {
+            "finished · wave · callfx · visible": 3,
+            "paused · fblink · fbl · hidden": 20,
+            "paused · fflame · flm · hidden": 3,
+            "paused · fogdrift · fog · visible": 2,
+            "paused · smoke · smoke · visible": 3,
+            "paused · sway-wind · flower · hidden": 5,
+            "running · WA · ear ear-l · visible": 2,
+            "running · WA · ear ear-r · visible": 2,
+            "running · WA · sun · visible": 1,
+            "running · breathe · br · visible": 1,
+            "running · drift · cloud on · visible": 6,
+            "running · opacity · st-lampe · visible": 1,
+            "running · pfall · pl · visible": 3,
+            "running · st-dampf · st-dampf · visible": 3,
+            "running · st-flamme · st-flamme · visible": 1,
+            "running · transform · clouds · visible": 1,
+            "running · transform · h0 · visible": 1,
+            "running · transform · h1 · visible": 1,
+            "running · transform · mtns · visible": 1
+          }
+        }
+      ]
+    }
+  ]
+}

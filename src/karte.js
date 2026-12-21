@@ -3,6 +3,7 @@
 import { WAKE_EVENTS, DEFAULTS, cfgHeight, cfgFehler, cfgEnts, CFG_WAIT } from './logik/einstellungen.js';
 import { freshStats, parseStats, serialize, statsNeuer } from './logik/zustand.js';
 import { AREALE } from './grafik/areale.js';
+import { PiRenderer } from './grafik/hybrid.js';
 import { Editor } from './karte/editor.js';
 import { Aufbau } from './karte/aufbau.js';
 import { Schlaf } from './karte/schlaf.js';
@@ -107,6 +108,15 @@ class PikaPetCard extends HTMLElement {
     this._feldSeen = { s: [], g: [] };
   }
 
+  // Diagnose für die lokale Messseite und den Kiosk. Keine Meldung an HA.
+  rendererStatus() {
+    return {
+      gewuenscht: this._rendererWunsch ?? 'standard', profil: this._cfg?.renderer ?? 'standard',
+      ...(this._pi?.status() ?? { aktiv: [], bytes: 0,
+        rueckfaelle: this._rendererWunsch && this._rendererWunsch !== 'standard' ? ['Unbekanntes Profil'] : [] }),
+    };
+  }
+
   setConfig(config) {
     const cfg = { ...DEFAULTS, ...(config || {}) };
     // Namen: ein Text ohne Rand, sonst der übliche. `name: null` (leeres Feld im YAML) oder ein im Editor geleertes Feld
@@ -130,6 +140,13 @@ class PikaPetCard extends HTMLElement {
     this._lsRename(this._cfg?.name, cfg.name);
     const tiefeAus = this._cfg?.depth && !cfg.depth;
     if (this._cfg && !!this._cfg.depth !== !!cfg.depth && this._sigVac?.hold) this._interrupt();
+    this._rendererWunsch = typeof cfg.renderer === 'string' && cfg.renderer ? cfg.renderer : 'ungültig';
+    if (cfg.renderer === 'raspberry_pi') this._pi ??= new PiRenderer(this);
+    else {
+      cfg.renderer = 'standard';
+      this._pi?.pause(true);
+      this._pi = null;
+    }
     this._cfg = cfg;
     if (!this._el) this._build();
     // Ein physisch breiterer Pixel braucht mehr Platz im Layout. Anschließend
@@ -204,6 +221,7 @@ class PikaPetCard extends HTMLElement {
     }
     this._renderStats();
     if (this.isConnected) this._attach();
+    this._pi?.sync();
   }
 
   set hass(hass) {
@@ -457,6 +475,7 @@ class PikaPetCard extends HTMLElement {
     this._timers.push(setInterval(() => this._regrow(), 150000));
     this._tickGarden();
     this._layout();
+    this._pi?.sync();
     // Wieder eingehängt (Ansicht aus dem Zwischenspeicher von HA): Der Stand ist so alt wie die Trennung, den frischen
     // setzt HA erst gleich nach dem Einhängen. Bis dahin (höchstens 0,6 s) wählt die Schleife keine Beschäftigung,
     // sonst zeigte dieses Gerät gelegentlich eine andere als die übrigen.
@@ -515,6 +534,7 @@ class PikaPetCard extends HTMLElement {
   _detach() {
     if (!this._attached) return;
     this._attached = false;
+    this._pi?.pause();
     this._detachAt = Date.now();
     // War sie bis eben zu sehen (Ansicht gewechselt, Dashboard verlassen): Das ist der letzte Blick auf den Pika
     if (this._away0 === false) this._seenFort();

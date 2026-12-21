@@ -1,0 +1,85 @@
+{
+  "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "laeufe": [
+    {
+      "runde": 1,
+      "szene": "Starkregen · DOM",
+      "fps": 60,
+      "p95": 16.8,
+      "max": 17,
+      "msProS": 77.152,
+      "bytes": 0,
+      "aufbauMs": 1.8
+    },
+    {
+      "runde": 1,
+      "szene": "Starkregen · Canvas",
+      "fps": 38.4,
+      "p95": 33.4,
+      "max": 50,
+      "msProS": 84.77,
+      "bytes": 20006600,
+      "aufbauMs": 6.4
+    },
+    {
+      "runde": 1,
+      "szene": "Schnee · DOM",
+      "fps": 58,
+      "p95": 16.8,
+      "max": 33,
+      "msProS": 61.373,
+      "bytes": 0,
+      "aufbauMs": 1.4
+    },
+    {
+      "runde": 1,
+      "szene": "Schnee · Canvas",
+      "fps": 59,
+      "p95": 16.8,
+      "max": 33,
+      "msProS": 100.77,
+      "bytes": 14667952,
+      "aufbauMs": 3.4
+    },
+    {
+      "runde": 2,
+      "szene": "Starkregen · Canvas",
+      "fps": 43.4,
+      "p95": 33.4,
+      "max": 33,
+      "msProS": 92.055,
+      "bytes": 20006600,
+      "aufbauMs": 4.3
+    },
+    {
+      "runde": 2,
+      "szene": "Starkregen · DOM",
+      "fps": 60,
+      "p95": 16.7,
+      "max": 17,
+      "msProS": 78.582,
+      "bytes": 0,
+      "aufbauMs": 2.2
+    },
+    {
+      "runde": 2,
+      "szene": "Schnee · Canvas",
+      "fps": 60,
+      "p95": 16.7,
+      "max": 17,
+      "msProS": 101.856,
+      "bytes": 14667952,
+      "aufbauMs": 3.9
+    },
+    {
+      "runde": 2,
+      "szene": "Schnee · DOM",
+      "fps": 59.9,
+      "p95": 16.8,
+      "max": 33,
+      "msProS": 75.55,
+      "bytes": 0,
+      "aufbauMs": 1.9
+    }
+  ]
+}

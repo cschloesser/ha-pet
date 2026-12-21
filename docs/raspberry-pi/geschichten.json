@@ -1,0 +1,371 @@
+{
+  "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "laeufe": [
+    {
+      "profil": "raspberry_pi",
+      "szene": "briefkasten · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 200,
+          "animationen": 6
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 201,
+          "animationen": 4
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 200,
+          "animationen": 4
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "szene": "briefkasten · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 200,
+          "animationen": 6
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 201,
+          "animationen": 4
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 200,
+          "animationen": 4
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "szene": "erdbeere · Zuschauen",
+      "runden": 1,
+      "bereinigung": []
+    },
+    {
+      "profil": "standard",
+      "szene": "erdbeere · Zuschauen",
+      "runden": 1,
+      "bereinigung": []
+    },
+    {
+      "profil": "raspberry_pi",
+      "szene": "flaschenpost · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 433,
+          "animationen": 10
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 434,
+          "animationen": 8
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 433,
+          "animationen": 9
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "szene": "flaschenpost · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 433,
+          "animationen": 10
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 434,
+          "animationen": 8
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 433,
+          "animationen": 9
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "szene": "schatz · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 335,
+          "animationen": 11
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 336,
+          "animationen": 3
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 343,
+          "animationen": 10
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "szene": "schatz · Tipp",
+      "runden": 3,
+      "bereinigung": [
+        {
+          "wann": "Vorher",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Aufbau",
+          "knoten": 335,
+          "animationen": 11
+        },
+        {
+          "wann": "Nach Abbruch 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 1",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Entscheidung",
+          "knoten": 336,
+          "animationen": 3
+        },
+        {
+          "wann": "Nach Abbruch 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 2",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Schluss",
+          "knoten": 343,
+          "animationen": 10
+        },
+        {
+          "wann": "Nach Abbruch 3",
+          "knoten": 0,
+          "animationen": 0
+        },
+        {
+          "wann": "Nach Rückkehr 3",
+          "knoten": 0,
+          "animationen": 0
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "szene": "verkehrt · Zuschauen",
+      "runden": 1,
+      "bereinigung": []
+    },
+    {
+      "profil": "standard",
+      "szene": "verkehrt · Zuschauen",
+      "runden": 1,
+      "bereinigung": []
+    }
+  ]
+}

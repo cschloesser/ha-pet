@@ -1,5 +1,6 @@
 // Stil der Szene: Karte, Ebenen (Bühne, darüber --z-wx bis --z-tag), Himmel, Wetter, Land, Pika, Besucher, Leiste, Knöpfe
 
+import { NIEDERSCHLAG } from '../grafik/niederschlag.js';
 import { randStil } from '../grafik/areale.js';
 import { MIMIK_ON } from '../logik/interaktion.js';
 import { KITE_LEAN } from '../logik/beschaeftigungen.js';
@@ -99,12 +100,20 @@ const STYLE = `
      so bleibt jede Wolke bei einem Windwechsel, wo sie ist. */
   .cloud {
     position: absolute; left: calc(var(--H) * -.6); width: calc(var(--H) * .42 * var(--s)); height: calc(var(--H) * .1 * var(--s));
-    border-radius: 999px; background: var(--cloud, #fff); opacity: 0; transition: opacity 3s, background 3s;
+    border-radius: 999px; color: var(--cloud, #fff); background: currentColor; opacity: 0; transition: opacity 3s, color 3s;
     animation: drift var(--d) linear infinite; animation-delay: var(--dl);
   }
-  .cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-  .cloud::before { width: 45%; aspect-ratio: 1; left: 15%; bottom: 30%; }
-  .cloud::after { width: 32%; aspect-ratio: 1; left: 50%; bottom: 35%; }
+  /* Normal sitzen beide Kuppen direkt auf der Wolke. Bei jedem Schritt von drift rechnet Chromium
+     sonst auch deren geerbten Hintergrund neu. Im Pi-Profil liegt dieselbe Form auf einem eigenen
+     Kind. currentColor folgt der einen laufenden Farbe auch bei einem Profilwechsel mitten im Regen. */
+  .pi-wolke { position: absolute; inset: 0; pointer-events: none; }
+  .cloud:empty::before, .cloud:empty::after { background: inherit; }
+  .pi-wolke::before, .pi-wolke::after { background: currentColor; }
+  :is(.cloud:empty, .pi-wolke)::before, :is(.cloud:empty, .pi-wolke)::after {
+    content: ''; position: absolute; border-radius: 50%;
+  }
+  :is(.cloud:empty, .pi-wolke)::before { width: 45%; aspect-ratio: 1; left: 15%; bottom: 30%; }
+  :is(.cloud:empty, .pi-wolke)::after { width: 32%; aspect-ratio: 1; left: 50%; bottom: 35%; }
   /* Ausgeblendete Wolken (und Nebel) stehen still: jede laufende Animation hält die Bildwiederholung in Gang */
   .cloud:not(.on), .scene:not(.foggy) .fog i { animation-play-state: paused; }
   .cloud.on { opacity: .92; }
@@ -241,15 +250,25 @@ const STYLE = `
   @keyframes ktail { from { transform: skewX(-14deg); } to { transform: skewX(14deg); } }
   .pane { fill: #cfe6f2; }
   /* Schornsteinrauch bei Kälte und abends, zieht mit dem Wind */
-  .smoke circle { fill: #eef1f4; opacity: 0; transform-box: fill-box; transform-origin: center; }
-  .chilly .smoke circle, .dusk .smoke circle, .night .smoke circle { animation: smoke 6s linear infinite; }
-  .smoke circle:nth-child(2) { animation-delay: -2s; }
-  .smoke circle:nth-child(3) { animation-delay: -4s; }
-  .night .smoke circle { fill: #8f99ad; }
+  .smoke :is(circle, canvas) { fill: #eef1f4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .chilly .smoke :is(circle, canvas), .dusk .smoke :is(circle, canvas), .night .smoke :is(circle, canvas) { animation: smoke 6s linear infinite; }
+  .smoke :is(circle, canvas):nth-child(2) { animation-delay: -2s; }
+  .smoke :is(circle, canvas):nth-child(3) { animation-delay: -4s; }
+  .night .smoke :is(circle, canvas) { fill: #8f99ad; }
+  /* Die fertigen drei kleinen Zeichnungen ersetzen nur die Kreise. Das SVG
+     mit Licht, Fenster und antippbarem Rauchring bleibt an seinem Ort. */
+  .pi-rauch { position: absolute; z-index: ${BZ.licht}; transform-origin: 0 0; pointer-events: none; }
+  .pi-rauch canvas { position: absolute; }
+  /* Erst hinter der vollständig geöffneten Rückwand oder der Ausflugskulisse.
+     Der Schornstein liegt links vom Fenster. Im Garten verschwindet er mit
+     der ganzen Lichtebene. visibility erhält die drei Rauchphasen. */
+  .scene:is(.raum-offen, .auf-ausflug) .pi-rauch { visibility: hidden; }
+  .pi-rauch + .lights .smoke { display: none; }
+  .pi-rauch + .lights .smoke circle { animation: none !important; }
   @keyframes smoke {
     0% { transform: translate(0, 0) scale(.6); opacity: 0; }
     15% { opacity: .75; }
-    100% { transform: translate(var(--smx, -6px), -16px) scale(2.3); opacity: 0; }
+    100% { transform: translate(calc(var(--smx, -6px) * var(--smu, 1)), calc(-16px * var(--smu, 1))) scale(2.3); opacity: 0; }
   }
   .mtns .mtn { display: none; }
   .areal-alpin .mtns .mtn { display: inline; }
@@ -353,10 +372,10 @@ const STYLE = `
   @keyframes psway { 25% { transform: translateX(8px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   .precip i { position: absolute; }
   .precip .r {
-    width: 1.5px; height: calc(var(--H) * .08); border-radius: 1px;
-    background: linear-gradient(rgba(255, 255, 255, 0), rgba(215, 232, 255, .85));
+    width: ${NIEDERSCHLAG.breite}px; height: calc(var(--H) * ${NIEDERSCHLAG.hoehe}); border-radius: 1px;
+    background: linear-gradient(${NIEDERSCHLAG.tropfen.join(', ')});
   }
-  .precip .s { border-radius: 50%; background: #fff; }
+  .precip .s { border-radius: 50%; background: ${NIEDERSCHLAG.flocke}; }
   /* Regenbogen nach dem Schauer: ein Ring um den Gegenpunkt der Sonne, hinter den Hügeln (die untere Hälfte liegt
      unter dem Horizont). Ort, Größe und Deckkraft setzt _bowSync alle 20 s, die Deckkraft gleitet dazwischen. */
   .rbow {
@@ -1541,7 +1560,7 @@ const STYLE = `
   .scene.snowcover .flower { animation-play-state: paused; }
   /* Weniger Bewegung gewünscht (Systemeinstellung): Wolken, Sterne, Blumen, Rauch, Niederschlag und Blinklichter ruhen */
   @media (prefers-reduced-motion: reduce) {
-    .stars b, .flower, .smoke circle, .precip .pl, .precip .pw, .fog i, .lt.flk, .br, .brolly,
+    .stars b, .flower, .smoke :is(circle, canvas), .precip .pl, .precip .pw, .fog i, .lt.flk, .br, .brolly,
     .plane .bcn, .plane .strobe, .fbl, .flm, .fflk, .lsw, .hb-i, .hb-tw, .hb-heat > g, .hb-steam > g {
       animation: none !important;
     }
@@ -1570,14 +1589,14 @@ const STYLE = `
     }
     /* Der Schornsteinrauch ruht ohne Animation unsichtbar (seine Deckkraft kommt nur aus den Keyframes): Dann steht
        ein Wölkchen aus drei versetzten Kringeln über dem Schornstein, in Windrichtung (--smx) geneigt */
-    .chilly .smoke circle, .dusk .smoke circle, .night .smoke circle {
-      opacity: .6; transform: translate(calc(var(--smx, -6px) * .12), -3px) scale(.9);
+    .chilly .smoke :is(circle, canvas), .dusk .smoke :is(circle, canvas), .night .smoke :is(circle, canvas) {
+      opacity: .6; transform: translate(calc(var(--smx, -6px) * .12 * var(--smu, 1)), calc(-3px * var(--smu, 1))) scale(.9);
     }
-    .chilly .smoke circle:nth-child(2), .dusk .smoke circle:nth-child(2), .night .smoke circle:nth-child(2) {
-      opacity: .45; transform: translate(calc(var(--smx, -6px) * .45), -8px) scale(1.45);
+    .chilly .smoke :is(circle, canvas):nth-child(2), .dusk .smoke :is(circle, canvas):nth-child(2), .night .smoke :is(circle, canvas):nth-child(2) {
+      opacity: .45; transform: translate(calc(var(--smx, -6px) * .45 * var(--smu, 1)), calc(-8px * var(--smu, 1))) scale(1.45);
     }
-    .chilly .smoke circle:nth-child(3), .dusk .smoke circle:nth-child(3), .night .smoke circle:nth-child(3) {
-      opacity: .3; transform: translate(calc(var(--smx, -6px) * .9), -13.5px) scale(2);
+    .chilly .smoke :is(circle, canvas):nth-child(3), .dusk .smoke :is(circle, canvas):nth-child(3), .night .smoke :is(circle, canvas):nth-child(3) {
+      opacity: .3; transform: translate(calc(var(--smx, -6px) * .9 * var(--smu, 1)), calc(-13.5px * var(--smu, 1))) scale(2);
     }
     .tv-on .tvl .tvg, .tv .bk .rim { opacity: .6; }
     .zzz span { opacity: .9; }

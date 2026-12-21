@@ -1,0 +1,304 @@
+{
+  "plattform": "win32",
+  "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+  "datum": "2026-12-20T17:56:37.365Z",
+  "software": true,
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "browser": "Chrome/159.0.8154.113",
+  "grafik": {
+    "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+    "compositing": "disabled_software",
+    "raster": "disabled_software",
+    "canvas": "nicht gemeldet"
+  },
+  "pruefungen": [
+    "standard zeichnet Rauch",
+    "standard vollständige Beleuchtungswechsel von Buch und vier Gefäßen",
+    "Finger auf dem Fell",
+    "standard Streicheln per Touch zählt einmal",
+    "standard Streicheln per Enter und Fokus",
+    "standard Füttern",
+    "standard Fokus im Tagebuch",
+    "standard Fokus nach Escape",
+    "standard unbekannte Haltung bleibt SVG",
+    "standard Wende vollständig aufgeräumt",
+    "standard ohne Kartenfehler",
+    "raspberry_pi zeichnet Rauch",
+    "raspberry_pi vollständige Beleuchtungswechsel von Buch und vier Gefäßen",
+    "Finger auf dem Fell",
+    "raspberry_pi Streicheln per Touch zählt einmal",
+    "raspberry_pi Streicheln per Enter und Fokus",
+    "raspberry_pi Füttern",
+    "raspberry_pi Fokus im Tagebuch",
+    "raspberry_pi Fokus nach Escape",
+    "raspberry_pi unbekannte Haltung bleibt SVG",
+    "raspberry_pi Wende vollständig aufgeräumt",
+    "raspberry_pi ohne Kartenfehler",
+    "Separater Rauchring",
+    "Rauchring aufgeräumt",
+    "Verdeckte Wolken ruhen",
+    "Rauch nur bei voller Überdeckung ausgeblendet, gleiche Animationen und Pausenzeiten",
+    "Ruhige Darstellung ohne Wende mit drei festen Wolken",
+    "DPR 2 zeichnet mit voller Auflösung",
+    "DPR 1 wiederhergestellt",
+    "Breite 350 × 248",
+    "Breite 1024 × 480",
+    "Breite 1024 × 600",
+    "Areal fels",
+    "Areal stumpf",
+    "Areal alpin",
+    "Areal huegel",
+    "Windwechsel ohne Neustart und ohne neue Rauchflächen",
+    "Intensitätswechsel mit allen überblendeten Ebenen",
+    "Nachtfarbe, Phase und Freigabe der alten Puffer beim Farbwechsel",
+    "Alle auslaufenden Wetterebenen entfernt und Tagesfarbe wiederhergestellt",
+    "Pixelkorrektur 0.75",
+    "Pixelkorrektur 1",
+    "Pixelkorrektur 1.07421875",
+    "Zehn Wechsel in beide Richtungen",
+    "Bei Speichergrenze zur vollen SVG-Auflösung",
+    "Rückkehr zur normalen Dichte",
+    "Überholter Lichtwechsel darf keine alte Fläche zurückbringen",
+    "Fehlende Animationsschnittstelle belässt Filter beim SVG",
+    "Ungültiges Profil",
+    "fehlender Kontext führt zurück zum SVG",
+    "Zeichenfehler führt zurück zum SVG",
+    "verlorener Kontext führt zurück zum SVG",
+    "Kontextverlust nach der ersten Ausgabe",
+    "Neuer Versuch nach Rückfall",
+    "Standby gibt Flächen frei",
+    "Wiederkehr",
+    "Aushängen entleert Canvas und entfernt Wolkenhüllen",
+    "Alte Grafik darf neue Karte nicht stören",
+    "Spätes Einblenden, Gegenwechsel und Profilwechsel bei allen vier Gefäßen",
+    "186 Wolkenpositionen, Farben, Wind, Profilwechsel und Wolkentipp",
+    "Zwei sichtbare Karten, gleiche Stände und 6 identische HA-Schreibvorgänge"
+  ],
+  "gemischt": {
+    "staende": [
+      [
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0",
+        1
+      ],
+      [
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0",
+        1
+      ]
+    ],
+    "schreiben": [
+      [
+        0,
+        1797516000900,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-|-|g1w.1.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        0,
+        1797516001700,
+        "input_text.zustand",
+        "45.0,1797516000,63.0,1797516001,1797516000,0,1797516000"
+      ],
+      [
+        1,
+        1797516004500,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.1.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        1,
+        1797516005300,
+        "input_text.zustand",
+        "70.0,1797516004,63.0,1797516001,1797516000,0,1797516000"
+      ],
+      [
+        1,
+        1797516007900,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        1,
+        1797516008700,
+        "input_text.zustand",
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000"
+      ]
+    ],
+    "helfer": [
+      "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+      "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+    ]
+  },
+  "kontrolle": {
+    "staende": [
+      [
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0",
+        1
+      ],
+      [
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0",
+        1
+      ]
+    ],
+    "schreiben": [
+      [
+        0,
+        1797516000900,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-|-|g1w.1.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        0,
+        1797516001700,
+        "input_text.zustand",
+        "45.0,1797516000,63.0,1797516001,1797516000,0,1797516000"
+      ],
+      [
+        1,
+        1797516004500,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.1.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        1,
+        1797516005300,
+        "input_text.zustand",
+        "70.0,1797516004,63.0,1797516001,1797516000,0,1797516000"
+      ],
+      [
+        1,
+        1797516007900,
+        "input_text.plan",
+        "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+      ],
+      [
+        1,
+        1797516008700,
+        "input_text.zustand",
+        "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000"
+      ]
+    ],
+    "helfer": [
+      "70.0,1797516004,71.0,1797516008,1797516000,0,1797516000",
+      "p1|3.tq7080.-.0|-_tq7084-001|-|g1w.2.0|tq7080.0_tq7080.0.74_0.0.0.-.0.0.0.0"
+    ]
+  },
+  "lichtAlt": [
+    [
+      "glass",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "glass",
+      "brightness(0.878805) saturate(0.909103)"
+    ],
+    [
+      "glass",
+      "none"
+    ],
+    [
+      "capp",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "capp",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "capp",
+      "none"
+    ],
+    [
+      "esp",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "esp",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "esp",
+      "none"
+    ],
+    [
+      "mug",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "mug",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "mug",
+      "none"
+    ]
+  ],
+  "lichtPi": [
+    [
+      "glass",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "glass",
+      "brightness(0.878804) saturate(0.909103)"
+    ],
+    [
+      "glass",
+      "none"
+    ],
+    [
+      "capp",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "capp",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "capp",
+      "none"
+    ],
+    [
+      "esp",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "esp",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "esp",
+      "none"
+    ],
+    [
+      "mug",
+      "brightness(0.886022) saturate(0.914517)",
+      "rgb(208, 195, 177)"
+    ],
+    [
+      "mug",
+      "brightness(0.913373) saturate(0.93503)"
+    ],
+    [
+      "mug",
+      "none"
+    ]
+  ],
+  "wolken": {
+    "proben": 186,
+    "versionen": {
+      "standard": "0.67.1",
+      "raspberry_pi": "0.67.1"
+    }
+  }
+}

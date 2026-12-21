@@ -1,0 +1,308 @@
+[
+  {
+    "dpr": 1,
+    "original": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-20T14:09:54.093Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "profil": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-20T09:31:06.141Z",
+      "software": false,
+      "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "resultate": [
+      {
+        "motiv": "vor-bau",
+        "t": 65200,
+        "pixel": 12,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.00001
+      },
+      {
+        "motiv": "blick-hinein",
+        "t": 66770,
+        "pixel": 4,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000002
+      },
+      {
+        "motiv": "an-der-tuer",
+        "t": 68470,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "bettsprung",
+        "t": 72150,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "bettdecke",
+        "t": 72310,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "leselicht",
+        "t": 73560,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "buch-auf",
+        "t": 74275,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "im-bett",
+        "t": 76870,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "blatt",
+        "t": 78020,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "flackern",
+        "t": 78630,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "weiterlesen",
+        "t": 82220,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "muetze-ab",
+        "t": 86030,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "aus-dem-bett",
+        "t": 86545,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "blick-hinaus",
+        "t": 90270,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "wieder-draussen",
+        "t": 91745,
+        "pixel": 9,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000008
+      }
+    ]
+  },
+  {
+    "dpr": 2,
+    "original": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-20T14:10:23.388Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "profil": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-20T09:32:27.822Z",
+      "software": false,
+      "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "resultate": [
+      {
+        "motiv": "vor-bau",
+        "t": 65200,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "blick-hinein",
+        "t": 66770,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "an-der-tuer",
+        "t": 68470,
+        "pixel": 2,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "bettsprung",
+        "t": 72150,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "bettdecke",
+        "t": 72310,
+        "pixel": 0,
+        "max": 0,
+        "ueber16": 0,
+        "mae": 0
+      },
+      {
+        "motiv": "leselicht",
+        "t": 73560,
+        "pixel": 4,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000001
+      },
+      {
+        "motiv": "buch-auf",
+        "t": 74275,
+        "pixel": 91,
+        "max": 10,
+        "ueber16": 0,
+        "mae": 0.000017
+      },
+      {
+        "motiv": "im-bett",
+        "t": 76870,
+        "pixel": 24,
+        "max": 10,
+        "ueber16": 0,
+        "mae": 0.000007
+      },
+      {
+        "motiv": "blatt",
+        "t": 78020,
+        "pixel": 26,
+        "max": 10,
+        "ueber16": 0,
+        "mae": 0.000007
+      },
+      {
+        "motiv": "flackern",
+        "t": 78630,
+        "pixel": 60,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.00001
+      },
+      {
+        "motiv": "weiterlesen",
+        "t": 82220,
+        "pixel": 23,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000004
+      },
+      {
+        "motiv": "muetze-ab",
+        "t": 86030,
+        "pixel": 45,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000008
+      },
+      {
+        "motiv": "aus-dem-bett",
+        "t": 86545,
+        "pixel": 73,
+        "max": 10,
+        "ueber16": 0,
+        "mae": 0.000016
+      },
+      {
+        "motiv": "blick-hinaus",
+        "t": 90270,
+        "pixel": 35,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000007
+      },
+      {
+        "motiv": "wieder-draussen",
+        "t": 91745,
+        "pixel": 97,
+        "max": 1,
+        "ueber16": 0,
+        "mae": 0.000018
+      }
+    ]
+  }
+]

@@ -33,6 +33,8 @@ export class Lebensschleife {
     this._away0 = away;
     this._el.scene.classList.toggle('paused', away);
     this._fxAnims(away);
+    if (away) this._pi?.pause();
+    else this._pi?.sync();
     if (away) {
       this._hidAt = document.hidden || this._screenDark() ? Date.now() : null;
       this._goneAt ??= Date.now(); // für das Wiedersehen
@@ -520,6 +522,9 @@ export class Lebensschleife {
   _tickCore() {
     this._renderStats();
     this._seenMark(); // der Pika ist auf diesem Gerät zu sehen (fürs Wiedersehen, siehe _seenPause)
+    // Einige eingebettete Browser wechseln die Dichte ohne Resize- oder
+    // MediaQuery-Ereignis. Dann genügt der bestehende Takt als Sicherung.
+    if (this._pi && this._pi.dpr !== (window.devicePixelRatio || 1)) this._pi.sync();
     this._roomDenk(); // Signale im Raum: höchstens einmal je Uhr-Fenster eine Denkblase
     this._igelCheck();
     // Vorrat verfällt auch ohne neue Plan-Änderung (ändert nur etwas, wenn ein Tag um ist)

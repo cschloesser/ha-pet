@@ -1,0 +1,1532 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": false,
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "erklaerung": "Bei einer Warnung über den Bildmittelwert werden alle unterschiedlichen Pixel geprüft. Sonst zählen die Pixel oberhalb der jeweiligen Kanalgrenze. Das andere Bündel oder Profil muss bei gleicher Phase und an derselben Koordinate den exakten RGB-Gegenwert zeigen.",
+  "bilder": {
+    "gpu": {
+      "datum": "2026-12-20T09:30:33.108Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 1,
+      "pruefungen": [
+        {
+          "name": "regenwechsel",
+          "art": "stand",
+          "alles": true,
+          "count": 5573,
+          "ohne": 5569,
+          "restMax": 2,
+          "quellen": {
+            "bilder-aa-aktuell": 4
+          },
+          "stellen": [
+            {
+              "x": 627,
+              "y": 409,
+              "d": 1,
+              "a": [
+                216,
+                194,
+                171
+              ],
+              "b": [
+                216,
+                194,
+                170
+              ]
+            },
+            {
+              "x": 629,
+              "y": 409,
+              "d": 1,
+              "a": [
+                224,
+                204,
+                183
+              ],
+              "b": [
+                223,
+                204,
+                183
+              ]
+            },
+            {
+              "x": 623,
+              "y": 410,
+              "d": 1,
+              "a": [
+                202,
+                173,
+                143
+              ],
+              "b": [
+                202,
+                172,
+                143
+              ]
+            },
+            {
+              "x": 624,
+              "y": 410,
+              "d": 1,
+              "a": [
+                194,
+                161,
+                129
+              ],
+              "b": [
+                194,
+                160,
+                129
+              ]
+            },
+            {
+              "x": 625,
+              "y": 410,
+              "d": 1,
+              "a": [
+                193,
+                158,
+                126
+              ],
+              "b": [
+                192,
+                158,
+                126
+              ]
+            },
+            {
+              "x": 628,
+              "y": 410,
+              "d": 1,
+              "a": [
+                192,
+                157,
+                124
+              ],
+              "b": [
+                192,
+                157,
+                125
+              ]
+            }
+          ]
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 2,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 2
+          },
+          "stellen": []
+        },
+        {
+          "name": "schatz-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "schatz-tipp",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 1
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu-zwei",
+          "datum": "2026-12-20T09:34:26.834Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "bilder-aa-aktuell",
+          "datum": "2026-12-20T09:36:51.925Z",
+          "original": "0.67.1",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "bilder-aa-archiv",
+          "datum": "2026-12-20T09:37:24.887Z",
+          "original": "0.67.0",
+          "version": "0.67.0",
+          "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387"
+        },
+        {
+          "name": "bilder-umgekehrt",
+          "datum": "2026-12-20T09:38:02.916Z",
+          "original": "0.67.1",
+          "version": "0.67.0",
+          "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387"
+        }
+      ]
+    },
+    "gpuDpr2": {
+      "datum": "2026-12-20T09:31:35.543Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [
+        {
+          "name": "flaschenpost-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2-zwei": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "flaschenpost-tipp",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2-zwei": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "buch-spaet",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2-zwei": 1
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu-2-zwei",
+          "datum": "2026-12-20T09:35:05.602Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "gpuWiederholung": {
+      "datum": "2026-12-20T09:34:26.834Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 1,
+      "pruefungen": [
+        {
+          "name": "regenwechsel",
+          "art": "stand",
+          "alles": true,
+          "count": 5573,
+          "ohne": 5569,
+          "restMax": 2,
+          "quellen": {
+            "bilder-aa-aktuell": 4
+          },
+          "stellen": [
+            {
+              "x": 627,
+              "y": 409,
+              "d": 1,
+              "a": [
+                216,
+                194,
+                171
+              ],
+              "b": [
+                216,
+                194,
+                170
+              ]
+            },
+            {
+              "x": 629,
+              "y": 409,
+              "d": 1,
+              "a": [
+                224,
+                204,
+                183
+              ],
+              "b": [
+                223,
+                204,
+                183
+              ]
+            },
+            {
+              "x": 623,
+              "y": 410,
+              "d": 1,
+              "a": [
+                202,
+                173,
+                143
+              ],
+              "b": [
+                202,
+                172,
+                143
+              ]
+            },
+            {
+              "x": 624,
+              "y": 410,
+              "d": 1,
+              "a": [
+                194,
+                161,
+                129
+              ],
+              "b": [
+                194,
+                160,
+                129
+              ]
+            },
+            {
+              "x": 625,
+              "y": 410,
+              "d": 1,
+              "a": [
+                193,
+                158,
+                126
+              ],
+              "b": [
+                192,
+                158,
+                126
+              ]
+            },
+            {
+              "x": 628,
+              "y": 410,
+              "d": 1,
+              "a": [
+                192,
+                157,
+                124
+              ],
+              "b": [
+                192,
+                157,
+                125
+              ]
+            }
+          ]
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 2,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 2
+          },
+          "stellen": []
+        },
+        {
+          "name": "schatz-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "schatz-tipp",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-aa-aktuell": 1
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu",
+          "datum": "2026-12-20T09:30:33.108Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "bilder-aa-aktuell",
+          "datum": "2026-12-20T09:36:51.925Z",
+          "original": "0.67.1",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "bilder-gpu-drei",
+          "datum": "2026-12-20T11:42:01.484Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "gpuDritterLauf": {
+      "datum": "2026-12-20T11:42:01.484Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 1,
+      "pruefungen": [
+        {
+          "name": "regenwechsel",
+          "art": "stand",
+          "alles": true,
+          "count": 5573,
+          "ohne": 5569,
+          "restMax": 2,
+          "quellen": {
+            "bilder-aa-aktuell": 4
+          },
+          "stellen": [
+            {
+              "x": 627,
+              "y": 409,
+              "d": 1,
+              "a": [
+                216,
+                194,
+                171
+              ],
+              "b": [
+                216,
+                194,
+                170
+              ]
+            },
+            {
+              "x": 629,
+              "y": 409,
+              "d": 1,
+              "a": [
+                224,
+                204,
+                183
+              ],
+              "b": [
+                223,
+                204,
+                183
+              ]
+            },
+            {
+              "x": 623,
+              "y": 410,
+              "d": 1,
+              "a": [
+                202,
+                173,
+                143
+              ],
+              "b": [
+                202,
+                172,
+                143
+              ]
+            },
+            {
+              "x": 624,
+              "y": 410,
+              "d": 1,
+              "a": [
+                194,
+                161,
+                129
+              ],
+              "b": [
+                194,
+                160,
+                129
+              ]
+            },
+            {
+              "x": 625,
+              "y": 410,
+              "d": 1,
+              "a": [
+                193,
+                158,
+                126
+              ],
+              "b": [
+                192,
+                158,
+                126
+              ]
+            },
+            {
+              "x": 628,
+              "y": 410,
+              "d": 1,
+              "a": [
+                192,
+                157,
+                124
+              ],
+              "b": [
+                192,
+                157,
+                125
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tasse-umkehr",
+          "art": "stand",
+          "alles": true,
+          "count": 8293,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu": 8293
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu",
+          "datum": "2026-12-20T09:30:33.108Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "bilder-aa-aktuell",
+          "datum": "2026-12-20T09:36:51.925Z",
+          "original": "0.67.1",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "gpuDpr2Wiederholung": {
+      "datum": "2026-12-20T09:35:05.602Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [
+        {
+          "name": "buch",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "schatz-tipp",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu-2",
+          "datum": "2026-12-20T09:31:35.543Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "gpuDpr2DritterLauf": {
+      "datum": "2026-12-20T11:42:32.597Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [
+        {
+          "name": "briefkasten-tipp",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        },
+        {
+          "name": "buch-spaet",
+          "art": "stand",
+          "alles": false,
+          "count": 1,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "bilder-gpu-2": 1
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "bilder-gpu-2",
+          "datum": "2026-12-20T09:31:35.543Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "lesenDpr2": {
+      "datum": "2026-12-20T09:32:27.822Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [
+        {
+          "name": "muetze-ab",
+          "art": "stand",
+          "alles": true,
+          "count": 243088,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "lesen-gpu-2-zwei": 243067,
+            "lesen-gpu-2-drei": 21
+          },
+          "stellen": []
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "lesen-gpu-2-zwei",
+          "datum": "2026-12-20T09:36:04.230Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "lesen-aa-2",
+          "datum": "2026-12-20T09:38:36.149Z",
+          "original": "0.67.1",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "lesen-gpu-2-drei",
+          "datum": "2026-12-20T11:43:20.706Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "lesenDpr2Wiederholung": {
+      "datum": "2026-12-20T09:36:04.230Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [
+        {
+          "name": "blick-hinein",
+          "art": "stand",
+          "alles": true,
+          "count": 259932,
+          "ohne": 0,
+          "restMax": 0,
+          "quellen": {
+            "lesen-gpu-2": 259932
+          },
+          "stellen": []
+        },
+        {
+          "name": "blick-hinein",
+          "art": "pi",
+          "alles": true,
+          "count": 259925,
+          "ohne": 2,
+          "restMax": 1,
+          "quellen": {
+            "lesen-gpu-2": 259923
+          },
+          "stellen": [
+            {
+              "x": 1915,
+              "y": 258,
+              "d": 1,
+              "a": [
+                114,
+                114,
+                131
+              ],
+              "b": [
+                114,
+                115,
+                131
+              ]
+            },
+            {
+              "x": 1906,
+              "y": 283,
+              "d": 1,
+              "a": [
+                124,
+                117,
+                119
+              ],
+              "b": [
+                124,
+                116,
+                119
+              ]
+            }
+          ]
+        }
+      ],
+      "gegenproben": [
+        {
+          "name": "lesen-gpu-2",
+          "datum": "2026-12-20T09:32:27.822Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "lesen-aa-2",
+          "datum": "2026-12-20T09:38:36.149Z",
+          "original": "0.67.1",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "lesen-gpu-2-drei",
+          "datum": "2026-12-20T11:43:20.706Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    },
+    "lesenDpr2DritterLauf": {
+      "datum": "2026-12-20T11:43:20.706Z",
+      "version": "0.67.1",
+      "original": "0.67.0",
+      "dpr": 2,
+      "pruefungen": [],
+      "gegenproben": [
+        {
+          "name": "lesen-gpu-2",
+          "datum": "2026-12-20T09:32:27.822Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        },
+        {
+          "name": "lesen-gpu-2-zwei",
+          "datum": "2026-12-20T09:36:04.230Z",
+          "original": "0.67.0",
+          "version": "0.67.1",
+          "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4"
+        }
+      ]
+    }
+  },
+  "ersterLeseversuch": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-20T07:33:04.435Z",
+      "software": true,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+        "compositing": "disabled_software",
+        "raster": "disabled_software",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "zweiterStart": "2026-12-20T07:33:43.153Z",
+    "dpr": 1,
+    "reihenfolge": [
+      "Original",
+      "Standard",
+      "Original wiederholt",
+      "Standard wiederholt"
+    ],
+    "stellen": [
+      {
+        "name": "buch-auf",
+        "anzahl": 13,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 235,
+            "y": 510,
+            "d": 17,
+            "werte": [
+              [
+                216,
+                129,
+                61
+              ],
+              [
+                233,
+                133,
+                60
+              ],
+              [
+                233,
+                133,
+                60
+              ],
+              [
+                233,
+                133,
+                60
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 237,
+            "y": 510,
+            "d": 17,
+            "werte": [
+              [
+                217,
+                129,
+                61
+              ],
+              [
+                234,
+                133,
+                60
+              ],
+              [
+                234,
+                133,
+                60
+              ],
+              [
+                234,
+                133,
+                60
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 238,
+            "y": 510,
+            "d": 17,
+            "werte": [
+              [
+                217,
+                129,
+                61
+              ],
+              [
+                234,
+                133,
+                60
+              ],
+              [
+                234,
+                133,
+                60
+              ],
+              [
+                234,
+                133,
+                60
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 242,
+            "y": 510,
+            "d": 17,
+            "werte": [
+              [
+                221,
+                142,
+                67
+              ],
+              [
+                238,
+                149,
+                68
+              ],
+              [
+                238,
+                149,
+                68
+              ],
+              [
+                238,
+                149,
+                68
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 243,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                229,
+                170,
+                84
+              ],
+              [
+                248,
+                185,
+                89
+              ],
+              [
+                248,
+                185,
+                89
+              ],
+              [
+                248,
+                185,
+                89
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 244,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 245,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 246,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 247,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 248,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 249,
+            "y": 510,
+            "d": 18,
+            "werte": [
+              [
+                232,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 250,
+            "y": 510,
+            "d": 19,
+            "werte": [
+              [
+                231,
+                177,
+                88
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ],
+              [
+                250,
+                194,
+                95
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 251,
+            "y": 510,
+            "d": 18,
+            "werte": [
+              [
+                229,
+                169,
+                83
+              ],
+              [
+                247,
+                184,
+                88
+              ],
+              [
+                247,
+                184,
+                88
+              ],
+              [
+                247,
+                184,
+                88
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      }
+    ]
+  },
+  "schnee": {
+    "software": {
+      "a": "schneebilder-software",
+      "b": "schneebilder-software-voll",
+      "gesamt": 6,
+      "selbeStellen": 0,
+      "selbeWerte": 0,
+      "gegenwert": 6,
+      "nichtErklaert": 0,
+      "offen": []
+    },
+    "aa": {
+      "a": "schneebilder-gpu",
+      "b": "schnee-aa-gpu",
+      "gesamt": 6446,
+      "selbeStellen": 6446,
+      "selbeWerte": 6446,
+      "gegenwert": 0,
+      "nichtErklaert": 0,
+      "offen": []
+    },
+    "wieder": {
+      "a": "schneebilder-gpu",
+      "b": "schneebilder-gpu-w",
+      "gesamt": 6446,
+      "selbeStellen": 0,
+      "selbeWerte": 0,
+      "gegenwert": 6446,
+      "nichtErklaert": 0,
+      "offen": []
+    },
+    "stelle": {
+      "elemente": 96,
+      "animationen": 29,
+      "vor": {
+        "max": 21,
+        "pixel": 37,
+        "hoch": 3
+      },
+      "neu": {
+        "max": 0,
+        "pixel": 0,
+        "hoch": 0
+      },
+      "kranz": {
+        "max": 0,
+        "pixel": 0,
+        "hoch": 0
+      }
+    },
+    "schneemax": [
+      {
+        "art": "software",
+        "artTest": "Erste Aufnahme",
+        "datum": "2026-12-20T09:09:05.880Z",
+        "gleich": 33,
+        "max": 21,
+        "mae": 0.000291,
+        "ueber16": 6,
+        "warnungen": [
+          "wind-4-90-265",
+          "wind-4-90-1140"
+        ]
+      },
+      {
+        "art": "software",
+        "artTest": "Wiederholung",
+        "datum": "2026-12-20T09:11:17.795Z",
+        "gleich": 33,
+        "max": 21,
+        "mae": 0.000291,
+        "ueber16": 6,
+        "warnungen": [
+          "wind-4-90-265",
+          "wind-4-90-1140"
+        ]
+      },
+      {
+        "art": "software",
+        "artTest": "Mit Vorbild",
+        "datum": "2026-12-20T09:18:17.991Z",
+        "gleich": 31,
+        "max": 21,
+        "mae": 0.001232,
+        "ueber16": 8,
+        "warnungen": [
+          "wind-0-270-265",
+          "wind-0-270-1140",
+          "wind-4-270-265",
+          "wind-4-270-1140"
+        ]
+      },
+      {
+        "art": "software",
+        "artTest": "Vollbild mit Vorbild",
+        "datum": "2026-12-20T09:20:23.979Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "software",
+        "artTest": "Vollbild nach Übernahme der Windgeschwindigkeit",
+        "datum": "2026-12-20T09:39:10.458Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "software-2",
+        "artTest": "Erste Aufnahme",
+        "datum": "2026-12-20T09:09:27.046Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "software-2",
+        "artTest": "Mit Vorbild",
+        "datum": "2026-12-20T09:18:37.577Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "software-2",
+        "artTest": "Vollbild mit Vorbild",
+        "datum": "2026-12-20T09:20:54.302Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "software-2",
+        "artTest": "Vollbild nach Übernahme der Windgeschwindigkeit",
+        "datum": "2026-12-20T09:39:46.038Z",
+        "gleich": 35,
+        "max": 0,
+        "mae": 0,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "gpu",
+        "artTest": "Erste Aufnahme",
+        "datum": "2026-12-20T09:10:06.663Z",
+        "gleich": 7,
+        "max": 78,
+        "mae": 0.043118,
+        "ueber16": 6446,
+        "warnungen": [
+          "wechsel-0",
+          "wechsel-1",
+          "wechsel-2",
+          "wechsel-3",
+          "wind-0-90-265",
+          "wind-0-90-1140",
+          "wind-0-270-265",
+          "wind-0-270-1140",
+          "wind-1-90-265",
+          "wind-1-90-1140",
+          "wind-1-270-265",
+          "wind-1-270-1140",
+          "wind-2-90-265",
+          "wind-2-90-1140",
+          "wind-2-270-265",
+          "wind-2-270-1140",
+          "wind-3-90-265",
+          "wind-3-90-1140",
+          "wind-3-270-265"
+        ]
+      },
+      {
+        "art": "gpu",
+        "artTest": "Wiederholung",
+        "datum": "2026-12-20T09:11:37.091Z",
+        "gleich": 22,
+        "max": 1,
+        "mae": 0.000033,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "gpu",
+        "artTest": "Mit Vorbild",
+        "datum": "2026-12-20T09:19:13.530Z",
+        "gleich": 20,
+        "max": 5,
+        "mae": 0.002488,
+        "ueber16": 0,
+        "warnungen": [
+          "blende"
+        ]
+      },
+      {
+        "art": "gpu",
+        "artTest": "Vollbild mit Vorbild",
+        "datum": "2026-12-20T09:21:36.364Z",
+        "gleich": 8,
+        "max": 10,
+        "mae": 0.004844,
+        "ueber16": 0,
+        "warnungen": [
+          "blende"
+        ]
+      },
+      {
+        "art": "gpu",
+        "artTest": "Vollbild nach Übernahme der Windgeschwindigkeit",
+        "datum": "2026-12-20T09:40:37.681Z",
+        "gleich": 6,
+        "max": 1,
+        "mae": 0.000261,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "gpu-2",
+        "artTest": "Erste Aufnahme",
+        "datum": "2026-12-20T09:10:23.408Z",
+        "gleich": 9,
+        "max": 10,
+        "mae": 0.004073,
+        "ueber16": 0,
+        "warnungen": [
+          "format-4"
+        ]
+      },
+      {
+        "art": "gpu-2",
+        "artTest": "Wiederholung",
+        "datum": "2026-12-20T09:11:57.470Z",
+        "gleich": 6,
+        "max": 5,
+        "mae": 0.000044,
+        "ueber16": 0,
+        "warnungen": []
+      },
+      {
+        "art": "gpu-2",
+        "artTest": "Mit Vorbild",
+        "datum": "2026-12-20T09:19:29.461Z",
+        "gleich": 10,
+        "max": 10,
+        "mae": 0.026018,
+        "ueber16": 0,
+        "warnungen": [
+          "wind-2-90-265",
+          "gemischt"
+        ]
+      },
+      {
+        "art": "gpu-2",
+        "artTest": "Vollbild mit Vorbild",
+        "datum": "2026-12-20T09:21:54.663Z",
+        "gleich": 10,
+        "max": 10,
+        "mae": 0.025524,
+        "ueber16": 0,
+        "warnungen": [
+          "wind-2-270-1140"
+        ]
+      },
+      {
+        "art": "gpu-2",
+        "artTest": "Vollbild nach Übernahme der Windgeschwindigkeit",
+        "datum": "2026-12-20T09:41:02.236Z",
+        "gleich": 11,
+        "max": 10,
+        "mae": 0.000086,
+        "ueber16": 0,
+        "warnungen": []
+      }
+    ]
+  },
+  "korrektur": {
+    "grund": "Bei einigen Vergleichen mit zweimal derselben Datei konnte ein wiederholter Wert auf seiner eigenen Version als Gegenwert zählen. Alle Serien wurden erneut ausgewertet. Jetzt muss der Wert bei identischen Koordinaten auf der jeweils anderen Version bzw. im jeweils anderen Profil vorkommen. Messbilder und Schwellenwerte bleiben unverändert.",
+    "geaendert": [
+      {
+        "lauf": "gpu",
+        "name": "regenwechsel",
+        "art": "stand",
+        "zuvorOhneGegenwert": 0,
+        "korrigiert": 5569
+      },
+      {
+        "lauf": "gpuWiederholung",
+        "name": "regenwechsel",
+        "art": "stand",
+        "zuvorOhneGegenwert": 0,
+        "korrigiert": 5569
+      },
+      {
+        "lauf": "gpuDritterLauf",
+        "name": "regenwechsel",
+        "art": "stand",
+        "zuvorOhneGegenwert": 0,
+        "korrigiert": 5569
+      }
+    ]
+  }
+}

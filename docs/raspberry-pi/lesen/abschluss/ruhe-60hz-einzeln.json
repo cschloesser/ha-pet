@@ -1,0 +1,1404 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "einheiten": "Dauer und Bildabstände in Millisekunden. Bilder einschließlich der Startmarke. Aufrufe pro Sekunde ergeben sich aus 1000 × (bilder − 1) / dauerMs. verpasst60 ist die Anzahl geschätzter verpasster Takte im Messfenster. Heap am Anfang und Ende in Byte. Die Paint-Zeiten der getrennten Spuren stehen in Mikrosekunden. ende ist der Schreibzeitpunkt der lokalen Ergebnisdatei in UTC.",
+  "laeufe": [
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T22:14:34.755Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 54.86,
+            "LayoutDuration": 0.527,
+            "RecalcStyleDuration": 35.92,
+            "ScriptDuration": 1.01,
+            "ThreadTime": 56.11,
+            "ProcessTime": 80.002
+          },
+          "heapBytes": [
+            10899036,
+            11170572
+          ],
+          "zaehler": {
+            "LayoutCount": 303,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 59.492,
+            "LayoutDuration": 1.473,
+            "RecalcStyleDuration": 30.532,
+            "ScriptDuration": 0.831,
+            "ThreadTime": 60.947,
+            "ProcessTime": 90.332
+          },
+          "heapBytes": [
+            11257792,
+            4157308
+          ],
+          "zaehler": {
+            "LayoutCount": 901,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 69.274,
+            "LayoutDuration": 1.601,
+            "RecalcStyleDuration": 32.993,
+            "ScriptDuration": 0.819,
+            "ThreadTime": 70.811,
+            "ProcessTime": 111.241
+          },
+          "heapBytes": [
+            3946496,
+            4169548
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T22:15:32.534Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 28.994,
+            "LayoutDuration": 0.463,
+            "RecalcStyleDuration": 9.368,
+            "ScriptDuration": 0.985,
+            "ThreadTime": 30.311,
+            "ProcessTime": 56.576
+          },
+          "heapBytes": [
+            5656920,
+            5863548
+          ],
+          "zaehler": {
+            "LayoutCount": 301,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ]
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 33.081,
+            "LayoutDuration": 0.363,
+            "RecalcStyleDuration": 11.088,
+            "ScriptDuration": 0.75,
+            "ThreadTime": 35.286,
+            "ProcessTime": 69.587
+          },
+          "heapBytes": [
+            5947364,
+            5943876
+          ],
+          "zaehler": {
+            "LayoutCount": 244,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 48.289,
+            "LayoutDuration": 0.523,
+            "RecalcStyleDuration": 17.065,
+            "ScriptDuration": 0.82,
+            "ThreadTime": 50.694,
+            "ProcessTime": 97.454
+          },
+          "heapBytes": [
+            5714952,
+            5958308
+          ],
+          "zaehler": {
+            "LayoutCount": 298,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T22:16:30.315Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 29.821,
+            "LayoutDuration": 0.484,
+            "RecalcStyleDuration": 9.551,
+            "ScriptDuration": 0.975,
+            "ThreadTime": 31.175,
+            "ProcessTime": 58.589
+          },
+          "heapBytes": [
+            7374492,
+            7577452
+          ],
+          "zaehler": {
+            "LayoutCount": 302,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ]
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 33.48,
+            "LayoutDuration": 0.369,
+            "RecalcStyleDuration": 11.179,
+            "ScriptDuration": 0.727,
+            "ThreadTime": 35.668,
+            "ProcessTime": 70.673
+          },
+          "heapBytes": [
+            7641176,
+            7640992
+          ],
+          "zaehler": {
+            "LayoutCount": 245,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 44.916,
+            "LayoutDuration": 0.482,
+            "RecalcStyleDuration": 15.695,
+            "ScriptDuration": 0.767,
+            "ThreadTime": 47.22,
+            "ProcessTime": 90.561
+          },
+          "heapBytes": [
+            7371016,
+            7663460
+          ],
+          "zaehler": {
+            "LayoutCount": 295,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T22:17:28.113Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 44.338,
+            "LayoutDuration": 0.525,
+            "RecalcStyleDuration": 23.09,
+            "ScriptDuration": 1.025,
+            "ThreadTime": 45.728,
+            "ProcessTime": 75.354
+          },
+          "heapBytes": [
+            9216816,
+            9254848
+          ],
+          "zaehler": {
+            "LayoutCount": 302,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 52.436,
+            "LayoutDuration": 1.304,
+            "RecalcStyleDuration": 27.015,
+            "ScriptDuration": 0.721,
+            "ThreadTime": 53.712,
+            "ProcessTime": 81.634
+          },
+          "heapBytes": [
+            9298076,
+            9302516
+          ],
+          "zaehler": {
+            "LayoutCount": 901,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 65.797,
+            "LayoutDuration": 1.309,
+            "RecalcStyleDuration": 35.62,
+            "ScriptDuration": 0.717,
+            "ThreadTime": 66.909,
+            "ProcessTime": 99.143
+          },
+          "heapBytes": [
+            9034360,
+            9293276
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T22:18:25.893Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 39.295,
+            "LayoutDuration": 0.447,
+            "RecalcStyleDuration": 20.366,
+            "ScriptDuration": 0.746,
+            "ThreadTime": 40.483,
+            "ProcessTime": 67.123
+          },
+          "heapBytes": [
+            10708980,
+            9307784
+          ],
+          "zaehler": {
+            "LayoutCount": 302,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 52.824,
+            "LayoutDuration": 1.259,
+            "RecalcStyleDuration": 27.177,
+            "ScriptDuration": 0.712,
+            "ThreadTime": 53.961,
+            "ProcessTime": 81.237
+          },
+          "heapBytes": [
+            9343876,
+            9343308
+          ],
+          "zaehler": {
+            "LayoutCount": 901,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 67.066,
+            "LayoutDuration": 1.332,
+            "RecalcStyleDuration": 36.127,
+            "ScriptDuration": 0.722,
+            "ThreadTime": 68.144,
+            "ProcessTime": 101.832
+          },
+          "heapBytes": [
+            9105852,
+            9305948
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T22:19:23.674Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 26.946,
+            "LayoutDuration": 0.426,
+            "RecalcStyleDuration": 8.535,
+            "ScriptDuration": 0.743,
+            "ThreadTime": 28.161,
+            "ProcessTime": 53.892
+          },
+          "heapBytes": [
+            10718324,
+            9299940
+          ],
+          "zaehler": {
+            "LayoutCount": 301,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ]
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 32.985,
+            "LayoutDuration": 0.375,
+            "RecalcStyleDuration": 11.236,
+            "ScriptDuration": 0.75,
+            "ThreadTime": 34.812,
+            "ProcessTime": 68.438
+          },
+          "heapBytes": [
+            9354548,
+            9338752
+          ],
+          "zaehler": {
+            "LayoutCount": 244,
+            "RecalcStyleCount": 900
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 42.965,
+            "LayoutDuration": 0.454,
+            "RecalcStyleDuration": 14.6,
+            "ScriptDuration": 0.745,
+            "ThreadTime": 45.047,
+            "ProcessTime": 89.671
+          },
+          "heapBytes": [
+            9110020,
+            9322404
+          ],
+          "zaehler": {
+            "LayoutCount": 294,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T22:20:21.437Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 26.941,
+            "LayoutDuration": 0.42,
+            "RecalcStyleDuration": 8.462,
+            "ScriptDuration": 0.733,
+            "ThreadTime": 28.165,
+            "ProcessTime": 54.421
+          },
+          "heapBytes": [
+            10719040,
+            9299728
+          ],
+          "zaehler": {
+            "LayoutCount": 301,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ]
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 14999.4,
+          "bilder": 901,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 30.167,
+            "LayoutDuration": 0.328,
+            "RecalcStyleDuration": 10.046,
+            "ScriptDuration": 0.68,
+            "ThreadTime": 31.964,
+            "ProcessTime": 63.947
+          },
+          "heapBytes": [
+            9355676,
+            9345552
+          ],
+          "zaehler": {
+            "LayoutCount": 244,
+            "RecalcStyleCount": 900
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 44.502,
+            "LayoutDuration": 0.493,
+            "RecalcStyleDuration": 15.666,
+            "ScriptDuration": 0.778,
+            "ThreadTime": 46.485,
+            "ProcessTime": 88.881
+          },
+          "heapBytes": [
+            9073936,
+            9327112
+          ],
+          "zaehler": {
+            "LayoutCount": 298,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T22:21:19.217Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 38.292,
+            "LayoutDuration": 0.434,
+            "RecalcStyleDuration": 19.739,
+            "ScriptDuration": 0.718,
+            "ThreadTime": 39.552,
+            "ProcessTime": 66.289
+          },
+          "heapBytes": [
+            10716500,
+            9309792
+          ],
+          "zaehler": {
+            "LayoutCount": 304,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 49.126,
+            "LayoutDuration": 1.209,
+            "RecalcStyleDuration": 25.348,
+            "ScriptDuration": 0.674,
+            "ThreadTime": 50.223,
+            "ProcessTime": 76.186
+          },
+          "heapBytes": [
+            9345872,
+            9350648
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 66.763,
+            "LayoutDuration": 1.295,
+            "RecalcStyleDuration": 36.18,
+            "ScriptDuration": 0.743,
+            "ThreadTime": 67.913,
+            "ProcessTime": 101.254
+          },
+          "heapBytes": [
+            9107420,
+            9310512
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T22:22:23.230Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 56.3,
+            "LayoutDuration": 0.85,
+            "RecalcStyleDuration": 35.267,
+            "ScriptDuration": 1.061,
+            "ThreadTime": 57.314,
+            "ProcessTime": 80.307
+          },
+          "heapBytes": [
+            10899392,
+            11172252
+          ],
+          "zaehler": {
+            "LayoutCount": 304,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 16726,
+              "Layout": 303,
+              "PrePaint": 901,
+              "Layerize": 901,
+              "TimerFire": 29,
+              "Paint": 457
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 35766,
+              "UpdateLayoutTree": 528262,
+              "Layout": 9726,
+              "PrePaint": 48531,
+              "Layerize": 18955,
+              "TimerFire": 2209,
+              "Paint": 22275
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 51.811,
+            "LayoutDuration": 1.883,
+            "RecalcStyleDuration": 24.401,
+            "ScriptDuration": 0.785,
+            "ThreadTime": 52.839,
+            "ProcessTime": 78.028
+          },
+          "heapBytes": [
+            11256932,
+            4159260
+          ],
+          "zaehler": {
+            "LayoutCount": 901,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 19259,
+              "Layout": 901,
+              "PrePaint": 901,
+              "Paint": 1965,
+              "Layerize": 901,
+              "TimerFire": 22,
+              "MajorGC": 5
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 31274,
+              "UpdateLayoutTree": 366574,
+              "Layout": 20687,
+              "PrePaint": 59299,
+              "Paint": 67487,
+              "Layerize": 32018,
+              "TimerFire": 1169,
+              "MajorGC": 13748
+            },
+            "lichtPaint": 901
+          }
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 58.327,
+            "LayoutDuration": 1.931,
+            "RecalcStyleDuration": 25.555,
+            "ScriptDuration": 0.798,
+            "ThreadTime": 59.387,
+            "ProcessTime": 92.282
+          },
+          "heapBytes": [
+            3910656,
+            4161624
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 37419,
+              "Layout": 901,
+              "PrePaint": 901,
+              "Paint": 2023,
+              "Layerize": 901,
+              "TimerFire": 28,
+              "MajorGC": 4
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 30508,
+              "UpdateLayoutTree": 383183,
+              "Layout": 21368,
+              "PrePaint": 63256,
+              "Paint": 70743,
+              "Layerize": 43174,
+              "TimerFire": 1496,
+              "MajorGC": 10987
+            },
+            "lichtPaint": 901
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T22:23:21.537Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15032.7,
+          "bilder": 903,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 29.316,
+            "LayoutDuration": 0.76,
+            "RecalcStyleDuration": 9.197,
+            "ScriptDuration": 1.017,
+            "ThreadTime": 30.472,
+            "ProcessTime": 53.065
+          },
+          "heapBytes": [
+            5657888,
+            5937896
+          ],
+          "zaehler": {
+            "LayoutCount": 302,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 904,
+              "UpdateLayoutTree": 902,
+              "stilElemente": 11330,
+              "Layout": 302,
+              "PrePaint": 902,
+              "Layerize": 902,
+              "TimerFire": 29,
+              "Paint": 455
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 38681,
+              "UpdateLayoutTree": 138380,
+              "Layout": 8695,
+              "PrePaint": 46518,
+              "Layerize": 16659,
+              "TimerFire": 1964,
+              "Paint": 21245
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 33.955,
+            "LayoutDuration": 0.586,
+            "RecalcStyleDuration": 10.983,
+            "ScriptDuration": 0.806,
+            "ThreadTime": 35.631,
+            "ProcessTime": 66.059
+          },
+          "heapBytes": [
+            6016124,
+            6254180
+          ],
+          "zaehler": {
+            "LayoutCount": 247,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 13855,
+              "Layout": 247,
+              "PrePaint": 901,
+              "Layerize": 901,
+              "TimerFire": 22,
+              "Paint": 328
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 41085,
+              "UpdateLayoutTree": 165214,
+              "Layout": 6689,
+              "PrePaint": 47133,
+              "Layerize": 13144,
+              "TimerFire": 1343,
+              "Paint": 14560
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 43.477,
+            "LayoutDuration": 0.707,
+            "RecalcStyleDuration": 13.761,
+            "ScriptDuration": 0.816,
+            "ThreadTime": 45.32,
+            "ProcessTime": 86.872
+          },
+          "heapBytes": [
+            5715196,
+            5958788
+          ],
+          "zaehler": {
+            "LayoutCount": 295,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 32013,
+              "Layout": 294,
+              "PrePaint": 901,
+              "Paint": 438,
+              "Layerize": 901,
+              "TimerFire": 28,
+              "MajorGC": 1
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 30811,
+              "UpdateLayoutTree": 206560,
+              "Layout": 8073,
+              "PrePaint": 63475,
+              "Paint": 18878,
+              "Layerize": 21709,
+              "TimerFire": 1695,
+              "MajorGC": 1022
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T22:24:19.848Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 29.77,
+            "LayoutDuration": 0.725,
+            "RecalcStyleDuration": 8.884,
+            "ScriptDuration": 0.999,
+            "ThreadTime": 31.005,
+            "ProcessTime": 56.261
+          },
+          "heapBytes": [
+            7374892,
+            7596044
+          ],
+          "zaehler": {
+            "LayoutCount": 301,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 11314,
+              "Layout": 301,
+              "PrePaint": 901,
+              "Layerize": 901,
+              "TimerFire": 29,
+              "Paint": 451,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37322,
+              "UpdateLayoutTree": 133602,
+              "Layout": 8362,
+              "PrePaint": 45014,
+              "Layerize": 15965,
+              "TimerFire": 2080,
+              "Paint": 19679,
+              "MajorGC": 8294
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 34.813,
+            "LayoutDuration": 0.584,
+            "RecalcStyleDuration": 10.992,
+            "ScriptDuration": 0.811,
+            "ThreadTime": 36.461,
+            "ProcessTime": 69.728
+          },
+          "heapBytes": [
+            7645756,
+            7624732
+          ],
+          "zaehler": {
+            "LayoutCount": 242,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 13847,
+              "Layout": 242,
+              "PrePaint": 901,
+              "Layerize": 901,
+              "TimerFire": 22,
+              "Paint": 320,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 41139,
+              "UpdateLayoutTree": 165193,
+              "Layout": 6631,
+              "PrePaint": 49624,
+              "Layerize": 13258,
+              "TimerFire": 1429,
+              "Paint": 14673,
+              "MajorGC": 2778
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.2,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 45.604,
+            "LayoutDuration": 0.749,
+            "RecalcStyleDuration": 14.857,
+            "ScriptDuration": 0.812,
+            "ThreadTime": 47.512,
+            "ProcessTime": 90.315
+          },
+          "heapBytes": [
+            7396248,
+            7622604
+          ],
+          "zaehler": {
+            "LayoutCount": 297,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 32011,
+              "Layout": 296,
+              "PrePaint": 901,
+              "Paint": 436,
+              "Layerize": 901,
+              "TimerFire": 28,
+              "MajorGC": 1
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 31151,
+              "UpdateLayoutTree": 222837,
+              "Layout": 8580,
+              "PrePaint": 65251,
+              "Paint": 21423,
+              "Layerize": 25995,
+              "TimerFire": 1691,
+              "MajorGC": 1315
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T22:25:18.234Z",
+      "zeilen": [
+        {
+          "szene": "Warmer Tag",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 53.129,
+            "LayoutDuration": 0.745,
+            "RecalcStyleDuration": 33.908,
+            "ScriptDuration": 0.966,
+            "ThreadTime": 54.016,
+            "ProcessTime": 75.747
+          },
+          "heapBytes": [
+            9052088,
+            9317016
+          ],
+          "zaehler": {
+            "LayoutCount": 300,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 16722,
+              "Layout": 300,
+              "PrePaint": 901,
+              "Layerize": 901,
+              "TimerFire": 29,
+              "Paint": 453
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 33733,
+              "UpdateLayoutTree": 509202,
+              "Layout": 8486,
+              "PrePaint": 43781,
+              "Layerize": 15955,
+              "TimerFire": 1622,
+              "Paint": 18777
+            },
+            "lichtPaint": 0
+          }
+        },
+        {
+          "szene": "Kalter Tag",
+          "dauerMs": 15016,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 104.407,
+            "LayoutDuration": 2.055,
+            "RecalcStyleDuration": 74.874,
+            "ScriptDuration": 0.848,
+            "ThreadTime": 105.165,
+            "ProcessTime": 132.163
+          },
+          "heapBytes": [
+            9361968,
+            9294080
+          ],
+          "zaehler": {
+            "LayoutCount": 901,
+            "RecalcStyleCount": 901
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 19261,
+              "Layout": 901,
+              "PrePaint": 901,
+              "Paint": 1966,
+              "Layerize": 901,
+              "TimerFire": 22,
+              "MajorGC": 1
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 33638,
+              "UpdateLayoutTree": 1124606,
+              "Layout": 22819,
+              "PrePaint": 64543,
+              "Paint": 75756,
+              "Layerize": 35592,
+              "TimerFire": 1215,
+              "MajorGC": 1670
+            },
+            "lichtPaint": 901
+          }
+        },
+        {
+          "szene": "Nacht",
+          "dauerMs": 15016.1,
+          "bilder": 902,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 67.431,
+            "LayoutDuration": 2.204,
+            "RecalcStyleDuration": 30.016,
+            "ScriptDuration": 0.857,
+            "ThreadTime": 68.858,
+            "ProcessTime": 109.607
+          },
+          "heapBytes": [
+            9065708,
+            9294956
+          ],
+          "zaehler": {
+            "LayoutCount": 902,
+            "RecalcStyleCount": 902
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 903,
+              "UpdateLayoutTree": 901,
+              "stilElemente": 37413,
+              "Layout": 901,
+              "PrePaint": 901,
+              "Paint": 2020,
+              "Layerize": 901,
+              "TimerFire": 28,
+              "MajorGC": 4
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 32867,
+              "UpdateLayoutTree": 450211,
+              "Layout": 24467,
+              "PrePaint": 71440,
+              "Paint": 78467,
+              "Layerize": 48347,
+              "TimerFire": 1382,
+              "MajorGC": 11086
+            },
+            "lichtPaint": 901
+          }
+        }
+      ]
+    }
+  ]
+}

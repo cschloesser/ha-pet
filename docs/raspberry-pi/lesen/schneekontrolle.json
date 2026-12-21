@@ -1,0 +1,4643 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": true,
+    "grafik": {
+      "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+      "compositing": "disabled_software",
+      "raster": "disabled_software",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "ablauf": "Starkregen, Schnee mit Wind 8. Alle 55 Schneeflocken und ihre Wiederholungen in drei laufenden Fall- und drei Pendelanimationen. Variantenwechsel nur außerhalb der Messzeit. Je Runde umgekehrte Reihenfolge.",
+  "zusammen": [
+    {
+      "szene": "Wolkenhülle",
+      "n": 24,
+      "sekunden": 240.24,
+      "rAF": 55.723,
+      "p95": 33.4,
+      "max": 50,
+      "verpasstProS": 4.279,
+      "hauptthread": 41.447,
+      "stil": 14.699
+    },
+    {
+      "szene": "Kuppen direkt",
+      "n": 24,
+      "sekunden": 240.29,
+      "rAF": 56.744,
+      "p95": 33.4,
+      "max": 50,
+      "verpasstProS": 3.259,
+      "hauptthread": 61.468,
+      "stil": 34.794
+    }
+  ],
+  "reihen": {
+    "wolkenErsterVersuch": {
+      "mittel": [
+        {
+          "szene": "Wolkenhülle",
+          "n": 12,
+          "sekunden": 120.145,
+          "rAF": 55.799,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 4.203,
+          "hauptthread": 41.085,
+          "stil": 14.315
+        },
+        {
+          "szene": "Kuppen direkt",
+          "n": 12,
+          "sekunden": 120.162,
+          "rAF": 57.439,
+          "p95": 33.3,
+          "max": 50,
+          "verpasstProS": 2.563,
+          "hauptthread": 61.301,
+          "stil": 34.666
+        }
+      ],
+      "laeufe": [
+        {
+          "runde": 1,
+          "werte": [
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 9999.6,
+              "bilder": 470,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 131,
+              "msProS": {
+                "TaskDuration": 39.468,
+                "LayoutDuration": 0.534,
+                "RecalcStyleDuration": 14.263,
+                "ScriptDuration": 0.812,
+                "ThreadTime": 40.962,
+                "ProcessTime": 76.285
+              },
+              "heapBytes": [
+                3940428,
+                4115500
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.268,
+              "bilder": 544,
+              "p95": 33.3,
+              "max": 50,
+              "verpasst60": 58,
+              "msProS": {
+                "TaskDuration": 64.195,
+                "LayoutDuration": 0.615,
+                "RecalcStyleDuration": 37.236,
+                "ScriptDuration": 0.545,
+                "ThreadTime": 65.934,
+                "ProcessTime": 107.809
+              },
+              "heapBytes": [
+                4189760,
+                4138388
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 540,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 62,
+              "msProS": {
+                "TaskDuration": 43.145,
+                "LayoutDuration": 0.821,
+                "RecalcStyleDuration": 15.272,
+                "ScriptDuration": 0.593,
+                "ThreadTime": 45.033,
+                "ProcessTime": 89.006
+              },
+              "heapBytes": [
+                4139568,
+                4159140
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 551,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 51,
+              "msProS": {
+                "TaskDuration": 63.542,
+                "LayoutDuration": 0.55,
+                "RecalcStyleDuration": 35.126,
+                "ScriptDuration": 0.54,
+                "ThreadTime": 65.326,
+                "ProcessTime": 107.843
+              },
+              "heapBytes": [
+                4160244,
+                4165176
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 536,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 66,
+              "msProS": {
+                "TaskDuration": 43.795,
+                "LayoutDuration": 0.846,
+                "RecalcStyleDuration": 15.517,
+                "ScriptDuration": 0.578,
+                "ThreadTime": 45.65,
+                "ProcessTime": 87.883
+              },
+              "heapBytes": [
+                4166604,
+                4216844
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 9999.6,
+              "bilder": 552,
+              "p95": 33.3,
+              "max": 34,
+              "verpasst60": 49,
+              "msProS": {
+                "TaskDuration": 64.627,
+                "LayoutDuration": 0.583,
+                "RecalcStyleDuration": 35.444,
+                "ScriptDuration": 0.537,
+                "ThreadTime": 66.454,
+                "ProcessTime": 110.117
+              },
+              "heapBytes": [
+                4217740,
+                4193620
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 2,
+          "werte": [
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 553,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 49,
+              "msProS": {
+                "TaskDuration": 76.559,
+                "LayoutDuration": 0.585,
+                "RecalcStyleDuration": 49.393,
+                "ScriptDuration": 0.557,
+                "ThreadTime": 78.305,
+                "ProcessTime": 119.461
+              },
+              "heapBytes": [
+                4077248,
+                4248348
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 547,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 55,
+              "msProS": {
+                "TaskDuration": 43.416,
+                "LayoutDuration": 0.656,
+                "RecalcStyleDuration": 15.818,
+                "ScriptDuration": 0.522,
+                "ThreadTime": 45.235,
+                "ProcessTime": 88.288
+              },
+              "heapBytes": [
+                4287392,
+                4250968
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 9999.6,
+              "bilder": 550,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 51,
+              "msProS": {
+                "TaskDuration": 61.433,
+                "LayoutDuration": 0.838,
+                "RecalcStyleDuration": 33.296,
+                "ScriptDuration": 0.56,
+                "ThreadTime": 63.295,
+                "ProcessTime": 107.298
+              },
+              "heapBytes": [
+                4252112,
+                4288796
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 9999.568,
+              "bilder": 520,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 81,
+              "msProS": {
+                "TaskDuration": 44.536,
+                "LayoutDuration": 0.569,
+                "RecalcStyleDuration": 15.492,
+                "ScriptDuration": 0.513,
+                "ThreadTime": 46.349,
+                "ProcessTime": 89.587
+              },
+              "heapBytes": [
+                4289960,
+                4248608
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 598,
+              "p95": 16.7,
+              "max": 33,
+              "verpasst60": 4,
+              "msProS": {
+                "TaskDuration": 59.016,
+                "LayoutDuration": 0.884,
+                "RecalcStyleDuration": 31.421,
+                "ScriptDuration": 0.57,
+                "ThreadTime": 60.905,
+                "ProcessTime": 103.157
+              },
+              "heapBytes": [
+                4249916,
+                4262708
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 602,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 39.871,
+                "LayoutDuration": 0.46,
+                "RecalcStyleDuration": 13.781,
+                "ScriptDuration": 0.724,
+                "ThreadTime": 41.798,
+                "ProcessTime": 80.179
+              },
+              "heapBytes": [
+                4263604,
+                4274344
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 3,
+          "werte": [
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 588,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 14,
+              "msProS": {
+                "TaskDuration": 38.634,
+                "LayoutDuration": 0.462,
+                "RecalcStyleDuration": 13.555,
+                "ScriptDuration": 0.513,
+                "ThreadTime": 40.25,
+                "ProcessTime": 76.8
+              },
+              "heapBytes": [
+                4089780,
+                4267768
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 602,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 55.146,
+                "LayoutDuration": 0.551,
+                "RecalcStyleDuration": 30.053,
+                "ScriptDuration": 0.717,
+                "ThreadTime": 57.2,
+                "ProcessTime": 95.573
+              },
+              "heapBytes": [
+                4306712,
+                4242384
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 598,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 4,
+              "msProS": {
+                "TaskDuration": 38.141,
+                "LayoutDuration": 0.682,
+                "RecalcStyleDuration": 13.031,
+                "ScriptDuration": 0.545,
+                "ThreadTime": 39.743,
+                "ProcessTime": 78.415
+              },
+              "heapBytes": [
+                4243396,
+                4285648
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 602,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 53.193,
+                "LayoutDuration": 0.444,
+                "RecalcStyleDuration": 28.312,
+                "ScriptDuration": 0.74,
+                "ThreadTime": 55.178,
+                "ProcessTime": 93.088
+              },
+              "heapBytes": [
+                4286716,
+                4258028
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 602,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 39.352,
+                "LayoutDuration": 0.73,
+                "RecalcStyleDuration": 13.299,
+                "ScriptDuration": 0.729,
+                "ThreadTime": 41.282,
+                "ProcessTime": 80.942
+              },
+              "heapBytes": [
+                4259336,
+                4250524
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 602,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 54.38,
+                "LayoutDuration": 0.459,
+                "RecalcStyleDuration": 28.624,
+                "ScriptDuration": 0.692,
+                "ThreadTime": 56.25,
+                "ProcessTime": 95.439
+              },
+              "heapBytes": [
+                4251420,
+                4252220
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 4,
+          "werte": [
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 599,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 3,
+              "msProS": {
+                "TaskDuration": 72.528,
+                "LayoutDuration": 0.518,
+                "RecalcStyleDuration": 47.21,
+                "ScriptDuration": 0.571,
+                "ThreadTime": 73.847,
+                "ProcessTime": 110.973
+              },
+              "heapBytes": [
+                4089684,
+                4269548
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 9999.534,
+              "bilder": 601,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 41.09,
+                "LayoutDuration": 0.566,
+                "RecalcStyleDuration": 13.645,
+                "ScriptDuration": 0.557,
+                "ThreadTime": 42.769,
+                "ProcessTime": 84.337
+              },
+              "heapBytes": [
+                4308808,
+                4241104
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 602,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 55.024,
+                "LayoutDuration": 0.76,
+                "RecalcStyleDuration": 30.311,
+                "ScriptDuration": 0.685,
+                "ThreadTime": 56.908,
+                "ProcessTime": 95.887
+              },
+              "heapBytes": [
+                4090812,
+                4284248
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 512,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 90,
+              "msProS": {
+                "TaskDuration": 42.033,
+                "LayoutDuration": 0.526,
+                "RecalcStyleDuration": 14.814,
+                "ScriptDuration": 0.488,
+                "ThreadTime": 43.751,
+                "ProcessTime": 83.921
+              },
+              "heapBytes": [
+                4285316,
+                4244044
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": false
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 559,
+              "p95": 33.3,
+              "max": 34,
+              "verpasst60": 43,
+              "msProS": {
+                "TaskDuration": 55.976,
+                "LayoutDuration": 0.829,
+                "RecalcStyleDuration": 29.571,
+                "ScriptDuration": 0.546,
+                "ThreadTime": 57.563,
+                "ProcessTime": 98.46
+              },
+              "heapBytes": [
+                4245352,
+                4254372
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "partikel": 55,
+                "huelle": true
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 600,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 2,
+              "msProS": {
+                "TaskDuration": 39.548,
+                "LayoutDuration": 0.449,
+                "RecalcStyleDuration": 13.288,
+                "ScriptDuration": 0.506,
+                "ThreadTime": 40.821,
+                "ProcessTime": 79.11
+              },
+              "heapBytes": [
+                4255268,
+                4272888
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "wolkenKontrolle": {
+      "mittel": [
+        {
+          "szene": "Wolkenhülle",
+          "n": 12,
+          "sekunden": 120.095,
+          "rAF": 55.648,
+          "p95": 33.4,
+          "max": 34,
+          "verpasstProS": 4.355,
+          "hauptthread": 41.809,
+          "stil": 15.084
+        },
+        {
+          "szene": "Kuppen direkt",
+          "n": 12,
+          "sekunden": 120.128,
+          "rAF": 56.048,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 3.954,
+          "hauptthread": 61.636,
+          "stil": 34.921
+        }
+      ],
+      "laeufe": [
+        {
+          "runde": 1,
+          "werte": [
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.638,
+              "bilder": 431,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 170,
+              "msProS": {
+                "TaskDuration": 33.622,
+                "LayoutDuration": 0.46,
+                "RecalcStyleDuration": 12.339,
+                "ScriptDuration": 0.729,
+                "ThreadTime": 34.918,
+                "ProcessTime": 66.021
+              },
+              "heapBytes": [
+                3948364,
+                4121180
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 9999.6,
+              "bilder": 475,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 126,
+              "msProS": {
+                "TaskDuration": 48.909,
+                "LayoutDuration": 0.529,
+                "RecalcStyleDuration": 27.001,
+                "ScriptDuration": 0.462,
+                "ThreadTime": 50.231,
+                "ProcessTime": 85.043
+              },
+              "heapBytes": [
+                4194964,
+                4143080
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.2,
+              "bilder": 476,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 126,
+              "msProS": {
+                "TaskDuration": 34.592,
+                "LayoutDuration": 0.648,
+                "RecalcStyleDuration": 12.324,
+                "ScriptDuration": 0.475,
+                "ThreadTime": 35.952,
+                "ProcessTime": 72.125
+              },
+              "heapBytes": [
+                4144224,
+                4203848
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 9999.7,
+              "bilder": 523,
+              "p95": 33.3,
+              "max": 34,
+              "verpasst60": 78,
+              "msProS": {
+                "TaskDuration": 54.843,
+                "LayoutDuration": 0.504,
+                "RecalcStyleDuration": 30.799,
+                "ScriptDuration": 0.415,
+                "ThreadTime": 56.112,
+                "ProcessTime": 94.626
+              },
+              "heapBytes": [
+                4204936,
+                4177680
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.6,
+              "bilder": 575,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 26,
+              "msProS": {
+                "TaskDuration": 41.523,
+                "LayoutDuration": 0.857,
+                "RecalcStyleDuration": 15.751,
+                "ScriptDuration": 0.454,
+                "ThreadTime": 43.218,
+                "ProcessTime": 84
+              },
+              "heapBytes": [
+                4179392,
+                4241752
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 9999.7,
+              "bilder": 581,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 20,
+              "msProS": {
+                "TaskDuration": 63.029,
+                "LayoutDuration": 0.548,
+                "RecalcStyleDuration": 36.749,
+                "ScriptDuration": 0.397,
+                "ThreadTime": 64.464,
+                "ProcessTime": 105.7
+              },
+              "heapBytes": [
+                4242672,
+                4214752
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 2,
+          "werte": [
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.3,
+              "bilder": 576,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 26,
+              "msProS": {
+                "TaskDuration": 61.408,
+                "LayoutDuration": 0.555,
+                "RecalcStyleDuration": 33.88,
+                "ScriptDuration": 0.869,
+                "ThreadTime": 63.238,
+                "ProcessTime": 107.731
+              },
+              "heapBytes": [
+                5747940,
+                5919860
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.334,
+              "bilder": 594,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 8,
+              "msProS": {
+                "TaskDuration": 42.213,
+                "LayoutDuration": 0.624,
+                "RecalcStyleDuration": 15.639,
+                "ScriptDuration": 0.513,
+                "ThreadTime": 43.833,
+                "ProcessTime": 87.062
+              },
+              "heapBytes": [
+                5960800,
+                5923340
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 601,
+              "p95": 16.7,
+              "max": 33,
+              "verpasst60": 1,
+              "msProS": {
+                "TaskDuration": 61.905,
+                "LayoutDuration": 0.74,
+                "RecalcStyleDuration": 36.63,
+                "ScriptDuration": 0.606,
+                "ThreadTime": 63.698,
+                "ProcessTime": 105.456
+              },
+              "heapBytes": [
+                5924376,
+                5965704
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.268,
+              "bilder": 594,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 8,
+              "msProS": {
+                "TaskDuration": 43.987,
+                "LayoutDuration": 0.492,
+                "RecalcStyleDuration": 16.071,
+                "ScriptDuration": 0.517,
+                "ThreadTime": 45.751,
+                "ProcessTime": 89.463
+              },
+              "heapBytes": [
+                5966820,
+                5939484
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 593,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 9,
+              "msProS": {
+                "TaskDuration": 64.772,
+                "LayoutDuration": 0.844,
+                "RecalcStyleDuration": 37.441,
+                "ScriptDuration": 0.591,
+                "ThreadTime": 66.456,
+                "ProcessTime": 110.269
+              },
+              "heapBytes": [
+                5770332,
+                5965724
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 600,
+              "p95": 16.7,
+              "max": 33,
+              "verpasst60": 2,
+              "msProS": {
+                "TaskDuration": 43.879,
+                "LayoutDuration": 0.489,
+                "RecalcStyleDuration": 16.08,
+                "ScriptDuration": 0.515,
+                "ThreadTime": 45.724,
+                "ProcessTime": 89.398
+              },
+              "heapBytes": [
+                5966644,
+                5946808
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 3,
+          "werte": [
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.3,
+              "bilder": 579,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 23,
+              "msProS": {
+                "TaskDuration": 48.002,
+                "LayoutDuration": 0.553,
+                "RecalcStyleDuration": 16.089,
+                "ScriptDuration": 0.57,
+                "ThreadTime": 49.926,
+                "ProcessTime": 97.021
+              },
+              "heapBytes": [
+                7620308,
+                7568184
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.234,
+              "bilder": 599,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 3,
+              "msProS": {
+                "TaskDuration": 64.121,
+                "LayoutDuration": 0.671,
+                "RecalcStyleDuration": 36.779,
+                "ScriptDuration": 0.525,
+                "ThreadTime": 65.894,
+                "ProcessTime": 111.346
+              },
+              "heapBytes": [
+                7607368,
+                7569720
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.5,
+              "bilder": 596,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 5,
+              "msProS": {
+                "TaskDuration": 42.478,
+                "LayoutDuration": 0.763,
+                "RecalcStyleDuration": 15.726,
+                "ScriptDuration": 0.557,
+                "ThreadTime": 44.208,
+                "ProcessTime": 87.46
+              },
+              "heapBytes": [
+                7570720,
+                7605220
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 9999.6,
+              "bilder": 566,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 35,
+              "msProS": {
+                "TaskDuration": 65.808,
+                "LayoutDuration": 0.548,
+                "RecalcStyleDuration": 37.829,
+                "ScriptDuration": 0.523,
+                "ThreadTime": 67.319,
+                "ProcessTime": 110.013
+              },
+              "heapBytes": [
+                7606276,
+                7578772
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 10016.234,
+              "bilder": 566,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 36,
+              "msProS": {
+                "TaskDuration": 44.169,
+                "LayoutDuration": 0.824,
+                "RecalcStyleDuration": 15.635,
+                "ScriptDuration": 0.572,
+                "ThreadTime": 45.936,
+                "ProcessTime": 89.836
+              },
+              "heapBytes": [
+                7580396,
+                7617824
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 568,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 34,
+              "msProS": {
+                "TaskDuration": 68.289,
+                "LayoutDuration": 0.573,
+                "RecalcStyleDuration": 39.427,
+                "ScriptDuration": 0.507,
+                "ThreadTime": 69.975,
+                "ProcessTime": 114.632
+              },
+              "heapBytes": [
+                7618708,
+                7576984
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 4,
+          "werte": [
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 535,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 67,
+              "msProS": {
+                "TaskDuration": 63.847,
+                "LayoutDuration": 0.563,
+                "RecalcStyleDuration": 32.988,
+                "ScriptDuration": 0.526,
+                "ThreadTime": 65.31,
+                "ProcessTime": 111.001
+              },
+              "heapBytes": [
+                9267340,
+                9204164
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.6,
+              "bilder": 544,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 57,
+              "msProS": {
+                "TaskDuration": 40.826,
+                "LayoutDuration": 0.619,
+                "RecalcStyleDuration": 14.96,
+                "ScriptDuration": 0.483,
+                "ThreadTime": 42.547,
+                "ProcessTime": 83.855
+              },
+              "heapBytes": [
+                9243036,
+                9221288
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 550,
+              "p95": 33.3,
+              "max": 34,
+              "verpasst60": 52,
+              "msProS": {
+                "TaskDuration": 60.072,
+                "LayoutDuration": 0.82,
+                "RecalcStyleDuration": 33.637,
+                "ScriptDuration": 0.526,
+                "ThreadTime": 61.545,
+                "ProcessTime": 105.341
+              },
+              "heapBytes": [
+                9222288,
+                7590960
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.6,
+              "bilder": 558,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 43,
+              "msProS": {
+                "TaskDuration": 42.488,
+                "LayoutDuration": 0.488,
+                "RecalcStyleDuration": 15.134,
+                "ScriptDuration": 0.502,
+                "ThreadTime": 44.199,
+                "ProcessTime": 86.631
+              },
+              "heapBytes": [
+                7592016,
+                7568360
+              ]
+            },
+            {
+              "szene": "Kuppen direkt",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": false,
+              "dauerMs": 10016.2,
+              "bilder": 578,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 24,
+              "msProS": {
+                "TaskDuration": 62.6,
+                "LayoutDuration": 0.815,
+                "RecalcStyleDuration": 35.879,
+                "ScriptDuration": 0.567,
+                "ThreadTime": 64.212,
+                "ProcessTime": 107.177
+              },
+              "heapBytes": [
+                7569680,
+                7610200
+              ]
+            },
+            {
+              "szene": "Wolkenhülle",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 9999.668,
+              "bilder": 582,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 19,
+              "msProS": {
+                "TaskDuration": 43.923,
+                "LayoutDuration": 0.47,
+                "RecalcStyleDuration": 15.259,
+                "ScriptDuration": 0.523,
+                "ThreadTime": 45.877,
+                "ProcessTime": 92.932
+              },
+              "heapBytes": [
+                7611084,
+                7580032
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "masken": {
+      "mittel": [
+        {
+          "szene": "Original",
+          "n": 4,
+          "sekunden": 24.049,
+          "rAF": 57.424,
+          "p95": 33.3,
+          "max": 33,
+          "verpasstProS": 2.578,
+          "hauptthread": 42.317,
+          "stil": 15.37
+        },
+        {
+          "szene": "einfach",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.002,
+          "p95": 16.8,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 41.84,
+          "stil": 14.345
+        },
+        {
+          "szene": "isoliert",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.002,
+          "p95": 16.7,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 40.266,
+          "stil": 14.744
+        },
+        {
+          "szene": "aussen",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.002,
+          "p95": 16.8,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 44.354,
+          "stil": 14.19
+        }
+      ],
+      "laeufe": [
+        {
+          "runde": 1,
+          "werte": [
+            {
+              "szene": "Original",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 355,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 7,
+              "msProS": {
+                "TaskDuration": 43.357,
+                "LayoutDuration": 0.574,
+                "RecalcStyleDuration": 16.21,
+                "ScriptDuration": 0.946,
+                "ThreadTime": 45.096,
+                "ProcessTime": 85.721
+              },
+              "heapBytes": [
+                3948424,
+                4068484
+              ]
+            },
+            {
+              "szene": "einfach",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 46.309,
+                "LayoutDuration": 1.3,
+                "RecalcStyleDuration": 15.199,
+                "ScriptDuration": 1.163,
+                "ThreadTime": 48.354,
+                "ProcessTime": 89.319
+              },
+              "heapBytes": [
+                4069928,
+                4066140
+              ]
+            },
+            {
+              "szene": "isoliert",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 40.464,
+                "LayoutDuration": 0.421,
+                "RecalcStyleDuration": 14.923,
+                "ScriptDuration": 0.792,
+                "ThreadTime": 42.469,
+                "ProcessTime": 80.681
+              },
+              "heapBytes": [
+                4067236,
+                4143292
+              ]
+            },
+            {
+              "szene": "aussen",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 42.738,
+                "LayoutDuration": 0.476,
+                "RecalcStyleDuration": 14.725,
+                "ScriptDuration": 0.823,
+                "ThreadTime": 44.923,
+                "ProcessTime": 86.626
+              },
+              "heapBytes": [
+                3968592,
+                4066240
+              ]
+            },
+            {
+              "szene": "Original",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 348,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 14,
+              "msProS": {
+                "TaskDuration": 41.181,
+                "LayoutDuration": 1.161,
+                "RecalcStyleDuration": 14.869,
+                "ScriptDuration": 0.616,
+                "ThreadTime": 42.845,
+                "ProcessTime": 84.533
+              },
+              "heapBytes": [
+                4067324,
+                4093820
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 2,
+          "werte": [
+            {
+              "szene": "Original",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 345,
+              "p95": 16.8,
+              "max": 33,
+              "verpasst60": 17,
+              "msProS": {
+                "TaskDuration": 44.675,
+                "LayoutDuration": 0.55,
+                "RecalcStyleDuration": 15.434,
+                "ScriptDuration": 0.881,
+                "ThreadTime": 46.239,
+                "ProcessTime": 91.376
+              },
+              "heapBytes": [
+                5904004,
+                5798344
+              ]
+            },
+            {
+              "szene": "aussen",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 45.969,
+                "LayoutDuration": 1.259,
+                "RecalcStyleDuration": 13.655,
+                "ScriptDuration": 0.952,
+                "ThreadTime": 47.97,
+                "ProcessTime": 91.751
+              },
+              "heapBytes": [
+                5799812,
+                5801360
+              ]
+            },
+            {
+              "szene": "isoliert",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 40.068,
+                "LayoutDuration": 0.389,
+                "RecalcStyleDuration": 14.565,
+                "ScriptDuration": 0.697,
+                "ThreadTime": 42.561,
+                "ProcessTime": 82.875
+              },
+              "heapBytes": [
+                5802308,
+                5805804
+              ]
+            },
+            {
+              "szene": "einfach",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 37.371,
+                "LayoutDuration": 0.428,
+                "RecalcStyleDuration": 13.491,
+                "ScriptDuration": 0.598,
+                "ThreadTime": 39.58,
+                "ProcessTime": 76.352
+              },
+              "heapBytes": [
+                5806684,
+                5806824
+              ]
+            },
+            {
+              "szene": "Original",
+              "aufbau": {
+                "flocken": 55
+              },
+              "wolken": true,
+              "dauerMs": 5999.7,
+              "bilder": 337,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 24,
+              "msProS": {
+                "TaskDuration": 40.048,
+                "LayoutDuration": 1.215,
+                "RecalcStyleDuration": 14.964,
+                "ScriptDuration": 0.481,
+                "ThreadTime": 41.797,
+                "ProcessTime": 82.68
+              },
+              "heapBytes": [
+                5808016,
+                5808116
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "weitereAusschnitte": {
+      "mittel": [
+        {
+          "szene": "Original",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 54.094,
+          "p95": 33.4,
+          "max": 34,
+          "verpasstProS": 5.909,
+          "hauptthread": 42.449,
+          "stil": 15.856
+        },
+        {
+          "szene": "Kein innerer Clip",
+          "n": 2,
+          "sekunden": 12,
+          "rAF": 53.336,
+          "p95": 33.3,
+          "max": 50,
+          "verpasstProS": 6.667,
+          "hauptthread": 43.52,
+          "stil": 14.972
+        },
+        {
+          "szene": "Kein äußerer Clip",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.003,
+          "p95": 16.7,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 40.727,
+          "stil": 14.299
+        },
+        {
+          "szene": "Zwei Clips",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 55.182,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 4.82,
+          "hauptthread": 41.798,
+          "stil": 15.071
+        },
+        {
+          "szene": "Nur äußerer Clip",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 51.526,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 8.477,
+          "hauptthread": 42.096,
+          "stil": 14.96
+        },
+        {
+          "szene": "Nur innerer Clip",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.002,
+          "p95": 16.8,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 43.976,
+          "stil": 15.392
+        },
+        {
+          "szene": "Beide offen",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.002,
+          "p95": 16.7,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 45.403,
+          "stil": 15.797
+        },
+        {
+          "szene": "Ohne Hinweis",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 52.845,
+          "p95": 33.4,
+          "max": 34,
+          "verpasstProS": 7.157,
+          "hauptthread": 45.125,
+          "stil": 15.723
+        },
+        {
+          "szene": "Original am Ende",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 54.019,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 5.984,
+          "hauptthread": 41.561,
+          "stil": 15.446
+        }
+      ],
+      "laeufe": [
+        {
+          "runde": 1,
+          "werte": [
+            {
+              "szene": "Original",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 321,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 40,
+              "msProS": {
+                "TaskDuration": 44.337,
+                "LayoutDuration": 0.606,
+                "RecalcStyleDuration": 16.309,
+                "ScriptDuration": 0.933,
+                "ThreadTime": 45.827,
+                "ProcessTime": 86.003
+              },
+              "heapBytes": [
+                3942428,
+                4059912
+              ]
+            },
+            {
+              "szene": "Kein innerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.7,
+              "bilder": 319,
+              "p95": 33.3,
+              "max": 50,
+              "verpasst60": 42,
+              "msProS": {
+                "TaskDuration": 47.74,
+                "LayoutDuration": 1.353,
+                "RecalcStyleDuration": 15.832,
+                "ScriptDuration": 0.937,
+                "ThreadTime": 49.319,
+                "ProcessTime": 94.423
+              },
+              "heapBytes": [
+                4061380,
+                4053892
+              ]
+            },
+            {
+              "szene": "Kein äußerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.386,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 40.991,
+                "LayoutDuration": 0.417,
+                "RecalcStyleDuration": 14.754,
+                "ScriptDuration": 0.798,
+                "ThreadTime": 43.334,
+                "ProcessTime": 82.49
+              },
+              "heapBytes": [
+                4054964,
+                4130484
+              ]
+            },
+            {
+              "szene": "Zwei Clips",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip :is(.pl,.pw){overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6033.1,
+              "bilder": 334,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 29,
+              "msProS": {
+                "TaskDuration": 43.119,
+                "LayoutDuration": 0.456,
+                "RecalcStyleDuration": 15.24,
+                "ScriptDuration": 0.55,
+                "ThreadTime": 44.878,
+                "ProcessTime": 88.575
+              },
+              "heapBytes": [
+                3964768,
+                4057948
+              ]
+            },
+            {
+              "szene": "Nur äußerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:clip}.precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 318,
+              "p95": 33.3,
+              "max": 50,
+              "verpasst60": 44,
+              "msProS": {
+                "TaskDuration": 41.31,
+                "LayoutDuration": 1.13,
+                "RecalcStyleDuration": 14.963,
+                "ScriptDuration": 0.637,
+                "ThreadTime": 42.968,
+                "ProcessTime": 86.878
+              },
+              "heapBytes": [
+                4059088,
+                4086900
+              ]
+            },
+            {
+              "szene": "Nur innerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible}.precip .pw{overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 42.852,
+                "LayoutDuration": 0.402,
+                "RecalcStyleDuration": 15.506,
+                "ScriptDuration": 0.813,
+                "ThreadTime": 45.249,
+                "ProcessTime": 87.221
+              },
+              "heapBytes": [
+                4088032,
+                4094876
+              ]
+            },
+            {
+              "szene": "Beide offen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl,.precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 44.078,
+                "LayoutDuration": 0.426,
+                "RecalcStyleDuration": 15.181,
+                "ScriptDuration": 0.809,
+                "ThreadTime": 46.422,
+                "ProcessTime": 91.684
+              },
+              "heapBytes": [
+                4096132,
+                4096820
+              ]
+            },
+            {
+              "szene": "Ohne Hinweis",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{will-change:auto}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.7,
+              "bilder": 328,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 33,
+              "msProS": {
+                "TaskDuration": 43.311,
+                "LayoutDuration": 0.966,
+                "RecalcStyleDuration": 15.15,
+                "ScriptDuration": 0.608,
+                "ThreadTime": 45.034,
+                "ProcessTime": 88.33
+              },
+              "heapBytes": [
+                4098124,
+                4107620
+              ]
+            },
+            {
+              "szene": "Original am Ende",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 325,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 37,
+              "msProS": {
+                "TaskDuration": 39.158,
+                "LayoutDuration": 0.217,
+                "RecalcStyleDuration": 15.011,
+                "ScriptDuration": 0.506,
+                "ThreadTime": 40.913,
+                "ProcessTime": 82.717
+              },
+              "heapBytes": [
+                4109788,
+                4125512
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 2,
+          "werte": [
+            {
+              "szene": "Original am Ende",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 327,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 35,
+              "msProS": {
+                "TaskDuration": 43.964,
+                "LayoutDuration": 0.579,
+                "RecalcStyleDuration": 15.88,
+                "ScriptDuration": 0.572,
+                "ThreadTime": 45.635,
+                "ProcessTime": 87.425
+              },
+              "heapBytes": [
+                4067196,
+                4174228
+              ]
+            },
+            {
+              "szene": "Ohne Hinweis",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{will-change:auto}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.468,
+              "bilder": 309,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 53,
+              "msProS": {
+                "TaskDuration": 46.934,
+                "LayoutDuration": 1.42,
+                "RecalcStyleDuration": 16.295,
+                "ScriptDuration": 0.742,
+                "ThreadTime": 48.701,
+                "ProcessTime": 90.434
+              },
+              "heapBytes": [
+                4175220,
+                4295588
+              ]
+            },
+            {
+              "szene": "Beide offen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl,.precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 46.728,
+                "LayoutDuration": 0.476,
+                "RecalcStyleDuration": 16.414,
+                "ScriptDuration": 0.868,
+                "ThreadTime": 49.336,
+                "ProcessTime": 96.736
+              },
+              "heapBytes": [
+                4296620,
+                4179352
+              ]
+            },
+            {
+              "szene": "Nur innerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible}.precip .pw{overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 45.1,
+                "LayoutDuration": 0.509,
+                "RecalcStyleDuration": 15.277,
+                "ScriptDuration": 0.841,
+                "ThreadTime": 47.375,
+                "ProcessTime": 90.071
+              },
+              "heapBytes": [
+                4180292,
+                4180328
+              ]
+            },
+            {
+              "szene": "Nur äußerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:clip}.precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 304,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 58,
+              "msProS": {
+                "TaskDuration": 42.881,
+                "LayoutDuration": 1.226,
+                "RecalcStyleDuration": 14.957,
+                "ScriptDuration": 0.619,
+                "ThreadTime": 44.592,
+                "ProcessTime": 89.859
+              },
+              "heapBytes": [
+                4181348,
+                4174736
+              ]
+            },
+            {
+              "szene": "Zwei Clips",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip :is(.pl,.pw){overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 332,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 29,
+              "msProS": {
+                "TaskDuration": 40.469,
+                "LayoutDuration": 0.407,
+                "RecalcStyleDuration": 14.902,
+                "ScriptDuration": 0.515,
+                "ThreadTime": 42.396,
+                "ProcessTime": 83.477
+              },
+              "heapBytes": [
+                4175864,
+                4177964
+              ]
+            },
+            {
+              "szene": "Kein äußerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 40.463,
+                "LayoutDuration": 0.397,
+                "RecalcStyleDuration": 13.845,
+                "ScriptDuration": 0.785,
+                "ThreadTime": 43.094,
+                "ProcessTime": 85.152
+              },
+              "heapBytes": [
+                4179224,
+                4189272
+              ]
+            },
+            {
+              "szene": "Kein innerer Clip",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 323,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 38,
+              "msProS": {
+                "TaskDuration": 39.3,
+                "LayoutDuration": 0.933,
+                "RecalcStyleDuration": 14.113,
+                "ScriptDuration": 0.565,
+                "ThreadTime": 41.071,
+                "ProcessTime": 83.413
+              },
+              "heapBytes": [
+                4190580,
+                4185432
+              ]
+            },
+            {
+              "szene": "Original",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 331,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 31,
+              "msProS": {
+                "TaskDuration": 40.566,
+                "LayoutDuration": 0.214,
+                "RecalcStyleDuration": 15.405,
+                "ScriptDuration": 0.504,
+                "ThreadTime": 42.384,
+                "ProcessTime": 85.306
+              },
+              "heapBytes": [
+                4186856,
+                4197260
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "weitereEbenen": {
+      "mittel": [
+        {
+          "szene": "Original",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 53.77,
+          "p95": 33.3,
+          "max": 50,
+          "verpasstProS": 6.233,
+          "hauptthread": 43.134,
+          "stil": 15.811
+        },
+        {
+          "szene": "Ausschnitt als Pfad",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 53.354,
+          "p95": 33.4,
+          "max": 34,
+          "verpasstProS": 6.648,
+          "hauptthread": 47.801,
+          "stil": 16.27
+        },
+        {
+          "szene": "Zeichenbereich",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 53.52,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 6.482,
+          "hauptthread": 42.553,
+          "stil": 15.68
+        },
+        {
+          "szene": "Isoliert",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.003,
+          "p95": 16.8,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 47.258,
+          "stil": 16.09
+        },
+        {
+          "szene": "Innen isoliert",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 47.703,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 12.3,
+          "hauptthread": 40.272,
+          "stil": 14.082
+        },
+        {
+          "szene": "Eigener Niederschlag",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 48.949,
+          "p95": 33.4,
+          "max": 34,
+          "verpasstProS": 11.053,
+          "hauptthread": 37.726,
+          "stil": 14.281
+        },
+        {
+          "szene": "Teilchen zusammen",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 48.784,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 11.219,
+          "hauptthread": 39.723,
+          "stil": 14.235
+        },
+        {
+          "szene": "Rückseite innen",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 51.68,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 8.322,
+          "hauptthread": 42.96,
+          "stil": 15.252
+        },
+        {
+          "szene": "Rückseite außen",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 52.346,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 7.656,
+          "hauptthread": 41.825,
+          "stil": 15.817
+        },
+        {
+          "szene": "Verschachtelung",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 54.26,
+          "p95": 33.4,
+          "max": 50,
+          "verpasstProS": 5.742,
+          "hauptthread": 45.695,
+          "stil": 15.943
+        },
+        {
+          "szene": "Nur seitlich",
+          "n": 2,
+          "sekunden": 12.016,
+          "rAF": 53.344,
+          "p95": 33.3,
+          "max": 33,
+          "verpasstProS": 6.658,
+          "hauptthread": 45.493,
+          "stil": 15.827
+        },
+        {
+          "szene": "Nur senkrecht",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 52.107,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 7.895,
+          "hauptthread": 42.998,
+          "stil": 15.589
+        },
+        {
+          "szene": "Elternausschnitt",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 60.003,
+          "p95": 16.8,
+          "max": 17,
+          "verpasstProS": 0,
+          "hauptthread": 49.381,
+          "stil": 17.065
+        },
+        {
+          "szene": "Original am Ende",
+          "n": 2,
+          "sekunden": 12.033,
+          "rAF": 54.351,
+          "p95": 33.4,
+          "max": 33,
+          "verpasstProS": 5.651,
+          "hauptthread": 43.831,
+          "stil": 15.714
+        }
+      ],
+      "laeufe": [
+        {
+          "runde": 1,
+          "werte": [
+            {
+              "szene": "Original",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 325,
+              "p95": 33.3,
+              "max": 34,
+              "verpasst60": 37,
+              "msProS": {
+                "TaskDuration": 45.995,
+                "LayoutDuration": 0.637,
+                "RecalcStyleDuration": 16.774,
+                "ScriptDuration": 0.935,
+                "ThreadTime": 47.993,
+                "ProcessTime": 89.493
+              },
+              "heapBytes": [
+                3943536,
+                4061168
+              ]
+            },
+            {
+              "szene": "Ausschnitt als Pfad",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;clip-path:inset(0)}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 328,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 34,
+              "msProS": {
+                "TaskDuration": 50.712,
+                "LayoutDuration": 1.368,
+                "RecalcStyleDuration": 16.955,
+                "ScriptDuration": 0.971,
+                "ThreadTime": 52.479,
+                "ProcessTime": 98.344
+              },
+              "heapBytes": [
+                4062640,
+                4056860
+              ]
+            },
+            {
+              "szene": "Zeichenbereich",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;contain:paint}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 326,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 36,
+              "msProS": {
+                "TaskDuration": 42.176,
+                "LayoutDuration": 0.451,
+                "RecalcStyleDuration": 15.78,
+                "ScriptDuration": 0.542,
+                "ThreadTime": 44.003,
+                "ProcessTime": 85.462
+              },
+              "heapBytes": [
+                4057932,
+                4131052
+              ]
+            },
+            {
+              "szene": "Isoliert",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;isolation:isolate}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 45.758,
+                "LayoutDuration": 0.514,
+                "RecalcStyleDuration": 15.717,
+                "ScriptDuration": 0.853,
+                "ThreadTime": 48.377,
+                "ProcessTime": 92.655
+              },
+              "heapBytes": [
+                3966964,
+                4065076
+              ]
+            },
+            {
+              "szene": "Innen isoliert",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.426,
+              "bilder": 261,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 101,
+              "msProS": {
+                "TaskDuration": 34.797,
+                "LayoutDuration": 1.013,
+                "RecalcStyleDuration": 12.29,
+                "ScriptDuration": 0.549,
+                "ThreadTime": 36.365,
+                "ProcessTime": 71.176
+              },
+              "heapBytes": [
+                4066216,
+                4083616
+              ]
+            },
+            {
+              "szene": "Eigener Niederschlag",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 259,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 103,
+              "msProS": {
+                "TaskDuration": 33.076,
+                "LayoutDuration": 0.392,
+                "RecalcStyleDuration": 12.317,
+                "ScriptDuration": 0.417,
+                "ThreadTime": 34.564,
+                "ProcessTime": 66.41
+              },
+              "heapBytes": [
+                4084752,
+                4156916
+              ]
+            },
+            {
+              "szene": "Teilchen zusammen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pm{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 277,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 85,
+              "msProS": {
+                "TaskDuration": 36.931,
+                "LayoutDuration": 0.384,
+                "RecalcStyleDuration": 13.271,
+                "ScriptDuration": 0.463,
+                "ThreadTime": 38.601,
+                "ProcessTime": 77.102
+              },
+              "heapBytes": [
+                4158176,
+                4102200
+              ]
+            },
+            {
+              "szene": "Rückseite innen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{backface-visibility:hidden}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 315,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 46,
+              "msProS": {
+                "TaskDuration": 42.414,
+                "LayoutDuration": 0.937,
+                "RecalcStyleDuration": 15.164,
+                "ScriptDuration": 0.637,
+                "ThreadTime": 44.244,
+                "ProcessTime": 84.913
+              },
+              "heapBytes": [
+                4009828,
+                4157772
+              ]
+            },
+            {
+              "szene": "Rückseite außen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{backface-visibility:hidden}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.7,
+              "bilder": 317,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 44,
+              "msProS": {
+                "TaskDuration": 41.051,
+                "LayoutDuration": 0.239,
+                "RecalcStyleDuration": 15.894,
+                "ScriptDuration": 0.552,
+                "ThreadTime": 42.95,
+                "ProcessTime": 84.351
+              },
+              "heapBytes": [
+                4028272,
+                4134748
+              ]
+            },
+            {
+              "szene": "Verschachtelung",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{transform-style:preserve-3d;overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.368,
+              "bilder": 329,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 33,
+              "msProS": {
+                "TaskDuration": 47.174,
+                "LayoutDuration": 0.576,
+                "RecalcStyleDuration": 16.21,
+                "ScriptDuration": 0.558,
+                "ThreadTime": 49.151,
+                "ProcessTime": 94.944
+              },
+              "heapBytes": [
+                4135804,
+                4129900
+              ]
+            },
+            {
+              "szene": "Nur seitlich",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:clip visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 319,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 43,
+              "msProS": {
+                "TaskDuration": 45.628,
+                "LayoutDuration": 1.182,
+                "RecalcStyleDuration": 15.79,
+                "ScriptDuration": 0.634,
+                "ThreadTime": 47.556,
+                "ProcessTime": 91.513
+              },
+              "heapBytes": [
+                4130796,
+                4145144
+              ]
+            },
+            {
+              "szene": "Nur senkrecht",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.464,
+              "bilder": 335,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 27,
+              "msProS": {
+                "TaskDuration": 43.867,
+                "LayoutDuration": 0.472,
+                "RecalcStyleDuration": 16.143,
+                "ScriptDuration": 0.535,
+                "ThreadTime": 45.812,
+                "ProcessTime": 90.141
+              },
+              "heapBytes": [
+                4146120,
+                4148288
+              ]
+            },
+            {
+              "szene": "Elternausschnitt",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip{overflow:hidden}.precip .pl{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.7,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 47.81,
+                "LayoutDuration": 0.515,
+                "RecalcStyleDuration": 16.925,
+                "ScriptDuration": 0.598,
+                "ThreadTime": 49.904,
+                "ProcessTime": 96.203
+              },
+              "heapBytes": [
+                4149188,
+                4161396
+              ]
+            },
+            {
+              "szene": "Original am Ende",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 328,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 34,
+              "msProS": {
+                "TaskDuration": 42.623,
+                "LayoutDuration": 1.191,
+                "RecalcStyleDuration": 15.263,
+                "ScriptDuration": 0.61,
+                "ThreadTime": 44.507,
+                "ProcessTime": 87.836
+              },
+              "heapBytes": [
+                4162652,
+                4209140
+              ]
+            }
+          ]
+        },
+        {
+          "runde": 2,
+          "werte": [
+            {
+              "szene": "Original am Ende",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.436,
+              "bilder": 328,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 34,
+              "msProS": {
+                "TaskDuration": 45.039,
+                "LayoutDuration": 0.608,
+                "RecalcStyleDuration": 16.164,
+                "ScriptDuration": 0.57,
+                "ThreadTime": 46.836,
+                "ProcessTime": 88.774
+              },
+              "heapBytes": [
+                4143996,
+                4251516
+              ]
+            },
+            {
+              "szene": "Elternausschnitt",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip{overflow:hidden}.precip .pl{overflow:visible}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 50.952,
+                "LayoutDuration": 1.545,
+                "RecalcStyleDuration": 17.205,
+                "ScriptDuration": 1,
+                "ThreadTime": 53.442,
+                "ProcessTime": 97.479
+              },
+              "heapBytes": [
+                4252840,
+                4377300
+              ]
+            },
+            {
+              "szene": "Nur senkrecht",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible clip}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 294,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 68,
+              "msProS": {
+                "TaskDuration": 42.13,
+                "LayoutDuration": 0.457,
+                "RecalcStyleDuration": 15.036,
+                "ScriptDuration": 0.495,
+                "ThreadTime": 43.859,
+                "ProcessTime": 85.656
+              },
+              "heapBytes": [
+                4378332,
+                4248420
+              ]
+            },
+            {
+              "szene": "Nur seitlich",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:clip visible}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 324,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 37,
+              "msProS": {
+                "TaskDuration": 45.357,
+                "LayoutDuration": 0.536,
+                "RecalcStyleDuration": 15.864,
+                "ScriptDuration": 0.526,
+                "ThreadTime": 47.243,
+                "ProcessTime": 90.024
+              },
+              "heapBytes": [
+                4249356,
+                4249320
+              ]
+            },
+            {
+              "szene": "Verschachtelung",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{transform-style:preserve-3d;overflow:clip}"
+              },
+              "wolken": true,
+              "dauerMs": 5999.8,
+              "bilder": 325,
+              "p95": 33.4,
+              "max": 50,
+              "verpasst60": 36,
+              "msProS": {
+                "TaskDuration": 44.212,
+                "LayoutDuration": 1.255,
+                "RecalcStyleDuration": 15.676,
+                "ScriptDuration": 0.638,
+                "ThreadTime": 45.81,
+                "ProcessTime": 88.568
+              },
+              "heapBytes": [
+                4250340,
+                4255780
+              ]
+            },
+            {
+              "szene": "Rückseite außen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{backface-visibility:hidden}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 314,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 48,
+              "msProS": {
+                "TaskDuration": 42.596,
+                "LayoutDuration": 0.404,
+                "RecalcStyleDuration": 15.741,
+                "ScriptDuration": 0.504,
+                "ThreadTime": 44.146,
+                "ProcessTime": 86.452
+              },
+              "heapBytes": [
+                4256912,
+                4256976
+              ]
+            },
+            {
+              "szene": "Rückseite innen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{backface-visibility:hidden}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.5,
+              "bilder": 308,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 54,
+              "msProS": {
+                "TaskDuration": 43.505,
+                "LayoutDuration": 0.418,
+                "RecalcStyleDuration": 15.339,
+                "ScriptDuration": 0.524,
+                "ThreadTime": 45.003,
+                "ProcessTime": 86.655
+              },
+              "heapBytes": [
+                4258236,
+                4262088
+              ]
+            },
+            {
+              "szene": "Teilchen zusammen",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pm{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.334,
+              "bilder": 312,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 50,
+              "msProS": {
+                "TaskDuration": 42.516,
+                "LayoutDuration": 0.926,
+                "RecalcStyleDuration": 15.2,
+                "ScriptDuration": 0.634,
+                "ThreadTime": 44.022,
+                "ProcessTime": 87.887
+              },
+              "heapBytes": [
+                4263376,
+                4266668
+              ]
+            },
+            {
+              "szene": "Eigener Niederschlag",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.434,
+              "bilder": 332,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 30,
+              "msProS": {
+                "TaskDuration": 42.375,
+                "LayoutDuration": 0.221,
+                "RecalcStyleDuration": 16.245,
+                "ScriptDuration": 0.531,
+                "ThreadTime": 43.94,
+                "ProcessTime": 88.145
+              },
+              "heapBytes": [
+                4268420,
+                4268332
+              ]
+            },
+            {
+              "szene": "Innen isoliert",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pw{will-change:transform}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.3,
+              "bilder": 315,
+              "p95": 33.4,
+              "max": 33,
+              "verpasst60": 47,
+              "msProS": {
+                "TaskDuration": 45.747,
+                "LayoutDuration": 0.586,
+                "RecalcStyleDuration": 15.874,
+                "ScriptDuration": 0.535,
+                "ThreadTime": 47.335,
+                "ProcessTime": 90.758
+              },
+              "heapBytes": [
+                4269680,
+                4272088
+              ]
+            },
+            {
+              "szene": "Isoliert",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;isolation:isolate}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 362,
+              "p95": 16.8,
+              "max": 17,
+              "verpasst60": 0,
+              "msProS": {
+                "TaskDuration": 48.757,
+                "LayoutDuration": 1.306,
+                "RecalcStyleDuration": 16.462,
+                "ScriptDuration": 0.928,
+                "ThreadTime": 51.314,
+                "ProcessTime": 97.204
+              },
+              "heapBytes": [
+                4272980,
+                4281520
+              ]
+            },
+            {
+              "szene": "Zeichenbereich",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;contain:paint}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 320,
+              "p95": 33.3,
+              "max": 33,
+              "verpasst60": 42,
+              "msProS": {
+                "TaskDuration": 42.93,
+                "LayoutDuration": 0.435,
+                "RecalcStyleDuration": 15.579,
+                "ScriptDuration": 0.553,
+                "ThreadTime": 44.761,
+                "ProcessTime": 88.054
+              },
+              "heapBytes": [
+                4282420,
+                4284784
+              ]
+            },
+            {
+              "szene": "Ausschnitt als Pfad",
+              "aufbau": {
+                "partikel": 55,
+                "css": ".precip .pl{overflow:visible;clip-path:inset(0)}"
+              },
+              "wolken": true,
+              "dauerMs": 6016.368,
+              "bilder": 316,
+              "p95": 33.4,
+              "max": 34,
+              "verpasst60": 46,
+              "msProS": {
+                "TaskDuration": 44.889,
+                "LayoutDuration": 0.539,
+                "RecalcStyleDuration": 15.584,
+                "ScriptDuration": 0.521,
+                "ThreadTime": 46.711,
+                "ProcessTime": 90.871
+              },
+              "heapBytes": [
+                4285624,
+                4286572
+              ]
+            },
+            {
+              "szene": "Original",
+              "aufbau": {
+                "partikel": 55,
+                "css": ""
+              },
+              "wolken": true,
+              "dauerMs": 6016.4,
+              "bilder": 324,
+              "p95": 33.3,
+              "max": 50,
+              "verpasst60": 38,
+              "msProS": {
+                "TaskDuration": 40.273,
+                "LayoutDuration": 1.045,
+                "RecalcStyleDuration": 14.847,
+                "ScriptDuration": 0.626,
+                "ThreadTime": 41.984,
+                "ProcessTime": 82.444
+              },
+              "heapBytes": [
+                4207504,
+                4341824
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "bilder": {
+    "einfach": {
+      "art": "einfach",
+      "versionen": {
+        "original": "0.67.0",
+        "profil": "0.67.1"
+      },
+      "datum": "2026-12-20T11:43:57.107Z",
+      "max": 56,
+      "ueber16": 221,
+      "maxMae": 0.021358,
+      "werte": [
+        {
+          "name": "wechsel-0",
+          "w": 1024,
+          "h": 600,
+          "pixel": 338,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000431,
+          "bereich": [
+            13,
+            10,
+            997,
+            516
+          ]
+        },
+        {
+          "name": "wechsel-1",
+          "w": 1024,
+          "h": 600,
+          "pixel": 919,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.003032,
+          "bereich": [
+            0,
+            38,
+            1023,
+            590
+          ]
+        },
+        {
+          "name": "wechsel-2",
+          "w": 1024,
+          "h": 600,
+          "pixel": 706,
+          "ueber16": 5,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.002425,
+          "bereich": [
+            35,
+            14,
+            1022,
+            598
+          ]
+        },
+        {
+          "name": "wechsel-3",
+          "w": 1024,
+          "h": 600,
+          "pixel": 615,
+          "ueber16": 9,
+          "ueber64": 0,
+          "max": 30,
+          "mae": 0.003076,
+          "bereich": [
+            41,
+            0,
+            996,
+            582
+          ]
+        },
+        {
+          "name": "wind-0-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-1-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 634,
+          "ueber16": 21,
+          "ueber64": 0,
+          "max": 37,
+          "mae": 0.003331,
+          "bereich": [
+            38,
+            51,
+            997,
+            542
+          ]
+        },
+        {
+          "name": "wind-1-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 605,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.002502,
+          "bereich": [
+            44,
+            36,
+            1003,
+            592
+          ]
+        },
+        {
+          "name": "wind-1-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 563,
+          "ueber16": 19,
+          "ueber64": 0,
+          "max": 42,
+          "mae": 0.00279,
+          "bereich": [
+            0,
+            0,
+            997,
+            598
+          ]
+        },
+        {
+          "name": "wind-1-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 532,
+          "ueber16": 16,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.002879,
+          "bereich": [
+            86,
+            18,
+            995,
+            576
+          ]
+        },
+        {
+          "name": "wind-2-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 669,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.003177,
+          "bereich": [
+            15,
+            0,
+            992,
+            598
+          ]
+        },
+        {
+          "name": "wind-2-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 517,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 33,
+          "mae": 0.002325,
+          "bereich": [
+            55,
+            94,
+            1008,
+            574
+          ]
+        },
+        {
+          "name": "wind-2-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 646,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 30,
+          "mae": 0.002652,
+          "bereich": [
+            12,
+            5,
+            1007,
+            599
+          ]
+        },
+        {
+          "name": "wind-2-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 618,
+          "ueber16": 11,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.002437,
+          "bereich": [
+            31,
+            2,
+            982,
+            598
+          ]
+        },
+        {
+          "name": "wind-3-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 662,
+          "ueber16": 15,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.003051,
+          "bereich": [
+            19,
+            21,
+            975,
+            560
+          ]
+        },
+        {
+          "name": "wind-3-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 630,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 25,
+          "mae": 0.002752,
+          "bereich": [
+            9,
+            16,
+            1023,
+            596
+          ]
+        },
+        {
+          "name": "wind-3-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 575,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.002439,
+          "bereich": [
+            12,
+            41,
+            939,
+            589
+          ]
+        },
+        {
+          "name": "wind-3-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 597,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.002406,
+          "bereich": [
+            60,
+            8,
+            1023,
+            573
+          ]
+        },
+        {
+          "name": "wind-4-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 559,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 56,
+          "mae": 0.002673,
+          "bereich": [
+            156,
+            0,
+            976,
+            595
+          ]
+        },
+        {
+          "name": "wind-4-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 637,
+          "ueber16": 7,
+          "ueber64": 0,
+          "max": 27,
+          "mae": 0.002521,
+          "bereich": [
+            2,
+            22,
+            1005,
+            599
+          ]
+        },
+        {
+          "name": "wind-4-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 625,
+          "ueber16": 6,
+          "ueber64": 0,
+          "max": 29,
+          "mae": 0.002315,
+          "bereich": [
+            18,
+            24,
+            1023,
+            590
+          ]
+        },
+        {
+          "name": "wind-4-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 763,
+          "ueber16": 12,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.003834,
+          "bereich": [
+            0,
+            11,
+            965,
+            575
+          ]
+        },
+        {
+          "name": "schneeregen",
+          "w": 1024,
+          "h": 600,
+          "pixel": 540,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 24,
+          "mae": 0.001471,
+          "bereich": [
+            0,
+            33,
+            1023,
+            591
+          ]
+        },
+        {
+          "name": "gemischt",
+          "w": 1024,
+          "h": 600,
+          "pixel": 306,
+          "ueber16": 3,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.00151,
+          "bereich": [
+            19,
+            143,
+            964,
+            556
+          ]
+        },
+        {
+          "name": "blende",
+          "w": 1024,
+          "h": 600,
+          "pixel": 90,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.000446,
+          "bereich": [
+            874,
+            150,
+            1020,
+            281
+          ]
+        },
+        {
+          "name": "fenster",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-0",
+          "w": 360,
+          "h": 560,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-1",
+          "w": 350,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-2",
+          "w": 371,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-3",
+          "w": 372,
+          "h": 248,
+          "pixel": 590,
+          "ueber16": 3,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.013065,
+          "bereich": [
+            0,
+            0,
+            361,
+            247
+          ]
+        },
+        {
+          "name": "format-4",
+          "w": 373,
+          "h": 248,
+          "pixel": 698,
+          "ueber16": 12,
+          "ueber64": 0,
+          "max": 27,
+          "mae": 0.021358,
+          "bereich": [
+            11,
+            0,
+            366,
+            246
+          ]
+        },
+        {
+          "name": "format-5",
+          "w": 640,
+          "h": 360,
+          "pixel": 541,
+          "ueber16": 15,
+          "ueber64": 0,
+          "max": 36,
+          "mae": 0.00748,
+          "bereich": [
+            0,
+            8,
+            639,
+            333
+          ]
+        },
+        {
+          "name": "format-6",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      ]
+    },
+    "isoliert": {
+      "art": "isoliert",
+      "versionen": {
+        "original": "0.67.0",
+        "profil": "0.67.1"
+      },
+      "datum": "2026-12-20T11:44:25.102Z",
+      "max": 56,
+      "ueber16": 221,
+      "maxMae": 0.021358,
+      "werte": [
+        {
+          "name": "wechsel-0",
+          "w": 1024,
+          "h": 600,
+          "pixel": 338,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.000431,
+          "bereich": [
+            13,
+            10,
+            997,
+            516
+          ]
+        },
+        {
+          "name": "wechsel-1",
+          "w": 1024,
+          "h": 600,
+          "pixel": 919,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.003032,
+          "bereich": [
+            0,
+            38,
+            1023,
+            590
+          ]
+        },
+        {
+          "name": "wechsel-2",
+          "w": 1024,
+          "h": 600,
+          "pixel": 706,
+          "ueber16": 5,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.002425,
+          "bereich": [
+            35,
+            14,
+            1022,
+            598
+          ]
+        },
+        {
+          "name": "wechsel-3",
+          "w": 1024,
+          "h": 600,
+          "pixel": 615,
+          "ueber16": 9,
+          "ueber64": 0,
+          "max": 30,
+          "mae": 0.003076,
+          "bereich": [
+            41,
+            0,
+            996,
+            582
+          ]
+        },
+        {
+          "name": "wind-0-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-1-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 634,
+          "ueber16": 21,
+          "ueber64": 0,
+          "max": 37,
+          "mae": 0.003331,
+          "bereich": [
+            38,
+            51,
+            997,
+            542
+          ]
+        },
+        {
+          "name": "wind-1-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 605,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.002502,
+          "bereich": [
+            44,
+            36,
+            1003,
+            592
+          ]
+        },
+        {
+          "name": "wind-1-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 563,
+          "ueber16": 19,
+          "ueber64": 0,
+          "max": 42,
+          "mae": 0.00279,
+          "bereich": [
+            0,
+            0,
+            997,
+            598
+          ]
+        },
+        {
+          "name": "wind-1-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 532,
+          "ueber16": 16,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.002879,
+          "bereich": [
+            86,
+            18,
+            995,
+            576
+          ]
+        },
+        {
+          "name": "wind-2-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 669,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.003177,
+          "bereich": [
+            15,
+            0,
+            992,
+            598
+          ]
+        },
+        {
+          "name": "wind-2-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 517,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 33,
+          "mae": 0.002325,
+          "bereich": [
+            55,
+            94,
+            1008,
+            574
+          ]
+        },
+        {
+          "name": "wind-2-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 646,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 30,
+          "mae": 0.002652,
+          "bereich": [
+            12,
+            5,
+            1007,
+            599
+          ]
+        },
+        {
+          "name": "wind-2-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 618,
+          "ueber16": 11,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.002437,
+          "bereich": [
+            31,
+            2,
+            982,
+            598
+          ]
+        },
+        {
+          "name": "wind-3-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 662,
+          "ueber16": 15,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.003051,
+          "bereich": [
+            19,
+            21,
+            975,
+            560
+          ]
+        },
+        {
+          "name": "wind-3-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 630,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 25,
+          "mae": 0.002752,
+          "bereich": [
+            9,
+            16,
+            1023,
+            596
+          ]
+        },
+        {
+          "name": "wind-3-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 575,
+          "ueber16": 8,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.002439,
+          "bereich": [
+            12,
+            41,
+            939,
+            589
+          ]
+        },
+        {
+          "name": "wind-3-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 597,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.002406,
+          "bereich": [
+            60,
+            8,
+            1023,
+            573
+          ]
+        },
+        {
+          "name": "wind-4-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 559,
+          "ueber16": 10,
+          "ueber64": 0,
+          "max": 56,
+          "mae": 0.002673,
+          "bereich": [
+            156,
+            0,
+            976,
+            595
+          ]
+        },
+        {
+          "name": "wind-4-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 637,
+          "ueber16": 7,
+          "ueber64": 0,
+          "max": 27,
+          "mae": 0.002521,
+          "bereich": [
+            2,
+            22,
+            1005,
+            599
+          ]
+        },
+        {
+          "name": "wind-4-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 625,
+          "ueber16": 6,
+          "ueber64": 0,
+          "max": 29,
+          "mae": 0.002315,
+          "bereich": [
+            18,
+            24,
+            1023,
+            590
+          ]
+        },
+        {
+          "name": "wind-4-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 763,
+          "ueber16": 12,
+          "ueber64": 0,
+          "max": 35,
+          "mae": 0.003834,
+          "bereich": [
+            0,
+            11,
+            965,
+            575
+          ]
+        },
+        {
+          "name": "schneeregen",
+          "w": 1024,
+          "h": 600,
+          "pixel": 540,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 24,
+          "mae": 0.001471,
+          "bereich": [
+            0,
+            33,
+            1023,
+            591
+          ]
+        },
+        {
+          "name": "gemischt",
+          "w": 1024,
+          "h": 600,
+          "pixel": 306,
+          "ueber16": 3,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.00151,
+          "bereich": [
+            19,
+            143,
+            964,
+            556
+          ]
+        },
+        {
+          "name": "blende",
+          "w": 1024,
+          "h": 600,
+          "pixel": 90,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.000446,
+          "bereich": [
+            874,
+            150,
+            1020,
+            281
+          ]
+        },
+        {
+          "name": "fenster",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-0",
+          "w": 360,
+          "h": 560,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-1",
+          "w": 350,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-2",
+          "w": 371,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-3",
+          "w": 372,
+          "h": 248,
+          "pixel": 590,
+          "ueber16": 3,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.013065,
+          "bereich": [
+            0,
+            0,
+            361,
+            247
+          ]
+        },
+        {
+          "name": "format-4",
+          "w": 373,
+          "h": 248,
+          "pixel": 698,
+          "ueber16": 12,
+          "ueber64": 0,
+          "max": 27,
+          "mae": 0.021358,
+          "bereich": [
+            11,
+            0,
+            366,
+            246
+          ]
+        },
+        {
+          "name": "format-5",
+          "w": 640,
+          "h": 360,
+          "pixel": 541,
+          "ueber16": 15,
+          "ueber64": 0,
+          "max": 36,
+          "mae": 0.00748,
+          "bereich": [
+            0,
+            8,
+            639,
+            333
+          ]
+        },
+        {
+          "name": "format-6",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      ]
+    },
+    "aussen": {
+      "art": "aussen",
+      "versionen": {
+        "original": "0.67.0",
+        "profil": "0.67.1"
+      },
+      "datum": "2026-12-20T11:44:53.236Z",
+      "max": 60,
+      "ueber16": 158,
+      "maxMae": 0.015457,
+      "werte": [
+        {
+          "name": "wechsel-0",
+          "w": 1024,
+          "h": 600,
+          "pixel": 7230,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 2,
+          "mae": 0.007032,
+          "bereich": [
+            0,
+            0,
+            997,
+            599
+          ]
+        },
+        {
+          "name": "wechsel-1",
+          "w": 1024,
+          "h": 600,
+          "pixel": 6031,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.00759,
+          "bereich": [
+            0,
+            0,
+            1023,
+            599
+          ]
+        },
+        {
+          "name": "wechsel-2",
+          "w": 1024,
+          "h": 600,
+          "pixel": 695,
+          "ueber16": 5,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.002427,
+          "bereich": [
+            34,
+            14,
+            1022,
+            598
+          ]
+        },
+        {
+          "name": "wechsel-3",
+          "w": 1024,
+          "h": 600,
+          "pixel": 781,
+          "ueber16": 5,
+          "ueber64": 0,
+          "max": 30,
+          "mae": 0.004237,
+          "bereich": [
+            41,
+            0,
+            996,
+            583
+          ]
+        },
+        {
+          "name": "wind-0-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-0-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "wind-1-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 806,
+          "ueber16": 21,
+          "ueber64": 0,
+          "max": 34,
+          "mae": 0.004229,
+          "bereich": [
+            38,
+            50,
+            997,
+            543
+          ]
+        },
+        {
+          "name": "wind-1-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 768,
+          "ueber16": 11,
+          "ueber64": 0,
+          "max": 26,
+          "mae": 0.003239,
+          "bereich": [
+            44,
+            35,
+            1003,
+            592
+          ]
+        },
+        {
+          "name": "wind-1-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 734,
+          "ueber16": 9,
+          "ueber64": 0,
+          "max": 23,
+          "mae": 0.003441,
+          "bereich": [
+            0,
+            0,
+            998,
+            599
+          ]
+        },
+        {
+          "name": "wind-1-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 702,
+          "ueber16": 19,
+          "ueber64": 0,
+          "max": 31,
+          "mae": 0.003736,
+          "bereich": [
+            86,
+            18,
+            995,
+            576
+          ]
+        },
+        {
+          "name": "wind-2-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 787,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.002918,
+          "bereich": [
+            15,
+            0,
+            992,
+            599
+          ]
+        },
+        {
+          "name": "wind-2-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 639,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 22,
+          "mae": 0.002092,
+          "bereich": [
+            55,
+            93,
+            1008,
+            575
+          ]
+        },
+        {
+          "name": "wind-2-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 668,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.002107,
+          "bereich": [
+            12,
+            5,
+            1007,
+            599
+          ]
+        },
+        {
+          "name": "wind-2-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 697,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 17,
+          "mae": 0.001895,
+          "bereich": [
+            30,
+            2,
+            982,
+            599
+          ]
+        },
+        {
+          "name": "wind-3-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 836,
+          "ueber16": 21,
+          "ueber64": 0,
+          "max": 27,
+          "mae": 0.00408,
+          "bereich": [
+            18,
+            20,
+            975,
+            560
+          ]
+        },
+        {
+          "name": "wind-3-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 805,
+          "ueber16": 6,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.003596,
+          "bereich": [
+            9,
+            16,
+            1023,
+            597
+          ]
+        },
+        {
+          "name": "wind-3-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 665,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 19,
+          "mae": 0.002637,
+          "bereich": [
+            12,
+            40,
+            939,
+            589
+          ]
+        },
+        {
+          "name": "wind-3-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 674,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.002362,
+          "bereich": [
+            60,
+            8,
+            1023,
+            573
+          ]
+        },
+        {
+          "name": "wind-4-90-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 674,
+          "ueber16": 1,
+          "ueber64": 0,
+          "max": 21,
+          "mae": 0.002805,
+          "bereich": [
+            156,
+            0,
+            976,
+            595
+          ]
+        },
+        {
+          "name": "wind-4-90-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 749,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 16,
+          "mae": 0.003046,
+          "bereich": [
+            2,
+            21,
+            1006,
+            599
+          ]
+        },
+        {
+          "name": "wind-4-270-265",
+          "w": 1024,
+          "h": 600,
+          "pixel": 773,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 15,
+          "mae": 0.002835,
+          "bereich": [
+            18,
+            24,
+            1023,
+            591
+          ]
+        },
+        {
+          "name": "wind-4-270-1140",
+          "w": 1024,
+          "h": 600,
+          "pixel": 864,
+          "ueber16": 9,
+          "ueber64": 0,
+          "max": 25,
+          "mae": 0.003933,
+          "bereich": [
+            0,
+            11,
+            965,
+            575
+          ]
+        },
+        {
+          "name": "schneeregen",
+          "w": 1024,
+          "h": 600,
+          "pixel": 2306,
+          "ueber16": 2,
+          "ueber64": 0,
+          "max": 24,
+          "mae": 0.00315,
+          "bereich": [
+            1,
+            5,
+            1023,
+            599
+          ]
+        },
+        {
+          "name": "gemischt",
+          "w": 1024,
+          "h": 600,
+          "pixel": 2247,
+          "ueber16": 14,
+          "ueber64": 0,
+          "max": 33,
+          "mae": 0.008353,
+          "bereich": [
+            19,
+            0,
+            964,
+            599
+          ]
+        },
+        {
+          "name": "blende",
+          "w": 1024,
+          "h": 600,
+          "pixel": 103,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.000436,
+          "bereich": [
+            98,
+            150,
+            1020,
+            599
+          ]
+        },
+        {
+          "name": "fenster",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-0",
+          "w": 360,
+          "h": 560,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-1",
+          "w": 350,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-2",
+          "w": 371,
+          "h": 248,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        },
+        {
+          "name": "format-3",
+          "w": 372,
+          "h": 248,
+          "pixel": 600,
+          "ueber16": 12,
+          "ueber64": 0,
+          "max": 29,
+          "mae": 0.015457,
+          "bereich": [
+            0,
+            0,
+            361,
+            247
+          ]
+        },
+        {
+          "name": "format-4",
+          "w": 373,
+          "h": 248,
+          "pixel": 611,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 14,
+          "mae": 0.008792,
+          "bereich": [
+            11,
+            0,
+            366,
+            246
+          ]
+        },
+        {
+          "name": "format-5",
+          "w": 640,
+          "h": 360,
+          "pixel": 624,
+          "ueber16": 19,
+          "ueber64": 0,
+          "max": 60,
+          "mae": 0.009146,
+          "bereich": [
+            0,
+            7,
+            639,
+            334
+          ]
+        },
+        {
+          "name": "format-6",
+          "w": 1024,
+          "h": 600,
+          "pixel": 0,
+          "ueber16": 0,
+          "ueber64": 0,
+          "max": 0,
+          "mae": 0,
+          "bereich": null
+        }
+      ]
+    }
+  }
+}

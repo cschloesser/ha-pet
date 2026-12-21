@@ -1,0 +1,423 @@
+{
+  "dpr1": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:21:43.719Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "zweiterStart": "2026-12-19T19:27:43.843Z",
+    "dpr": 1,
+    "reihenfolge": [
+      "Original",
+      "Standard",
+      "Original wiederholt",
+      "Standard wiederholt"
+    ],
+    "stellen": [
+      {
+        "name": "flaschenpost-wahl",
+        "anzahl": 2,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 89,
+            "y": 447,
+            "d": 37,
+            "werte": [
+              [
+                116,
+                68,
+                50
+              ],
+              [
+                118,
+                102,
+                87
+              ],
+              [
+                118,
+                102,
+                87
+              ],
+              [
+                116,
+                68,
+                50
+              ]
+            ],
+            "gleich": true
+          },
+          {
+            "x": 85,
+            "y": 459,
+            "d": 38,
+            "werte": [
+              [
+                120,
+                169,
+                161
+              ],
+              [
+                122,
+                203,
+                199
+              ],
+              [
+                122,
+                203,
+                199
+              ],
+              [
+                120,
+                169,
+                161
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      },
+      {
+        "name": "schatz-wahl",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 471,
+            "y": 381,
+            "d": 19,
+            "werte": [
+              [
+                142,
+                166,
+                117
+              ],
+              [
+                157,
+                181,
+                136
+              ],
+              [
+                157,
+                181,
+                136
+              ],
+              [
+                142,
+                166,
+                117
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      },
+      {
+        "name": "schatz-tipp",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 471,
+            "y": 381,
+            "d": 19,
+            "werte": [
+              [
+                142,
+                166,
+                117
+              ],
+              [
+                157,
+                181,
+                136
+              ],
+              [
+                157,
+                181,
+                136
+              ],
+              [
+                142,
+                166,
+                117
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      }
+    ]
+  },
+  "dpr2": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:22:23.014Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "zweiterStart": "2026-12-19T19:28:23.100Z",
+    "dpr": 2,
+    "reihenfolge": [
+      "Original",
+      "Standard",
+      "Original wiederholt",
+      "Standard wiederholt"
+    ],
+    "stellen": [
+      {
+        "name": "buch",
+        "anzahl": 1,
+        "offen": 1,
+        "punkte": [
+          {
+            "x": 329,
+            "y": 505,
+            "d": 31,
+            "werte": [
+              [
+                136,
+                137,
+                147
+              ],
+              [
+                167,
+                166,
+                164
+              ],
+              [
+                136,
+                137,
+                147
+              ],
+              [
+                167,
+                166,
+                164
+              ]
+            ],
+            "gleich": false
+          }
+        ]
+      },
+      {
+        "name": "briefkasten-tipp",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 894,
+            "y": 969,
+            "d": 41,
+            "werte": [
+              [
+                255,
+                248,
+                216
+              ],
+              [
+                225,
+                207,
+                176
+              ],
+              [
+                255,
+                248,
+                216
+              ],
+              [
+                255,
+                248,
+                216
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      },
+      {
+        "name": "buch-spaet",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 713,
+            "y": 657,
+            "d": 21,
+            "werte": [
+              [
+                110,
+                131,
+                111
+              ],
+              [
+                102,
+                119,
+                90
+              ],
+              [
+                110,
+                131,
+                111
+              ],
+              [
+                110,
+                131,
+                111
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      }
+    ]
+  },
+  "dpr2ZweiteKontrolle": {
+    "system": {
+      "plattform": "win32",
+      "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+      "datum": "2026-12-19T19:22:23.014Z",
+      "software": false,
+      "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+      "browser": "Chrome/159.0.8154.113",
+      "grafik": {
+        "geraet": "NVIDIA GeForce RTX 4090",
+        "compositing": "enabled",
+        "raster": "enabled",
+        "canvas": "nicht gemeldet"
+      }
+    },
+    "zweiterStart": "2026-12-19T19:30:00.184Z",
+    "dpr": 2,
+    "reihenfolge": [
+      "Original",
+      "Standard",
+      "Original wiederholt",
+      "Standard wiederholt"
+    ],
+    "stellen": [
+      {
+        "name": "buch",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 329,
+            "y": 505,
+            "d": 31,
+            "werte": [
+              [
+                136,
+                137,
+                147
+              ],
+              [
+                167,
+                166,
+                164
+              ],
+              [
+                167,
+                166,
+                164
+              ],
+              [
+                167,
+                166,
+                164
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      },
+      {
+        "name": "briefkasten-tipp",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 894,
+            "y": 969,
+            "d": 41,
+            "werte": [
+              [
+                255,
+                248,
+                216
+              ],
+              [
+                225,
+                207,
+                176
+              ],
+              [
+                225,
+                207,
+                176
+              ],
+              [
+                255,
+                248,
+                216
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      },
+      {
+        "name": "buch-spaet",
+        "anzahl": 1,
+        "offen": 0,
+        "punkte": [
+          {
+            "x": 713,
+            "y": 657,
+            "d": 21,
+            "werte": [
+              [
+                110,
+                131,
+                111
+              ],
+              [
+                102,
+                119,
+                90
+              ],
+              [
+                110,
+                131,
+                111
+              ],
+              [
+                110,
+                131,
+                111
+              ]
+            ],
+            "gleich": true
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,2666 @@
+{
+  "system": {
+    "version": "0.67.1",
+    "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+    "plattform": "win32",
+    "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+    "browser": "Chrome/159.0.8154.113",
+    "software": false,
+    "grafik": {
+      "geraet": "NVIDIA GeForce RTX 4090",
+      "compositing": "enabled",
+      "raster": "enabled",
+      "canvas": "nicht gemeldet"
+    },
+    "breite": 1024,
+    "hoehe": 600,
+    "dpr": 1,
+    "pixel_aspect": 1.07421875,
+    "large_controls": true,
+    "depth": true,
+    "reduziert": false
+  },
+  "einheiten": "Dauer und Bildabstände in Millisekunden. Bilder einschließlich der Startmarke. Aufrufe pro Sekunde ergeben sich aus 1000 × (bilder − 1) / dauerMs. verpasst60 ist die Anzahl geschätzter verpasster Takte im Messfenster. Heap am Anfang und Ende in Byte. Die Paint-Zeiten der getrennten Spuren stehen in Mikrosekunden. ende ist der Schreibzeitpunkt der lokalen Ergebnisdatei in UTC.",
+  "laeufe": [
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:11:14.936Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10006.7,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 118.826,
+            "LayoutDuration": 3.773,
+            "RecalcStyleDuration": 52.989,
+            "ScriptDuration": 1.751,
+            "ThreadTime": 121.287,
+            "ProcessTime": 180.318
+          },
+          "heapBytes": [
+            3955068,
+            4472992
+          ],
+          "zaehler": {
+            "LayoutCount": 1831,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:11:37.531Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10002.9,
+          "bilder": 1827,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.538,
+            "LayoutDuration": 2.572,
+            "RecalcStyleDuration": 22.864,
+            "ScriptDuration": 1.623,
+            "ThreadTime": 82.338,
+            "ProcessTime": 139.749
+          },
+          "heapBytes": [
+            5729096,
+            6173828
+          ],
+          "zaehler": {
+            "LayoutCount": 1178,
+            "RecalcStyleCount": 1830
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:12:00.106Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10005.4,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 75.564,
+            "LayoutDuration": 2.276,
+            "RecalcStyleDuration": 21.524,
+            "ScriptDuration": 1.578,
+            "ThreadTime": 78.351,
+            "ProcessTime": 134.862
+          },
+          "heapBytes": [
+            7381308,
+            7866604
+          ],
+          "zaehler": {
+            "LayoutCount": 1176,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:12:22.673Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10008.7,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 123.196,
+            "LayoutDuration": 3.531,
+            "RecalcStyleDuration": 59.627,
+            "ScriptDuration": 1.568,
+            "ThreadTime": 125.533,
+            "ProcessTime": 182.421
+          },
+          "heapBytes": [
+            9015424,
+            9504524
+          ],
+          "zaehler": {
+            "LayoutCount": 1833,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:12:45.264Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10007.1,
+          "bilder": 1828,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 123.885,
+            "LayoutDuration": 3.595,
+            "RecalcStyleDuration": 61.503,
+            "ScriptDuration": 1.476,
+            "ThreadTime": 126.199,
+            "ProcessTime": 183.789
+          },
+          "heapBytes": [
+            10646792,
+            11130488
+          ],
+          "zaehler": {
+            "LayoutCount": 1831,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:13:07.847Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10008.5,
+          "bilder": 1835,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 76.133,
+            "LayoutDuration": 2.34,
+            "RecalcStyleDuration": 21.492,
+            "ScriptDuration": 1.441,
+            "ThreadTime": 78.79,
+            "ProcessTime": 135.595
+          },
+          "heapBytes": [
+            12374908,
+            12696716
+          ],
+          "zaehler": {
+            "LayoutCount": 1180,
+            "RecalcStyleCount": 1838
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:13:30.418Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10008.2,
+          "bilder": 1836,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 76.311,
+            "LayoutDuration": 2.48,
+            "RecalcStyleDuration": 21.375,
+            "ScriptDuration": 1.455,
+            "ThreadTime": 79.064,
+            "ProcessTime": 136.324
+          },
+          "heapBytes": [
+            13888628,
+            14242952
+          ],
+          "zaehler": {
+            "LayoutCount": 1176,
+            "RecalcStyleCount": 1838
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:13:53.001Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10006.1,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 131.022,
+            "LayoutDuration": 3.742,
+            "RecalcStyleDuration": 65.818,
+            "ScriptDuration": 1.472,
+            "ThreadTime": 133.646,
+            "ProcessTime": 195.011
+          },
+          "heapBytes": [
+            13999612,
+            14388064
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:14:21.763Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10005.3,
+          "bilder": 1827,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 131.192,
+            "LayoutDuration": 5.703,
+            "RecalcStyleDuration": 56.71,
+            "ScriptDuration": 2.041,
+            "ThreadTime": 133.804,
+            "ProcessTime": 194.365
+          },
+          "heapBytes": [
+            3957300,
+            4352496
+          ],
+          "zaehler": {
+            "LayoutCount": 1829,
+            "RecalcStyleCount": 1829
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1828,
+              "UpdateLayoutTree": 1829,
+              "stilElemente": 47634,
+              "Layout": 1829,
+              "PrePaint": 1826,
+              "Paint": 5222,
+              "Layerize": 1826,
+              "TimerFire": 65,
+              "MajorGC": 4
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 40698,
+              "UpdateLayoutTree": 566961,
+              "Layout": 45257,
+              "PrePaint": 113946,
+              "Paint": 130902,
+              "Layerize": 129279,
+              "TimerFire": 6485,
+              "MajorGC": 6739
+            },
+            "lichtPaint": 1826
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:14:44.789Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10007.3,
+          "bilder": 1827,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.561,
+            "LayoutDuration": 3.841,
+            "RecalcStyleDuration": 22.025,
+            "ScriptDuration": 1.869,
+            "ThreadTime": 86.536,
+            "ProcessTime": 143.755
+          },
+          "heapBytes": [
+            5729204,
+            6175916
+          ],
+          "zaehler": {
+            "LayoutCount": 1172,
+            "RecalcStyleCount": 1829
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1828,
+              "UpdateLayoutTree": 1829,
+              "stilElemente": 36685,
+              "Layout": 1172,
+              "PrePaint": 1826,
+              "Paint": 2657,
+              "Layerize": 1826,
+              "TimerFire": 65,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37268,
+              "UpdateLayoutTree": 220296,
+              "Layout": 31664,
+              "PrePaint": 91467,
+              "Paint": 76822,
+              "Layerize": 105521,
+              "TimerFire": 5337,
+              "MajorGC": 3834
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:15:07.817Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10006.7,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.715,
+            "LayoutDuration": 3.949,
+            "RecalcStyleDuration": 21.842,
+            "ScriptDuration": 1.846,
+            "ThreadTime": 85.619,
+            "ProcessTime": 143.359
+          },
+          "heapBytes": [
+            7383608,
+            7745276
+          ],
+          "zaehler": {
+            "LayoutCount": 1170,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1830,
+              "UpdateLayoutTree": 1831,
+              "stilElemente": 36715,
+              "Layout": 1170,
+              "PrePaint": 1828,
+              "Paint": 2653,
+              "Layerize": 1828,
+              "MajorGC": 3,
+              "TimerFire": 65
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37502,
+              "UpdateLayoutTree": 218581,
+              "Layout": 33133,
+              "PrePaint": 88690,
+              "Paint": 71188,
+              "Layerize": 101768,
+              "MajorGC": 5130,
+              "TimerFire": 5211
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:15:30.915Z",
+      "zeilen": [
+        {
+          "szene": "briefkasten · Tipp",
+          "dauerMs": 10006.7,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 126.333,
+            "LayoutDuration": 5.172,
+            "RecalcStyleDuration": 58.139,
+            "ScriptDuration": 1.831,
+            "ThreadTime": 129.097,
+            "ProcessTime": 187.336
+          },
+          "heapBytes": [
+            9016724,
+            9510924
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1831,
+              "UpdateLayoutTree": 1832,
+              "stilElemente": 47719,
+              "Layout": 1832,
+              "PrePaint": 1829,
+              "Paint": 5224,
+              "Layerize": 1829,
+              "TimerFire": 65,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37338,
+              "UpdateLayoutTree": 580941,
+              "Layout": 41490,
+              "PrePaint": 103289,
+              "Paint": 118036,
+              "Layerize": 113192,
+              "TimerFire": 4803,
+              "MajorGC": 3217
+            },
+            "lichtPaint": 1829
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:16:00.106Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10007.2,
+          "bilder": 1824,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 126.819,
+            "LayoutDuration": 3.703,
+            "RecalcStyleDuration": 59.816,
+            "ScriptDuration": 1.807,
+            "ThreadTime": 129.274,
+            "ProcessTime": 183.762
+          },
+          "heapBytes": [
+            3906640,
+            4456348
+          ],
+          "zaehler": {
+            "LayoutCount": 1827,
+            "RecalcStyleCount": 1827
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:16:23.725Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10006.2,
+          "bilder": 1823,
+          "p95": 6,
+          "max": 13,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 81.221,
+            "LayoutDuration": 2.608,
+            "RecalcStyleDuration": 22.742,
+            "ScriptDuration": 1.663,
+            "ThreadTime": 83.87,
+            "ProcessTime": 136.552
+          },
+          "heapBytes": [
+            5700200,
+            6193624
+          ],
+          "zaehler": {
+            "LayoutCount": 1339,
+            "RecalcStyleCount": 1821
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:16:47.337Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10005,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 79.703,
+            "LayoutDuration": 2.555,
+            "RecalcStyleDuration": 21.852,
+            "ScriptDuration": 1.598,
+            "ThreadTime": 82.314,
+            "ProcessTime": 135.061
+          },
+          "heapBytes": [
+            7349704,
+            7834404
+          ],
+          "zaehler": {
+            "LayoutCount": 1351,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:17:10.942Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10006.5,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 127.544,
+            "LayoutDuration": 3.533,
+            "RecalcStyleDuration": 63.472,
+            "ScriptDuration": 1.605,
+            "ThreadTime": 129.827,
+            "ProcessTime": 184.185
+          },
+          "heapBytes": [
+            8984100,
+            9484788
+          ],
+          "zaehler": {
+            "LayoutCount": 1835,
+            "RecalcStyleCount": 1835
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:17:34.359Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10005.3,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 133.977,
+            "LayoutDuration": 3.536,
+            "RecalcStyleDuration": 68.838,
+            "ScriptDuration": 1.437,
+            "ThreadTime": 136.167,
+            "ProcessTime": 191.664
+          },
+          "heapBytes": [
+            10705524,
+            11104444
+          ],
+          "zaehler": {
+            "LayoutCount": 1833,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:17:57.977Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10006.1,
+          "bilder": 1837,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 77.386,
+            "LayoutDuration": 2.499,
+            "RecalcStyleDuration": 20.654,
+            "ScriptDuration": 1.418,
+            "ThreadTime": 79.912,
+            "ProcessTime": 133.197
+          },
+          "heapBytes": [
+            12323076,
+            12698380
+          ],
+          "zaehler": {
+            "LayoutCount": 1357,
+            "RecalcStyleCount": 1841
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:18:21.582Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10009.6,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.219,
+            "LayoutDuration": 2.775,
+            "RecalcStyleDuration": 22.462,
+            "ScriptDuration": 1.506,
+            "ThreadTime": 84.827,
+            "ProcessTime": 140.295
+          },
+          "heapBytes": [
+            13839824,
+            14266724
+          ],
+          "zaehler": {
+            "LayoutCount": 1350,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:18:44.990Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10006.1,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 128.309,
+            "LayoutDuration": 3.44,
+            "RecalcStyleDuration": 64.56,
+            "ScriptDuration": 1.448,
+            "ThreadTime": 130.701,
+            "ProcessTime": 190.516
+          },
+          "heapBytes": [
+            13945084,
+            14277836
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:19:14.577Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10005.8,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 132.987,
+            "LayoutDuration": 5.986,
+            "RecalcStyleDuration": 57.009,
+            "ScriptDuration": 2.106,
+            "ThreadTime": 135.519,
+            "ProcessTime": 192.001
+          },
+          "heapBytes": [
+            3946984,
+            4366708
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1830,
+              "UpdateLayoutTree": 1832,
+              "stilElemente": 46733,
+              "Layout": 1832,
+              "PrePaint": 1828,
+              "Paint": 5429,
+              "Layerize": 1828,
+              "TimerFire": 67,
+              "MajorGC": 4
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 41196,
+              "UpdateLayoutTree": 569982,
+              "Layout": 47821,
+              "PrePaint": 112060,
+              "Paint": 151433,
+              "Layerize": 134354,
+              "TimerFire": 7814,
+              "MajorGC": 8329
+            },
+            "lichtPaint": 1828
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:19:38.476Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10008.8,
+          "bilder": 1832,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 81.989,
+            "LayoutDuration": 3.864,
+            "RecalcStyleDuration": 20.672,
+            "ScriptDuration": 1.813,
+            "ThreadTime": 84.78,
+            "ProcessTime": 135.834
+          },
+          "heapBytes": [
+            5702072,
+            6211848
+          ],
+          "zaehler": {
+            "LayoutCount": 1319,
+            "RecalcStyleCount": 1836
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1833,
+              "UpdateLayoutTree": 1835,
+              "stilElemente": 35814,
+              "Layout": 1318,
+              "PrePaint": 1831,
+              "Paint": 3080,
+              "Layerize": 1831,
+              "TimerFire": 67,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 35845,
+              "UpdateLayoutTree": 206794,
+              "Layout": 31781,
+              "PrePaint": 88106,
+              "Paint": 95294,
+              "Layerize": 113597,
+              "TimerFire": 5891,
+              "MajorGC": 2658
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:20:02.381Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10010.4,
+          "bilder": 1837,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 88.578,
+            "LayoutDuration": 4.245,
+            "RecalcStyleDuration": 21.82,
+            "ScriptDuration": 1.88,
+            "ThreadTime": 91.432,
+            "ProcessTime": 144.258
+          },
+          "heapBytes": [
+            7350200,
+            7861904
+          ],
+          "zaehler": {
+            "LayoutCount": 1316,
+            "RecalcStyleCount": 1840
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1838,
+              "UpdateLayoutTree": 1840,
+              "stilElemente": 35915,
+              "Layout": 1316,
+              "PrePaint": 1836,
+              "Paint": 3082,
+              "Layerize": 1836,
+              "TimerFire": 68,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37523,
+              "UpdateLayoutTree": 218120,
+              "Layout": 34998,
+              "PrePaint": 96884,
+              "Paint": 110304,
+              "Layerize": 126175,
+              "TimerFire": 5853,
+              "MajorGC": 2834
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:20:26.381Z",
+      "zeilen": [
+        {
+          "szene": "schatz · Tipp",
+          "dauerMs": 10008.5,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 130.287,
+            "LayoutDuration": 5.492,
+            "RecalcStyleDuration": 59.847,
+            "ScriptDuration": 1.871,
+            "ThreadTime": 132.854,
+            "ProcessTime": 187.5
+          },
+          "heapBytes": [
+            8982964,
+            9481416
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1830,
+              "UpdateLayoutTree": 1832,
+              "stilElemente": 46736,
+              "Layout": 1832,
+              "PrePaint": 1828,
+              "Paint": 5429,
+              "Layerize": 1828,
+              "TimerFire": 67,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 38165,
+              "UpdateLayoutTree": 598314,
+              "Layout": 44287,
+              "PrePaint": 104049,
+              "Paint": 137193,
+              "Layerize": 123305,
+              "TimerFire": 5305,
+              "MajorGC": 2708
+            },
+            "lichtPaint": 1828
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:21:10.351Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10008.5,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 11,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 78.076,
+            "LayoutDuration": 3.646,
+            "RecalcStyleDuration": 13.602,
+            "ScriptDuration": 1.623,
+            "ThreadTime": 81.034,
+            "ProcessTime": 141.562
+          },
+          "heapBytes": [
+            3915448,
+            4416984
+          ],
+          "zaehler": {
+            "LayoutCount": 1833,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:21:48.714Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10008.9,
+          "bilder": 1832,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.381,
+            "LayoutDuration": 3.669,
+            "RecalcStyleDuration": 14.922,
+            "ScriptDuration": 1.634,
+            "ThreadTime": 88.265,
+            "ProcessTime": 149.038
+          },
+          "heapBytes": [
+            5739844,
+            6178280
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:22:27.083Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10008.1,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 81.558,
+            "LayoutDuration": 3.454,
+            "RecalcStyleDuration": 13.415,
+            "ScriptDuration": 1.504,
+            "ThreadTime": 84.46,
+            "ProcessTime": 146.18
+          },
+          "heapBytes": [
+            7381472,
+            7832796
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:23:05.465Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10003.6,
+          "bilder": 1833,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.214,
+            "LayoutDuration": 3.708,
+            "RecalcStyleDuration": 14.839,
+            "ScriptDuration": 1.635,
+            "ThreadTime": 88.26,
+            "ProcessTime": 153.073
+          },
+          "heapBytes": [
+            9015740,
+            9448476
+          ],
+          "zaehler": {
+            "LayoutCount": 1835,
+            "RecalcStyleCount": 1835
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:23:43.839Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10009.2,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 86.484,
+            "LayoutDuration": 3.729,
+            "RecalcStyleDuration": 14.838,
+            "ScriptDuration": 1.474,
+            "ThreadTime": 89.54,
+            "ProcessTime": 156.109
+          },
+          "heapBytes": [
+            10810788,
+            11078096
+          ],
+          "zaehler": {
+            "LayoutCount": 1833,
+            "RecalcStyleCount": 1833
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:24:22.217Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10006.2,
+          "bilder": 1833,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.418,
+            "LayoutDuration": 3.453,
+            "RecalcStyleDuration": 13.496,
+            "ScriptDuration": 1.406,
+            "ThreadTime": 85.525,
+            "ProcessTime": 148.623
+          },
+          "heapBytes": [
+            12260764,
+            12720984
+          ],
+          "zaehler": {
+            "LayoutCount": 1836,
+            "RecalcStyleCount": 1836
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:25:00.588Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10005.1,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 93.088,
+            "LayoutDuration": 4.086,
+            "RecalcStyleDuration": 15.224,
+            "ScriptDuration": 1.533,
+            "ThreadTime": 96.208,
+            "ProcessTime": 162.939
+          },
+          "heapBytes": [
+            12277724,
+            12731812
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:25:38.948Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10009.2,
+          "bilder": 1832,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.943,
+            "LayoutDuration": 3.655,
+            "RecalcStyleDuration": 14.605,
+            "ScriptDuration": 1.437,
+            "ThreadTime": 86.97,
+            "ProcessTime": 150.082
+          },
+          "heapBytes": [
+            12262380,
+            12716152
+          ],
+          "zaehler": {
+            "LayoutCount": 1835,
+            "RecalcStyleCount": 1835
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:26:23.899Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10007.6,
+          "bilder": 1824,
+          "p95": 6,
+          "max": 11,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.594,
+            "LayoutDuration": 5.962,
+            "RecalcStyleDuration": 13.519,
+            "ScriptDuration": 1.885,
+            "ThreadTime": 88.443,
+            "ProcessTime": 149.211
+          },
+          "heapBytes": [
+            3915268,
+            4328440
+          ],
+          "zaehler": {
+            "LayoutCount": 1826,
+            "RecalcStyleCount": 1826
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1825,
+              "UpdateLayoutTree": 1826,
+              "stilElemente": 14311,
+              "Layout": 1826,
+              "PrePaint": 1823,
+              "Paint": 5515,
+              "Layerize": 1823,
+              "TimerFire": 34,
+              "MajorGC": 4
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37485,
+              "UpdateLayoutTree": 135549,
+              "Layout": 48416,
+              "PrePaint": 91724,
+              "Paint": 233284,
+              "Layerize": 127308,
+              "TimerFire": 5633,
+              "MajorGC": 3949
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:27:03.132Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10005.1,
+          "bilder": 1835,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 96.932,
+            "LayoutDuration": 6.535,
+            "RecalcStyleDuration": 15.051,
+            "ScriptDuration": 1.96,
+            "ThreadTime": 99.918,
+            "ProcessTime": 162.467
+          },
+          "heapBytes": [
+            5732292,
+            6179624
+          ],
+          "zaehler": {
+            "LayoutCount": 1837,
+            "RecalcStyleCount": 1837
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1836,
+              "UpdateLayoutTree": 1837,
+              "stilElemente": 14443,
+              "Layout": 1837,
+              "PrePaint": 1834,
+              "Paint": 5560,
+              "Layerize": 1834,
+              "TimerFire": 34,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 40445,
+              "UpdateLayoutTree": 150571,
+              "Layout": 53488,
+              "PrePaint": 102118,
+              "Paint": 287086,
+              "Layerize": 146732,
+              "TimerFire": 4057,
+              "MajorGC": 4237
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:27:42.361Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10007.9,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 94.08,
+            "LayoutDuration": 6.119,
+            "RecalcStyleDuration": 14.756,
+            "ScriptDuration": 1.938,
+            "ThreadTime": 97.016,
+            "ProcessTime": 157.609
+          },
+          "heapBytes": [
+            7381268,
+            7842852
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1831,
+              "UpdateLayoutTree": 1832,
+              "stilElemente": 14394,
+              "Layout": 1832,
+              "PrePaint": 1829,
+              "Paint": 5538,
+              "Layerize": 1829,
+              "TimerFire": 34,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 39223,
+              "UpdateLayoutTree": 147708,
+              "Layout": 49656,
+              "PrePaint": 99787,
+              "Paint": 283440,
+              "Layerize": 142145,
+              "TimerFire": 3866,
+              "MajorGC": 3340
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:28:21.357Z",
+      "zeilen": [
+        {
+          "szene": "flaschenpost · Tipp",
+          "dauerMs": 10004.5,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 88.331,
+            "LayoutDuration": 6.038,
+            "RecalcStyleDuration": 13.809,
+            "ScriptDuration": 1.839,
+            "ThreadTime": 91.259,
+            "ProcessTime": 154.641
+          },
+          "heapBytes": [
+            9016380,
+            9457932
+          ],
+          "zaehler": {
+            "LayoutCount": 1831,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1830,
+              "UpdateLayoutTree": 1831,
+              "stilElemente": 14376,
+              "Layout": 1831,
+              "PrePaint": 1828,
+              "Paint": 5535,
+              "Layerize": 1828,
+              "TimerFire": 34,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 37350,
+              "UpdateLayoutTree": 138382,
+              "Layout": 49571,
+              "PrePaint": 92750,
+              "Paint": 248474,
+              "Layerize": 133364,
+              "TimerFire": 3871,
+              "MajorGC": 4888
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:28:51.833Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10009.2,
+          "bilder": 1826,
+          "p95": 6,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 123.578,
+            "LayoutDuration": 2.873,
+            "RecalcStyleDuration": 63.183,
+            "ScriptDuration": 1.747,
+            "ThreadTime": 125.812,
+            "ProcessTime": 175.326
+          },
+          "heapBytes": [
+            3935528,
+            4384064
+          ],
+          "zaehler": {
+            "LayoutCount": 1831,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:29:16.726Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10007,
+          "bilder": 1833,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 63.235,
+            "LayoutDuration": 0.959,
+            "RecalcStyleDuration": 21.818,
+            "ScriptDuration": 1.479,
+            "ThreadTime": 65.704,
+            "ProcessTime": 112.092
+          },
+          "heapBytes": [
+            5716188,
+            6149364
+          ],
+          "zaehler": {
+            "LayoutCount": 536,
+            "RecalcStyleCount": 1838
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:29:41.613Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10004.7,
+          "bilder": 1828,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 65.282,
+            "LayoutDuration": 1.016,
+            "RecalcStyleDuration": 21.973,
+            "ScriptDuration": 1.498,
+            "ThreadTime": 67.771,
+            "ProcessTime": 116.543
+          },
+          "heapBytes": [
+            7475100,
+            7840652
+          ],
+          "zaehler": {
+            "LayoutCount": 533,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:30:06.499Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10009.2,
+          "bilder": 1840,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 119.604,
+            "LayoutDuration": 2.266,
+            "RecalcStyleDuration": 66.425,
+            "ScriptDuration": 1.485,
+            "ThreadTime": 121.795,
+            "ProcessTime": 170.757
+          },
+          "heapBytes": [
+            8996512,
+            9435312
+          ],
+          "zaehler": {
+            "LayoutCount": 1845,
+            "RecalcStyleCount": 1845
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:30:31.385Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10008.8,
+          "bilder": 1836,
+          "p95": 5.8,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 115.168,
+            "LayoutDuration": 2.357,
+            "RecalcStyleDuration": 60.645,
+            "ScriptDuration": 1.391,
+            "ThreadTime": 117.381,
+            "ProcessTime": 168.313
+          },
+          "heapBytes": [
+            10723912,
+            11056060
+          ],
+          "zaehler": {
+            "LayoutCount": 1842,
+            "RecalcStyleCount": 1842
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:30:56.262Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10005.3,
+          "bilder": 1834,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.833,
+            "LayoutDuration": 1.01,
+            "RecalcStyleDuration": 23.305,
+            "ScriptDuration": 1.457,
+            "ThreadTime": 71.464,
+            "ProcessTime": 123.147
+          },
+          "heapBytes": [
+            12227932,
+            12668720
+          ],
+          "zaehler": {
+            "LayoutCount": 536,
+            "RecalcStyleCount": 1840
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:31:21.154Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10004.8,
+          "bilder": 1831,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 65.215,
+            "LayoutDuration": 0.998,
+            "RecalcStyleDuration": 22.102,
+            "ScriptDuration": 1.376,
+            "ThreadTime": 67.732,
+            "ProcessTime": 115.433
+          },
+          "heapBytes": [
+            13960352,
+            14300064
+          ],
+          "zaehler": {
+            "LayoutCount": 531,
+            "RecalcStyleCount": 1837
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:31:46.077Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10008.2,
+          "bilder": 1835,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 117.266,
+            "LayoutDuration": 2.283,
+            "RecalcStyleDuration": 63.386,
+            "ScriptDuration": 1.384,
+            "ThreadTime": 119.577,
+            "ProcessTime": 172.094
+          },
+          "heapBytes": [
+            13963480,
+            14295332
+          ],
+          "zaehler": {
+            "LayoutCount": 1841,
+            "RecalcStyleCount": 1841
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:32:18.038Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10004.6,
+          "bilder": 1825,
+          "p95": 6,
+          "max": 22,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 122.12,
+            "LayoutDuration": 4.142,
+            "RecalcStyleDuration": 58.507,
+            "ScriptDuration": 1.89,
+            "ThreadTime": 124.746,
+            "ProcessTime": 174.76
+          },
+          "heapBytes": [
+            3935384,
+            4383432
+          ],
+          "zaehler": {
+            "LayoutCount": 1830,
+            "RecalcStyleCount": 1830
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1826,
+              "UpdateLayoutTree": 1830,
+              "stilElemente": 48739,
+              "Layout": 1830,
+              "PrePaint": 1824,
+              "Paint": 4395,
+              "Layerize": 1824,
+              "TimerFire": 75,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 39592,
+              "UpdateLayoutTree": 584972,
+              "Layout": 31691,
+              "PrePaint": 109309,
+              "Paint": 112842,
+              "Layerize": 73084,
+              "TimerFire": 9260,
+              "MajorGC": 4774
+            },
+            "lichtPaint": 1824
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:32:43.374Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10009.3,
+          "bilder": 1839,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 66.224,
+            "LayoutDuration": 1.547,
+            "RecalcStyleDuration": 21.199,
+            "ScriptDuration": 1.714,
+            "ThreadTime": 69.088,
+            "ProcessTime": 115.085
+          },
+          "heapBytes": [
+            5713132,
+            6162864
+          ],
+          "zaehler": {
+            "LayoutCount": 535,
+            "RecalcStyleCount": 1844
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1840,
+              "UpdateLayoutTree": 1844,
+              "stilElemente": 38099,
+              "Layout": 535,
+              "PrePaint": 1838,
+              "Paint": 1252,
+              "Layerize": 1838,
+              "TimerFire": 74,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 34644,
+              "UpdateLayoutTree": 212265,
+              "Layout": 12593,
+              "PrePaint": 85807,
+              "Paint": 33964,
+              "Layerize": 41536,
+              "TimerFire": 8380,
+              "MajorGC": 2217
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:33:08.694Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10008.3,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 71.263,
+            "LayoutDuration": 1.735,
+            "RecalcStyleDuration": 22.213,
+            "ScriptDuration": 1.738,
+            "ThreadTime": 74.066,
+            "ProcessTime": 123.602
+          },
+          "heapBytes": [
+            7473292,
+            7816364
+          ],
+          "zaehler": {
+            "LayoutCount": 529,
+            "RecalcStyleCount": 1835
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1831,
+              "UpdateLayoutTree": 1835,
+              "stilElemente": 37909,
+              "Layout": 529,
+              "PrePaint": 1829,
+              "Paint": 1241,
+              "Layerize": 1829,
+              "TimerFire": 75,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 36002,
+              "UpdateLayoutTree": 222330,
+              "Layout": 14170,
+              "PrePaint": 87564,
+              "Paint": 39749,
+              "Layerize": 46235,
+              "TimerFire": 8369,
+              "MajorGC": 9189
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:33:34.101Z",
+      "zeilen": [
+        {
+          "szene": "erdbeere · Zuschauen",
+          "dauerMs": 10005.6,
+          "bilder": 1835,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 127.561,
+            "LayoutDuration": 3.866,
+            "RecalcStyleDuration": 64.801,
+            "ScriptDuration": 1.866,
+            "ThreadTime": 130.177,
+            "ProcessTime": 183.832
+          },
+          "heapBytes": [
+            9104884,
+            9439264
+          ],
+          "zaehler": {
+            "LayoutCount": 1841,
+            "RecalcStyleCount": 1841
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1836,
+              "UpdateLayoutTree": 1840,
+              "stilElemente": 49015,
+              "Layout": 1840,
+              "PrePaint": 1834,
+              "Paint": 4423,
+              "Layerize": 1834,
+              "TimerFire": 75,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 38163,
+              "UpdateLayoutTree": 647610,
+              "Layout": 29529,
+              "PrePaint": 105317,
+              "Paint": 105427,
+              "Layerize": 71211,
+              "TimerFire": 7811,
+              "MajorGC": 4180
+            },
+            "lichtPaint": 1834
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:34:20.378Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10006.9,
+          "bilder": 1833,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.41,
+            "LayoutDuration": 3.741,
+            "RecalcStyleDuration": 14.222,
+            "ScriptDuration": 1.717,
+            "ThreadTime": 84.821,
+            "ProcessTime": 135.775
+          },
+          "heapBytes": [
+            3917288,
+            4382536
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": false,
+      "ende": "2026-12-20T21:35:01.091Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10007.8,
+          "bilder": 1832,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.257,
+            "LayoutDuration": 3.651,
+            "RecalcStyleDuration": 14.48,
+            "ScriptDuration": 1.647,
+            "ThreadTime": 85.787,
+            "ProcessTime": 135.568
+          },
+          "heapBytes": [
+            5718600,
+            6163640
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:35:41.778Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10005,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 82.376,
+            "LayoutDuration": 3.512,
+            "RecalcStyleDuration": 14.588,
+            "ScriptDuration": 1.661,
+            "ThreadTime": 84.846,
+            "ProcessTime": 134.049
+          },
+          "heapBytes": [
+            7362560,
+            7812016
+          ],
+          "zaehler": {
+            "LayoutCount": 1830,
+            "RecalcStyleCount": 1830
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": false,
+      "ende": "2026-12-20T21:36:22.453Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10008.1,
+          "bilder": 1836,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 84.478,
+            "LayoutDuration": 3.605,
+            "RecalcStyleDuration": 14.559,
+            "ScriptDuration": 1.647,
+            "ThreadTime": 86.993,
+            "ProcessTime": 141.279
+          },
+          "heapBytes": [
+            9159152,
+            9446180
+          ],
+          "zaehler": {
+            "LayoutCount": 1837,
+            "RecalcStyleCount": 1837
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:37:03.138Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10007.7,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 83.896,
+            "LayoutDuration": 3.809,
+            "RecalcStyleDuration": 14.558,
+            "ScriptDuration": 1.563,
+            "ThreadTime": 86.291,
+            "ProcessTime": 138.643
+          },
+          "heapBytes": [
+            10615092,
+            11075368
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "spur": false,
+      "ende": "2026-12-20T21:37:43.856Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10006.9,
+          "bilder": 1822,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 76.717,
+            "LayoutDuration": 3.154,
+            "RecalcStyleDuration": 13.679,
+            "ScriptDuration": 1.457,
+            "ThreadTime": 79.123,
+            "ProcessTime": 128.295
+          },
+          "heapBytes": [
+            12239632,
+            11070472
+          ],
+          "zaehler": {
+            "LayoutCount": 1824,
+            "RecalcStyleCount": 1824
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:38:24.563Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10005.5,
+          "bilder": 1829,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 84.247,
+            "LayoutDuration": 3.558,
+            "RecalcStyleDuration": 14.387,
+            "ScriptDuration": 1.558,
+            "ThreadTime": 86.771,
+            "ProcessTime": 137.329
+          },
+          "heapBytes": [
+            12255912,
+            11064456
+          ],
+          "zaehler": {
+            "LayoutCount": 1831,
+            "RecalcStyleCount": 1831
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ]
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 4,
+      "spur": false,
+      "ende": "2026-12-20T21:39:05.258Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10006.6,
+          "bilder": 1830,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 84.818,
+            "LayoutDuration": 3.606,
+            "RecalcStyleDuration": 14.515,
+            "ScriptDuration": 1.56,
+            "ThreadTime": 87.494,
+            "ProcessTime": 142.895
+          },
+          "heapBytes": [
+            12237064,
+            11056104
+          ],
+          "zaehler": {
+            "LayoutCount": 1832,
+            "RecalcStyleCount": 1832
+          },
+          "canvasBytes": 0,
+          "aktiv": []
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:39:52.236Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10006.8,
+          "bilder": 1833,
+          "p95": 6,
+          "max": 12,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 80.156,
+            "LayoutDuration": 5.311,
+            "RecalcStyleDuration": 12.535,
+            "ScriptDuration": 1.826,
+            "ThreadTime": 82.768,
+            "ProcessTime": 131.304
+          },
+          "heapBytes": [
+            3917568,
+            4382368
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1834,
+              "UpdateLayoutTree": 1834,
+              "stilElemente": 13343,
+              "Layout": 1834,
+              "PrePaint": 1832,
+              "Paint": 5127,
+              "Layerize": 1832,
+              "MajorGC": 4,
+              "TimerFire": 55
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 35680,
+              "UpdateLayoutTree": 125741,
+              "Layout": 42468,
+              "PrePaint": 85616,
+              "Paint": 193028,
+              "Layerize": 144212,
+              "MajorGC": 5402,
+              "TimerFire": 5932
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "spur": true,
+      "ende": "2026-12-20T21:40:33.827Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10009.2,
+          "bilder": 1834,
+          "p95": 6,
+          "max": 11,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 90.136,
+            "LayoutDuration": 5.542,
+            "RecalcStyleDuration": 14.222,
+            "ScriptDuration": 1.899,
+            "ThreadTime": 92.98,
+            "ProcessTime": 143.586
+          },
+          "heapBytes": [
+            5719408,
+            6171772
+          ],
+          "zaehler": {
+            "LayoutCount": 1835,
+            "RecalcStyleCount": 1835
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1835,
+              "UpdateLayoutTree": 1835,
+              "stilElemente": 13377,
+              "Layout": 1835,
+              "PrePaint": 1833,
+              "Paint": 5133,
+              "Layerize": 1833,
+              "TimerFire": 56,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 39015,
+              "UpdateLayoutTree": 142468,
+              "Layout": 44560,
+              "PrePaint": 93432,
+              "Paint": 245492,
+              "Layerize": 161983,
+              "TimerFire": 4077,
+              "MajorGC": 3417
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:41:15.466Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10006.3,
+          "bilder": 1835,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 90.644,
+            "LayoutDuration": 5.868,
+            "RecalcStyleDuration": 14.54,
+            "ScriptDuration": 1.93,
+            "ThreadTime": 93.428,
+            "ProcessTime": 142.794
+          },
+          "heapBytes": [
+            7361956,
+            7815652
+          ],
+          "zaehler": {
+            "LayoutCount": 1837,
+            "RecalcStyleCount": 1837
+          },
+          "canvasBytes": 30000,
+          "aktiv": [
+            "Gefäßfilter",
+            "Wolkenkuppen",
+            "Rauch · Canvas 2D"
+          ],
+          "spur": {
+            "anzahl": {
+              "TimerFire": 56,
+              "FireAnimationFrame": 1836,
+              "UpdateLayoutTree": 1836,
+              "stilElemente": 13374,
+              "Layout": 1836,
+              "PrePaint": 1834,
+              "Paint": 5135,
+              "Layerize": 1834,
+              "MajorGC": 2
+            },
+            "mikrosekunden": {
+              "TimerFire": 4461,
+              "FireAnimationFrame": 40148,
+              "UpdateLayoutTree": 145284,
+              "Layout": 47414,
+              "PrePaint": 96040,
+              "Paint": 248251,
+              "Layerize": 157008,
+              "MajorGC": 2854
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    },
+    {
+      "profil": "standard",
+      "runde": 2,
+      "spur": true,
+      "ende": "2026-12-20T21:41:56.822Z",
+      "zeilen": [
+        {
+          "szene": "verkehrt · Zuschauen",
+          "dauerMs": 10009.3,
+          "bilder": 1832,
+          "p95": 6,
+          "max": 7,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 85.684,
+            "LayoutDuration": 5.259,
+            "RecalcStyleDuration": 13.422,
+            "ScriptDuration": 1.791,
+            "ThreadTime": 88.36,
+            "ProcessTime": 141.508
+          },
+          "heapBytes": [
+            9158864,
+            9447172
+          ],
+          "zaehler": {
+            "LayoutCount": 1834,
+            "RecalcStyleCount": 1834
+          },
+          "canvasBytes": 0,
+          "aktiv": [],
+          "spur": {
+            "anzahl": {
+              "FireAnimationFrame": 1833,
+              "UpdateLayoutTree": 1833,
+              "stilElemente": 13354,
+              "Layout": 1833,
+              "PrePaint": 1831,
+              "Paint": 5125,
+              "Layerize": 1831,
+              "TimerFire": 55,
+              "MajorGC": 3
+            },
+            "mikrosekunden": {
+              "FireAnimationFrame": 36980,
+              "UpdateLayoutTree": 134482,
+              "Layout": 42231,
+              "PrePaint": 88533,
+              "Paint": 230264,
+              "Layerize": 146989,
+              "TimerFire": 4045,
+              "MajorGC": 5034
+            },
+            "lichtPaint": 0
+          }
+        }
+      ]
+    }
+  ]
+}

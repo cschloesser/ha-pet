@@ -1,0 +1,209 @@
+{
+  "beschreibung": "Flaschenpost mit GPU, drei Spuren je Version und Profil. Zwischen der ersten und zweiten Seite der ersten 0.67.0-Spur wechselte die rAF-Rate. Die ursprüngliche Paarung bleibt in den Daten. Vergleich über Runde 2 und 3 nur bei gleicher Rate. Paint je Aufruf teilt die gesamte Paint-Zeit durch die gemessenen Intervalle.",
+  "messungen": [
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runde": 1,
+      "datum": "2026-12-20T16:37:22.332Z",
+      "rafProS": 178.7,
+      "dauerMs": 10007.1,
+      "intervalle": 1788,
+      "paintUs": 492280,
+      "paintProAufrufUs": 275.32,
+      "paintMsProS": 49.193
+    },
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runde": 2,
+      "datum": "2026-12-20T16:41:34.635Z",
+      "rafProS": 239.9,
+      "dauerMs": 10004.3,
+      "intervalle": 2400,
+      "paintUs": 746732,
+      "paintProAufrufUs": 311.14,
+      "paintMsProS": 74.641
+    },
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runde": 3,
+      "datum": "2026-12-20T17:12:49.505Z",
+      "rafProS": 239.8,
+      "dauerMs": 10004.4,
+      "intervalle": 2399,
+      "paintUs": 612938,
+      "paintProAufrufUs": 255.5,
+      "paintMsProS": 61.267
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "datum": "2026-12-20T16:37:22.332Z",
+      "rafProS": 240,
+      "dauerMs": 10004.3,
+      "intervalle": 2401,
+      "paintUs": 479702,
+      "paintProAufrufUs": 199.79,
+      "paintMsProS": 47.95
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "datum": "2026-12-20T16:41:34.635Z",
+      "rafProS": 239.9,
+      "dauerMs": 10004.4,
+      "intervalle": 2400,
+      "paintUs": 657440,
+      "paintProAufrufUs": 273.93,
+      "paintMsProS": 65.715
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "datum": "2026-12-20T17:12:49.505Z",
+      "rafProS": 240,
+      "dauerMs": 10004.3,
+      "intervalle": 2401,
+      "paintUs": 638037,
+      "paintProAufrufUs": 265.74,
+      "paintMsProS": 63.776
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runde": 1,
+      "datum": "2026-12-20T16:38:46.228Z",
+      "rafProS": 239.8,
+      "dauerMs": 10004.5,
+      "intervalle": 2399,
+      "paintUs": 435796,
+      "paintProAufrufUs": 181.66,
+      "paintMsProS": 43.56
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runde": 2,
+      "datum": "2026-12-20T16:40:10.113Z",
+      "rafProS": 240,
+      "dauerMs": 10004.4,
+      "intervalle": 2401,
+      "paintUs": 702967,
+      "paintProAufrufUs": 292.78,
+      "paintMsProS": 70.266
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runde": 3,
+      "datum": "2026-12-20T17:14:14.082Z",
+      "rafProS": 239.9,
+      "dauerMs": 10004.4,
+      "intervalle": 2400,
+      "paintUs": 641822,
+      "paintProAufrufUs": 267.43,
+      "paintMsProS": 64.154
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runde": 1,
+      "datum": "2026-12-20T16:38:46.228Z",
+      "rafProS": 240,
+      "dauerMs": 10004.4,
+      "intervalle": 2401,
+      "paintUs": 502573,
+      "paintProAufrufUs": 209.32,
+      "paintMsProS": 50.235
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runde": 2,
+      "datum": "2026-12-20T16:40:10.113Z",
+      "rafProS": 239.8,
+      "dauerMs": 10004.3,
+      "intervalle": 2399,
+      "paintUs": 738031,
+      "paintProAufrufUs": 307.64,
+      "paintMsProS": 73.771
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runde": 3,
+      "datum": "2026-12-20T17:14:14.082Z",
+      "rafProS": 240,
+      "dauerMs": 10004.3,
+      "intervalle": 2401,
+      "paintUs": 667930,
+      "paintProAufrufUs": 278.19,
+      "paintMsProS": 66.764
+    }
+  ],
+  "zusammen": [
+    {
+      "version": "0.67.0",
+      "profil": "standard",
+      "runden": [
+        2,
+        3
+      ],
+      "raten": [
+        239.9,
+        239.8
+      ],
+      "paintProAufrufUs": 283.32,
+      "paintMsProS": 67.954
+    },
+    {
+      "version": "0.67.0",
+      "profil": "raspberry_pi",
+      "runden": [
+        2,
+        3
+      ],
+      "raten": [
+        239.9,
+        240
+      ],
+      "paintProAufrufUs": 269.83,
+      "paintMsProS": 64.746
+    },
+    {
+      "version": "0.67.1",
+      "profil": "standard",
+      "runden": [
+        2,
+        3
+      ],
+      "raten": [
+        240,
+        239.9
+      ],
+      "paintProAufrufUs": 280.11,
+      "paintMsProS": 67.21
+    },
+    {
+      "version": "0.67.1",
+      "profil": "raspberry_pi",
+      "runden": [
+        2,
+        3
+      ],
+      "raten": [
+        239.8,
+        240
+      ],
+      "paintProAufrufUs": 292.91,
+      "paintMsProS": 70.268
+    }
+  ],
+  "min": 239.8,
+  "max": 240
+}

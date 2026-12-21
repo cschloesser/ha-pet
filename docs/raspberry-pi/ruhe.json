@@ -1,0 +1,128 @@
+{
+  "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "laengeProSzene": 15,
+  "software": {
+    "Warmer Tag · raspberry_pi": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.8,
+      "max": 17,
+      "hauptthread": 37.315,
+      "stil": 17.869,
+      "paint": 1.1910256026052124,
+      "licht": 0
+    },
+    "Kalter Tag · raspberry_pi": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.7,
+      "max": 17,
+      "hauptthread": 44.415499999999994,
+      "stil": 23.4445,
+      "paint": 0.8439608153914798,
+      "licht": 0
+    },
+    "Nacht · raspberry_pi": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.8,
+      "max": 17,
+      "hauptthread": 60.939,
+      "stil": 32.333,
+      "paint": 1.2499583780076051,
+      "licht": 0
+    },
+    "Warmer Tag · standard": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.7,
+      "max": 17,
+      "hauptthread": 43.501999999999995,
+      "stil": 24.3565,
+      "paint": 1.2529926312179303,
+      "licht": 0
+    },
+    "Kalter Tag · standard": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.7,
+      "max": 17,
+      "hauptthread": 48.5055,
+      "stil": 23,
+      "paint": 4.216155380409629,
+      "licht": 1802
+    },
+    "Nacht · standard": {
+      "n": 2,
+      "rAF": 60,
+      "p95": 16.7,
+      "max": 17,
+      "hauptthread": 61.7455,
+      "stil": 29.554000000000002,
+      "paint": 4.701553665732114,
+      "licht": 1802
+    }
+  },
+  "gpu": {
+    "Warmer Tag · raspberry_pi": {
+      "n": 2,
+      "rAF": 183.1,
+      "p95": 6,
+      "max": 16,
+      "hauptthread": 95.606,
+      "stil": 58.700500000000005,
+      "paint": 2.5376719516786213,
+      "licht": 0
+    },
+    "Kalter Tag · raspberry_pi": {
+      "n": 2,
+      "rAF": 183.5,
+      "p95": 6,
+      "max": 7,
+      "hauptthread": 101.2635,
+      "stil": 64.53999999999999,
+      "paint": 1.7622091996681803,
+      "licht": 0
+    },
+    "Nacht · raspberry_pi": {
+      "n": 2,
+      "rAF": 183.3,
+      "p95": 6,
+      "max": 7,
+      "hauptthread": 142.4675,
+      "stil": 92.2005,
+      "paint": 2.665416126635503,
+      "licht": 0
+    },
+    "Warmer Tag · standard": {
+      "n": 2,
+      "rAF": 183.3,
+      "p95": 6,
+      "max": 7,
+      "hauptthread": 92.14349999999999,
+      "stil": 56.001999999999995,
+      "paint": 2.5491012815984324,
+      "licht": 0
+    },
+    "Kalter Tag · standard": {
+      "n": 2,
+      "rAF": 183.2,
+      "p95": 6,
+      "max": 7,
+      "hauptthread": 108.443,
+      "stil": 58.596500000000006,
+      "paint": 9.02281367554402,
+      "licht": 5498
+    },
+    "Nacht · standard": {
+      "n": 2,
+      "rAF": 183.2,
+      "p95": 6,
+      "max": 7,
+      "hauptthread": 150.469,
+      "stil": 87.8295,
+      "paint": 10.155731478149615,
+      "licht": 5499
+    }
+  }
+}

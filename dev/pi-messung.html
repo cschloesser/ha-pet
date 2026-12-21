@@ -35,6 +35,10 @@
   const info = document.getElementById('status');
   const bericht = document.querySelector('main');
   const zeilen = [];
+  const profil = optionen.get('renderer') ?? 'standard';
+  let wende = null, aufraeumen = [];
+  const diagnose = () => c.rendererStatus?.() ?? { profil: 'standard' };
+  const meldung = (phase, daten) => window.__piMeldung?.(JSON.stringify({ phase, ...daten }));
   const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const zufallVorher = Math.random;
   let c, T, verborgen = document.hidden;
@@ -42,8 +46,11 @@
 
   // Die erste Marke kommt direkt vor der Aktion, die letzte direkt danach. Auch das erste Zeichnen
   // des Raums zählt. Währenddessen keine DOM-Abfragen, Ausgaben oder laufende Anzeige.
-  async function messen(szene, aktion) {
+  async function messen(szene, aktion, aufbau) {
     const t = [];
+    const nummer = zeilen.length;
+    meldung('start', { nummer, szene });
+    performance.mark('pika-start-' + nummer);
     let id;
     function bild(zeit) {
       t.push(zeit);
@@ -56,15 +63,24 @@
     } finally {
       cancelAnimationFrame(id);
     }
+    performance.mark('pika-ende-' + nummer);
+    meldung('ende', { nummer, szene });
     if (verborgen || c._away()) throw new Error('Messung unterbrochen. Bitte bei sichtbarer Karte erneut starten.');
     if (c._errs?.length) throw new Error(c._errs[0].msg);
-    zeilen.push({ szene, sekunden: ((t.at(-1) - t[0]) / 1000).toFixed(2), ...messwerte(t) });
+    const sekunden = (t.at(-1) - t[0]) / 1000;
+    const werte = messwerte(t);
+    const luecken = [];
+    for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] > 25) {
+      luecken.push([Math.round(t[i - 1] - t[0]), +(t[i] - t[i - 1]).toFixed(1)]);
+    }
+    zeilen.push({ szene, sekunden: sekunden.toFixed(2), dauerMs: +(sekunden * 1000).toFixed(3), ...werte,
+      verpasstProS: +(werte.verpasst60 / sekunden).toFixed(2), aktiv: diagnose(), aufbau, luecken });
   }
 
-  async function wetter(elev, cond = 'partlycloudy', wind = cond === 'pouring' ? 30 : 8) {
+  async function wetter(elev, cond = 'partlycloudy', wind = cond === 'pouring' ? 30 : 8, temp = cond === 'snowy' ? -2 : 8) {
     c._dbgElev = elev;
     c._dbgAz = elev > 4 ? 180 : 260;
-    c._dbgWeather = { cond, wind, temp: cond === 'snowy' ? -2 : 8 };
+    c._dbgWeather = { cond, wind, temp };
     c._dbgSnow = cond === 'snowy' ? 1 : 0;
     c._applyWeather();
     c._updateSky();
@@ -76,9 +92,11 @@
   }
 
   async function runde() {
-    // Zwei fest vorgegebene Bündel, dieselbe Messung. Kein Aufruf von Home Assistant.
+    // Die Ausgangskopie ist nur im isolierten Testserver über --karte erreichbar.
+    if (optionen.has('labor') && optionen.has('foto')) await import('./pi-uhr.js');
     window.__pikaTest = (teile) => { T = teile; };
-    await import(optionen.get('alt') === '1' ? './alt.js' : '../pika-pet-card.js');
+    await import(optionen.has('original') ? '../__karte.js'
+      : optionen.get('alt') === '1' ? './alt.js' : '../pika-pet-card.js');
     // Gleiche Startwerte für den A/B-Vergleich, etwa für Pinos Weg beim Fangen.
     let zufall = 42;
     Math.random = () => (zufall = (Math.imul(zufall, 1664525) + 1013904223) >>> 0) / 2 ** 32;
@@ -89,10 +107,11 @@
     c._dbgSleep = false;
     c._dbgDate = new Date(2026, 11, 17, 15).getTime();
     c.setConfig({ name: 'Pi-Probe', entity: 'input_text.probe', plan_entity: 'input_text.plan',
-      pixel_aspect: Number(optionen.get('pixel_aspect') ?? 1), large_controls: optionen.get('large_controls') === 'true' });
+      renderer: profil, depth: true, pixel_aspect: Number(optionen.get('pixel_aspect') ?? 1.07421875),
+      large_controls: optionen.get('large_controls') !== 'false' });
     const plan = T.planApply(T.planBlank(), { t: 'gstart', k: Date.now() });
     plan.gift.w = 0x101 << T.A2_KEYS.indexOf('lantern'); // Laterne mit Trick
-    c.hass = { config: { latitude: 50, longitude: 8 }, states: {
+    c.hass = { callService: async () => {}, config: { latitude: 50, longitude: 8 }, states: {
       'input_text.probe': { state: T.serialize(T.freshStats()) },
       'input_text.plan': { state: T.planSer(plan), attributes: { max: 255 } },
     } };
@@ -103,10 +122,71 @@
     }
     const { home, pW, xR, rock } = c._g;
     c._setX(home + pW, true);
+    if (optionen.has('labor')) {
+      // Synchronisierte Fotos, Funktion und Dauerlauf haben eine eigene Seite je Profil.
+      window.piLabor = { c, T, messen, wetter, vorlauf, ende: null };
+      await new Promise((ok) => { window.piLabor.ende = ok; meldung('bereit', { version: T.VERSION }); });
+      return;
+    }
+    const zusatz = async () => {
+      await wetter(28, 'partlycloudy', 8, 19);
+      await messen('Ruhe bei Wärme', () => warte(6000));
+      const { wendeprobe } = await import('./pi-wenden.js');
+      wende = await wendeprobe(c, messen);
+    };
+    if (optionen.get('szene') === 'licht') {
+      const { lichtversuch } = await import('./pi-lichtversuch.js');
+      return lichtversuch(c, wetter, messen, optionen.has('rueckwaerts'));
+    }
+    if (optionen.get('szene') === 'detail') {
+      await wetter(28);
+      await messen('Kalt', () => warte(2400));
+      await wetter(3, 'pouring');
+      c._setX(home, true);
+      await messen('Öffnen', () => c._roomIn({ k: -1 }));
+      await messen('Ofen', () => warte(2400));
+      await messen('Schließen', () => c._run('roomLeave'));
+      c._cleanup();
+      await messen('Austritt', () => c._comeOut());
+      return;
+    }
+    if (['lesen', 'eintritt'].includes(optionen.get('szene'))) {
+      const { leseversuch } = await import('./pi-raumversuch.js');
+      return leseversuch(c, wetter, messen, optionen.has('rueckwaerts'), optionen.get('szene') === 'eintritt');
+    }
+    if (['bau', 'farben'].includes(optionen.get('szene'))) {
+      const { raumversuch } = await import('./pi-raumversuch.js');
+      return raumversuch(c, wetter, messen, optionen.has('rueckwaerts'), optionen.get('szene') === 'farben');
+    }
+    if (optionen.get('szene') === 'ruhe') {
+      for (const [name, elev, temp] of [['Warmer Tag', 28, 19], ['Kalter Tag', 28, 8], ['Nacht', -12, 8]]) {
+        await wetter(elev, 'partlycloudy', 8, temp);
+        await messen(name, () => warte(15000));
+      }
+      return;
+    }
+    if (optionen.get('szene') === 'wind') {
+      const { windversuch } = await import('./pi-wetterversuch.js');
+      return windversuch(c, wetter, messen, optionen.has('rueckwaerts'));
+    }
+    if (['schneefall', 'schneemaske'].includes(optionen.get('szene'))) {
+      const { schneeprobe } = await import('./pi-wetterversuch.js');
+      return schneeprobe(c, wetter, messen, optionen.has('rueckwaerts'), optionen.get('szene') === 'schneemaske');
+    }
+    if (optionen.get('szene') === 'wettervergleich') {
+      const { wetterversuch } = await import('./pi-wetterversuch.js');
+      return wetterversuch(c, wetter, messen, optionen.has('rueckwaerts'));
+    }
+    if (optionen.get('szene') === 'wenden') return zusatz();
+    if (optionen.get('szene')?.startsWith('lesen-')) {
+      const { leseprobe } = await import('./pi-lesen.js');
+      return leseprobe(c, wetter, messen, vorlauf, optionen);
+    }
     if (optionen.has('szene')) {
       const { messgeschichte } = await import('./pi-geschichten.js');
       await wetter(28, 'partlycloudy', 0);
       const probe = await messgeschichte(c, optionen, messen);
+      aufraeumen = probe;
       if (probe.length) {
         const kontrolle = document.getElementById('kontrolle');
         for (const p of probe) {
@@ -118,28 +198,32 @@
       }
       return;
     }
-    await wetter(28);
-    await messen('Ruhe bei Tag', () => warte(6000));
-    await messen('Spaziergang', async () => {
-      await c._walkTo(xR);
-      await c._walkTo(c._footX(-1));
-    });
-    await messen('Sprünge am Stein', async () => {
-      for (let i = 0; i < 5; i++) {
-        await c._hopTo(rock.cx, rock.lift);
-        await c._hopTo(c._footX(-1), 0);
-      }
-    });
-    c._friendCome(1, 90000, true, 'pino');
-    await messen('Fangen mit Pino', () => c._run('chaseFriend'));
-    if (c._fr?.last !== 'chaseFriend') throw new Error('Pino hat das Spiel verpasst.');
-    c._friendStop();
-    c._cleanup();
-    await wetter(-12);
-    await messen('Ruhe bei Nacht', () => warte(6000));
-    if (c._a2Lv('lantern') !== 2) throw new Error('Die Laterne fehlt im Testplan.');
-    await messen('Laternenlauf', () => c._run('a2LanternRun', { hold: true, short: true }));
-    c._cleanup();
+    // Die Leseprobe muss genau dieselben sechs Aktionen und Wetterwechsel ausführen.
+    async function vorlauf() {
+      await wetter(28);
+      await messen('Ruhe bei Tag', () => warte(6000));
+      await messen('Spaziergang', async () => {
+        await c._walkTo(xR);
+        await c._walkTo(c._footX(-1));
+      });
+      await messen('Sprünge am Stein', async () => {
+        for (let i = 0; i < 5; i++) {
+          await c._hopTo(rock.cx, rock.lift);
+          await c._hopTo(c._footX(-1), 0);
+        }
+      });
+      c._friendCome(1, 90000, true, 'pino');
+      await messen('Fangen mit Pino', () => c._run('chaseFriend'));
+      if (c._fr?.last !== 'chaseFriend') throw new Error('Pino hat das Spiel verpasst.');
+      c._friendStop();
+      c._cleanup();
+      await wetter(-12);
+      await messen('Ruhe bei Nacht', () => warte(6000));
+      if (c._a2Lv('lantern') !== 2) throw new Error('Die Laterne fehlt im Testplan.');
+      await messen('Laternenlauf', () => c._run('a2LanternRun', { hold: true, short: true }));
+      c._cleanup();
+    }
+    await vorlauf();
     // Das Wetter bleibt für die Messungen drinnen und draußen gleich. Durch das Fenster
     // wird nur ein kleiner Teil des Regens sichtbar, während der Blende die ganze Wiese.
     await wetter(3, 'pouring');
@@ -159,11 +243,17 @@
     await messen('Starkregen', () => warte(6000));
     await wetter(28, 'snowy');
     await messen('Schneefall', () => warte(6000));
+    if (optionen.has('zusatz')) await zusatz();
   }
 
   try {
     await runde();
-    info.textContent = 'Pika ' + T.VERSION + ' · Pixelverhältnis ' + c._pixelBreite + ' · Tasten '
+    const b = { version: T.VERSION, profil, aktiv: diagnose(), breite: c.clientWidth, hoehe: c.clientHeight,
+      dpr: devicePixelRatio, pixel_aspect: c._pixelBreite, large_controls: c._cfg.large_controls,
+      depth: c._cfg.depth, reduziert: matchMedia('(prefers-reduced-motion: reduce)').matches, zeilen, wende, aufraeumen };
+    window.piErgebnis = b;
+    meldung('fertig', b);
+    info.textContent = 'Pika ' + T.VERSION + ' · Profil ' + profil + ' → ' + b.aktiv.profil + ' · Pixelverhältnis ' + c._pixelBreite + ' · Tasten '
       + (c._cfg.large_controls ? 'groß' : 'normal') + ' · DPR ' + devicePixelRatio + ' · Fenster ' + innerWidth + ' × ' + innerHeight
       + (matchMedia('(prefers-reduced-motion: reduce)').matches ? ' · Bewegung reduziert' : '');
     for (const z of zeilen) {
@@ -171,9 +261,17 @@
       for (const wert of [z.szene, z.sekunden, z.fps, z.p95, z.max, z.verpasst60]) tr.insertCell().textContent = wert;
     }
     document.querySelector('table').hidden = false;
+    const details = document.createElement('details');
+    const titel = document.createElement('summary');
+    titel.textContent = 'Aktive Zeichenwege, Rückfälle und Messbedingungen je Szene';
+    const pre = document.createElement('pre');
+    pre.textContent = JSON.stringify(b, null, 2);
+    details.append(titel, pre);
+    bericht.append(details);
     console.table(zeilen);
   } catch (e) {
     info.textContent = verborgen ? 'Messung unterbrochen. Bitte bei sichtbarer Karte erneut starten.' : 'Messung abgebrochen. ' + e;
+    meldung('fehler', { fehler: e.stack || String(e) });
     console.error(e);
   } finally {
     c?.remove();

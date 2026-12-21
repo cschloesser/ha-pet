@@ -1,0 +1,7750 @@
+{
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "verfahren": "Gleicher Zustand mit kontrollierter Fotouhr und vorübergehend sichtbar geschalteten Rauchflächen. Das unveränderte Profil meldet hinter der Kulisse hidden. Die Uhr und die Positionsdaten bleiben bei jeder Aufnahme gleich. Beim Verlassen laufen dieselben drei Animationen weiter.",
+  "reihen": [
+    {
+      "system": {
+        "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+        "browser": "Chrome/159.0.8154.113",
+        "dpr": 1,
+        "software": true
+      },
+      "proben": [
+        {
+          "name": "bau-0-90",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-0-270",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "wald-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "bau-1-90",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-1-270",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-2-90",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-2-270",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-3-90",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-3-270",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 1,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000036228733733298553
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-4-90",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-4-270",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-5-90",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-5-270",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-6-90",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-6-270",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 50,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "wald-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 39,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "bau-7-90",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 12,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000020931449502878075
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-7-270",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 10,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000015698587127158555
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000003924646781789639
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        },
+        {
+          "name": "wald-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        }
+      ],
+      "warm": [
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "system": {
+        "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+        "browser": "Chrome/159.0.8154.113",
+        "dpr": 2,
+        "software": true
+      },
+      "proben": [
+        {
+          "name": "bau-0-90",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-0-270",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "wald-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "bau-1-90",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-1-270",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-2-90",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-2-270",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-3-90",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-3-270",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-4-90",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-4-270",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-5-90",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-5-270",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-6-90",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-6-270",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 50,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "wald-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 39,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "bau-7-90",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 21,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000009484563055991627
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-7-270",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 11,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000005886970172684458
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        },
+        {
+          "name": "wald-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        }
+      ],
+      "warm": [
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "system": {
+        "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+        "browser": "Chrome/159.0.8154.113",
+        "dpr": 1,
+        "software": false
+      },
+      "proben": [
+        {
+          "name": "bau-0-90",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-0-270",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "wald-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "bau-1-90",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-1-270",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 1,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000016534391534391535
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-2-90",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-2-270",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 1,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000003840245775729647
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-3-90",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-3-270",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-4-90",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-4-270",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-5-90",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-5-270",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-6-90",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-6-270",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 50,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "wald-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 39,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "bau-7-90",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-7-270",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 1,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000005232862375719519
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        },
+        {
+          "name": "wald-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        }
+      ],
+      "warm": [
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "system": {
+        "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+        "browser": "Chrome/159.0.8154.113",
+        "dpr": 2,
+        "software": false
+      },
+      "proben": [
+        {
+          "name": "bau-0-90",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 60,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000008544921875
+            },
+            "opacity": {
+              "pixel": 52,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000070529513888888886
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-0-270",
+          "t": 7500,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 17,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000033908420138888887
+            },
+            "opacity": {
+              "pixel": 13,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000020345052083333333
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "wald-0-270",
+          "t": 9800,
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ],
+            [
+              8105.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.19642, 0, 0, 1.19642, -7.01667, -28.0667)",
+              "0.572794"
+            ],
+            [
+              "matrix(1.76308, 0, 0, 1.76308, -13.6833, -54.7333)",
+              "0.278676"
+            ],
+            [
+              "matrix(0.62975, 0, 0, 0.62975, -0.35, -1.4)",
+              "0.0875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 125,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00002251519097222222
+            },
+            "opacity": {
+              "pixel": 104,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000019938151041666666
+            }
+          },
+          "danach": [
+            8205.000000000002,
+            8205.000000000002,
+            8205.000000000002
+          ]
+        },
+        {
+          "name": "bau-1-90",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 6,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000028935185185185184
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-1-270",
+          "t": 7500,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 32,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00001529431216931217
+            },
+            "opacity": {
+              "pixel": 32,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00001529431216931217
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 6,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00000248015873015873
+            },
+            "opacity": {
+              "pixel": 3,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000001240079365079365
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-1-270",
+          "t": 8350,
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 9,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000004133597883597884
+            },
+            "opacity": {
+              "pixel": 6,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000028935185185185184
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-2-90",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000019201228878648233
+            },
+            "opacity": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000019201228878648233
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-2-270",
+          "t": 7500,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 3,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000006720430107526882
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 8,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000008640552995391705
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-2-270",
+          "t": 8350,
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up pi btncol slim tiny hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-3-90",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-3-270",
+          "t": 7500,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 1,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000018114366866649277
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 2,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000009962901776657102
+            },
+            "opacity": {
+              "pixel": 12,
+              "max": 2,
+              "ueber16": 0,
+              "mae": 0.000017208648523316814
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-3-270",
+          "t": 8350,
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim hoch chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000027171550299973917
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-4-90",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 23,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000031614926581107644
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-4-270",
+          "t": 7500,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 67,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000921349288935137
+            },
+            "opacity": {
+              "pixel": 67,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00009032836166030754
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 4,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000003613134466412302
+            },
+            "opacity": {
+              "pixel": 3,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000027098508498092265
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-4-270",
+          "t": 8350,
+          "w": 372,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000001806567233206151
+            },
+            "opacity": {
+              "pixel": 2,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000001806567233206151
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-5-90",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 6,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000006306033612960881
+            },
+            "opacity": {
+              "pixel": 23,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00003153016806480441
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-5-270",
+          "t": 7500,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 72,
+              "max": 11,
+              "ueber16": 0,
+              "mae": 0.00024593531090547435
+            },
+            "opacity": {
+              "pixel": 53,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.00007116809363198709
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 35,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000040538787511891375
+            },
+            "opacity": {
+              "pixel": 32,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000036935339733056585
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "wald-5-270",
+          "t": 8350,
+          "w": 373,
+          "h": 248,
+          "pixel": 1,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi btncol slim chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ],
+            [
+              6665,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.788417, 0, 0, 0.788417, -2.21667, -8.86667)",
+              "0.554167"
+            ],
+            [
+              "matrix(1.35508, 0, 0, 1.35508, -8.88333, -35.5333)",
+              "0.490441"
+            ],
+            [
+              "matrix(1.92175, 0, 0, 1.92175, -15.55, -62.2)",
+              "0.196324"
+            ]
+          ],
+          "anzahl": 35,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 23,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000023422410562426128
+            },
+            "opacity": {
+              "pixel": 17,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000017116376949465247
+            }
+          },
+          "danach": [
+            6765,
+            6765,
+            6765
+          ]
+        },
+        {
+          "name": "bau-6-90",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-6-270",
+          "t": 7500,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 50,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 39,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000019892939814814816
+            },
+            "opacity": {
+              "pixel": 11,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000004701967592592593
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "wald-6-270",
+          "t": 9050,
+          "w": 640,
+          "h": 360,
+          "pixel": 1.07421875,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ],
+            [
+              7385,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.992417, 0, 0, 0.992417, -4.61667, -18.4667)",
+              "0.678676"
+            ],
+            [
+              "matrix(1.55908, 0, 0, 1.55908, -11.2833, -45.1333)",
+              "0.384559"
+            ],
+            [
+              "matrix(2.12575, 0, 0, 2.12575, -17.95, -71.8)",
+              "0.0904412"
+            ]
+          ],
+          "anzahl": 39,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 4,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000014467592592592592
+            },
+            "opacity": {
+              "pixel": 4,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.0000014467592592592592
+            }
+          },
+          "danach": [
+            7485,
+            7485,
+            7485
+          ]
+        },
+        {
+          "name": "bau-7-90",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene areal-huegel stash tiefe moon-up gross pi windy chilly shade night sun-low sun-down stube raum-offen",
+          "wind": "14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, 4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, 27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, 50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 55,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "bau-7-270",
+          "t": 7500,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "bau",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi windy chilly wind-w stube raum-offen",
+          "wind": "-14.0px",
+          "phasen": [
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ],
+            [
+              6350,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(0.699167, 0, 0, 0.699167, -4.08333, -4.66667)",
+              "0.291667"
+            ],
+            [
+              "matrix(1.26583, 0, 0, 1.26583, -27.4167, -31.3333)",
+              "0.536765"
+            ],
+            [
+              "matrix(1.8325, 0, 0, 1.8325, -50.75, -58)",
+              "0.242647"
+            ]
+          ],
+          "anzahl": 31,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            6450,
+            6450,
+            6450
+          ]
+        },
+        {
+          "name": "waldsee-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "waldsee",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug am-waldsee",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 54,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 7,
+              "max": 1,
+              "ueber16": 0,
+              "mae": 0.000003597592883307169
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        },
+        {
+          "name": "wald-7-270",
+          "t": 9900,
+          "w": 980,
+          "h": 260,
+          "pixel": 1.5,
+          "ort": "wald",
+          "klasse": "scene day areal-huegel stash tiefe moon-up gross pi chilly wind-w auf-ausflug im-wald",
+          "wind": "-4.0px",
+          "phasen": [
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ],
+            [
+              8225.000000000002,
+              "paused"
+            ]
+          ],
+          "kreise": [
+            [
+              "matrix(1.23042, 0, 0, 1.23042, -7.41667, -29.6667)",
+              "0.555147"
+            ],
+            [
+              "matrix(1.79708, 0, 0, 1.79708, -14.0833, -56.3333)",
+              "0.261029"
+            ],
+            [
+              "matrix(0.66375, 0, 0, 0.66375, -0.75, -3)",
+              "0.1875"
+            ]
+          ],
+          "anzahl": 41,
+          "normal": "hidden/1",
+          "delta": {
+            "visibility": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            },
+            "opacity": {
+              "pixel": 0,
+              "max": 0,
+              "ueber16": 0,
+              "mae": 0
+            }
+          },
+          "danach": [
+            8325.000000000002,
+            8325.000000000002,
+            8325.000000000002
+          ]
+        }
+      ],
+      "warm": [
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 1024,
+          "h": 600,
+          "pixel": 1.07421875,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 360,
+          "h": 560,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 350,
+          "h": 248,
+          "pixel": 0.75,
+          "temp": 13,
+          "bytes": 0
+        },
+        {
+          "warm": true,
+          "ort": "bach",
+          "w": 371,
+          "h": 248,
+          "pixel": 1,
+          "temp": 13,
+          "bytes": 0
+        }
+      ]
+    }
+  ]
+}

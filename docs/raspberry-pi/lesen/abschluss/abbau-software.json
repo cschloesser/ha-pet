@@ -1,0 +1,1129 @@
+{
+  "plattform": "win32",
+  "cpu": "AMD Ryzen 9 7950X3D 16-Core Processor",
+  "datum": "2026-12-20T17:57:00.701Z",
+  "software": true,
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "browser": "Chrome/159.0.8154.113",
+  "grafik": {
+    "geraet": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10248)",
+    "compositing": "disabled_software",
+    "raster": "disabled_software",
+    "canvas": "nicht gemeldet"
+  },
+  "version": "0.67.1",
+  "proben": [
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    },
+    {
+      "gewuenscht": "raspberry_pi",
+      "profil": "raspberry_pi",
+      "aktiv": [],
+      "bytes": 0,
+      "grenze": 1048576,
+      "rueckfaelle": [],
+      "anzahl": 0,
+      "wolken": 0,
+      "vorher": 3,
+      "entleert": true,
+      "wecker": 0,
+      "takte": 0,
+      "raf": 0,
+      "sofort": [],
+      "lebendeCanvas": 0
+    }
+  ]
+}

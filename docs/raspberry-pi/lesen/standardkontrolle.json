@@ -1,0 +1,2218 @@
+{
+  "basis": "41cfd796af11c6942c2aa09b3615f467afce38d66c7fccfdc0e7636a7ba021c4",
+  "browser": "Chrome/159.0.8154.113",
+  "quelle": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "ablauf": "Ein Standardprofil. Im Schattenbaum nur die CSS-Regeln von .cloud bis ausschließlich .cloud:not(.on) zwischen den beiden Bündeln ausgetauscht. Original, nur Farbangabe, nur Selektoren, beides. 3,5 s für den Wechsel, jeweils 10 s Messung. Vier verschiedene Reihenfolgen. Identität der laufenden drift-Animationen und Farben kontrolliert.",
+  "mittel": [
+    {
+      "art": "software",
+      "szene": "Warm · Original",
+      "anzahl": 4,
+      "msProS": 43.122,
+      "stil": 25.331,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Warm · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 40.956,
+      "stil": 23.587,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Warm · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 43.183,
+      "stil": 25.122,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Warm · Aktuell",
+      "anzahl": 4,
+      "msProS": 42.917,
+      "stil": 25.488,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Nacht · Original",
+      "anzahl": 4,
+      "msProS": 56.529,
+      "stil": 26.929,
+      "rAF": 60.003,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Nacht · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 57.487,
+      "stil": 27.552,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Nacht · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 55.501,
+      "stil": 25.878,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Nacht · Aktuell",
+      "anzahl": 4,
+      "msProS": 58.186,
+      "stil": 27.851,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Regen · Original",
+      "anzahl": 4,
+      "msProS": 72.91,
+      "stil": 38.428,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Regen · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 75.369,
+      "stil": 40.001,
+      "rAF": 60.002,
+      "p95": 16.8,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Regen · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 73.756,
+      "stil": 39.267,
+      "rAF": 60.002,
+      "p95": 16.7,
+      "max": 17
+    },
+    {
+      "art": "software",
+      "szene": "Regen · Aktuell",
+      "anzahl": 4,
+      "msProS": 74.706,
+      "stil": 39.457,
+      "rAF": 60.003,
+      "p95": 16.7,
+      "max": 17
+    },
+    {
+      "art": "gpu",
+      "szene": "Warm · Original",
+      "anzahl": 4,
+      "msProS": 157.335,
+      "stil": 113.999,
+      "rAF": 239.994,
+      "p95": 4.3,
+      "max": 5
+    },
+    {
+      "art": "gpu",
+      "szene": "Warm · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 157.827,
+      "stil": 111.857,
+      "rAF": 239.971,
+      "p95": 4.4,
+      "max": 8
+    },
+    {
+      "art": "gpu",
+      "szene": "Warm · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 160.644,
+      "stil": 117.425,
+      "rAF": 239.997,
+      "p95": 4.4,
+      "max": 5
+    },
+    {
+      "art": "gpu",
+      "szene": "Warm · Aktuell",
+      "anzahl": 4,
+      "msProS": 155.4,
+      "stil": 110.875,
+      "rAF": 239.993,
+      "p95": 4.4,
+      "max": 5
+    },
+    {
+      "art": "gpu",
+      "szene": "Nacht · Original",
+      "anzahl": 4,
+      "msProS": 198.973,
+      "stil": 116.2,
+      "rAF": 239.996,
+      "p95": 4.3,
+      "max": 6
+    },
+    {
+      "art": "gpu",
+      "szene": "Nacht · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 207.767,
+      "stil": 123.064,
+      "rAF": 239.971,
+      "p95": 4.4,
+      "max": 8
+    },
+    {
+      "art": "gpu",
+      "szene": "Nacht · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 212.659,
+      "stil": 127.545,
+      "rAF": 239.994,
+      "p95": 4.3,
+      "max": 5
+    },
+    {
+      "art": "gpu",
+      "szene": "Nacht · Aktuell",
+      "anzahl": 4,
+      "msProS": 206.339,
+      "stil": 122.795,
+      "rAF": 239.995,
+      "p95": 4.3,
+      "max": 5
+    },
+    {
+      "art": "gpu",
+      "szene": "Regen · Original",
+      "anzahl": 4,
+      "msProS": 303.314,
+      "stil": 204.586,
+      "rAF": 239.945,
+      "p95": 4.3,
+      "max": 8
+    },
+    {
+      "art": "gpu",
+      "szene": "Regen · Neues Farbfeld",
+      "anzahl": 4,
+      "msProS": 320.988,
+      "stil": 217.667,
+      "rAF": 239.947,
+      "p95": 4.3,
+      "max": 13
+    },
+    {
+      "art": "gpu",
+      "szene": "Regen · Neue Selektoren",
+      "anzahl": 4,
+      "msProS": 309.96,
+      "stil": 208.449,
+      "rAF": 239.974,
+      "p95": 4.3,
+      "max": 8
+    },
+    {
+      "art": "gpu",
+      "szene": "Regen · Aktuell",
+      "anzahl": 4,
+      "msProS": 311.58,
+      "stil": 211.393,
+      "rAF": 239.974,
+      "p95": 4.3,
+      "max": 8
+    }
+  ],
+  "laeufe": [
+    {
+      "art": "software",
+      "runde": 1,
+      "werte": [
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 50.533,
+            "LayoutDuration": 0.41,
+            "RecalcStyleDuration": 32.605,
+            "ScriptDuration": 1.144,
+            "ThreadTime": 51.739,
+            "ProcessTime": 74.628
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.368,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 42.076,
+            "LayoutDuration": 0.341,
+            "RecalcStyleDuration": 24.727,
+            "ScriptDuration": 0.75,
+            "ThreadTime": 43.409,
+            "ProcessTime": 67.955
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 41.723,
+            "LayoutDuration": 0.864,
+            "RecalcStyleDuration": 22.08,
+            "ScriptDuration": 0.79,
+            "ThreadTime": 43.046,
+            "ProcessTime": 67.937
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 39.404,
+            "LayoutDuration": 0.467,
+            "RecalcStyleDuration": 22.862,
+            "ScriptDuration": 0.695,
+            "ThreadTime": 40.397,
+            "ProcessTime": 61.909
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 59.913,
+            "LayoutDuration": 1.257,
+            "RecalcStyleDuration": 30.846,
+            "ScriptDuration": 0.738,
+            "ThreadTime": 61.067,
+            "ProcessTime": 91.976
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 56.905,
+            "LayoutDuration": 1.55,
+            "RecalcStyleDuration": 26.631,
+            "ScriptDuration": 0.801,
+            "ThreadTime": 58.112,
+            "ProcessTime": 92.141
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 55.741,
+            "LayoutDuration": 1.604,
+            "RecalcStyleDuration": 25.525,
+            "ScriptDuration": 0.807,
+            "ThreadTime": 56.962,
+            "ProcessTime": 89.915
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 55.71,
+            "LayoutDuration": 1.254,
+            "RecalcStyleDuration": 26.335,
+            "ScriptDuration": 0.734,
+            "ThreadTime": 56.954,
+            "ProcessTime": 90.03
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 75.542,
+            "LayoutDuration": 1.336,
+            "RecalcStyleDuration": 41.841,
+            "ScriptDuration": 0.728,
+            "ThreadTime": 76.606,
+            "ProcessTime": 113.531
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 75.01,
+            "LayoutDuration": 1.595,
+            "RecalcStyleDuration": 41.198,
+            "ScriptDuration": 0.781,
+            "ThreadTime": 76.095,
+            "ProcessTime": 114.78
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74.864,
+            "LayoutDuration": 1.608,
+            "RecalcStyleDuration": 39.494,
+            "ScriptDuration": 0.792,
+            "ThreadTime": 75.911,
+            "ProcessTime": 114.376
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74.465,
+            "LayoutDuration": 1.332,
+            "RecalcStyleDuration": 38.396,
+            "ScriptDuration": 0.732,
+            "ThreadTime": 75.777,
+            "ProcessTime": 116.041
+          }
+        }
+      ]
+    },
+    {
+      "art": "software",
+      "runde": 2,
+      "werte": [
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 48.794,
+            "LayoutDuration": 0.382,
+            "RecalcStyleDuration": 32.079,
+            "ScriptDuration": 0.769,
+            "ThreadTime": 49.961,
+            "ProcessTime": 70.441
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 42.674,
+            "LayoutDuration": 0.354,
+            "RecalcStyleDuration": 25.11,
+            "ScriptDuration": 0.732,
+            "ThreadTime": 43.801,
+            "ProcessTime": 65.367
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 41.631,
+            "LayoutDuration": 0.768,
+            "RecalcStyleDuration": 22.573,
+            "ScriptDuration": 0.772,
+            "ThreadTime": 42.726,
+            "ProcessTime": 65.432
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 43.842,
+            "LayoutDuration": 0.522,
+            "RecalcStyleDuration": 24.94,
+            "ScriptDuration": 0.811,
+            "ThreadTime": 44.914,
+            "ProcessTime": 68.19
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 64.912,
+            "LayoutDuration": 1.325,
+            "RecalcStyleDuration": 33.197,
+            "ScriptDuration": 0.8,
+            "ThreadTime": 66.244,
+            "ProcessTime": 100.42
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 59.922,
+            "LayoutDuration": 1.62,
+            "RecalcStyleDuration": 28.54,
+            "ScriptDuration": 0.84,
+            "ThreadTime": 61.233,
+            "ProcessTime": 95.923
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 57.24,
+            "LayoutDuration": 1.585,
+            "RecalcStyleDuration": 26.943,
+            "ScriptDuration": 0.823,
+            "ThreadTime": 58.447,
+            "ProcessTime": 90.571
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 58.227,
+            "LayoutDuration": 1.269,
+            "RecalcStyleDuration": 28.075,
+            "ScriptDuration": 0.793,
+            "ThreadTime": 59.218,
+            "ProcessTime": 92.359
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 77.783,
+            "LayoutDuration": 1.367,
+            "RecalcStyleDuration": 42.259,
+            "ScriptDuration": 0.762,
+            "ThreadTime": 78.927,
+            "ProcessTime": 116.936
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 76.226,
+            "LayoutDuration": 1.64,
+            "RecalcStyleDuration": 42.136,
+            "ScriptDuration": 0.763,
+            "ThreadTime": 77.448,
+            "ProcessTime": 115.909
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 78.668,
+            "LayoutDuration": 1.568,
+            "RecalcStyleDuration": 42.774,
+            "ScriptDuration": 0.755,
+            "ThreadTime": 79.826,
+            "ProcessTime": 118.692
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 74.451,
+            "LayoutDuration": 1.313,
+            "RecalcStyleDuration": 38.62,
+            "ScriptDuration": 0.711,
+            "ThreadTime": 75.658,
+            "ProcessTime": 115.124
+          }
+        }
+      ]
+    },
+    {
+      "art": "software",
+      "runde": 3,
+      "werte": [
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 50.142,
+            "LayoutDuration": 0.407,
+            "RecalcStyleDuration": 32.962,
+            "ScriptDuration": 0.785,
+            "ThreadTime": 51.204,
+            "ProcessTime": 73.626
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 38.159,
+            "LayoutDuration": 0.353,
+            "RecalcStyleDuration": 20.777,
+            "ScriptDuration": 0.732,
+            "ThreadTime": 39.305,
+            "ProcessTime": 63.652
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 39.552,
+            "LayoutDuration": 0.781,
+            "RecalcStyleDuration": 21.02,
+            "ScriptDuration": 0.746,
+            "ThreadTime": 40.691,
+            "ProcessTime": 64.562
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 39.076,
+            "LayoutDuration": 0.477,
+            "RecalcStyleDuration": 21.586,
+            "ScriptDuration": 0.724,
+            "ThreadTime": 40.283,
+            "ProcessTime": 63.45
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 56.251,
+            "LayoutDuration": 1.289,
+            "RecalcStyleDuration": 26.912,
+            "ScriptDuration": 0.716,
+            "ThreadTime": 57.326,
+            "ProcessTime": 88.254
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 54.051,
+            "LayoutDuration": 1.567,
+            "RecalcStyleDuration": 24.051,
+            "ScriptDuration": 0.766,
+            "ThreadTime": 55.312,
+            "ProcessTime": 89.665
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 57.544,
+            "LayoutDuration": 1.653,
+            "RecalcStyleDuration": 27.25,
+            "ScriptDuration": 0.771,
+            "ThreadTime": 58.739,
+            "ProcessTime": 93.011
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 53.064,
+            "LayoutDuration": 1.297,
+            "RecalcStyleDuration": 23.915,
+            "ScriptDuration": 0.73,
+            "ThreadTime": 54.288,
+            "ProcessTime": 88.22
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 75.21,
+            "LayoutDuration": 1.322,
+            "RecalcStyleDuration": 41.836,
+            "ScriptDuration": 0.721,
+            "ThreadTime": 76.365,
+            "ProcessTime": 113.276
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 69.406,
+            "LayoutDuration": 1.624,
+            "RecalcStyleDuration": 36.449,
+            "ScriptDuration": 0.757,
+            "ThreadTime": 70.577,
+            "ProcessTime": 107.682
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 78.504,
+            "LayoutDuration": 1.566,
+            "RecalcStyleDuration": 42.49,
+            "ScriptDuration": 0.778,
+            "ThreadTime": 79.629,
+            "ProcessTime": 118.824
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.984,
+            "LayoutDuration": 1.361,
+            "RecalcStyleDuration": 37.134,
+            "ScriptDuration": 0.761,
+            "ThreadTime": 75.289,
+            "ProcessTime": 116.163
+          }
+        }
+      ]
+    },
+    {
+      "art": "software",
+      "runde": 4,
+      "werte": [
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10032.9,
+          "bilder": 603,
+          "p95": 16.8,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 41.042,
+            "LayoutDuration": 0.361,
+            "RecalcStyleDuration": 25.459,
+            "ScriptDuration": 0.725,
+            "ThreadTime": 42.187,
+            "ProcessTime": 62.892
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.4,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 43.919,
+            "LayoutDuration": 0.314,
+            "RecalcStyleDuration": 25.991,
+            "ScriptDuration": 0.681,
+            "ThreadTime": 45.046,
+            "ProcessTime": 67.934
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 39.953,
+            "LayoutDuration": 0.73,
+            "RecalcStyleDuration": 23.004,
+            "ScriptDuration": 0.74,
+            "ThreadTime": 40.981,
+            "ProcessTime": 62.838
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 38.191,
+            "LayoutDuration": 0.465,
+            "RecalcStyleDuration": 20.336,
+            "ScriptDuration": 0.726,
+            "ThreadTime": 39.354,
+            "ProcessTime": 62.515
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 62.738,
+            "LayoutDuration": 1.291,
+            "RecalcStyleDuration": 32.719,
+            "ScriptDuration": 0.759,
+            "ThreadTime": 63.998,
+            "ProcessTime": 96.078
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 54.577,
+            "LayoutDuration": 1.579,
+            "RecalcStyleDuration": 24.621,
+            "ScriptDuration": 0.754,
+            "ThreadTime": 55.878,
+            "ProcessTime": 90.113
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 53.926,
+            "LayoutDuration": 1.515,
+            "RecalcStyleDuration": 24.746,
+            "ScriptDuration": 0.735,
+            "ThreadTime": 55.21,
+            "ProcessTime": 88.208
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 50.088,
+            "LayoutDuration": 1.209,
+            "RecalcStyleDuration": 22.534,
+            "ScriptDuration": 0.681,
+            "ThreadTime": 51.209,
+            "ProcessTime": 83.027
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 73.814,
+            "LayoutDuration": 1.294,
+            "RecalcStyleDuration": 38.898,
+            "ScriptDuration": 0.738,
+            "ThreadTime": 74.981,
+            "ProcessTime": 113.485
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.2,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.07,
+            "LayoutDuration": 1.605,
+            "RecalcStyleDuration": 34.684,
+            "ScriptDuration": 0.76,
+            "ThreadTime": 69.211,
+            "ProcessTime": 107.625
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10032.9,
+          "bilder": 603,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 72.243,
+            "LayoutDuration": 1.549,
+            "RecalcStyleDuration": 36.804,
+            "ScriptDuration": 0.738,
+            "ThreadTime": 73.525,
+            "ProcessTime": 112.548
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10016.3,
+          "bilder": 602,
+          "p95": 16.7,
+          "max": 17,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 68.725,
+            "LayoutDuration": 1.264,
+            "RecalcStyleDuration": 33.601,
+            "ScriptDuration": 0.697,
+            "ThreadTime": 69.826,
+            "ProcessTime": 107.965
+          }
+        }
+      ]
+    },
+    {
+      "art": "gpu",
+      "runde": 1,
+      "werte": [
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 150.133,
+            "LayoutDuration": 0.748,
+            "RecalcStyleDuration": 110.147,
+            "ScriptDuration": 2.25,
+            "ThreadTime": 152.669,
+            "ProcessTime": 203.178
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 169.683,
+            "LayoutDuration": 0.629,
+            "RecalcStyleDuration": 129.818,
+            "ScriptDuration": 2.103,
+            "ThreadTime": 172.324,
+            "ProcessTime": 224.61
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.4,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 153.212,
+            "LayoutDuration": 1.776,
+            "RecalcStyleDuration": 109.809,
+            "ScriptDuration": 2.123,
+            "ThreadTime": 155.931,
+            "ProcessTime": 209.212
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 4,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 159.727,
+            "LayoutDuration": 0.987,
+            "RecalcStyleDuration": 116.316,
+            "ScriptDuration": 2.144,
+            "ThreadTime": 162.406,
+            "ProcessTime": 215.077
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 193.963,
+            "LayoutDuration": 2.996,
+            "RecalcStyleDuration": 119.062,
+            "ScriptDuration": 2.215,
+            "ThreadTime": 196.496,
+            "ProcessTime": 272.222
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 181.236,
+            "LayoutDuration": 3.947,
+            "RecalcStyleDuration": 104.05,
+            "ScriptDuration": 2.304,
+            "ThreadTime": 184.18,
+            "ProcessTime": 264.55
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 197.895,
+            "LayoutDuration": 3.981,
+            "RecalcStyleDuration": 119.071,
+            "ScriptDuration": 2.265,
+            "ThreadTime": 200.688,
+            "ProcessTime": 281.079
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 183.608,
+            "LayoutDuration": 2.975,
+            "RecalcStyleDuration": 109.711,
+            "ScriptDuration": 2.185,
+            "ThreadTime": 186.468,
+            "ProcessTime": 264.386
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 286.629,
+            "LayoutDuration": 3.008,
+            "RecalcStyleDuration": 198.947,
+            "ScriptDuration": 2.22,
+            "ThreadTime": 288.951,
+            "ProcessTime": 377.312
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 280.427,
+            "LayoutDuration": 4.044,
+            "RecalcStyleDuration": 189.742,
+            "ScriptDuration": 2.35,
+            "ThreadTime": 282.872,
+            "ProcessTime": 376.033
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 302.413,
+            "LayoutDuration": 3.838,
+            "RecalcStyleDuration": 207.931,
+            "ScriptDuration": 2.378,
+            "ThreadTime": 304.655,
+            "ProcessTime": 395.335
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 4,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 294.953,
+            "LayoutDuration": 3.161,
+            "RecalcStyleDuration": 197.159,
+            "ScriptDuration": 2.356,
+            "ThreadTime": 297.374,
+            "ProcessTime": 391.684
+          }
+        }
+      ]
+    },
+    {
+      "art": "gpu",
+      "runde": 2,
+      "werte": [
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10000.4,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 119.114,
+            "LayoutDuration": 0.719,
+            "RecalcStyleDuration": 78.024,
+            "ScriptDuration": 2.116,
+            "ThreadTime": 122.302,
+            "ProcessTime": 175.752
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 186.485,
+            "LayoutDuration": 0.666,
+            "RecalcStyleDuration": 146.392,
+            "ScriptDuration": 2.128,
+            "ThreadTime": 189.058,
+            "ProcessTime": 240.093
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.4,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 171.777,
+            "LayoutDuration": 1.772,
+            "RecalcStyleDuration": 128.132,
+            "ScriptDuration": 2.191,
+            "ThreadTime": 174.575,
+            "ProcessTime": 227.96
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 164.939,
+            "LayoutDuration": 1.011,
+            "RecalcStyleDuration": 118.5,
+            "ScriptDuration": 2.234,
+            "ThreadTime": 167.89,
+            "ProcessTime": 225.998
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 248.02,
+            "LayoutDuration": 3.924,
+            "RecalcStyleDuration": 155.989,
+            "ScriptDuration": 2.543,
+            "ThreadTime": 251.291,
+            "ProcessTime": 339.971
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 185.347,
+            "LayoutDuration": 4.087,
+            "RecalcStyleDuration": 107.177,
+            "ScriptDuration": 2.256,
+            "ThreadTime": 188.118,
+            "ProcessTime": 268.5
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 227.448,
+            "LayoutDuration": 4.965,
+            "RecalcStyleDuration": 135.316,
+            "ScriptDuration": 2.552,
+            "ThreadTime": 230.475,
+            "ProcessTime": 323.694
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 217.409,
+            "LayoutDuration": 3.662,
+            "RecalcStyleDuration": 127.751,
+            "ScriptDuration": 2.497,
+            "ThreadTime": 220.317,
+            "ProcessTime": 311.743
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 333.913,
+            "LayoutDuration": 3.469,
+            "RecalcStyleDuration": 232.91,
+            "ScriptDuration": 2.553,
+            "ThreadTime": 336.47,
+            "ProcessTime": 439.276
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 328.821,
+            "LayoutDuration": 4.581,
+            "RecalcStyleDuration": 225.134,
+            "ScriptDuration": 2.574,
+            "ThreadTime": 331.364,
+            "ProcessTime": 439.449
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2400,
+          "p95": 4.3,
+          "max": 13,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 378.053,
+            "LayoutDuration": 5.246,
+            "RecalcStyleDuration": 261.114,
+            "ScriptDuration": 2.726,
+            "ThreadTime": 380.422,
+            "ProcessTime": 490.897
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 333.003,
+            "LayoutDuration": 3.657,
+            "RecalcStyleDuration": 224.598,
+            "ScriptDuration": 2.458,
+            "ThreadTime": 335.553,
+            "ProcessTime": 439.255
+          }
+        }
+      ]
+    },
+    {
+      "art": "gpu",
+      "runde": 3,
+      "werte": [
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 160.632,
+            "LayoutDuration": 0.747,
+            "RecalcStyleDuration": 120.4,
+            "ScriptDuration": 2.127,
+            "ThreadTime": 163.339,
+            "ProcessTime": 215.178
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 137.966,
+            "LayoutDuration": 0.666,
+            "RecalcStyleDuration": 96.692,
+            "ScriptDuration": 2.042,
+            "ThreadTime": 141.055,
+            "ProcessTime": 195.617
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 180.459,
+            "LayoutDuration": 2.049,
+            "RecalcStyleDuration": 131.739,
+            "ScriptDuration": 2.291,
+            "ThreadTime": 183.546,
+            "ProcessTime": 244.507
+          }
+        },
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 148.018,
+            "LayoutDuration": 1.074,
+            "RecalcStyleDuration": 96.323,
+            "ScriptDuration": 2.24,
+            "ThreadTime": 151.202,
+            "ProcessTime": 215.612
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 282.376,
+            "LayoutDuration": 4.321,
+            "RecalcStyleDuration": 181.209,
+            "ScriptDuration": 2.726,
+            "ThreadTime": 285.474,
+            "ProcessTime": 384.81
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 180.427,
+            "LayoutDuration": 4.374,
+            "RecalcStyleDuration": 97.517,
+            "ScriptDuration": 2.36,
+            "ThreadTime": 183.299,
+            "ProcessTime": 270.162
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 204.057,
+            "LayoutDuration": 4.377,
+            "RecalcStyleDuration": 121.14,
+            "ScriptDuration": 2.346,
+            "ThreadTime": 206.871,
+            "ProcessTime": 293.124
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 205.751,
+            "LayoutDuration": 3.531,
+            "RecalcStyleDuration": 120.705,
+            "ScriptDuration": 2.376,
+            "ThreadTime": 208.709,
+            "ProcessTime": 298.106
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 295.473,
+            "LayoutDuration": 3.333,
+            "RecalcStyleDuration": 199.55,
+            "ScriptDuration": 2.376,
+            "ThreadTime": 297.844,
+            "ProcessTime": 394.735
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 275.561,
+            "LayoutDuration": 4.629,
+            "RecalcStyleDuration": 177.374,
+            "ScriptDuration": 2.453,
+            "ThreadTime": 278.024,
+            "ProcessTime": 379.663
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 332.02,
+            "LayoutDuration": 4.393,
+            "RecalcStyleDuration": 229.625,
+            "ScriptDuration": 2.404,
+            "ThreadTime": 334.088,
+            "ProcessTime": 435.138
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 304.52,
+            "LayoutDuration": 3.35,
+            "RecalcStyleDuration": 201.023,
+            "ScriptDuration": 2.348,
+            "ThreadTime": 306.832,
+            "ProcessTime": 408.938
+          }
+        }
+      ]
+    },
+    {
+      "art": "gpu",
+      "runde": 4,
+      "werte": [
+        {
+          "szene": "Warm · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.3,
+          "bilder": 2401,
+          "p95": 4.3,
+          "max": 8,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 141.831,
+            "LayoutDuration": 0.919,
+            "RecalcStyleDuration": 93.155,
+            "ScriptDuration": 2.315,
+            "ThreadTime": 144.987,
+            "ProcessTime": 208.468
+          }
+        },
+        {
+          "szene": "Warm · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.4,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 162.284,
+            "LayoutDuration": 0.705,
+            "RecalcStyleDuration": 117.407,
+            "ScriptDuration": 2.221,
+            "ThreadTime": 165.513,
+            "ProcessTime": 226.338
+          }
+        },
+        {
+          "szene": "Warm · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 176.302,
+            "LayoutDuration": 2.102,
+            "RecalcStyleDuration": 130.657,
+            "ScriptDuration": 2.217,
+            "ThreadTime": 178.904,
+            "ProcessTime": 236.089
+          }
+        },
+        {
+          "szene": "Warm · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(255, 255, 255)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 142.247,
+            "LayoutDuration": 1.085,
+            "RecalcStyleDuration": 93.099,
+            "ScriptDuration": 2.249,
+            "ThreadTime": 145.637,
+            "ProcessTime": 208.486
+          }
+        },
+        {
+          "szene": "Nacht · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.4,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 216.632,
+            "LayoutDuration": 3.382,
+            "RecalcStyleDuration": 132.186,
+            "ScriptDuration": 2.342,
+            "ThreadTime": 219.563,
+            "ProcessTime": 306.01
+          }
+        },
+        {
+          "szene": "Nacht · Aktuell",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 189.671,
+            "LayoutDuration": 4.476,
+            "RecalcStyleDuration": 104.34,
+            "ScriptDuration": 2.383,
+            "ThreadTime": 192.695,
+            "ProcessTime": 281.105
+          }
+        },
+        {
+          "szene": "Nacht · Original",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.5,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 6,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 204.093,
+            "LayoutDuration": 4.327,
+            "RecalcStyleDuration": 120.469,
+            "ScriptDuration": 2.347,
+            "ThreadTime": 206.914,
+            "ProcessTime": 293.036
+          }
+        },
+        {
+          "szene": "Nacht · Neue Selektoren",
+          "aufbau": {
+            "wolken": 3,
+            "zielfarbe": "rgb(74, 86, 116)"
+          },
+          "dauerMs": 10004.6,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 185.018,
+            "LayoutDuration": 3.37,
+            "RecalcStyleDuration": 102.724,
+            "ScriptDuration": 2.314,
+            "ThreadTime": 188.049,
+            "ProcessTime": 275.477
+          }
+        },
+        {
+          "szene": "Regen · Neues Farbfeld",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 320.951,
+            "LayoutDuration": 3.589,
+            "RecalcStyleDuration": 218.789,
+            "ScriptDuration": 2.443,
+            "ThreadTime": 323.075,
+            "ProcessTime": 426.034
+          }
+        },
+        {
+          "szene": "Regen · Aktuell",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.1,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 285.433,
+            "LayoutDuration": 4.675,
+            "RecalcStyleDuration": 185.876,
+            "ScriptDuration": 2.444,
+            "ThreadTime": 288.276,
+            "ProcessTime": 392.854
+          }
+        },
+        {
+          "szene": "Regen · Original",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.4,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 318.064,
+            "LayoutDuration": 4.103,
+            "RecalcStyleDuration": 217.424,
+            "ScriptDuration": 2.382,
+            "ThreadTime": 320.241,
+            "ProcessTime": 420.529
+          }
+        },
+        {
+          "szene": "Regen · Neue Selektoren",
+          "aufbau": {
+            "wolken": 6,
+            "zielfarbe": "rgb(125, 120, 136)"
+          },
+          "dauerMs": 10004.2,
+          "bilder": 2402,
+          "p95": 4.3,
+          "max": 5,
+          "verpasst60": 0,
+          "msProS": {
+            "TaskDuration": 313.133,
+            "LayoutDuration": 3.606,
+            "RecalcStyleDuration": 201.181,
+            "ScriptDuration": 2.46,
+            "ThreadTime": 315.955,
+            "ProcessTime": 425.601
+          }
+        }
+      ]
+    }
+  ]
+}

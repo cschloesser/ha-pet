@@ -1,0 +1,1482 @@
+{
+  "sha256": "344679671273348a1bc2baf035cedc115cf58f614e1ff6f7c97219f2fbfe67ce",
+  "verfahren": "Die erste Prüfung bleibt unverändert. Bei einem Bildmittel ab 0,002 werden alle unterschiedlichen Pixel berücksichtigt, sonst alle Pixel über 16 Stufen. Die Vergleichsprobe verlangt an derselben Koordinate denselben RGB-Wert. Bei einem Versionsvergleich muss der Wert auf der jeweils anderen Version vorkommen. Bei zwei Bildern derselben Fassung wird er mit einer weiteren unabhängigen Ladung dieser Fassung verglichen. Die unveränderten Grenzwerte für den Profilvergleich werden separat kontrolliert.",
+  "serien": [
+    {
+      "schnee": false,
+      "dpr": 1,
+      "reihe": [
+        {
+          "datei": "ff-k1-bilder-gpu",
+          "datum": "2026-12-20T18:02:50.700Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "regenwechsel",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 5573,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 2,
+                "mae": 0.004173,
+                "bereich": [
+                  208,
+                  304,
+                  717,
+                  535
+                ]
+              },
+              "alles": true,
+              "pixel": 5573,
+              "ohne": 274,
+              "restmax": 1,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich": 4,
+                "ff-k1-bilder-gpu-voll": 5295
+              },
+              "beispiele": [
+                {
+                  "x": 587,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    136,
+                    158,
+                    101
+                  ],
+                  "b": [
+                    136,
+                    159,
+                    101
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    221,
+                    200,
+                    178
+                  ],
+                  "b": [
+                    220,
+                    200,
+                    178
+                  ]
+                },
+                {
+                  "x": 585,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    187,
+                    154,
+                    120
+                  ],
+                  "b": [
+                    187,
+                    154,
+                    121
+                  ]
+                },
+                {
+                  "x": 592,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    221,
+                    207,
+                    184
+                  ],
+                  "b": [
+                    221,
+                    206,
+                    184
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    191,
+                    156,
+                    125
+                  ],
+                  "b": [
+                    190,
+                    157,
+                    124
+                  ]
+                },
+                {
+                  "x": 591,
+                  "y": 413,
+                  "delta": 1,
+                  "a": [
+                    184,
+                    156,
+                    119
+                  ],
+                  "b": [
+                    184,
+                    155,
+                    119
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 6,
+                "ueber16": 2,
+                "ueber64": 0,
+                "max": 38,
+                "mae": 0.000082,
+                "bereich": [
+                  85,
+                  447,
+                  530,
+                  500
+                ]
+              },
+              "alles": false,
+              "pixel": 2,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 2
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 66,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000097,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  534
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-tipp",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 89,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000113,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  535
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "tasse-umkehr",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 8304,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 2,
+                "mae": 0.008264,
+                "bereich": [
+                  474,
+                  276,
+                  943,
+                  535
+                ]
+              },
+              "alles": true,
+              "pixel": 8304,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 13,
+                "ff-k1-bilder-gpu-wieder": 8291
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-wieder",
+          "datum": "2026-12-20T18:09:11.176Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "regenwechsel",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 5573,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 2,
+                "mae": 0.004173,
+                "bereich": [
+                  208,
+                  304,
+                  717,
+                  535
+                ]
+              },
+              "alles": true,
+              "pixel": 5573,
+              "ohne": 274,
+              "restmax": 1,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich": 4,
+                "ff-k1-bilder-gpu-voll": 5295
+              },
+              "beispiele": [
+                {
+                  "x": 587,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    136,
+                    158,
+                    101
+                  ],
+                  "b": [
+                    136,
+                    159,
+                    101
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    221,
+                    200,
+                    178
+                  ],
+                  "b": [
+                    220,
+                    200,
+                    178
+                  ]
+                },
+                {
+                  "x": 585,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    187,
+                    154,
+                    120
+                  ],
+                  "b": [
+                    187,
+                    154,
+                    121
+                  ]
+                },
+                {
+                  "x": 592,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    221,
+                    207,
+                    184
+                  ],
+                  "b": [
+                    221,
+                    206,
+                    184
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    191,
+                    156,
+                    125
+                  ],
+                  "b": [
+                    190,
+                    157,
+                    124
+                  ]
+                },
+                {
+                  "x": 591,
+                  "y": 413,
+                  "delta": 1,
+                  "a": [
+                    184,
+                    156,
+                    119
+                  ],
+                  "b": [
+                    184,
+                    155,
+                    119
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 2,
+                "ueber16": 2,
+                "ueber64": 0,
+                "max": 38,
+                "mae": 0.00008,
+                "bereich": [
+                  85,
+                  447,
+                  89,
+                  459
+                ]
+              },
+              "alles": false,
+              "pixel": 2,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 2
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 66,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000097,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  534
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-tipp",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 89,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000113,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  535
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu-gleich2": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-gleich",
+          "datum": "2026-12-20T18:09:42.004Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-gleich2",
+          "datum": "2026-12-20T18:16:59.327Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 2,
+                "ueber16": 2,
+                "ueber64": 0,
+                "max": 38,
+                "mae": 0.00008,
+                "bereich": [
+                  85,
+                  447,
+                  89,
+                  459
+                ]
+              },
+              "alles": false,
+              "pixel": 2,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 2
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 53,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000087,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  448
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-tipp",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 53,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000087,
+                "bereich": [
+                  125,
+                  293,
+                  1022,
+                  448
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-tausch",
+          "datum": "2026-12-20T18:14:01.294Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.0"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "regenwechsel",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 5573,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 2,
+                "mae": 0.004173,
+                "bereich": [
+                  208,
+                  304,
+                  717,
+                  535
+                ]
+              },
+              "alles": true,
+              "pixel": 5573,
+              "ohne": 274,
+              "restmax": 1,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 4,
+                "ff-k1-bilder-gpu-voll": 5295
+              },
+              "beispiele": [
+                {
+                  "x": 587,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    136,
+                    159,
+                    101
+                  ],
+                  "b": [
+                    136,
+                    158,
+                    101
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 411,
+                  "delta": 1,
+                  "a": [
+                    220,
+                    200,
+                    178
+                  ],
+                  "b": [
+                    221,
+                    200,
+                    178
+                  ]
+                },
+                {
+                  "x": 585,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    187,
+                    154,
+                    121
+                  ],
+                  "b": [
+                    187,
+                    154,
+                    120
+                  ]
+                },
+                {
+                  "x": 592,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    221,
+                    206,
+                    184
+                  ],
+                  "b": [
+                    221,
+                    207,
+                    184
+                  ]
+                },
+                {
+                  "x": 634,
+                  "y": 412,
+                  "delta": 1,
+                  "a": [
+                    190,
+                    157,
+                    124
+                  ],
+                  "b": [
+                    191,
+                    156,
+                    125
+                  ]
+                },
+                {
+                  "x": 591,
+                  "y": 413,
+                  "delta": 1,
+                  "a": [
+                    184,
+                    155,
+                    119
+                  ],
+                  "b": [
+                    184,
+                    156,
+                    119
+                  ]
+                }
+              ]
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-altgleich",
+          "datum": "2026-12-20T18:16:27.804Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.0"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 2,
+                "ueber16": 2,
+                "ueber64": 0,
+                "max": 38,
+                "mae": 0.00008,
+                "bereich": [
+                  85,
+                  447,
+                  89,
+                  459
+                ]
+              },
+              "alles": false,
+              "pixel": 2,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 2
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 39,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000073,
+                "bereich": [
+                  125,
+                  381,
+                  471,
+                  448
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-tipp",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 39,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000073,
+                "bereich": [
+                  125,
+                  381,
+                  471,
+                  448
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-k1-bilder-gpu-voll",
+          "datum": "2026-12-20T18:13:13.902Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": true,
+          "befunde": [
+            {
+              "name": "briefkasten-wahl",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 54,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 19,
+                "mae": 0.000083,
+                "bereich": [
+                  125,
+                  328,
+                  660,
+                  487
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-k1-bilder-gpu": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        }
+      ],
+      "zweierkontrolle": [
+        {
+          "name": "regenwechsel",
+          "anzahl": 5573,
+          "offen": 5573
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "anzahl": 2,
+          "offen": 2
+        },
+        {
+          "name": "schatz-wahl",
+          "anzahl": 1,
+          "offen": 1
+        },
+        {
+          "name": "schatz-tipp",
+          "anzahl": 1,
+          "offen": 1
+        },
+        {
+          "name": "tasse-umkehr",
+          "anzahl": 8304,
+          "offen": 13
+        }
+      ]
+    },
+    {
+      "schnee": false,
+      "dpr": 2,
+      "reihe": [
+        {
+          "datei": "ff-bilder-gpu-2",
+          "datum": "2026-12-20T18:03:52.643Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "kaffee",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 155,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 24,
+                "mae": 0.000039,
+                "bereich": [
+                  0,
+                  456,
+                  1404,
+                  1062
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-wieder": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "buch",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 14,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 31,
+                "mae": 0.000015,
+                "bereich": [
+                  244,
+                  505,
+                  1256,
+                  1078
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-wieder": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 17,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 33,
+                "mae": 0.000017,
+                "bereich": [
+                  1163,
+                  371,
+                  1850,
+                  769
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-wieder": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 93,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 28,
+                "mae": 0.000027,
+                "bereich": [
+                  613,
+                  28,
+                  1273,
+                  1078
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-wieder": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "buch-spaet",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 39,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 21,
+                "mae": 0.000014,
+                "bereich": [
+                  349,
+                  562,
+                  1329,
+                  1052
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-gleich": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-bilder-gpu-2-wieder",
+          "datum": "2026-12-20T18:10:23.666Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 17,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 33,
+                "mae": 0.000017,
+                "bereich": [
+                  1163,
+                  371,
+                  1850,
+                  769
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "buch-spaet",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 25,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 21,
+                "mae": 0.000011,
+                "bereich": [
+                  349,
+                  562,
+                  1329,
+                  1052
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-gleich": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-bilder-gpu-2-gleich",
+          "datum": "2026-12-20T18:11:12.517Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "buch",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 9,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 31,
+                "mae": 0.000014,
+                "bereich": [
+                  244,
+                  505,
+                  746,
+                  957
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "schatz-wahl",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 76,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 20,
+                "mae": 0.00002,
+                "bereich": [
+                  203,
+                  28,
+                  1810,
+                  1029
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "buch-spaet",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 25,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 21,
+                "mae": 0.000012,
+                "bereich": [
+                  349,
+                  562,
+                  1293,
+                  1015
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": [
+            {
+              "motiv": "flaschenpost-tipp",
+              "w": 2048,
+              "h": 1200,
+              "pixel": 365648,
+              "ueber16": 3,
+              "ueber64": 0,
+              "max": 29,
+              "mae": 0.059731,
+              "bereich": [
+                0,
+                0,
+                2047,
+                1199
+              ],
+              "ohne": 0,
+              "restmax": 0
+            }
+          ]
+        },
+        {
+          "datei": "ff-bilder-gpu-2-tausch",
+          "datum": "2026-12-20T18:15:38.699Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.0"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "briefkasten-tipp",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 17,
+                "ueber16": 2,
+                "ueber64": 0,
+                "max": 41,
+                "mae": 0.000033,
+                "bereich": [
+                  240,
+                  914,
+                  894,
+                  969
+                ]
+              },
+              "alles": false,
+              "pixel": 2,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 2
+              },
+              "beispiele": []
+            },
+            {
+              "name": "flaschenpost-wahl",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 1,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 29,
+                "mae": 0.000011,
+                "bereich": [
+                  1721,
+                  282,
+                  1721,
+                  282
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "flaschenpost-tipp",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 27,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 33,
+                "mae": 0.000016,
+                "bereich": [
+                  987,
+                  542,
+                  1850,
+                  769
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "buch-spaet",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 26,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 21,
+                "mae": 0.000011,
+                "bereich": [
+                  349,
+                  562,
+                  741,
+                  893
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-gleich": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-bilder-gpu-2-voll",
+          "datum": "2026-12-20T18:14:32.643Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": true,
+          "befunde": [
+            {
+              "name": "buch",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 34,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 31,
+                "mae": 0.00002,
+                "bereich": [
+                  2,
+                  505,
+                  1329,
+                  1078
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2-wieder": 1
+              },
+              "beispiele": []
+            },
+            {
+              "name": "briefkasten-tipp",
+              "original": {
+                "w": 2048,
+                "h": 1200,
+                "pixel": 5,
+                "ueber16": 1,
+                "ueber64": 0,
+                "max": 41,
+                "mae": 0.000016,
+                "bereich": [
+                  146,
+                  720,
+                  894,
+                  969
+                ]
+              },
+              "alles": false,
+              "pixel": 1,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-bilder-gpu-2": 1
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        }
+      ],
+      "zweierkontrolle": [
+        {
+          "name": "kaffee",
+          "anzahl": 1,
+          "offen": 0
+        },
+        {
+          "name": "buch",
+          "anzahl": 1,
+          "offen": 0
+        },
+        {
+          "name": "flaschenpost-wahl",
+          "anzahl": 1,
+          "offen": 0
+        },
+        {
+          "name": "schatz-wahl",
+          "anzahl": 1,
+          "offen": 0
+        },
+        {
+          "name": "buch-spaet",
+          "anzahl": 1,
+          "offen": 1
+        }
+      ]
+    },
+    {
+      "schnee": true,
+      "dpr": 1,
+      "reihe": [
+        {
+          "datei": "ff-schneebilder-gpu",
+          "datum": "2026-12-20T18:05:09.257Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "blende",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 841,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 10,
+                "mae": 0.00643,
+                "bereich": [
+                  7,
+                  56,
+                  888,
+                  599
+                ]
+              },
+              "alles": true,
+              "pixel": 841,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-schneebilder-gpu-wieder": 831,
+                "ff-schneebilder-gpu-gleich": 10
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-schneebilder-gpu-wieder",
+          "datum": "2026-12-20T18:12:07.927Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [
+            {
+              "name": "blende",
+              "original": {
+                "w": 1024,
+                "h": 600,
+                "pixel": 635,
+                "ueber16": 0,
+                "ueber64": 0,
+                "max": 10,
+                "mae": 0.004993,
+                "bereich": [
+                  37,
+                  56,
+                  891,
+                  599
+                ]
+              },
+              "alles": true,
+              "pixel": 635,
+              "ohne": 0,
+              "restmax": 0,
+              "belegtDurch": {
+                "ff-schneebilder-gpu": 625,
+                "ff-schneebilder-gpu-gleich": 10
+              },
+              "beispiele": []
+            }
+          ],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-schneebilder-gpu-wieder2",
+          "datum": "2026-12-20T18:17:30.230Z",
+          "versionen": [
+            "0.67.0",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [],
+          "profilWarnungen": []
+        },
+        {
+          "datei": "ff-schneebilder-gpu-gleich",
+          "datum": "2026-12-20T18:12:26.806Z",
+          "versionen": [
+            "0.67.1",
+            "0.67.1"
+          ],
+          "neuzeichnung": false,
+          "befunde": [],
+          "profilWarnungen": []
+        }
+      ],
+      "zweierkontrolle": [
+        {
+          "name": "blende",
+          "anzahl": 841,
+          "offen": 10
+        }
+      ]
+    }
+  ]
+}

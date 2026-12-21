@@ -1,0 +1,34 @@
+{
+  "sha256": "23be679e65287de19464451b84084cd220234da081dcad9982067a5446294387",
+  "browser": "Chrome/159.0.8154.113",
+  "tests": {
+    "abbau-gpu": {
+      "proben": 40,
+      "vorNaechstemBildLeerUndErreichbar": 1,
+      "sofort": {
+        "pixel": 0,
+        "anzahlImDom": 0,
+        "wecker": 0,
+        "intervalle": 0,
+        "raf": 0
+      },
+      "nachBild": {
+        "canvasObjekte": 0
+      }
+    },
+    "abbau-software": {
+      "proben": 40,
+      "vorNaechstemBildLeerUndErreichbar": 23,
+      "sofort": {
+        "pixel": 0,
+        "anzahlImDom": 0,
+        "wecker": 0,
+        "intervalle": 0,
+        "raf": 0
+      },
+      "nachBild": {
+        "canvasObjekte": 0
+      }
+    }
+  }
+}
