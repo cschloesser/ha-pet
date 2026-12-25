@@ -2,6 +2,14 @@
 
 Jede Version der Pika Pet Card, die neueste zuerst.
 
+## 0.67.2 (2026-12-25)
+
+**Wolken und Flugzeuge**
+
+- Wenn das Dashboard eine laufende Wolkenanimation beim Umbau der Ansicht neu startet, übernimmt die Karte die bisherige Position und stellt den Wind wieder ein.
+- Die Karte prüft vor dem Einblenden, ob ein neuer Flug gleich den Meldebereich verlässt oder seine Position zu alt wird. In diesen Fällen bleibt der Platz für einen anderen Flug frei. Bereits sichtbare Flugzeuge gleiten wie bisher zum Rand.
+- Eine kurze Lücke in den Radarmeldungen lässt ein ausgeflogenes Flugzeug nicht erneut an der alten Position erscheinen. Eine neue Position zählt sofort.
+
 ## 0.67.1 (2026-12-21)
 
 **Pika auf dem Raspberry Pi**

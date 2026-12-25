@@ -412,6 +412,35 @@ async function wolkenprobe(pi) {
   return daten;
 }
 
+// Ein Dashboard kann den Slot austauschen, obwohl dieselbe Karte eingehängt bleibt.
+// Bei stehender Dokumentuhr müssen alle sechs Wolken exakt am selben Ort weiterziehen.
+async function wolkenslot() {
+  const { c } = piLabor;
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = '<slot></slot>';
+  document.body.append(host);
+  host.append(c);
+  await foto.zeichnen();
+  const drift = w => w.getAnimations().find(a => a.animationName === 'drift');
+  for (const bearing of [270, 90, 270]) {
+    c._dbgWeather = { cond: 'cloudy', cover: 100, wind: 20, bearing };
+    c._applyWeather();
+    await foto.zeichnen();
+    c._el.clouds.forEach((w, i) => { drift(w).currentTime += 23000 + i * 57000; });
+    await foto.zeichnen();
+    const vorher = c._el.clouds.map(w => w.getBoundingClientRect().x);
+    root.innerHTML = '<div><slot></slot></div>';
+    await foto.zeichnen();
+    for (const [i, w] of c._el.clouds.entries()) {
+      const a = drift(w);
+      if (Math.abs(w.getBoundingClientRect().x - vorher[i]) > .01 || a !== w._drift ||
+          a.effect.getTiming().direction !== (bearing === 270 ? 'reverse' : 'normal') ||
+          Math.abs(a.playbackRate - c._cloudRate) > .001) throw new Error('Wolke ' + i + ' nach Slotwechsel versetzt');
+    }
+  }
+}
+
 export async function wolkenwechsel({ laden, seite, js, KARTE }) {
   const reihen = [], versionen = {};
   await seite('Animation.enable');
@@ -423,6 +452,7 @@ export async function wolkenwechsel({ laden, seite, js, KARTE }) {
     await seite('Animation.setPlaybackRate', { playbackRate: 0 });
     await js('foto.zeichnen()');
     reihen.push(await js('(' + wolkenprobe.toString() + ')(' + (profil === 'raspberry_pi') + ')'));
+    if (!original) await js('(' + wolkenslot.toString() + ')()');
   }
   assert.equal(reihen[0].length, 31 * 6);
   assert.ok(new Set(reihen[0].map(z => z[0])).size >= 10, 'Kein echter Farbwechsel');

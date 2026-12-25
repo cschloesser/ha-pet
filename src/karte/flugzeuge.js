@@ -3,7 +3,7 @@
 import { rnd, pick, clamp, esc } from '../logik/hilfen.js';
 import { RAD } from '../logik/himmel.js';
 import {
-  lonDiff, PLANE_STEP, cityDe, flightNo, planeKind, flightAloft, flightGhost, planeStale, planeClock,
+  lonDiff, PLANE_STEP, PLANE_OLD, cityDe, flightNo, planeKind, flightAloft, flightGhost, planeStale, planeClock,
 } from '../logik/flugzeuge.js';
 import { PLANE_SVG, PLANE_SIZE, TAIL, TAIL_DEFAULT } from '../grafik/flugzeuge.js';
 
@@ -54,9 +54,11 @@ export class Flugzeuge {
     const idOf = (f) => String(f.id || f.callsign || f.flight_number || f.aircraft_registration || '');
     const list = [];
     const ghosts = (this._ghosts ??= new Map());
-    const seen = new Set();
+    const age = (now - t0) / 1000;
     for (const f of Array.isArray(st?.attributes?.flights) ? st.attributes.flights : []) {
-      if (!f || typeof f !== 'object' || !idOf(f)) continue;
+      if (!f || typeof f !== 'object') continue;
+      const id = idOf(f);
+      if (!id) continue;
       const alt = Number(f.altitude);
       const gs = Number(f.ground_speed) || 0;
       const lat = Number(f.latitude);
@@ -65,26 +67,47 @@ export class Flugzeuge {
       if (!flightAloft(f) || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
       // Hängengebliebene Meldung: Dieser Flug ist mit genau dieser Position schon einmal ausgeflogen. Er käme sonst
       // alle 75 s von derselben Stelle wieder, und der Pika erschräke jedes Mal. Erst eine neue Position zählt.
-      seen.add(idOf(f));
-      if (flightGhost(ghosts.get(idOf(f)), f)) continue;
-      ghosts.delete(idOf(f));
+      const ghost = ghosts.get(id);
+      if (flightGhost(ghost, f)) {
+        ghost.seen = now;
+        continue;
+      }
+      ghosts.delete(id);
       const e = lonDiff(lon, cfg.longitude) * kx;
       const n = (lat - cfg.latitude) * 110.57;
       // Außerhalb von flight_radius (bzw. ganz am Rand, wo er schon ausgeblendet ist, vgl. pa in _planeTick)
       // sieht man ihn nicht: dann belegt er auch keinen der max_flights-Plätze, ein schon gezeigter gibt
       // seinen Platz ab und fliegt ausgeblendet weiter
       if (Math.max(Math.abs(e), Math.abs(n)) >= 0.99 * R) continue;
-      list.push({ f, e, n, alt, gs, slant: Math.hypot(e, n, alt * 0.0003048) });
+      const v = (gs * 1.852) / 3600; // km/s
+      const h = Number(f.heading) * RAD;
+      const ve = Number.isFinite(h) ? v * Math.sin(h) : 0;
+      const vn = Number.isFinite(h) ? v * Math.cos(h) : 0;
+      const p = this._planes.get(id);
+      if (!p || p.dead) {
+        // _planeTick zielt einen Takt voraus. Ein neuer Flieger soll auch beim nächsten
+        // Takt noch zu sehen sein, sonst blitzt er nur auf und blockiert einen Platz.
+        // Bei kleinem Radius höchstens die Breite der Randblende als Reserve nehmen.
+        const reserve = v > 0 ? Math.min(PLANE_STEP, 0.2 * R / v) : PLANE_STEP;
+        const dt = age + PLANE_STEP + reserve;
+        if (age + PLANE_STEP > PLANE_OLD || Math.max(Math.abs(e + ve * dt), Math.abs(n + vn * dt)) >= 0.99 * R) {
+          // Auch ein neuer Zeitstempel allein macht diese Stelle nicht wieder aktuell.
+          // Ein Hubschrauber darf dagegen tatsächlich auf der Stelle schweben.
+          if (gs > 30) ghosts.set(id, { lat, lon, seen: now });
+          continue;
+        }
+      }
+      list.push({ id, f, e, n, ve, vn, alt, gs, slant: Math.hypot(e, n, alt * 0.0003048) });
     }
-    // nicht mehr gemeldet: vergessen
-    for (const id of ghosts.keys()) if (!seen.has(id)) ghosts.delete(id);
+    // Eine einzelne leere Meldung darf die alte Position nicht wieder freigeben.
+    for (const [id, g] of ghosts) if (now - g.seen > PLANE_OLD * 1000) ghosts.delete(id);
     list.sort((a, b) => a.slant - b.slant);
     const max = Math.max(0, Math.round(Number(this._cfg.max_flights) || 0));
     // Wer schon am Himmel steht, behält seinen Platz, solange er gemeldet wird. Sonst tauschen zwei fast gleich
     // weite Flieger bei jeder Meldung die Plätze, und einer verschwindet mitten am Himmel. Neue füllen freie
     // Plätze; ein deutlich näherer darf als einer mehr dazukommen, die anderen fliegen dann normal aus dem Bild.
     const pick = list.filter((s) => {
-      const p = this._planes.get(idOf(s.f));
+      const p = this._planes.get(s.id);
       return p && !p.dead && !p.gone;
     }).slice(0, max && max + 1);
     for (const s of list) {
@@ -94,7 +117,7 @@ export class Flugzeuge {
     }
     const keep = new Set();
     for (const s of pick) {
-      const id = idOf(s.f);
+      const { id } = s;
       keep.add(id);
       const p = this._planes.get(id) || this._newPlane(id, s.f);
       // Die Integration meldet oft dieselbe Position noch einmal (Flightradar24 hat noch nichts Neues). Dann
@@ -112,16 +135,12 @@ export class Flugzeuge {
         if (now - p.still < 600000) p.t0 = p.tm = t0;
       } else p.still = 0;
       if (!same) {
-        const v = (s.gs * 1.852) / 3600; // km/s
-        const h = Number(s.f.heading) * RAD;
-        const ve = Number.isFinite(h) ? v * Math.sin(h) : 0;
-        const vn = Number.isFinite(h) ? v * Math.cos(h) : 0;
         // Verspätete Position: Sie liegt hinter dem Punkt, an dem er im Bild schon ist, der nächste Schritt ginge
         // rückwärts. Dann rechnet die Bahn eben von so viel früher an (planeLag): Er fliegt vom sichtbaren Punkt aus
         // weiter, nur ein Versatz quer zur Bahn gleitet sich aus. Die Meldezeit (tm) bleibt, wie sie ist: An ihr
         // hängt das Ausaltern (planeClock).
         Object.assign(p, {
-          e: s.e, n: s.n, alt: s.alt, ve, vn, ...planeClock(had ? p : null, { e: s.e, n: s.n, ve, vn }, now, t0),
+          e: s.e, n: s.n, alt: s.alt, ve: s.ve, vn: s.vn, ...planeClock(had ? p : null, s, now, t0),
           vz: clamp(Number(s.f.vertical_speed) || 0, -6000, 6000) / 60, // ft/s
         });
       }
@@ -285,8 +304,12 @@ export class Flugzeuge {
       // ausblenden, ein verlassenes spätestens nach 45 s
       const ending = p.gone ? out || now - p.gone > 45000 : planeStale(p, now);
       // Wird er mit dieser alten Position weiter gemeldet, kommt er nicht wieder (flightGhost in _readFlights)
-      if (ending && !p.dead && !p.gone) (this._ghosts ??= new Map()).set(id, { lat: Number(p.f.latitude), lon: Number(p.f.longitude) });
-      if (ending && !p.dead) p.dead = now;
+      if (ending && !p.dead) {
+        p.dead = now;
+        if (!p.gone || Number(p.f.ground_speed) > 30) {
+          (this._ghosts ??= new Map()).set(id, { lat: Number(p.f.latitude), lon: Number(p.f.longitude), seen: now });
+        }
+      }
       if (p.dead && now - p.dead > 2500) {
         clearTimeout(p.openT);
         p.el.remove();

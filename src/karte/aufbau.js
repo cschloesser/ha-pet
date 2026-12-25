@@ -163,6 +163,7 @@ export class Aufbau {
     this._el.sr = this.shadowRoot.querySelector('.sr');
     this._gardenUi = { beet: $('.garden') };
     this._el.starEls = [...this.shadowRoot.querySelectorAll('.stars i')];
+    for (const wolke of this._el.clouds) this._cloudBind(wolke);
     // Tastatur: Enter oder Leertaste streichelt (ohne Stelle: Rücken). Eine gehaltene Taste wiederholt sich: Das zählt
     // nicht (die Leertaste soll trotzdem nicht die Seite rollen).
     this._el.pika.addEventListener('keydown', (e) => {

@@ -294,6 +294,34 @@ export class Wetter {
     sets[kind] = { n, el };
   }
 
+  // Ein Dashboard kann den Slot der Karte ersetzen, ohne sie selbst abzuhängen.
+  // Dabei beendet der Browser drift und startet eine neue Animation. Die alte
+  // currentTime ist dann schon null, das Abbruchereignis kennt sie noch.
+  _cloudBind(el) {
+    let pause;
+    el.addEventListener('animationcancel', (e) => {
+      if (e.animationName !== 'drift') return;
+      const alt = e.animation || el._drift;
+      pause = { zeit: e.elapsedTime * 1000, direction: alt?.effect?.getTiming?.().direction || 'normal' };
+    });
+    el.addEventListener('animationstart', (e) => {
+      if (e.animationName !== 'drift') return;
+      const a = e.animation || el.getAnimations?.().find((x) => x.animationName === 'drift');
+      if (!a?.effect?.updateTiming || (!pause && a === el._drift)) return;
+      el._drift = a;
+      if (pause) {
+        a.effect.updateTiming({ direction: pause.direction });
+        a.currentTime = pause.zeit;
+        pause = null;
+      }
+      // Gleicher Wetterbericht, aber die neue Animation läuft mit Grundtempo.
+      if (el.classList.contains('on')) {
+        this._cloudSig = null;
+        this._cloudWind();
+      }
+    });
+  }
+
   // Tempo und Richtung der Wolken an der laufenden Animation stellen. Dauer und Versatz im Stil stehen fest:
   // Ein anderes Tempo (playbackRate) lässt jede Wolke von ihrer Stelle aus weiterziehen. Dreht der Wind, läuft
   // die Animation andersherum, und ihre Zeit wird so gestellt, dass die Wolke bleibt, wo sie ist. Ohne die

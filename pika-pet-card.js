@@ -63,7 +63,7 @@
  */
 (() => {
   // src/version.js
-  var VERSION = "0.67.1";
+  var VERSION = "0.67.2";
 
   // src/logik/einstellungen.js
   var screenElsewhere = () => typeof window.fully === "undefined" && !!window.matchMedia?.("(pointer: fine) and (hover: hover)").matches;
@@ -11898,6 +11898,7 @@
       this._el.sr = this.shadowRoot.querySelector(".sr");
       this._gardenUi = { beet: $(".garden") };
       this._el.starEls = [...this.shadowRoot.querySelectorAll(".stars i")];
+      for (const wolke3 of this._el.clouds) this._cloudBind(wolke3);
       this._el.pika.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
@@ -18207,27 +18208,45 @@
       const idOf = (f3) => String(f3.id || f3.callsign || f3.flight_number || f3.aircraft_registration || "");
       const list = [];
       const ghosts = this._ghosts ??= /* @__PURE__ */ new Map();
-      const seen = /* @__PURE__ */ new Set();
+      const age = (now2 - t0) / 1e3;
       for (const f3 of Array.isArray(st?.attributes?.flights) ? st.attributes.flights : []) {
-        if (!f3 || typeof f3 !== "object" || !idOf(f3)) continue;
+        if (!f3 || typeof f3 !== "object") continue;
+        const id = idOf(f3);
+        if (!id) continue;
         const alt = Number(f3.altitude);
         const gs = Number(f3.ground_speed) || 0;
         const lat = Number(f3.latitude);
         const lon = Number(f3.longitude);
         if (!flightAloft(f3) || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-        seen.add(idOf(f3));
-        if (flightGhost(ghosts.get(idOf(f3)), f3)) continue;
-        ghosts.delete(idOf(f3));
+        const ghost = ghosts.get(id);
+        if (flightGhost(ghost, f3)) {
+          ghost.seen = now2;
+          continue;
+        }
+        ghosts.delete(id);
         const e = lonDiff(lon, cfg.longitude) * kx;
         const n = (lat - cfg.latitude) * 110.57;
         if (Math.max(Math.abs(e), Math.abs(n)) >= 0.99 * R2) continue;
-        list.push({ f: f3, e, n, alt, gs, slant: Math.hypot(e, n, alt * 3048e-7) });
+        const v = gs * 1.852 / 3600;
+        const h = Number(f3.heading) * RAD;
+        const ve = Number.isFinite(h) ? v * Math.sin(h) : 0;
+        const vn = Number.isFinite(h) ? v * Math.cos(h) : 0;
+        const p = this._planes.get(id);
+        if (!p || p.dead) {
+          const reserve = v > 0 ? Math.min(PLANE_STEP, 0.2 * R2 / v) : PLANE_STEP;
+          const dt = age + PLANE_STEP + reserve;
+          if (age + PLANE_STEP > PLANE_OLD || Math.max(Math.abs(e + ve * dt), Math.abs(n + vn * dt)) >= 0.99 * R2) {
+            if (gs > 30) ghosts.set(id, { lat, lon, seen: now2 });
+            continue;
+          }
+        }
+        list.push({ id, f: f3, e, n, ve, vn, alt, gs, slant: Math.hypot(e, n, alt * 3048e-7) });
       }
-      for (const id of ghosts.keys()) if (!seen.has(id)) ghosts.delete(id);
+      for (const [id, g] of ghosts) if (now2 - g.seen > PLANE_OLD * 1e3) ghosts.delete(id);
       list.sort((a, b) => a.slant - b.slant);
       const max = Math.max(0, Math.round(Number(this._cfg.max_flights) || 0));
       const pick2 = list.filter((s) => {
-        const p = this._planes.get(idOf(s.f));
+        const p = this._planes.get(s.id);
         return p && !p.dead && !p.gone;
       }).slice(0, max && max + 1);
       for (const s of list) {
@@ -18237,7 +18256,7 @@
       }
       const keep = /* @__PURE__ */ new Set();
       for (const s of pick2) {
-        const id = idOf(s.f);
+        const { id } = s;
         keep.add(id);
         const p = this._planes.get(id) || this._newPlane(id, s.f);
         const same = p.t0 != null && Number(p.f.latitude) === Number(s.f.latitude) && Number(p.f.longitude) === Number(s.f.longitude);
@@ -18248,17 +18267,13 @@
           if (now2 - p.still < 6e5) p.t0 = p.tm = t0;
         } else p.still = 0;
         if (!same) {
-          const v = s.gs * 1.852 / 3600;
-          const h = Number(s.f.heading) * RAD;
-          const ve = Number.isFinite(h) ? v * Math.sin(h) : 0;
-          const vn = Number.isFinite(h) ? v * Math.cos(h) : 0;
           Object.assign(p, {
             e: s.e,
             n: s.n,
             alt: s.alt,
-            ve,
-            vn,
-            ...planeClock(had ? p : null, { e: s.e, n: s.n, ve, vn }, now2, t0),
+            ve: s.ve,
+            vn: s.vn,
+            ...planeClock(had ? p : null, s, now2, t0),
             vz: clamp(Number(s.f.vertical_speed) || 0, -6e3, 6e3) / 60
             // ft/s
           });
@@ -18401,8 +18416,12 @@
         Object.assign(p, { x, y, slant, altNow: alt });
         const out = x < -W * 0.2 || x > W * 1.2;
         const ending = p.gone ? out || now2 - p.gone > 45e3 : planeStale(p, now2);
-        if (ending && !p.dead && !p.gone) (this._ghosts ??= /* @__PURE__ */ new Map()).set(id, { lat: Number(p.f.latitude), lon: Number(p.f.longitude) });
-        if (ending && !p.dead) p.dead = now2;
+        if (ending && !p.dead) {
+          p.dead = now2;
+          if (!p.gone || Number(p.f.ground_speed) > 30) {
+            (this._ghosts ??= /* @__PURE__ */ new Map()).set(id, { lat: Number(p.f.latitude), lon: Number(p.f.longitude), seen: now2 });
+          }
+        }
         if (p.dead && now2 - p.dead > 2500) {
           clearTimeout(p.openT);
           p.el.remove();
@@ -28164,6 +28183,32 @@
       void el.offsetWidth;
       el.classList.add("on");
       sets[kind] = { n, el };
+    }
+    // Ein Dashboard kann den Slot der Karte ersetzen, ohne sie selbst abzuhängen.
+    // Dabei beendet der Browser drift und startet eine neue Animation. Die alte
+    // currentTime ist dann schon null, das Abbruchereignis kennt sie noch.
+    _cloudBind(el) {
+      let pause2;
+      el.addEventListener("animationcancel", (e) => {
+        if (e.animationName !== "drift") return;
+        const alt = e.animation || el._drift;
+        pause2 = { zeit: e.elapsedTime * 1e3, direction: alt?.effect?.getTiming?.().direction || "normal" };
+      });
+      el.addEventListener("animationstart", (e) => {
+        if (e.animationName !== "drift") return;
+        const a = e.animation || el.getAnimations?.().find((x) => x.animationName === "drift");
+        if (!a?.effect?.updateTiming || !pause2 && a === el._drift) return;
+        el._drift = a;
+        if (pause2) {
+          a.effect.updateTiming({ direction: pause2.direction });
+          a.currentTime = pause2.zeit;
+          pause2 = null;
+        }
+        if (el.classList.contains("on")) {
+          this._cloudSig = null;
+          this._cloudWind();
+        }
+      });
     }
     // Tempo und Richtung der Wolken an der laufenden Animation stellen. Dauer und Versatz im Stil stehen fest:
     // Ein anderes Tempo (playbackRate) lässt jede Wolke von ihrer Stelle aus weiterziehen. Dreht der Wind, läuft
